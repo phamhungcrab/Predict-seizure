@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_state": "COLAB_CPU_EXECUTED",
+  "status": "PASS",
+  "started_at_utc": "2026-12-10T17:10:55.633289+00:00",
+  "completed_at_utc": "2026-12-10T17:12:40.772999+00:00",
+  "total_wall_seconds": 105.1397,
+  "colab_cpu_environment": {
+    "os_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.18",
+    "cpu_logical_cores": 2,
+    "cuda_available": false,
+    "verified_versions": {
+      "numpy": "2.4.6",
+      "scipy": "1.16.3",
+      "mne": "1.13.2",
+      "antropy": "0.2.3",
+      "numba": "0.64.0",
+      "h5py": "3.14.0",
+      "PyYAML": "6.0.4",
+      "psutil": "5.9.5",
+      "torch": "2.14.1+cpu"
+    }
+  },
+  "git_clone_and_commit_pin_verification": {
+    "repo_url": "https://github.com/phamhungcrab/Predict-seizure.git",
+    "branch": "research/chb01",
+    "requested_commit_sha": "d75954c407c6859ea81adb7f3c957018dd080771",
+    "verified_git_rev_parse_head": "d75954c407c6859ea81adb7f3c957018dd080771",
+    "exact_commit_match": true
+  },
+  "full_42_edf_partial_and_failed_guard_verification": {
+    "one_of_42_edfs_verdict": {
+      "verdict": "PARTIAL",
+      "mode": "full_42_edf",
+      "expected_records": 42,
+      "processed_records": 1,
+      "expected_layers_per_record": 4,
+      "expected_total_shards": 168,
+      "verified_complete_shards": 4,
+      "missing_manifest_count": 41,
+      "missing_manifest_filenames": [
+        "chb01_01.edf",
+        "chb01_02.edf",
+        "chb01_03.edf",
+        "chb01_04.edf",
+        "chb01_05.edf",
+        "chb01_06.edf",
+        "chb01_07.edf",
+        "chb01_08.edf",
+        "chb01_09.edf",
+        "chb01_10.edf",
+        "chb01_11.edf",
+        "chb01_12.edf",
+        "chb01_13.edf",
+        "chb01_14.edf",
+        "chb01_15.edf",
+        "chb01_16.edf",
+        "chb01_17.edf",
+        "chb01_18.edf",
+        "chb01_19.edf",
+        "chb01_20.edf",
+        "chb01_21.edf",
+        "chb01_22.edf",
+        "chb01_23.edf",
+        "chb01_24.edf",
+        "chb01_25.edf",
+        "chb01_26.edf",
+        "chb01_29.edf",
+        "chb01_30.edf",
+        "chb01_31.edf",
+        "chb01_32.edf",
+        "chb01_33.edf",
+        "chb01_34.edf",
+        "chb01_36.edf",
+        "chb01_37.edf",
+        "chb01_38.edf",
+        "chb01_39.edf",
+        "chb01_40.edf",
+        "chb01_41.edf",
+        "chb01_42.edf",
+        "chb01_43.edf",
+        "chb01_46.edf"
+      ],
+      "invalid_or_corrupt_shards": [],
+      "entropy_failed_count": 0,
+      "reasons": [
+        "missing_manifest_edfs:41_of_42",
+        "incomplete_shard_coverage:4_of_168"
+      ]
+    },
+    "strict_mode_raised_incomplete_error": true,
+    "zero_of_42_edfs_verdict": {
+      "verdict": "FAILED",
+      "mode": "full_42_edf",
+      "expected_records": 42,
+      "processed_records": 0,
+      "expected_layers_per_record": 4,
+      "expected_total_shards": 168,
+      "verified_complete_shards": 0,
+      "missing_manifest_count": 42,
+      "missing_manifest_filenames": [
+        "chb01_01.edf",
+        "chb01_02.edf",
+        "chb01_03.edf",
+        "chb01_04.edf",
+        "chb01_05.edf",
+        "chb01_06.edf",
+        "chb01_07.edf",
+        "chb01_08.edf",
+        "chb01_09.edf",
+        "chb01_10.edf",
+        "chb01_11.edf",
+        "chb01_12.edf",
+        "chb01_13.edf",
+        "chb01_14.edf",
+        "chb01_15.edf",
+        "chb01_16.edf",
+        "chb01_17.edf",
+        "chb01_18.edf",
+        "chb01_19.edf",
+        "chb01_20.edf",
+        "chb01_21.edf",
+        "chb01_22.edf",
+        "chb01_23.edf",
+        "chb01_24.edf",
+        "chb01_25.edf",
+        "chb01_26.edf",
+        "chb01_27.edf",
+        "chb01_29.edf",
+        "chb01_30.edf",
+        "chb01_31.edf",
+        "chb01_32.edf",
+        "chb01_33.edf",
+        "chb01_34.edf",
+        "chb01_36.edf",
+        "chb01_37.edf",
+        "chb01_38.edf",
+        "chb01_39.edf",
+        "chb01_40.edf",
+        "chb01_41.edf",
+        "chb01_42.edf",
+        "chb01_43.edf",
+        "chb01_46.edf"
+      ],
+      "invalid_or_corrupt_shards": [],
+      "entropy_failed_count": 0,
+      "reasons": [
+        "zero_records_processed",
+        "missing_manifest_edfs:42_of_42",
+        "incomplete_shard_coverage:0_of_168"
+      ]
+    }
+  },
+  "default_resume_skip_verification": {
+    "full_42_edf_default_effective_resume": true,
+    "pass1_statuses": {
+      "L1": "built",
+      "L2": "built",
+      "L3": "built",
+      "L4": "built"
+    },
+    "pass2_default_resume_statuses": {
+      "L1": "skipped_cached",
+      "L2": "skipped_cached",
+      "L3": "skipped_cached",
+      "L4": "skipped_cached"
+    }
+  },
+  "full_notebook_nbclient_execution_on_colab_linux": {
+    "notebook_relpath": "colab/02_preprocessing.ipynb",
+    "n_cells_executed": 12,
+    "wall_seconds": 50.1822,
+    "final_cell_output": {
+      "execution_verdict": "PASS",
+      "verdict_details": {
+        "verdict": "PASS",
+        "mode": "single_edf",
+        "expected_records": 1,
+        "processed_records": 1,
+        "expected_layers_per_record": 4,
+        "expected_total_shards": 4,
+        "verified_complete_shards": 4,
+        "missing_manifest_count": 0,
+        "missing_manifest_filenames": [],
+        "invalid_or_corrupt_shards": [],
+        "entropy_failed_count": 0,
+        "reasons": []
+      },
+      "patient_id": "chb01",
+      "records_verified": 1,
+      "layer_total_bytes": {
+        "layer1_shared_raw": 13516928,
+        "layer2_filtered": 13516928,
+        "layer3_window_features": 42546,
+        "layer4_model_ready": 67023088
+      },
+      "grand_total_mib": 89.74,
+      "drive_upload_status": "SKIPPED_BY_DEFAULT_FLAG (use EEG_ENABLE_DRIVE_UPLOAD=1 or scripts/sync_drive.py --sync-full-mirror)"
+    }
+  },
+  "remote_google_drive_completeness_verified_from_colab": {
+    "raw_edf_count": 42,
+    "expected_raw_edf_count": 42,
+    "layer1_shared_raw_shards": 42,
+    "layer2_filtered_shards": 42,
+    "layer3_window_features_shards": 42,
+    "layer4_model_ready_shards": 42,
+    "total_complete_shards_4_layers": 168,
+    "expected_total_shards_4_layers": 168,
+    "pulled_smoke_artifacts": [
+      {
+        "logical_remote_uri": "gdrive://EEG_Research/raw/RECORDS",
+        "size_bytes": 13056,
+        "sha256": "72b640d6a3fef4b40de255933d1403823d1655c56f93d69761105a653798fc08"
+      },
+      {
+        "logical_remote_uri": "gdrive://EEG_Research/raw/RECORDS-WITH-SEIZURES",
+        "size_bytes": 2684,
+        "sha256": "eadf7ef26246132b8708c2b4571e05cc0112d791e6b4eba2718bba0875ca5fad"
+      },
+      {
+        "logical_remote_uri": "gdrive://EEG_Research/raw/chb01/chb01-summary.txt",
+        "size_bytes": 5607,
+        "sha256": "6a426dc080d337fcd95c00e247133e4ebac38ff3c30dee5988ed2005833fb34f"
+      },
+      {
+        "logical_remote_uri": "gdrive://EEG_Research/raw/chb01/chb01_27.edf",
+        "size_bytes": 7071744,
+        "sha256": "9e1ac210f3036faa40baa2e799a45bd10588598eb4a5ce3ed11aa6a6229d8206"
+      }
+    ]
+  },
+  "orchestration_started_utc": "2026-12-10T17:10:20.626527+00:00",
+  "orchestration_completed_utc": "2026-12-10T17:12:54.103333+00:00",
+  "orchestration_total_wall_seconds": 153.4762,
+  "session_teardown_verification": {
+    "session_name": "phase021-cpu-verify",
+    "gpu_requested": false,
+    "session_stopped": true,
+    "zero_active_sessions_verified": true,
+    "sessions_cli_summary": "No active sessions found on server."
+  }
+}

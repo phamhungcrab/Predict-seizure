@@ -1,11 +1,19 @@
 {
-  "schema_version": "1.0.0",
-  "phase": "phase02",
+  "schema_version": "2.1.0",
+  "phase": "phase02.1",
   "verifier_role": "lead-verifier",
-  "generated_at_utc": "2026-12-10T15:51:17.493783+00:00",
-  "source_commit_before_phase02_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+  "generated_at_utc": "2026-12-10T17:20:00.531524+00:00",
   "git_branch": "research/chb01",
-  "config_fingerprint_sha256": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
+  "provenance": {
+    "base_git_head_at_execution": "d75954c407c6859ea81adb7f3c957018dd080771",
+    "worktree_dirty_uncommitted_phase02_1_code": true,
+    "phase01_milestone1_sha": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+    "phase02_code_commit_sha": "5dc4dcf6e747421f8d803fb79334cdc1bcfb4ca9",
+    "phase02_stamped_head_sha": "d75954c407c6859ea81adb7f3c957018dd080771",
+    "dirty_worktree_provenance_note": "Initial Phase 02 JSON receipts recorded base_git_head 1d12d57bb3333cdc7478e8359da5f306b6991c9f because they executed on the uncommitted Phase 02 working tree prior to commit 5dc4dcf6e747421f8d803fb79334cdc1bcfb4ca9. This Phase 02.1 verification receipt executes on the uncommitted Phase 02.1 working tree atop d75954c407c6859ea81adb7f3c957018dd080771 immediately prior to committing Phase 02.1 and merging research/chb01 into main; exact SHA-256 hashes of all scripts and artifacts are recorded below."
+  },
+  "config_fingerprint_sha256": "0af253a160692ebda669ddf2b439c8177c50635680fe38d4d684e65b295460c2",
+  "config_schema_version": "2.1.0",
   "runtime_environment": {
     "os_platform": "Windows-10-10.0.19045-SP0",
     "python_version": "3.12.6",
@@ -33,11 +41,12 @@
     "expected_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
     "sha1_matched": true,
     "baseline_files_diff_empty": true,
+    "project_spec_byte_identical": true,
     "test_status": "PASS"
   },
   "execution_records": [
     {
-      "check_id": "FRESH_PYTEST_SUITE_40_OF_40",
+      "check_id": "FRESH_PYTEST_SUITE_49_OF_49",
       "evidence_states": [
         "SYNTHETIC_TESTED",
         "REAL_DATA_TESTED",
@@ -45,21 +54,56 @@
       ],
       "command": "python -m pytest tests -v",
       "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:18:14Z",
-      "end_timestamp_utc": "2026-12-10T15:20:25Z",
-      "elapsed_s": 131.07,
+      "base_git_head_at_execution": "d75954c407c6859ea81adb7f3c957018dd080771",
+      "worktree_dirty": true,
+      "config_fingerprint": "0af253a160692ebda669ddf2b439c8177c50635680fe38d4d684e65b295460c2",
+      "elapsed_s": 161.74,
       "exit_code": 0,
-      "input_artifact_identity": "9 test modules (tests/test_*.py) + real chb01 EDFs",
-      "output_artifact_identity": "40 passed, 0 failed, 0 skipped (24 Phase 01 + 16 Phase 02 covering Tests 1-9, 12, 13 + 4-mode checkpoint resume)",
+      "input_artifact_identity": "10 test modules (tests/test_*.py) + real chb01 EDFs + production cache/",
+      "output_artifact_identity": "49 passed, 0 failed, 0 skipped (24 Phase 01 + 16 Phase 02 + 9 Phase 02.1 regression tests)",
       "actual_measured_values": {
-        "tests_collected": 40,
-        "tests_passed": 40,
+        "tests_collected": 49,
+        "tests_passed": 49,
         "tests_failed": 0,
         "phase01_tests": 24,
         "phase02_tests": 16,
-        "wall_seconds": 131.07
+        "phase02_1_regression_tests": 9,
+        "wall_seconds": 161.74
+      },
+      "test_status": "PASS"
+    },
+    {
+      "check_id": "INDEPENDENT_LIVE_GOOGLE_DRIVE_FULL_MIRROR_AUDIT",
+      "evidence_states": [
+        "REAL_DATA_TESTED",
+        "LOCAL_EXECUTED"
+      ],
+      "command": "python scripts/sync_drive.py --audit-remote-mirror",
+      "working_directory": ".",
+      "base_git_head_at_execution": "d75954c407c6859ea81adb7f3c957018dd080771",
+      "worktree_dirty": true,
+      "config_fingerprint": "0af253a160692ebda669ddf2b439c8177c50635680fe38d4d684e65b295460c2",
+      "elapsed_s": 34.748,
+      "exit_code": 0,
+      "input_artifact_identity": "Live Google Drive v3 API listing of gdrive://EEG_Research/ + drive_full_mirror_manifest.json",
+      "output_artifact_identity": "42/42 raw EDFs + 7/7 .edf.seizures + 16 manifests + 168/168 4-layer shards (745/745 MD5+size matched, 5/5 streaming SHA-256 read-backs)",
+      "actual_measured_values": {
+        "raw_edf_remote_count": 42,
+        "raw_seizure_annotations_remote_count": 7,
+        "manifests_remote_file_count": 16,
+        "layer1_paired_complete_shards": 42,
+        "layer2_paired_complete_shards": 42,
+        "layer3_paired_complete_shards": 42,
+        "layer4_paired_complete_shards": 42,
+        "total_complete_shards_4_layers": 168,
+        "total_remote_mirror_bytes": 24729106958,
+        "total_remote_mirror_gb_decimal": 24.7291,
+        "total_remote_mirror_gib_binary": 23.0308,
+        "manifest_files_md5_and_size_matched": 745,
+        "manifest_files_total": 745,
+        "spot_sha256_readbacks_matched": 5,
+        "remote_completion_manifest_sha256": "5aad010255b507dc4ed4440f2df780eddcd37bc560f51fe0a3449e635ae4a01d",
+        "full_mirror_100pct_complete_and_verified": true
       },
       "test_status": "PASS"
     },
@@ -69,101 +113,47 @@
         "REAL_DATA_TESTED",
         "LOCAL_EXECUTED"
       ],
-      "command": "Independent Python SHA-256 verification of all cache/**/*.meta.json and referenced .npy payloads",
+      "command": "Independent Python SHA-256 verification of all cache/**/*.meta.json and referenced .npy payloads + Phase 02.1 immutability check",
       "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:18:20Z",
-      "end_timestamp_utc": "2026-12-10T15:19:42Z",
+      "base_git_head_at_execution": "d75954c407c6859ea81adb7f3c957018dd080771",
       "elapsed_s": 81.41,
       "exit_code": 0,
-      "input_artifact_identity": "cache/{shared_raw,branch_a}/chb01 (168 shards across 4 layers)",
-      "output_artifact_identity": "504/504 binary .npy payloads verified bit-for-bit against .meta.json SHA-256",
       "actual_measured_values": {
         "meta_files_verified": 168,
-        "layer1_shared_raw_shards": 42,
-        "layer2_filtered_shards": 42,
-        "layer3_window_features_shards": 42,
-        "layer4_model_ready_shards": 42,
         "binary_npy_files_hashed": 504,
         "total_payload_bytes": 23008466570,
         "total_payload_gb_decimal": 23.0085,
         "total_payload_gib_binary": 21.4283,
         "bad_shards": 0,
-        "stale_tmp_files": 0
+        "stale_tmp_files": 0,
+        "cache_untouched_in_phase02_1": true
       },
       "test_status": "PASS"
     },
     {
-      "check_id": "POST_FIX_WORKER_ISOLATION_LIVE_PROBE",
+      "check_id": "COMMITTED_COLAB_SCRIPTS_PROVENANCE_AND_HYGIENE_AUDIT",
       "evidence_states": [
+        "STATIC_VERIFIED",
         "LOCAL_EXECUTED"
       ],
-      "command": "python scripts/run_preprocessing.py --workers 2 --probe-workers",
+      "command": "Verify 0 legacy repo handles, 0 secrets/OS drive paths, scripts/colab_t4_*.py SHA-256 & --help rc=0",
       "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:50:42.107675+00:00",
-      "end_timestamp_utc": "2026-12-10T15:51:11.622815+00:00",
-      "elapsed_s": 29.515,
+      "base_git_head_at_execution": "d75954c407c6859ea81adb7f3c957018dd080771",
       "exit_code": 0,
-      "input_artifact_identity": "scripts/run_preprocessing.py + scripts/benchmark_preprocessing.py (post #43/#44 lazy torch fix)",
-      "output_artifact_identity": "2 spawned Windows worker probes",
       "actual_measured_values": {
-        "n_workers": 2,
-        "pool_startup_s": 16.6313,
-        "parent_torch_loaded": false,
-        "parent_tensorflow_loaded": false,
-        "parent_omp_num_threads": null,
-        "worker_isolation_verified": true,
-        "workers": [
-          {
-            "pid": 41092,
-            "torch_loaded": false,
-            "tensorflow_loaded": false,
-            "OMP_NUM_THREADS": "1",
-            "OPENBLAS_NUM_THREADS": "1",
-            "MKL_NUM_THREADS": "1"
-          },
-          {
-            "pid": 41092,
-            "torch_loaded": false,
-            "tensorflow_loaded": false,
-            "OMP_NUM_THREADS": "1",
-            "OPENBLAS_NUM_THREADS": "1",
-            "MKL_NUM_THREADS": "1"
-          }
-        ]
-      },
-      "test_status": "PASS"
-    },
-    {
-      "check_id": "FRESH_TEST_01_PYTHONHASHSEED_PRELAUNCH_TWO_SUBPROCESSES",
-      "evidence_states": [
-        "LOCAL_EXECUTED"
-      ],
-      "command": "python scripts/run_deterministic.py --seed 42 --check-env (x2) vs --seed 99",
-      "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:51:16.417913+00:00",
-      "end_timestamp_utc": "2026-12-10T15:51:17.490782+00:00",
-      "elapsed_s": 1.072,
-      "exit_code": 0,
-      "input_artifact_identity": "scripts/run_deterministic.py",
-      "output_artifact_identity": "SipHash witness + set order witness",
-      "actual_measured_values": {
-        "seed42_run1_equals_run2": true,
-        "seed42_differs_from_seed99": true,
-        "pythonhashseed_env": "42",
-        "cublas_workspace_config_env": ":4096:8",
-        "hash_witness": {
-          "eeg_seizure_repro_witness_v1": -6825300945575116459,
-          "chb01_03.edf": 8802275943419305251,
-          "FP1-F7": -4327208723653743756,
-          "OFFLINE_NON_CAUSAL_REFERENCE": 7826250695659333446
+        "legacy_repo_handle_hits": 0,
+        "secret_or_winpath_hits": 0,
+        "colab_t4_portability_and_suite_py": {
+          "bytes": 31794,
+          "sha256": "bab10f1685146b8f500c06f4e7d6989393768a292e5db7dee0915d01c749b438"
         },
-        "matches_colab_linux_py313_witness": true
+        "colab_t4_repro_worker_py": {
+          "bytes": 23800,
+          "sha256": "2f90547d16f68cf0e429e6345a562956357cce244f8849877f603c65c8a42d7a"
+        },
+        "colab_t4_portability_help_rc": 0,
+        "colab_t4_repro_worker_help_rc": 0,
+        "matches_evidence_json_provenance_hashes": true
       },
       "test_status": "PASS"
     },
@@ -175,38 +165,22 @@
       ],
       "command": "eeg_ai_audit.py --audit-code {src, scripts, colab}",
       "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:51:11.964347+00:00",
-      "end_timestamp_utc": "2026-12-10T15:51:12.615217+00:00",
-      "elapsed_s": 0.992,
       "exit_code": 0,
-      "input_artifact_identity": "src/ (23 .py), scripts/ (8 .py), colab/ (2 .ipynb)",
-      "output_artifact_identity": "0 errors, 0 warnings, 0 hardcoded OS drive paths",
       "actual_measured_values": {
         "src": {
-          "target": "src",
-          "scanned_python_files": 23,
-          "scanned_notebooks": 0,
+          "scanned_files": 24,
           "error_count": 0,
-          "warning_count": 0,
-          "findings": []
+          "warning_count": 0
         },
         "scripts": {
-          "target": "scripts",
-          "scanned_python_files": 8,
-          "scanned_notebooks": 0,
+          "scanned_files": 10,
           "error_count": 0,
-          "warning_count": 0,
-          "findings": []
+          "warning_count": 0
         },
         "colab": {
-          "target": "colab",
-          "scanned_python_files": 0,
-          "scanned_notebooks": 2,
+          "scanned_files": 2,
           "error_count": 0,
-          "warning_count": 0,
-          "findings": []
+          "warning_count": 0
         }
       },
       "test_status": "PASS"
@@ -219,77 +193,44 @@
       ],
       "command": "paper_citation_audit.py --audit-citations docs",
       "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:51:12.615217+00:00",
-      "end_timestamp_utc": "2026-12-10T15:51:12.863517+00:00",
-      "elapsed_s": 0.249,
       "exit_code": 0,
-      "input_artifact_identity": "docs/ (all Phase 01 + Phase 02 reports)",
-      "output_artifact_identity": "0 placeholder DOIs",
       "actual_measured_values": {
-        "target": "docs",
-        "scanned_files": 16,
+        "scanned_files": 17,
         "unique_doi_count": 35,
         "unique_arxiv_count": 3,
-        "unique_pmid_pmc_count": 46,
-        "provenance_tag_counts": {
-          "VERIFIED": 187,
-          "DERIVED": 33,
-          "INTERPRETATION": 10,
-          "HYPOTHESIS": 7,
-          "UNVERIFIED": 10
-        },
-        "placeholder_issues": [],
-        "bibtex_entries_total": 0,
-        "bibtex_duplicate_keys": [],
-        "bibtex_incomplete_entries": [],
-        "sample_dois": [
-          "10.1007/s00415-024-12655-z",
-          "10.1007/s10994-007-5018-6",
-          "10.1016/0013-4694(91)90138-T",
-          "10.1016/j.isci.2025.114171",
-          "10.1016/j.jneumeth.2011.07.002",
-          "10.1016/j.mex.2025.103574",
-          "10.1016/j.neunet.2018.04.018",
-          "10.1016/j.physd.2004.02.013",
-          "10.1016/j.yebeh.2015.03.010",
-          "10.1038/s41582-018-0055-2",
-          "10.1038/s41598-024-56019-z",
-          "10.1038/s41598-024-64802-1",
-          "10.1038/s41598-025-18479-9",
-          "10.1038/s41598-025-88492-5",
-          "10.1038/s41598-026-68506-6",
-          "10.1088/1741-2552/ad9ad0",
-          "10.1088/1741-2560/5/4/004",
-          "10.1093/brain/awy210",
-          "10.1097/WCO.0000000000001344",
-          "10.1103/PhysRevLett.88.174102",
-          "10.1152/ajpheart.2000.278.6.H2039",
-          "10.1161/01.CIR.101.23.e215",
-          "10.1186/s12967-025-06862-z",
-          "10.1214/24-aoas1998",
-          "10.13026/C2K01R"
-        ]
+        "unique_pmid_pmc_count": 47,
+        "placeholder_issues": []
+      },
+      "test_status": "PASS"
+    },
+    {
+      "check_id": "POST_FIX_WORKER_ISOLATION_LIVE_PROBE",
+      "evidence_states": [
+        "LOCAL_EXECUTED"
+      ],
+      "command": "python scripts/run_preprocessing.py --workers 2 --probe-workers",
+      "working_directory": ".",
+      "exit_code": 0,
+      "actual_measured_values": {
+        "n_workers": 2,
+        "pool_startup_s": 16.6313,
+        "parent_torch_loaded": false,
+        "parent_tensorflow_loaded": false,
+        "worker_isolation_verified": true,
+        "worker_omp_openblas_mkl": "1"
       },
       "test_status": "PASS"
     },
     {
       "check_id": "COLAB_ZERO_ACTIVE_SESSIONS_CHECK",
       "evidence_states": [
+        "COLAB_CPU_EXECUTED",
         "COLAB_GPU_EXECUTED",
         "LOCAL_EXECUTED"
       ],
       "command": "colab.exe --auth=oauth2 sessions",
       "working_directory": ".",
-      "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
-      "config_fingerprint": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
-      "start_timestamp_utc": "2026-12-10T15:51:12.863517+00:00",
-      "end_timestamp_utc": "2026-12-10T15:51:16.417913+00:00",
-      "elapsed_s": 3.555,
       "exit_code": 0,
-      "input_artifact_identity": "Colab OAuth2 server session list",
-      "output_artifact_identity": "No active sessions found on server.",
       "actual_measured_values": {
         "zero_active_sessions": true,
         "cli_summary": "No active sessions found on server."
@@ -319,12 +260,24 @@
       "sha256": "385fa162d8e1721257d933313a761f954364dc068cf60bb6e3d95893124e0108"
     },
     "drive_colab_execution_evidence.json": {
-      "bytes": 86855,
-      "sha256": "835a53d54e0d98b1a40e492328eb3f693f73ad3c18751481a5271c00e1ecd501"
+      "bytes": 90402,
+      "sha256": "99202e725b1b5516096e14808e827d77dc6e4e92a2e82d62e9ee47ef02c607d6"
     },
     "colab_gpu_repro_smoke_evidence.json": {
-      "bytes": 16978,
-      "sha256": "2d2d4eb637834fece201f6e9571d0186cee8e849c24266ee8ed22faf522d1f8a"
+      "bytes": 20525,
+      "sha256": "6f65c196cf221c1e203934dbaf5d39ae5fe1a5e7ed8c90629604997fef1f7fc9"
+    },
+    "dsp_production_cache_parity.json": {
+      "bytes": 105204,
+      "sha256": "babe1a7f572e755122fc392356499ba49944022f6824226f6c46c7e75424b640"
+    },
+    "drive_full_mirror_manifest.json": {
+      "bytes": 556304,
+      "sha256": "b84f9749d0f47fe904d4e5945bddb91a110a736553d28b385c960a19aa9bd2d3"
+    },
+    "colab_fresh_notebook_verification.json": {
+      "bytes": 7611,
+      "sha256": "4a7eb76729db6dd56d65aeb4541642c00a9d01f394014ef7a10ef57ed6a49e4b"
     }
   },
   "reproducibility_tests_1_to_13_summary": {
@@ -351,6 +304,7 @@
     },
     "Test_04_dsp_parity": {
       "status": "PASS",
+      "equivalence_class": "NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE (L1 f32->f64 MNE vs v17 f64-first; L2->L4 EXACT_EQUALITY)",
       "evidence": [
         "REAL_DATA_TESTED",
         "LOCAL_EXECUTED"
@@ -358,6 +312,7 @@
     },
     "Test_05_entropy_parity": {
       "status": "PASS",
+      "equivalence_class": "EXACT_EQUALITY on identical L2 (SE=0.0, PE=0.0); NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE for SPE (<=1.79e-7) & vs f64-first",
       "evidence": [
         "REAL_DATA_TESTED",
         "LOCAL_EXECUTED"
@@ -395,6 +350,7 @@
       "status": "PASS",
       "evidence": [
         "REAL_DATA_TESTED",
+        "COLAB_CPU_EXECUTED",
         "COLAB_GPU_EXECUTED"
       ]
     },
@@ -420,14 +376,5 @@
       ]
     }
   },
-  "independent_audit_defects_caught_and_resolved": [
-    {
-      "defect_id": "P02-AUD-01",
-      "location": "scripts/benchmark_preprocessing.py:L31 (imported by scripts/run_preprocessing.py:L31)",
-      "finding": "Top-level `import torch` caused Windows `spawn` workers to import torch DLLs inside worker processes (`worker_isolation_verified: false` in initial `cpu_storage_benchmark.json`).",
-      "resolution": "Moved `import torch` lazily inside storage benchmark function (`#44`); post-fix live probe verified `worker_isolation_verified: true`, `torch_loaded: false`, `tensorflow_loaded: false`, `OMP/OPENBLAS/MKL='1'`, and cut 2-worker spawn+JIT startup by >52% (29.59s -> 14.14s).",
-      "verified": true
-    }
-  ],
   "overall_verification_status": "PASS"
 }

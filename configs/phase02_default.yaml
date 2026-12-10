@@ -1,11 +1,11 @@
 # ==============================================================================
-# Single Official GPU-Reproducible Research Architecture — Phase 02 Default Config
+# Single Official GPU-Reproducible Research Architecture — Phase 02.1 Config
 # Scope: Generalizable EEG seizure prediction pipeline (default patient: chb01)
 # Policy: Zero hardcoded OS drive paths; single deterministic execution model
 #         (no legacy/fast/strict multi-profile fragmentation).
 # ==============================================================================
 
-schema_version: "2.0.0"
+schema_version: "2.1.0"
 data_contract_version: "1.0.0"
 phase_scope: "phase02_infrastructure_and_gpu_smoke_only"  # Decision D7: full model suite in Phase 05
 
@@ -15,7 +15,7 @@ paths:
   manifests_dir: "data_manifests"
   cache_dir: "cache"                    # Git-ignored local 4-layer sharded store
   artifacts_dir: "artifacts/phase02"
-  drive_root: "Predict-seizure"         # Google Drive App/Sync root folder name
+  drive_root: "EEG_Research"            # Google Drive v3 (drive.file) canonical root folder
 
 # ── Patient & Dataset Selection (generalizable; not hardcoded in core code) ───
 dataset:
@@ -32,7 +32,8 @@ reproducibility:
   master_seed: 42
   split_seed: 42                        # Decoupled: changing train_seed MUST NOT alter splits
   train_seed: 42
-  python_hash_seed: 42                  # Enforced BEFORE interpreter startup via run_deterministic.py
+  seed_derivation: "BLAKE2b-128 -> SeedSequence"  # Explicit tuple -> 128-bit BLAKE2b -> np.random.SeedSequence (no Python hash())
+  python_hash_seed: 42                  # Enforced BEFORE interpreter startup via scripts/run_deterministic.py
   cublas_workspace_config: ":4096:8"    # Enforced BEFORE CUDA initialization
   torch_deterministic_algorithms: true
   cudnn_deterministic: true
@@ -54,16 +55,20 @@ protocol:
   pre_ictal_s: 1800.0
   sph_s: 60.0
   sop_s: 1740.0                         # pre_ictal_s - sph_s
-  post_ictal_s: 120.0                   # D4: 120s reference; 300s queued for Phase 05 ablation
+  post_ictal_s: 120.0                   # D4: 120s primary reference; 300s queued for Phase 05 ablation
   label_smooth: 0.03
   gap_tolerance_s: 30.0
-  preserve_distinct_states:             # D3: never drop SPH state metadata from index
+  preserve_distinct_states:             # D3: canonical Layer-3/manifest preserves all 84 SPH windows (label_class="sph" + continuous urgency)
     - "interictal"
     - "preictal"
     - "sph"
     - "ictal"
     - "postictal"
-  sph_supervision_mode: "countdown"     # D3: reference countdown; Phase 05 configurable exclude|plateau|countdown
+  sph_supervision_mode: "countdown"     # D3: reference continuous urgency preserved in metadata; EEGWindowDataset configurable exclude|plateau|countdown for Phase 05 ablation
+  sph_configurable_modes_phase05:
+    - "exclude"
+    - "plateau"
+    - "countdown"
 
 # ── 4-Layer Sharded Storage & Branch Preprocessing Contracts ──────────────────
 storage:
@@ -84,7 +89,7 @@ preprocessing:
     filter_engine: "mne_firwin_zero_phase"
     hp_hz: 0.5
     lp_hz: 70.0
-    notch_hz: [50.0, 60.0]              # Matches pipeline_3e_v17 Module 3 verbatim for reference parity
+    notch_freqs_hz: [50.0, 60.0]        # Matches pipeline_3e_v17 Module 3 verbatim (60 Hz-only was Phase 01 diagnostic only, never applied to Branch A cache)
     bands_hz:
       - [0.5, 4.0]
       - [4.0, 8.0]
@@ -99,10 +104,10 @@ preprocessing:
     decimate_zero_phase: true
     full_rate_sfreq_hz: 256.0           # Supported natively via Layer 1/2 + 256 Hz model adapters
   branch_b_causal_contract:
-    causality_tag: "CAUSAL_REALTIME_256HZ"
+    causality_tag: "CAUSAL_ZERO_LOOKAHEAD"
     input_layer: "layer1_shared_raw"
     sfreq_hz: 256.0
-    notch_hz: [60.0]                    # Region-matched US mains notch for CHB-MIT
+    notch_freqs_hz: [60.0]              # Region-matched US mains notch for CHB-MIT (Phase 06)
     filter_engine: "scipy_sosfilt_stateful"
     reset_state_on_gap_gt_s: 7.5        # 1.5 * step_s
   entropy:
@@ -119,9 +124,10 @@ preprocessing:
     silent_exception_swallowing: false  # Strictly forbidden; classify & log all edge cases
     normalization: "fit_train_only_robust_median_iqr"
 
-# ── CPU Multi-Worker Engine Defaults (Task P02.03) ────────────────────────────
+# ── CPU Multi-Worker Engine Defaults (Task P02.03 & Phase 02.1 Task 6) ────────
 compute:
-  preprocessing_workers: 4              # Conservative default for 8C/16T; tuned by P02.03 benchmark
+  preprocessing_workers: 6              # Empirically optimal on 8C/16T local CPU; auto-clamped to min(6, os.cpu_count()) on 2-vCPU Colab
+  auto_clamp_workers_to_cpu_count: true
   blas_threads_per_worker: 1            # Prevents BLAS/OpenMP oversubscription inside worker processes
   dataloader_num_workers: 2
   batch_size: 64
@@ -142,3 +148,10 @@ evaluation:
     - "empirical_tiw_chance_pvalue"
     - "clopper_pearson_95_ci"
     - "brier_score_and_bss"
+
+# ── Explicit Phase 03-06 Scope Boundaries (Phase 02.1 Task 8) ─────────────────
+phase_roadmap:
+  phase03: "PyTorch training engine, faithful CNN-BiLSTM port & parity audit, CUDA optimization, multi-epoch checkpoint/resume, controlled mini-training ONLY"
+  phase04: "Full clinical event evaluator (decoupled DualThresholdVoter, episode-onset scoring, TIW, Snyder p, Clopper-Pearson CI), monotonic calibration, distinct APT vs LTT thresholding"
+  phase05: "Full 4-model Branch A suite (CNN-BiLSTM, Multi-scale CNN-TCN, CNN-Temporal Transformer, Lightweight EEG ViT), multi-seed runs, D3/D4 & 256 Hz vs 128 Hz ablations"
+  phase06: "Branch B causal zero-lookahead 256 Hz resolution on shared Layer-1 raw store, multi-patient generalization, final synthesis"

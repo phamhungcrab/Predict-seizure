@@ -1803,5 +1803,57 @@
       }
     }
   },
-  "colab_session_teardown_verified": true
+  "colab_session_teardown_verified": true,
+  "base_git_head_at_execution": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+  "worktree_dirty_uncommitted_phase02_code": true,
+  "committed_in_phase02_sha": "5dc4dcf6e747421f8d803fb79334cdc1bcfb4ca9",
+  "phase02_stamped_branch_head_sha": "d75954c407c6859ea81adb7f3c957018dd080771",
+  "source_provenance": {
+    "base_git_head_at_execution": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+    "worktree_dirty_uncommitted_phase02_code": true,
+    "committed_in_phase02_sha": "5dc4dcf6e747421f8d803fb79334cdc1bcfb4ca9",
+    "phase02_stamped_branch_head_sha": "d75954c407c6859ea81adb7f3c957018dd080771",
+    "dirty_worktree_provenance_note": "The live Phase 02 Google Drive sync and Colab Tesla T4 GPU smoke execution ran against the uncommitted Phase 02 working tree sitting atop Phase 01 Milestone-1 HEAD 1d12d57bb3333cdc7478e8359da5f306b6991c9f immediately before Phase 02 code was committed as 5dc4dcf6e747421f8d803fb79334cdc1bcfb4ca9 (stamped in d75954c407c6859ea81adb7f3c957018dd080771). In Phase 02.1, the exact Colab T4 portability and CUDA determinism driver scripts are committed directly in the repository under scripts/colab_t4_portability_and_suite.py and scripts/colab_t4_repro_worker.py with full CLI reproduction flags.",
+    "executed_scratch_scripts_provenance": [
+      {
+        "logical_path": "ephemeral_orchestrator_scratch/colab_t4_portability_and_suite.py",
+        "size_bytes": 29226,
+        "sha256": "e03d77465ccada18ddfcd5ab5a0d10b5e6f7bc36f3b846326ae430e02112a17f"
+      },
+      {
+        "logical_path": "ephemeral_orchestrator_scratch/colab_t4_repro_worker.py",
+        "size_bytes": 23193,
+        "sha256": "aa14eeb0812bff779f49b896cea9836b932788b3f33572f743d51eb4bd0ed3eb"
+      }
+    ],
+    "committed_repo_scripts_provenance": [
+      {
+        "logical_path": "scripts/colab_t4_portability_and_suite.py",
+        "size_bytes": 31794,
+        "sha256": "bab10f1685146b8f500c06f4e7d6989393768a292e5db7dee0915d01c749b438"
+      },
+      {
+        "logical_path": "scripts/colab_t4_repro_worker.py",
+        "size_bytes": 23800,
+        "sha256": "2f90547d16f68cf0e429e6345a562956357cce244f8849877f603c65c8a42d7a"
+      },
+      {
+        "logical_path": "scripts/sync_drive.py",
+        "size_bytes": 21400,
+        "sha256": "b4b8e0bfe300863adc5edafa74c69e2a380b098dfbafcc4fdc89338e7eb60f93"
+      },
+      {
+        "logical_path": "src/preprocessing/drive_sync.py",
+        "size_bytes": 62927,
+        "sha256": "c331edf78db02ba85f109f374fc7601c9fa83efcfaa1234c36a52d9f63068031"
+      }
+    ],
+    "reproduction_cli_commands": [
+      "git clone --branch research/chb01 https://github.com/phamhungcrab/Predict-seizure.git /content/Predict-seizure",
+      "pip install mne==1.13.2 antropy==0.2.3 PyYAML",
+      "python /content/Predict-seizure/scripts/colab_t4_portability_and_suite.py --repo-root /content/Predict-seizure --mounted-drive-root /content/drive/MyDrive/EEG_Research --results-json /content/colab_phase02_results.json",
+      "python /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/scripts/colab_t4_repro_worker.py --run-id 1 --cache-root /content/drive_pull/cache --out-dir /content/t4_repro_runs --seed 42",
+      "python /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/scripts/colab_t4_repro_worker.py --run-id 2 --cache-root /content/drive_pull/cache --out-dir /content/t4_repro_runs --seed 42"
+    ]
+  }
 }

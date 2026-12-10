@@ -13,6 +13,9 @@ Covers Phase 02 Section 21:
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
+import json
+import random
 import tracemalloc
 
 import numpy as np
@@ -34,10 +37,13 @@ from src.preprocessing.storage import write_shard_atomic
 from src.repro.seed import SeedConfig, SeedManager
 from src.training.checkpoints import (
     CheckpointCompatibilityError,
+    CheckpointContractError,
+    CheckpointIntegrityError,
     CheckpointMode,
     EarlyStoppingState,
     SamplerState,
     TrainingCheckpointContract,
+    checkpoint_sha256_sidecar_path,
     load_checkpoint_with_mode,
     save_checkpoint_atomic,
 )
@@ -547,10 +553,38 @@ class _TinyEEGNet(nn.Module):
         return self.net(x).squeeze(-1)
 
 
+class _DummyStatefulSampler:
+    def __init__(self) -> None:
+        self.state: dict = {}
+
+    def load_state_dict(self, state: dict) -> None:
+        self.state = dict(state)
+
+
+class _DummyGradScaler:
+    def __init__(self, scale: float = 65536.0) -> None:
+        self.scale = float(scale)
+
+    def state_dict(self) -> dict:
+        return {"scale": self.scale, "growth_factor": 2.0}
+
+    def load_state_dict(self, state: dict) -> None:
+        self.scale = float(state["scale"])
+
+
+class _UntrustedPicklePayload:
+    """Custom class that MUST be rejected by weights_only=True even with a valid SHA-256."""
+
+    def __init__(self, marker: str = "untrusted") -> None:
+        self.marker = marker
+
+
 def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: Path) -> None:
     """Verify model_load, warm_start, ordinary_resume, and bit-exact exact_deterministic_resume."""
     torch.use_deterministic_algorithms(True)
     cfg_fp = "cfg_fp_phase02_abc123"
+    ds_fp = "dataset_fp_chb01_97d2c234"
+    split_fp = "split_fp_a1_5fold_42"
     fold_id = 2
 
     # Deterministic synthetic inputs across 6 training steps
@@ -565,10 +599,12 @@ def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: 
         model_a = _TinyEEGNet(8)
     opt_a = torch.optim.AdamW(model_a.parameters(), lr=1e-2)
     sched_a = torch.optim.lr_scheduler.CosineAnnealingLR(opt_a, T_max=6)
+    scaler_a = _DummyGradScaler(scale=32768.0)
     loss_fn = nn.MSELoss()
 
     ckpt_path = tmp_path / "fold2_step3.pt"
     losses_a: list[float] = []
+    rng_draws_a: list[tuple[float, float]] = []
     best_weights_step2 = None
 
     for step in range(6):
@@ -579,6 +615,8 @@ def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: 
         opt_a.step()
         sched_a.step()
         losses_a.append(float(loss.item()))
+        if step >= 3:
+            rng_draws_a.append((random.random(), float(np.random.rand())))
         if step == 1:
             best_weights_step2 = {k: v.detach().cpu().clone() for k, v in model_a.state_dict().items()}
         if step == 2:
@@ -586,55 +624,56 @@ def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: 
                 model=model_a,
                 optimizer=opt_a,
                 scheduler=sched_a,
-                grad_scaler=None,
+                grad_scaler=scaler_a,
                 epoch=1,
                 global_step=3,
                 config_fingerprint=cfg_fp,
+                dataset_fingerprint=ds_fp,
+                split_fingerprint=split_fp,
                 fold_id=fold_id,
                 sampler_state=SamplerState(epoch=1, batch_index=3, order_indices=[3, 4, 5]),
                 early_stopping_state=EarlyStoppingState(best_metric=losses_a[1], best_epoch=0, bad_epochs=1),
                 best_model_state=best_weights_step2,
             )
             sidecar = save_checkpoint_atomic(contract, ckpt_path)
-            assert len(sidecar["sha256"]) == 64
+            assert checkpoint_sha256_sidecar_path(ckpt_path).is_file()
+            assert len(sidecar["payload_sha256"]) == 64
+            assert sidecar["byte_size"] == ckpt_path.stat().st_size
             assert sidecar["has_rng_states"] is True
 
-    # --- Mode 1: MODEL_LOAD (best_model_state verification) ---
+    # --- Mode 1: MODEL_LOAD (use_best_model_state=True verification) ---
     model_eval = _TinyEEGNet(8)
     info_load = load_checkpoint_with_mode(
-        ckpt_path, mode=CheckpointMode.MODEL_LOAD, model=model_eval, use_best_weights=True
+        ckpt_path, mode=CheckpointMode.MODEL_LOAD, model=model_eval, use_best_model_state=True
     )
     assert info_load["loaded_best_weights"] is True
     assert best_weights_step2 is not None
     for k, v in model_eval.state_dict().items():
         assert torch.equal(v, best_weights_step2[k])
 
-    # --- Mode 2: WARM_START (weights loaded, fresh optimizer/epoch=0) ---
+    # --- Mode 2: WARM_START (weights loaded, optimizer=None, epoch=0; also supports best weights) ---
     model_warm = _TinyEEGNet(8)
-    info_warm = load_checkpoint_with_mode(ckpt_path, mode=CheckpointMode.WARM_START, model=model_warm)
+    info_warm = load_checkpoint_with_mode(
+        ckpt_path, mode=CheckpointMode.WARM_START, model=model_warm, use_best_model_state=True
+    )
     assert info_warm["epoch"] == 0 and info_warm["global_step"] == 0
+    assert info_warm["loaded_best_weights"] is True
 
-    # --- Mode 3: ORDINARY_RESUME (fingerprint mismatch guard + state restoration) ---
+    # --- Mode 3: ORDINARY_RESUME (verifies all 4 fingerprints + restores states) ---
     model_ord = _TinyEEGNet(8)
     opt_ord = torch.optim.AdamW(model_ord.parameters(), lr=1e-2)
     sched_ord = torch.optim.lr_scheduler.CosineAnnealingLR(opt_ord, T_max=6)
-    with pytest.raises(CheckpointCompatibilityError, match="Config fingerprint mismatch"):
-        load_checkpoint_with_mode(
-            ckpt_path,
-            mode=CheckpointMode.ORDINARY_RESUME,
-            model=model_ord,
-            optimizer=opt_ord,
-            scheduler=sched_ord,
-            expected_config_fingerprint="wrong_fp",
-            expected_fold_id=fold_id,
-        )
+    scaler_ord = _DummyGradScaler(scale=1.0)
     info_ord = load_checkpoint_with_mode(
         ckpt_path,
         mode=CheckpointMode.ORDINARY_RESUME,
         model=model_ord,
         optimizer=opt_ord,
         scheduler=sched_ord,
+        grad_scaler=scaler_ord,
         expected_config_fingerprint=cfg_fp,
+        expected_dataset_fingerprint=ds_fp,
+        expected_split_fingerprint=split_fp,
         expected_fold_id=fold_id,
     )
     assert info_ord["epoch"] == 1
@@ -642,27 +681,38 @@ def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: 
     assert info_ord["sampler_state"]["order_indices"] == [3, 4, 5]
     assert info_ord["early_stopping_state"]["bad_epochs"] == 1
     assert info_ord["rng_restored"] is False
+    assert scaler_ord.scale == 32768.0
 
-    # --- Mode 4: EXACT_DETERMINISTIC_RESUME (bit-exact match for steps 3..5 even with Dropout!) ---
-    # Deliberately scramble RNG states before restoring to prove restore_rng_states truly works.
+    # --- Mode 4: EXACT_DETERMINISTIC_RESUME (bit-exact match for steps 3..5 incl. Dropout & RNG!) ---
     torch.manual_seed(999999)
     _ = torch.randn(512)
+    random.seed(123456)
+    np.random.seed(654321)
 
     model_res = _TinyEEGNet(8)
     opt_res = torch.optim.AdamW(model_res.parameters(), lr=1e-2)
     sched_res = torch.optim.lr_scheduler.CosineAnnealingLR(opt_res, T_max=6)
+    scaler_res = _DummyGradScaler(scale=1.0)
+    sampler_res = _DummyStatefulSampler()
     info_res = load_checkpoint_with_mode(
         ckpt_path,
         mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
         model=model_res,
         optimizer=opt_res,
         scheduler=sched_res,
+        grad_scaler=scaler_res,
+        sampler=sampler_res,
         expected_config_fingerprint=cfg_fp,
+        expected_dataset_fingerprint=ds_fp,
+        expected_split_fingerprint=split_fp,
         expected_fold_id=fold_id,
     )
     assert info_res["rng_restored"] is True
+    assert sampler_res.state["order_indices"] == [3, 4, 5]
+    assert scaler_res.scale == 32768.0
 
     losses_res: list[float] = []
+    rng_draws_res: list[tuple[float, float]] = []
     for step in range(3, 6):
         opt_res.zero_grad()
         pred = model_res(batches_x[step])
@@ -671,7 +721,9 @@ def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: 
         opt_res.step()
         sched_res.step()
         losses_res.append(float(loss.item()))
+        rng_draws_res.append((random.random(), float(np.random.rand())))
 
+    assert rng_draws_a == rng_draws_res
     loss_parity = _parity_stats(np.array(losses_a[3:]), np.array(losses_res))
     assert loss_parity["exact_equality"] is True
     assert loss_parity["max_abs_err"] == 0.0
@@ -683,3 +735,318 @@ def test_four_mode_checkpoint_contract_and_exact_deterministic_resume(tmp_path: 
         w_parity = _parity_stats(pa.numpy(), pb.numpy())
         assert w_parity["exact_equality"] is True, f"Mismatch in parameter {name}: {w_parity}"
         assert w_parity["max_abs_err"] == 0.0
+
+
+def test_checkpoint_integrity_sha256_and_weights_only_guard(tmp_path: Path) -> None:
+    """Pre-load SHA-256 verification and safe weights_only=True must reject untrusted/tampered files."""
+    model = _TinyEEGNet(8)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    ckpt_path = tmp_path / "integrity_test.pt"
+    contract = TrainingCheckpointContract.capture(
+        model=model,
+        optimizer=opt,
+        scheduler=None,
+        grad_scaler=None,
+        epoch=0,
+        global_step=1,
+        config_fingerprint="cfg_1",
+        dataset_fingerprint="ds_1",
+        split_fingerprint="sp_1",
+        fold_id=0,
+    )
+    sidecar = save_checkpoint_atomic(contract, ckpt_path)
+    sc_path = checkpoint_sha256_sidecar_path(ckpt_path)
+
+    # 1. Missing sidecar + no expected_sha256 -> refused as untrusted.
+    sc_backup = sc_path.read_text(encoding="utf-8")
+    sc_path.unlink()
+    with pytest.raises(CheckpointIntegrityError, match="unverified checkpoint"):
+        load_checkpoint_with_mode(ckpt_path, mode=CheckpointMode.MODEL_LOAD, model=_TinyEEGNet(8))
+
+    # 2. Caller-supplied expected_sha256 without sidecar -> trusted & succeeds.
+    info = load_checkpoint_with_mode(
+        ckpt_path,
+        mode=CheckpointMode.MODEL_LOAD,
+        model=_TinyEEGNet(8),
+        expected_sha256=sidecar["payload_sha256"],
+    )
+    assert info["payload_sha256"] == sidecar["payload_sha256"]
+
+    # 3. Restore sidecar, then tamper 1 byte in .pt -> rejected before torch.load.
+    sc_path.write_text(sc_backup, encoding="utf-8")
+    raw_bytes = bytearray(ckpt_path.read_bytes())
+    raw_bytes[-1] ^= 0xFF
+    ckpt_path.write_bytes(bytes(raw_bytes))
+    with pytest.raises(CheckpointIntegrityError, match="SHA-256 mismatch"):
+        load_checkpoint_with_mode(ckpt_path, mode=CheckpointMode.MODEL_LOAD, model=_TinyEEGNet(8))
+
+    # 4. Arbitrary pickled Python object even with valid matching SHA-256 -> weights_only=True rejects!
+    evil_path = tmp_path / "evil_pickle.pt"
+    torch.save({"model_state_dict": {}, "evil": _UntrustedPicklePayload()}, evil_path)
+    evil_sha = hashlib.sha256(evil_path.read_bytes()).hexdigest()
+    checkpoint_sha256_sidecar_path(evil_path).write_text(
+        json.dumps(
+            {
+                "payload_sha256": evil_sha,
+                "byte_size": evil_path.stat().st_size,
+                "schema_version": "2.0.0",
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(CheckpointIntegrityError, match="weights_only=True load failed"):
+        load_checkpoint_with_mode(evil_path, mode=CheckpointMode.MODEL_LOAD, model=_TinyEEGNet(8))
+
+
+def test_checkpoint_anti_mixing_best_model_state_and_fingerprints(tmp_path: Path) -> None:
+    """Forbid mixing best_model_state with optimizer_state_dict and reject fingerprint mismatches."""
+    model = _TinyEEGNet(8)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3)
+    best_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+    ckpt_path = tmp_path / "anti_mix.pt"
+    contract = TrainingCheckpointContract.capture(
+        model=model,
+        optimizer=opt,
+        scheduler=None,
+        grad_scaler=None,
+        epoch=1,
+        global_step=4,
+        config_fingerprint="cfg_good",
+        dataset_fingerprint="ds_good",
+        split_fingerprint="sp_good",
+        fold_id=1,
+        sampler_state=SamplerState(epoch=1, batch_index=4, order_indices=[0, 1]),
+        best_model_state=best_sd,
+    )
+    save_checkpoint_atomic(contract, ckpt_path)
+
+    # Anti-mixing guard: passing use_best_model_state=True with optimizer OR resume mode MUST raise.
+    for mode in CheckpointMode:
+        with pytest.raises(CheckpointContractError, match="Forbidden checkpoint mix"):
+            load_checkpoint_with_mode(
+                ckpt_path,
+                mode=mode,
+                model=_TinyEEGNet(8),
+                optimizer=torch.optim.AdamW(_TinyEEGNet(8).parameters(), lr=1e-3),
+                expected_config_fingerprint="cfg_good",
+                expected_dataset_fingerprint="ds_good",
+                expected_split_fingerprint="sp_good",
+                expected_fold_id=1,
+                use_best_model_state=True,
+            )
+
+    for resume_mode in (CheckpointMode.ORDINARY_RESUME, CheckpointMode.EXACT_DETERMINISTIC_RESUME):
+        with pytest.raises(CheckpointContractError, match="Forbidden checkpoint mix"):
+            load_checkpoint_with_mode(
+                ckpt_path,
+                mode=resume_mode,
+                model=_TinyEEGNet(8),
+                expected_config_fingerprint="cfg_good",
+                expected_dataset_fingerprint="ds_good",
+                expected_split_fingerprint="sp_good",
+                expected_fold_id=1,
+                use_best_model_state=True,
+            )
+
+    # Missing or mismatched config/dataset/split/fold fingerprints MUST be rejected in both resume modes.
+    for resume_mode in (CheckpointMode.ORDINARY_RESUME, CheckpointMode.EXACT_DETERMINISTIC_RESUME):
+        for bad_kwargs in (
+            {"expected_config_fingerprint": "cfg_bad", "expected_dataset_fingerprint": "ds_good", "expected_split_fingerprint": "sp_good", "expected_fold_id": 1},
+            {"expected_config_fingerprint": "cfg_good", "expected_dataset_fingerprint": "ds_bad", "expected_split_fingerprint": "sp_good", "expected_fold_id": 1},
+            {"expected_config_fingerprint": "cfg_good", "expected_dataset_fingerprint": "ds_good", "expected_split_fingerprint": "sp_bad", "expected_fold_id": 1},
+            {"expected_config_fingerprint": "cfg_good", "expected_dataset_fingerprint": "ds_good", "expected_split_fingerprint": "sp_good", "expected_fold_id": 99},
+            {"expected_config_fingerprint": "cfg_good", "expected_dataset_fingerprint": None, "expected_split_fingerprint": "sp_good", "expected_fold_id": 1},
+            {"expected_config_fingerprint": "cfg_good", "expected_dataset_fingerprint": "ds_good", "expected_split_fingerprint": None, "expected_fold_id": 1},
+        ):
+            m = _TinyEEGNet(8)
+            o = torch.optim.AdamW(m.parameters(), lr=1e-3)
+            with pytest.raises(CheckpointCompatibilityError):
+                load_checkpoint_with_mode(
+                    ckpt_path,
+                    mode=resume_mode,
+                    model=m,
+                    optimizer=o,
+                    **bad_kwargs,
+                )
+
+
+def test_exact_deterministic_resume_strict_completeness_and_cross_device_gates(
+    tmp_path: Path,
+) -> None:
+    """EXACT_DETERMINISTIC_RESUME must reject any missing state or CPU<->CUDA mismatch."""
+    base_model = _TinyEEGNet(8)
+    base_opt = torch.optim.AdamW(base_model.parameters(), lr=1e-3)
+    base_sched = torch.optim.lr_scheduler.CosineAnnealingLR(base_opt, T_max=5)
+    base_scaler = _DummyGradScaler(scale=1024.0)
+
+    def _capture_and_save(name: str, **overrides) -> Path:
+        ckpt = TrainingCheckpointContract.capture(
+            model=base_model,
+            optimizer=base_opt,
+            scheduler=base_sched,
+            grad_scaler=base_scaler,
+            epoch=1,
+            global_step=2,
+            config_fingerprint="cfg_x",
+            dataset_fingerprint="ds_x",
+            split_fingerprint="sp_x",
+            fold_id=0,
+            sampler_state=SamplerState(epoch=1, batch_index=2, order_indices=[0, 1]),
+        )
+        for k, v in overrides.items():
+            setattr(ckpt, k, v)
+        dest = tmp_path / f"{name}.pt"
+        save_checkpoint_atomic(ckpt, dest)
+        return dest
+
+    fp_kwargs = {
+        "expected_config_fingerprint": "cfg_x",
+        "expected_dataset_fingerprint": "ds_x",
+        "expected_split_fingerprint": "sp_x",
+        "expected_fold_id": 0,
+    }
+
+    # 1. Missing optimizer_state_dict -> rejected
+    p_no_opt = _capture_and_save("no_opt", optimizer_state_dict=None)
+    m = _TinyEEGNet(8)
+    o = torch.optim.AdamW(m.parameters(), lr=1e-3)
+    with pytest.raises(CheckpointContractError, match="optimizer"):
+        load_checkpoint_with_mode(
+            p_no_opt,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m,
+            optimizer=o,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            **fp_kwargs,
+        )
+
+    # 2. Missing cpu_rng_state -> rejected
+    p_no_cpu_rng = _capture_and_save("no_cpu_rng", cpu_rng_state=None)
+    with pytest.raises(CheckpointContractError, match="cpu_rng_state"):
+        load_checkpoint_with_mode(
+            p_no_cpu_rng,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m,
+            optimizer=o,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            **fp_kwargs,
+        )
+
+    # 3. Missing sampler_state when has_sampler=True -> rejected
+    p_no_samp = _capture_and_save("no_samp", sampler_state={}, has_sampler=True)
+    with pytest.raises(CheckpointContractError, match="sampler_state"):
+        load_checkpoint_with_mode(
+            p_no_samp,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m,
+            optimizer=o,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            **fp_kwargs,
+        )
+
+    # 4. Missing sampler_state when require_sampler_state=True (even if has_sampler=False) -> rejected
+    p_opt_samp = _capture_and_save("opt_samp", sampler_state={}, has_sampler=False)
+    with pytest.raises(CheckpointContractError, match="sampler_state"):
+        load_checkpoint_with_mode(
+            p_opt_samp,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m,
+            optimizer=o,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            require_sampler_state=True,
+            **fp_kwargs,
+        )
+
+    # 5. Missing scheduler instance when has_scheduler=True at capture -> rejected
+    p_full = _capture_and_save("full_ok")
+    with pytest.raises(CheckpointContractError, match="scheduler"):
+        load_checkpoint_with_mode(
+            p_full,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m,
+            optimizer=o,
+            scheduler=None,
+            grad_scaler=_DummyGradScaler(),
+            **fp_kwargs,
+        )
+
+    # 6. Missing grad_scaler instance when has_grad_scaler=True at capture -> rejected
+    with pytest.raises(CheckpointContractError, match="grad_scaler"):
+        load_checkpoint_with_mode(
+            p_full,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m,
+            optimizer=o,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o, T_max=5),
+            grad_scaler=None,
+            **fp_kwargs,
+        )
+
+    # 7. Cross-device CUDA checkpoint loaded on CPU:
+    #    MODEL_LOAD / WARM_START / ORDINARY_RESUME MUST succeed; EXACT_DETERMINISTIC_RESUME MUST reject!
+    p_cuda_src = _capture_and_save(
+        "cuda_src",
+        source_device="cuda:0",
+        has_cuda_rng=True,
+        cuda_rng_states=[torch.zeros(16, dtype=torch.uint8)],
+    )
+    assert (
+        load_checkpoint_with_mode(
+            p_cuda_src, mode=CheckpointMode.MODEL_LOAD, model=_TinyEEGNet(8), map_location="cpu"
+        )["source_device"]
+        == "cuda:0"
+    )
+    assert (
+        load_checkpoint_with_mode(
+            p_cuda_src, mode=CheckpointMode.WARM_START, model=_TinyEEGNet(8), map_location="cpu"
+        )["epoch"]
+        == 0
+    )
+    m_ord = _TinyEEGNet(8)
+    o_ord = torch.optim.AdamW(m_ord.parameters(), lr=1e-3)
+    assert (
+        load_checkpoint_with_mode(
+            p_cuda_src,
+            mode=CheckpointMode.ORDINARY_RESUME,
+            model=m_ord,
+            optimizer=o_ord,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o_ord, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            map_location="cpu",
+            **fp_kwargs,
+        )["epoch"]
+        == 1
+    )
+    with pytest.raises(CheckpointContractError, match="cross-device restore"):
+        load_checkpoint_with_mode(
+            p_cuda_src,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m_ord,
+            optimizer=o_ord,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o_ord, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            map_location="cpu",
+            **fp_kwargs,
+        )
+
+    # 8. CUDA RNG missing when has_cuda_rng=True even on same-device metadata -> rejected
+    p_cuda_missing_rng = _capture_and_save(
+        "cuda_missing_rng",
+        source_device="cpu",
+        has_cuda_rng=True,
+        cuda_rng_states=None,
+    )
+    with pytest.raises(CheckpointContractError, match="cuda_rng_states"):
+        load_checkpoint_with_mode(
+            p_cuda_missing_rng,
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m_ord,
+            optimizer=o_ord,
+            scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(o_ord, T_max=5),
+            grad_scaler=_DummyGradScaler(),
+            **fp_kwargs,
+        )

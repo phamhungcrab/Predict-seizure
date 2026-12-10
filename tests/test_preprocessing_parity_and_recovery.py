@@ -1,12 +1,17 @@
-"""Section 21 Reproducibility Tests (Tests 3, 4, 5, 6, 7, 8) for 4-layer preprocessing & recovery.
+"""Section 21 Reproducibility Tests (Tests 3–8) + Phase 02.1 Task 4 End-to-End Parity Tests.
 
-Verifies on BOTH synthetic test waveforms and REAL `chb01` EDF recordings:
-  - Test 3: 1-worker vs multi-worker persistent pool bit-exact identity & zero DL imports in workers
-  - Test 4: Fast Numba/vectorized entropy engine vs verbatim `antropy 0.2.3` + zero silent failures
-  - Test 5: Branch A OFFLINE_NON_CAUSAL_REFERENCE DSP parity vs verbatim `pipeline_3e_v17`
-  - Test 6: 4-layer storage invariants & `.npy` memmap vs chunked HDF5 materialized batch identity
-  - Test 7: Atomic crash recovery, stale `.tmp` cleanup, corrupt shard rebuild, and cached skip
-  - Test 8: Decoupled 6-fingerprint DAG cache invalidation rules
+Explicitly enforces the 4-tier `EquivalenceClass` taxonomy (`EXACT_EQUALITY`,
+`NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE`, `METHODOLOGICAL_EQUIVALENCE`, `SCIENTIFIC_CHANGE`):
+  - Test 3 (`EXACT_EQUALITY`): 1-worker vs multi-worker persistent pool bit-exact identity & worker hygiene
+  - Test 4 (`EXACT_EQUALITY` SE/PE, `NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE` SPE): Fast Numba/vectorized
+    entropy engine vs verbatim `antropy 0.2.3` + zero silent failures
+  - Test 5 (`NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE` Layer-1 f32->Layer-2 vs verbatim v17 f64-first;
+    `EXACT_EQUALITY` on identical Layer-2 inputs -> Layer-4): Branch A reference DSP parity
+  - Test 6 (`EXACT_EQUALITY`): 4-layer storage invariants, Branch B mix guard, & `.npy` memmap vs HDF5 parity
+  - Test 7 (`EXACT_EQUALITY`): Atomic crash recovery, stale `.tmp` cleanup, corrupt rebuild & cached skip
+  - Test 8: Decoupled 6-fingerprint DAG cache invalidation rules (`SCIENTIFIC_CHANGE` invalidation)
+  - Test 9 (`NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE` end-to-end + `EXACT_EQUALITY` L2->L4): Real EDF to
+    actual production `cache/` Layer 1–4 verification with ADC 1-LSB physical justification
 """
 
 from __future__ import annotations
@@ -25,7 +30,10 @@ from src.preprocessing.dsp_parity import (
     BRANCH_NEUTRAL_RAW_TAG,
     OFFLINE_NON_CAUSAL_REFERENCE,
     BranchAReferenceConfig,
+    EquivalenceClass,
     compute_broadband_energy,
+    compute_edf_adc_lsb_uv,
+    compute_extended_parity_metrics,
     compute_model_ready_multiband,
     compute_multiband_zscore_batch,
     compute_numerical_parity_metrics,
@@ -35,6 +43,7 @@ from src.preprocessing.dsp_parity import (
     filter_continuous_mne_reference,
     load_and_filter_edf_v17_verbatim,
     slice_sliding_windows,
+    verify_production_cache_vs_v17_record,
 )
 from src.preprocessing.entropy import (
     CorruptSignalError,
@@ -337,7 +346,9 @@ def test_05_branch_a_dsp_parity_vs_verbatim_pipeline_v17(tmp_path: Path) -> None
         edf_path = edf_paths[records[0].filename]
         spec = build_canonical_channel_spec(labels, expected_sampling_rate_hz=256.0, patient_id="chb99")
 
-    # 1. Compare verbatim v17 load_edf vs Layer 1 (uV float32) -> Layer 2 (MNE filter_data + notch_filter).
+    # 1. Compare verbatim v17 load_edf (float64 Volts-before-filter) vs Layer 1 (float32 uV) -> Layer 2 (MNE).
+    #    Classified strictly as NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE (NOT bit-exact) because Layer 1 stores
+    #    branch-neutral raw EEG in float32 uV (<= 4.77e-5 uV vs 12-bit ADC 1 LSB = 0.390720 uV).
     v17_filt, v17_ch, v17_sf = load_and_filter_edf_v17_verbatim(edf_path, dsp_cfg, n_jobs=1)
     l1_raw_uv, l1_sf = extract_canonical_raw_uv(edf_path, spec)
     l2_filt = filter_continuous_mne_reference(l1_raw_uv, l1_sf, dsp_cfg, n_jobs=1)
@@ -345,17 +356,25 @@ def test_05_branch_a_dsp_parity_vs_verbatim_pipeline_v17(tmp_path: Path) -> None
     assert v17_sf == l1_sf == 256.0
     assert v17_filt.shape == l2_filt.shape
     assert len(v17_ch) == spec.n_channels
-    # Quantization error from Layer 1 float32 storage before linear FIR filter is tiny (~1e-4 uV on ~100 uV EEG).
-    m_l2 = compute_numerical_parity_metrics(v17_filt, l2_filt, atol=5e-3, rtol=1e-4)
+    m_l2 = compute_extended_parity_metrics(
+        v17_filt,
+        l2_filt,
+        atol=5e-3,
+        rtol=1e-4,
+        equivalence_class=EquivalenceClass.NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE,
+        pearson_axis=-1,
+    )
+    assert m_l2["equivalence_class"] == EquivalenceClass.NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE.value
     assert m_l2["passed_tolerance"], f"Layer 2 vs v17 load_edf parity failed: {m_l2}"
     assert m_l2["rmse"] < 1e-4
+    assert m_l2["min_channel_pearson_r"] is not None and m_l2["min_channel_pearson_r"] > 0.999999999
 
     # Verify Layer 1 is genuinely UNFILTERED (differs substantially from Layer 2 bandpass+notch output!).
     m_raw_vs_filt = compute_numerical_parity_metrics(l1_raw_uv[:, : 30 * 256], l2_filt[:, : 30 * 256], atol=1e-3, rtol=1e-3)
     assert m_raw_vs_filt["max_abs_err"] > 1.0
 
     # 2. Window slicing + 5-band Butterworth sosfiltfilt + per-window z-score + 128 Hz FIR decimation vs verbatim v17.
-    # Take first 4 windows of v17_filt to test EXACT zero-error parity on Module 4 & Module 6 transforms.
+    #    On IDENTICAL Layer-2 window inputs, batched vs per-window transforms satisfy tight NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE.
     wins, starts, ends = slice_sliding_windows(v17_filt[:, : 30 * 256], sfreq=256.0, window_s=10.0, step_s=5.0)
     assert wins.shape[0] == 5
 
@@ -667,3 +686,115 @@ def test_08_decoupled_dag_fingerprint_invalidation_and_selective_rebuild(tmp_pat
     assert r0.layer2_status.startswith("rebuilt:fingerprint_mismatch")
     assert r0.layer3_status.startswith("rebuilt:fingerprint_mismatch")
     assert r0.layer4_status.startswith("rebuilt:fingerprint_mismatch")
+
+
+# ---------------------------------------------------------------------------
+# TEST 9 (Phase 02.1 Task 4): End-to-End Real EDF -> Production Cache Layer 1-4 Parity
+# ---------------------------------------------------------------------------
+
+
+def test_09_end_to_end_real_edf_to_production_cache_layer4_parity(tmp_path: Path) -> None:
+    """Verify ADC 1-LSB justification and end-to-end v17 float64-first vs Layer 1-4 cache parity."""
+    dsp_cfg = BranchAReferenceConfig()
+
+    # 1. Always verify on a self-contained mini EDF fixture (runs cleanly in CI without 23 GB cache/).
+    records, edf_paths, labels = _make_mini_real_or_synth_edfs(tmp_path, n_files=1, duration_s=35)
+    spec = build_canonical_channel_spec(labels, expected_sampling_rate_hz=256.0, patient_id="chb99")
+    cfg_mini = PreprocessingPipelineConfig(
+        patient_id="chb99",
+        cache_root=tmp_path / "mini_cache",
+        n_workers=1,
+        materialize_layer4=True,
+        layer4_ds_factor=2,
+        layer4_axis_layout="bands_channels_time",
+    )
+    run_patient_preprocessing(records, edf_paths, spec, cfg_mini, repo_root=REPO_ROOT)
+
+    mini_res = verify_production_cache_vs_v17_record(
+        edf_path=edf_paths[records[0].filename],
+        record_id=records[0].record_id,
+        patient_id="chb99",
+        cache_root=tmp_path / "mini_cache",
+        dsp_cfg=dsp_cfg,
+        antropy_spot_max_per_stratum=2,
+    )
+    assert mini_res["layer1_raw_f32_cast_vs_cache_f32"]["exact_equality"] is True
+    assert mini_res["layer4_recomputed_from_cache_l2_vs_cache_l4_spot"]["exact_equality"] is True
+    assert mini_res["layer2_windowed_by_stratum"]["all"]["equivalence_class"] == (
+        EquivalenceClass.NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE.value
+    )
+    assert mini_res["layer2_windowed_by_stratum"]["all"]["passed_tolerance"] is True
+    assert mini_res["layer4_xds_128hz_vs_v17_by_stratum"]["all"]["passed_tolerance"] is True
+    assert mini_res["layer3_entropy_verbatim_antropy_spot"]["cache_l3_vs_antropy_on_cache_l2"]["SE"]["exact_equality"] is True
+    assert mini_res["layer3_entropy_verbatim_antropy_spot"]["cache_l3_vs_antropy_on_cache_l2"]["PE"]["exact_equality"] is True
+
+    # 2. When real chb01_21.edf AND production cache/ exist on disk, verify actual production Layer 1-4 shards!
+    chb01_21_edf = CHB01_DIR / "chb01_21.edf"
+    prod_cache_l4 = (
+        REPO_ROOT
+        / "cache"
+        / "branch_a"
+        / "model_ready"
+        / "xds_128hz_bands_channels_time"
+        / "chb01"
+        / "chb01_rec_021__X_multiband.npy"
+    )
+    if chb01_21_edf.is_file() and prod_cache_l4.is_file():
+        adc = compute_edf_adc_lsb_uv(chb01_21_edf)
+        assert abs(adc["min_lsb_uv"] - (1600.0 / 4095.0)) < 1e-6
+        assert adc["adc_lsb_to_float32_half_ulp_ratio"] > 8000.0
+
+        # Spot-check boundary + high-amplitude + preictal windows of actual production cache Layer 2 & Layer 4
+        # directly against verbatim v17 float64-first execution (read-only, fast ~8s).
+        v17_filt, _v17_ch, _v17_sf = load_and_filter_edf_v17_verbatim(chb01_21_edf, dsp_cfg, n_jobs=1)
+        mm_l2 = open_shard_array_memmap(
+            REPO_ROOT / "cache" / "branch_a" / "A_offline_original_filter" / "chb01",
+            "chb01_rec_021",
+            "filtered_eeg_uv",
+        )
+        l2_cache = np.array(mm_l2, dtype=np.float32, copy=True)
+        m_l2_prod = compute_extended_parity_metrics(
+            v17_filt,
+            l2_cache,
+            atol=1e-3,
+            rtol=1e-4,
+            equivalence_class=EquivalenceClass.NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE,
+            pearson_axis=-1,
+        )
+        assert m_l2_prod["passed_tolerance"] is True
+        assert m_l2_prod["max_abs_err"] < 5e-4  # < 0.0013 of 1 ADC LSB (0.390720 uV)!
+        assert m_l2_prod["min_channel_pearson_r"] is not None and m_l2_prod["min_channel_pearson_r"] > 0.999999999
+
+        # Check boundary (0, 1, 717, 718), preictal (10, 50), and ictal (66) windows in actual Layer-4 X_multiband.npy!
+        v17_wins, _, _ = slice_sliding_windows(v17_filt, sfreq=256.0, window_s=10.0, step_s=5.0)
+        l2_wins, _, _ = slice_sliding_windows(l2_cache, sfreq=256.0, window_s=10.0, step_s=5.0)
+        check_idx = np.array([0, 1, 10, 50, 66, 717, 718], dtype=np.int64)
+        v17_l4_spot = compute_model_ready_multiband(v17_wins[check_idx], dsp_cfg, ds_factor=2, axis_layout="bands_channels_time")
+        l2_l4_spot = compute_model_ready_multiband(l2_wins[check_idx], dsp_cfg, ds_factor=2, axis_layout="bands_channels_time")
+        prod_l4_spot = materialize_batch_from_npy_memmap(prod_cache_l4, check_idx)
+
+        # Layer-2 cache -> Layer-4 cache MUST be EXACT_EQUALITY (0.0 error)!
+        m_l2_to_l4 = compute_extended_parity_metrics(
+            l2_l4_spot,
+            prod_l4_spot,
+            atol=0.0,
+            rtol=0.0,
+            equivalence_class=EquivalenceClass.EXACT_EQUALITY,
+            pearson_axis=-1,
+        )
+        assert m_l2_to_l4["exact_equality"] is True
+        assert m_l2_to_l4["max_abs_err"] == 0.0
+
+        # Verbatim v17 float64-first -> Production Layer-4 cache MUST satisfy NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE!
+        m_v17_to_l4 = compute_extended_parity_metrics(
+            v17_l4_spot,
+            prod_l4_spot,
+            atol=1e-3,
+            rtol=1e-3,
+            equivalence_class=EquivalenceClass.NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE,
+            pearson_axis=-1,
+        )
+        assert m_v17_to_l4["equivalence_class"] == EquivalenceClass.NUMERICAL_EQUIVALENCE_WITHIN_TOLERANCE.value
+        assert m_v17_to_l4["passed_tolerance"] is True
+        assert m_v17_to_l4["min_channel_pearson_r"] is not None and m_v17_to_l4["min_channel_pearson_r"] > 0.999999999
+

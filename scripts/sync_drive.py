@@ -35,7 +35,9 @@ from src.preprocessing.drive_sync import (
     DriveApiV3Backend,
     MountedDriveBackend,
     assert_zero_secrets_in_payload,
+    audit_remote_full_mirror_completeness,
     compute_file_hashes,
+    sync_full_patient_mirror_parallel,
     sync_verified_bundle,
 )
 
@@ -291,6 +293,34 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--expected-sha256", type=str, default=None, help="Expected SHA-256 for --pull-artifact")
     parser.add_argument(
+        "--sync-full-mirror",
+        action="store_true",
+        help="Upload & verify FULL 42-EDF raw dataset (~1.72 GB) + ALL 4 cache layers (~23.01 GB = 168 shards) to Google Drive",
+    )
+    parser.add_argument(
+        "--audit-remote-mirror",
+        action="store_true",
+        help="Independently query Google Drive v3 to verify 42/42 raw EDFs + 168/168 4-layer shards completeness",
+    )
+    parser.add_argument(
+        "--max-workers",
+        type=int,
+        default=6,
+        help="Parallel resumable upload threads for --sync-full-mirror (default: 6)",
+    )
+    parser.add_argument(
+        "--dataset-root",
+        type=Path,
+        default=Path(os.environ.get("EEG_DATASET_PATH", str(REPO_ROOT / "EEG dataset"))),
+        help="Local raw dataset root directory",
+    )
+    parser.add_argument(
+        "--mirror-manifest-out",
+        type=Path,
+        default=None,
+        help="Optional JSON output path for --sync-full-mirror receipt (e.g. artifacts/phase02/drive_full_mirror_manifest.json)",
+    )
+    parser.add_argument(
         "--evidence-out",
         type=Path,
         default=None,
@@ -381,6 +411,36 @@ def main(argv: list[str] | None = None) -> int:
                         )
             report["phase02_cache_bundle_receipt"] = asdict(c_receipt)
             report["physical_disk_roundtrip_rehashes"] = disk_roundtrips
+
+        if args.sync_full_mirror:
+            if not isinstance(backend, DriveApiV3Backend):
+                raise RuntimeError("--sync-full-mirror requires DriveApiV3Backend (omit --mounted-drive-root)")
+            mirror_report = sync_full_patient_mirror_parallel(
+                backend=backend,
+                repo_root=REPO_ROOT,
+                cache_root=args.cache_root,
+                dataset_root=args.dataset_root,
+                local_manifest_staging_dir=tmp_path / "full_mirror_manifest",
+                patient_id=args.patient_id,
+                expected_records=42,
+                max_workers=args.max_workers,
+                skip_if_remote_md5_matches=not args.force_reupload,
+            )
+            if args.mirror_manifest_out is not None:
+                args.mirror_manifest_out.parent.mkdir(parents=True, exist_ok=True)
+                args.mirror_manifest_out.write_text(json.dumps(mirror_report, indent=2), encoding="utf-8")
+            report["full_mirror_summary"] = {
+                k: v for k, v in mirror_report.items() if k != "files"
+            }
+
+        if args.audit_remote_mirror:
+            if not isinstance(backend, DriveApiV3Backend):
+                raise RuntimeError("--audit-remote-mirror requires DriveApiV3Backend")
+            report["remote_completeness_audit"] = audit_remote_full_mirror_completeness(
+                backend,
+                patient_id=args.patient_id,
+                expected_records=42,
+            )
 
         if args.pull_artifact:
             rem_rel, loc_dst = args.pull_artifact
