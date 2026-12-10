@@ -1,0 +1,578 @@
+{
+  "contract_version": "1.0.0",
+  "patient_id": "chb01",
+  "dataset_sha256_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+  "n_records": 42,
+  "n_seizures": 7,
+  "total_raw_edf_bytes": 1719412736,
+  "total_recorded_duration_s": 145988.0,
+  "total_wall_clock_span_s": 163977.0,
+  "total_inter_file_gap_s": 17989.0,
+  "total_samples_per_channel": 37372928,
+  "n_raw_channels": 23,
+  "n_canonical_channels": 22,
+  "channel_mapping_id": "chb01_22ch_256hz_ed54ec80",
+  "window_s": 10.0,
+  "step_s": 5.0,
+  "primary_sop_s": 1800.0,
+  "sph_s": 60.0,
+  "post_ictal_s": 120.0,
+  "window_counts_by_protocol_and_sop": {
+    "A0": {
+      "600": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 786,
+        "interictal": 28101,
+        "preictal": 702,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "900": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 1146,
+        "interictal": 27741,
+        "preictal": 1062,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "1200": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 1467,
+        "interictal": 27420,
+        "preictal": 1383,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "1800": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 1966,
+        "interictal": 26921,
+        "preictal": 1882,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "2400": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 2097,
+        "interictal": 26790,
+        "preictal": 2013,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "3000": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 2215,
+        "interictal": 26672,
+        "preictal": 2131,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      }
+    },
+    "A1": {
+      "600": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 792,
+        "interictal": 28095,
+        "preictal": 708,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "900": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 1212,
+        "interictal": 27675,
+        "preictal": 1128,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "1200": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 1629,
+        "interictal": 27258,
+        "preictal": 1545,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "1800": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 2462,
+        "interictal": 26425,
+        "preictal": 2378,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "2400": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 3201,
+        "interictal": 25686,
+        "preictal": 3117,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      },
+      "3000": {
+        "total_windows": 29155,
+        "valid_windows": 28887,
+        "excluded_windows": 268,
+        "positive_preictal_plus_sph": 3863,
+        "interictal": 25024,
+        "preictal": 3779,
+        "sph": 84,
+        "ictal": 100,
+        "postictal": 168,
+        "excluded": 0
+      }
+    }
+  },
+  "split_validation_A0": {
+    "ok": true,
+    "patient_id": "chb01",
+    "protocol_id": "A0",
+    "n_folds_checked": 7,
+    "error_count": 0,
+    "warning_count": 0,
+    "errors": [],
+    "warnings": [],
+    "fold_summaries": [
+      {
+        "fold_id": 0,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 17120,
+          "inner_validation": 3407,
+          "calibration": 4314,
+          "outer_test": 4314
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_03",
+            "chb01_evt_05",
+            "chb01_evt_06",
+            "chb01_evt_07"
+          ],
+          "inner_validation": [
+            "chb01_evt_04"
+          ],
+          "calibration": [
+            "chb01_evt_02"
+          ],
+          "outer_test": [
+            "chb01_evt_01"
+          ]
+        }
+      },
+      {
+        "fold_id": 1,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 16932,
+          "inner_validation": 3595,
+          "calibration": 4314,
+          "outer_test": 4314
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_01",
+            "chb01_evt_04",
+            "chb01_evt_05",
+            "chb01_evt_07"
+          ],
+          "inner_validation": [
+            "chb01_evt_06"
+          ],
+          "calibration": [
+            "chb01_evt_03"
+          ],
+          "outer_test": [
+            "chb01_evt_02"
+          ]
+        }
+      },
+      {
+        "fold_id": 2,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 17120,
+          "inner_validation": 3595,
+          "calibration": 4126,
+          "outer_test": 4314
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_02",
+            "chb01_evt_05",
+            "chb01_evt_06",
+            "chb01_evt_07"
+          ],
+          "inner_validation": [
+            "chb01_evt_01"
+          ],
+          "calibration": [
+            "chb01_evt_04"
+          ],
+          "outer_test": [
+            "chb01_evt_03"
+          ]
+        }
+      },
+      {
+        "fold_id": 3,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 17787,
+          "inner_validation": 3340,
+          "calibration": 4314,
+          "outer_test": 3714
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_01",
+            "chb01_evt_02",
+            "chb01_evt_03",
+            "chb01_evt_06"
+          ],
+          "inner_validation": [
+            "chb01_evt_07"
+          ],
+          "calibration": [
+            "chb01_evt_05"
+          ],
+          "outer_test": [
+            "chb01_evt_04"
+          ]
+        }
+      },
+      {
+        "fold_id": 4,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 17787,
+          "inner_validation": 2740,
+          "calibration": 4314,
+          "outer_test": 4314
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_01",
+            "chb01_evt_02",
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "inner_validation": [
+            "chb01_evt_07"
+          ],
+          "calibration": [
+            "chb01_evt_06"
+          ],
+          "outer_test": [
+            "chb01_evt_05"
+          ]
+        }
+      },
+      {
+        "fold_id": 5,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 17187,
+          "inner_validation": 3595,
+          "calibration": 4059,
+          "outer_test": 4314
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_01",
+            "chb01_evt_03",
+            "chb01_evt_04",
+            "chb01_evt_05"
+          ],
+          "inner_validation": [
+            "chb01_evt_02"
+          ],
+          "calibration": [
+            "chb01_evt_07"
+          ],
+          "outer_test": [
+            "chb01_evt_06"
+          ]
+        }
+      },
+      {
+        "fold_id": 6,
+        "record_counts": {
+          "fit_train": 25,
+          "inner_validation": 5,
+          "calibration": 6,
+          "outer_test": 6
+        },
+        "window_counts": {
+          "fit_train": 17975,
+          "inner_validation": 3595,
+          "calibration": 3714,
+          "outer_test": 3871
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_03",
+            "chb01_evt_04",
+            "chb01_evt_05",
+            "chb01_evt_06"
+          ],
+          "inner_validation": [
+            "chb01_evt_02"
+          ],
+          "calibration": [
+            "chb01_evt_01"
+          ],
+          "outer_test": [
+            "chb01_evt_07"
+          ]
+        }
+      }
+    ]
+  },
+  "split_validation_A1": {
+    "ok": true,
+    "patient_id": "chb01",
+    "protocol_id": "A1",
+    "n_folds_checked": 5,
+    "error_count": 0,
+    "warning_count": 0,
+    "errors": [],
+    "warnings": [],
+    "fold_summaries": [
+      {
+        "fold_id": 0,
+        "record_counts": {
+          "fit_train": 19,
+          "inner_validation": 5,
+          "calibration": 9,
+          "outer_test": 9
+        },
+        "window_counts": {
+          "fit_train": 13406,
+          "inner_validation": 3407,
+          "calibration": 6471,
+          "outer_test": 5871
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_05",
+            "chb01_evt_07"
+          ],
+          "inner_validation": [
+            "chb01_evt_06"
+          ],
+          "calibration": [
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "outer_test": [
+            "chb01_evt_01",
+            "chb01_evt_02"
+          ]
+        }
+      },
+      {
+        "fold_id": 1,
+        "record_counts": {
+          "fit_train": 19,
+          "inner_validation": 5,
+          "calibration": 8,
+          "outer_test": 10
+        },
+        "window_counts": {
+          "fit_train": 12618,
+          "inner_validation": 3595,
+          "calibration": 5752,
+          "outer_test": 7190
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_06",
+            "chb01_evt_07"
+          ],
+          "inner_validation": [
+            "chb01_evt_01",
+            "chb01_evt_02"
+          ],
+          "calibration": [
+            "chb01_evt_05"
+          ],
+          "outer_test": [
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ]
+        }
+      },
+      {
+        "fold_id": 2,
+        "record_counts": {
+          "fit_train": 21,
+          "inner_validation": 4,
+          "calibration": 9,
+          "outer_test": 8
+        },
+        "window_counts": {
+          "fit_train": 15099,
+          "inner_validation": 2621,
+          "calibration": 5683,
+          "outer_test": 5752
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_01",
+            "chb01_evt_02",
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "inner_validation": [
+            "chb01_evt_07"
+          ],
+          "calibration": [
+            "chb01_evt_06"
+          ],
+          "outer_test": [
+            "chb01_evt_05"
+          ]
+        }
+      },
+      {
+        "fold_id": 3,
+        "record_counts": {
+          "fit_train": 21,
+          "inner_validation": 5,
+          "calibration": 8,
+          "outer_test": 8
+        },
+        "window_counts": {
+          "fit_train": 14499,
+          "inner_validation": 3595,
+          "calibration": 5497,
+          "outer_test": 5564
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_01",
+            "chb01_evt_02",
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "inner_validation": [
+            "chb01_evt_05"
+          ],
+          "calibration": [
+            "chb01_evt_07"
+          ],
+          "outer_test": [
+            "chb01_evt_06"
+          ]
+        }
+      },
+      {
+        "fold_id": 4,
+        "record_counts": {
+          "fit_train": 22,
+          "inner_validation": 5,
+          "calibration": 8,
+          "outer_test": 7
+        },
+        "window_counts": {
+          "fit_train": 15218,
+          "inner_validation": 3407,
+          "calibration": 5752,
+          "outer_test": 4778
+        },
+        "event_ids": {
+          "fit_train": [
+            "chb01_evt_03",
+            "chb01_evt_04",
+            "chb01_evt_05"
+          ],
+          "inner_validation": [
+            "chb01_evt_06"
+          ],
+          "calibration": [
+            "chb01_evt_01",
+            "chb01_evt_02"
+          ],
+          "outer_test": [
+            "chb01_evt_07"
+          ]
+        }
+      }
+    ]
+  }
+}

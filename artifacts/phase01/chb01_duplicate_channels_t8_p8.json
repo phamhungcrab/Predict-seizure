@@ -1,0 +1,2210 @@
+{
+  "contract_version": "1.0.0",
+  "n_files_audited": 42,
+  "total_samples_compared_per_channel": 37372928,
+  "all_files_bit_identical_int16": true,
+  "all_files_bit_identical_uv": true,
+  "max_abs_diff_int16_across_all_files": 0,
+  "max_abs_diff_uv_across_all_files": 0.0,
+  "min_pearson_r_across_all_files": 1.0,
+  "any_channel_all_zero": false,
+  "deduplication_decision": "Drop duplicate occurrence T8-P8-1 (raw channel 23, 0-based index 22) and retain T8-P8-0 as canonical T8-P8 (0-based index 14), yielding 22 unique bipolar EEG channels with zero signal loss.",
+  "bipolar_polarity_inversion_note": "Channel 3 (T7-P7, 0-based index 2) and Channel 19 (P7-T7, 0-based index 18) exhibit Pearson r = -1.0 across all 42 files with max |T7-P7 + P7-T7| = 0.390720 uV (exactly 1 LSB of 12-bit quantization 1600 uV / 4095). Both are retained in the 22-channel canonical spec to preserve exact longitudinal + temporal-basal montage parity with pipeline_3e_v17 while documenting linear collinearity.",
+  "per_file": [
+    {
+      "record_id": "chb01_rec_001",
+      "filename": "chb01_01.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 27.67377669267798,
+      "rms_b_uv": 27.67377669267798,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3210,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_002",
+      "filename": "chb01_02.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 24.575093526477158,
+      "rms_b_uv": 24.575093526477158,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 1728,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_003",
+      "filename": "chb01_03.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 46.41438872417678,
+      "rms_b_uv": 46.41438872417678,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3692,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_004",
+      "filename": "chb01_04.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 34.17714082125573,
+      "rms_b_uv": 34.17714082125573,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3054,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_005",
+      "filename": "chb01_05.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 29.617036764981407,
+      "rms_b_uv": 29.617036764981407,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3786,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_006",
+      "filename": "chb01_06.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 29.317197602049127,
+      "rms_b_uv": 29.317197602049127,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3422,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999997,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_007",
+      "filename": "chb01_07.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 29.428213706666323,
+      "rms_b_uv": 29.428213706666323,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3542,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_008",
+      "filename": "chb01_08.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 22.804756835751714,
+      "rms_b_uv": 22.804756835751714,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2124,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_009",
+      "filename": "chb01_09.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 29.27902776224388,
+      "rms_b_uv": 29.27902776224388,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2916,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_010",
+      "filename": "chb01_10.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 30.005057742244986,
+      "rms_b_uv": 30.005057742244986,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3446,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_011",
+      "filename": "chb01_11.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 23.892246848292192,
+      "rms_b_uv": 23.892246848292192,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3108,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999998,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_012",
+      "filename": "chb01_12.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 25.98976307319622,
+      "rms_b_uv": 25.98976307319622,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3296,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_013",
+      "filename": "chb01_13.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 23.961991785162066,
+      "rms_b_uv": 23.961991785162066,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2814,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_014",
+      "filename": "chb01_14.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 37.1876655758038,
+      "rms_b_uv": 37.1876655758038,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2208,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_015",
+      "filename": "chb01_15.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 54.22141834891136,
+      "rms_b_uv": 54.22141834891136,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3548,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_016",
+      "filename": "chb01_16.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 55.24352604849233,
+      "rms_b_uv": 55.24352604849233,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3216,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_017",
+      "filename": "chb01_17.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 57.49625114375798,
+      "rms_b_uv": 57.49625114375798,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2760,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_018",
+      "filename": "chb01_18.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 34.081829451536336,
+      "rms_b_uv": 34.081829451536336,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3232,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_019",
+      "filename": "chb01_19.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 38.20676424929914,
+      "rms_b_uv": 38.20676424929914,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3340,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_020",
+      "filename": "chb01_20.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 681728,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 43.45713339111628,
+      "rms_b_uv": 43.45713339111628,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 4908,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_021",
+      "filename": "chb01_21.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 42.9957637738855,
+      "rms_b_uv": 42.9957637738855,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2962,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_022",
+      "filename": "chb01_22.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 40.49405674845258,
+      "rms_b_uv": 40.49405674845258,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2992,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_023",
+      "filename": "chb01_23.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 43.739365290568394,
+      "rms_b_uv": 43.739365290568394,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 4492,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_024",
+      "filename": "chb01_24.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 34.44582315417504,
+      "rms_b_uv": 34.44582315417504,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2400,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_025",
+      "filename": "chb01_25.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 61.369301351697516,
+      "rms_b_uv": 61.369301351697516,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 8186,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_026",
+      "filename": "chb01_26.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 595200,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 57.34036646228184,
+      "rms_b_uv": 57.34036646228184,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 6544,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_027",
+      "filename": "chb01_27.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 153600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 82.72530190188262,
+      "rms_b_uv": 82.72530190188262,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 5742,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_028",
+      "filename": "chb01_29.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 77.64348543013224,
+      "rms_b_uv": 77.64348543013224,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 6424,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_029",
+      "filename": "chb01_30.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 55.3531254205983,
+      "rms_b_uv": 55.3531254205983,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 5620,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_030",
+      "filename": "chb01_31.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 66.34234910156098,
+      "rms_b_uv": 66.34234910156098,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 6116,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_031",
+      "filename": "chb01_32.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 83.44426785468127,
+      "rms_b_uv": 83.44426785468127,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 7486,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_032",
+      "filename": "chb01_33.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 45.22462838222732,
+      "rms_b_uv": 45.22462838222732,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 4708,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_033",
+      "filename": "chb01_34.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 83.18871041751827,
+      "rms_b_uv": 83.18871041751827,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 7568,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_034",
+      "filename": "chb01_36.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 52.01232852227223,
+      "rms_b_uv": 52.01232852227223,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 4532,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_035",
+      "filename": "chb01_37.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 42.24754672282604,
+      "rms_b_uv": 42.24754672282604,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 6172,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_036",
+      "filename": "chb01_38.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 57.84430573731102,
+      "rms_b_uv": 57.84430573731102,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3080,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_037",
+      "filename": "chb01_39.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 29.78739808075488,
+      "rms_b_uv": 29.78739808075488,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 4826,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_038",
+      "filename": "chb01_40.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 42.43918554507329,
+      "rms_b_uv": 42.43918554507329,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 6894,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.39072039072041775,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_039",
+      "filename": "chb01_41.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 38.436946220052576,
+      "rms_b_uv": 38.436946220052576,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 5848,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -0.9999999999999999,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907204462,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_040",
+      "filename": "chb01_42.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 46.03536992364248,
+      "rms_b_uv": 46.03536992364248,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 8260,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.3907203907208441,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_041",
+      "filename": "chb01_43.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 32.77767687780717,
+      "rms_b_uv": 32.77767687780717,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 2506,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    },
+    {
+      "record_id": "chb01_rec_042",
+      "filename": "chb01_46.edf",
+      "base_name": "T8-P8",
+      "channel_a": "T8-P8-0",
+      "channel_b": "T8-P8-1",
+      "n_samples": 921600,
+      "sfreq": 256.0,
+      "unit": "uV",
+      "max_abs_diff_uv": 0.0,
+      "mean_abs_diff_uv": 0.0,
+      "rms_a_uv": 37.68418627369459,
+      "rms_b_uv": 37.68418627369459,
+      "pearson_r": 1.0,
+      "is_bit_identical": true,
+      "a_all_zero": false,
+      "b_all_zero": false,
+      "signal_verdict": "bit_identical",
+      "channel_a_index_0based": 14,
+      "channel_b_index_0based": 22,
+      "phys_min_max_a": [
+        -800.0,
+        800.0
+      ],
+      "phys_min_max_b": [
+        -800.0,
+        800.0
+      ],
+      "dig_min_max_a": [
+        -2048,
+        2047
+      ],
+      "dig_min_max_b": [
+        -2048,
+        2047
+      ],
+      "bit_identical_int16": true,
+      "max_abs_diff_int16": 0,
+      "n_differing_samples": 0,
+      "max_abs_sum_int16": 3566,
+      "all_zero_a": false,
+      "all_zero_b": false,
+      "t7_p7_index_0based": 2,
+      "p7_t7_index_0based": 18,
+      "t7_p7_vs_p7_t7_pearson_r": -1.0,
+      "t7_p7_plus_p7_t7_max_abs_uv": 0.390720390720503,
+      "t7_p7_plus_p7_t7_max_abs_int16": 0
+    }
+  ],
+  "wfdb_seizures_verification": [
+    {
+      "filename": "chb01_03.edf",
+      "seizures_sidecar": "chb01_03.edf.seizures",
+      "sha256": "eb521b5e1a521f70fb8224e4205f0826c5ade093f29765d057b5db4d6b6594ab",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          2996.0,
+          3036.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          2996.0,
+          3036.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    },
+    {
+      "filename": "chb01_04.edf",
+      "seizures_sidecar": "chb01_04.edf.seizures",
+      "sha256": "4881a6c210e5018a9d1756479ca80e38b034d2d6b0cc41ddd9eaeb60948a6adc",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          1467.0,
+          1494.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          1467.0,
+          1494.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    },
+    {
+      "filename": "chb01_15.edf",
+      "seizures_sidecar": "chb01_15.edf.seizures",
+      "sha256": "91608b1905e50a08f9ed6c1583fcf2bbc1192dcd2bc64f9c4041098051f8658d",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          1732.0,
+          1772.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          1732.0,
+          1772.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    },
+    {
+      "filename": "chb01_16.edf",
+      "seizures_sidecar": "chb01_16.edf.seizures",
+      "sha256": "28e68edfd7cd7d2645fd9bc92270dde0b36aac0b93143f84b0f83e8ff88ce731",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          1015.0,
+          1066.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          1015.0,
+          1066.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    },
+    {
+      "filename": "chb01_18.edf",
+      "seizures_sidecar": "chb01_18.edf.seizures",
+      "sha256": "008166da5a7c5e6a9c437b6290b81d64f18edf41f4ac94411e96ccad1004b573",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          1720.0,
+          1810.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          1720.0,
+          1810.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    },
+    {
+      "filename": "chb01_21.edf",
+      "seizures_sidecar": "chb01_21.edf.seizures",
+      "sha256": "95f4e4bd5af60ebb22acfcfcff0afadaaa8aced95d6c4f2375e82e8cb0b93191",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          327.0,
+          420.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          327.0,
+          420.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    },
+    {
+      "filename": "chb01_26.edf",
+      "seizures_sidecar": "chb01_26.edf.seizures",
+      "sha256": "77450c22c744402033c34ee31f02321a36b8a5ff4f6d550165b8ffe9953f4040",
+      "upstream_sha256": null,
+      "upstream_sha256_verified": null,
+      "in_records_with_seizures": true,
+      "summary_spans_s": [
+        [
+          1862.0,
+          1963.0
+        ]
+      ],
+      "wfdb_decoded_spans_s": [
+        [
+          1862.0,
+          1963.0
+        ]
+      ],
+      "exact_onset_offset_match": true
+    }
+  ],
+  "metadata_sha256_verification": {
+    "ANNOTATORS": {
+      "size_bytes": 44,
+      "on_disk_sha256": "53e2a0885b7c8a1f88e4e92e357e0747bf1882434e7720da1aaadbf932b2506f",
+      "lf_normalized_sha256": "32c1a2707964fdc006585a61987bbd497b765ca3159b4c942c705f2ad9213a5b",
+      "upstream_sha256": "32c1a2707964fdc006585a61987bbd497b765ca3159b4c942c705f2ad9213a5b",
+      "matches_upstream_exact_or_lf": true
+    },
+    "RECORDS": {
+      "size_bytes": 13056,
+      "on_disk_sha256": "72b640d6a3fef4b40de255933d1403823d1655c56f93d69761105a653798fc08",
+      "lf_normalized_sha256": "72b640d6a3fef4b40de255933d1403823d1655c56f93d69761105a653798fc08",
+      "upstream_sha256": "72b640d6a3fef4b40de255933d1403823d1655c56f93d69761105a653798fc08",
+      "matches_upstream_exact_or_lf": true
+    },
+    "RECORDS-WITH-SEIZURES": {
+      "size_bytes": 2684,
+      "on_disk_sha256": "eadf7ef26246132b8708c2b4571e05cc0112d791e6b4eba2718bba0875ca5fad",
+      "lf_normalized_sha256": "eadf7ef26246132b8708c2b4571e05cc0112d791e6b4eba2718bba0875ca5fad",
+      "upstream_sha256": "eadf7ef26246132b8708c2b4571e05cc0112d791e6b4eba2718bba0875ca5fad",
+      "matches_upstream_exact_or_lf": true
+    },
+    "chb01/chb01-summary.txt": {
+      "size_bytes": 5607,
+      "on_disk_sha256": "6a426dc080d337fcd95c00e247133e4ebac38ff3c30dee5988ed2005833fb34f",
+      "lf_normalized_sha256": "77e86183845192d147c88a9bb4263c2b4a32e936c6236029770f86ca2ea023db",
+      "upstream_sha256": null,
+      "matches_upstream_exact_or_lf": null
+    }
+  }
+}

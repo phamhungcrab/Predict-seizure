@@ -1,0 +1,8 @@
+event_id,patient_id,record_id,filename,seizure_index_in_file,file_onset_s,file_offset_s,duration_s,patient_onset_s,patient_offset_s,source,contract_version
+chb01_evt_01,chb01,chb01_rec_003,chb01_03.edf,1,2996.0,3036.0,40.0,10206.0,10246.0,verified_both,1.0.0
+chb01_evt_02,chb01,chb01_rec_004,chb01_04.edf,1,1467.0,1494.0,27.0,12285.0,12312.0,verified_both,1.0.0
+chb01_evt_03,chb01,chb01_rec_015,chb01_15.edf,1,1732.0,1772.0,40.0,52242.0,52282.0,verified_both,1.0.0
+chb01_evt_04,chb01,chb01_rec_016,chb01_16.edf,1,1015.0,1066.0,51.0,55132.0,55183.0,verified_both,1.0.0
+chb01_evt_05,chb01,chb01_rec_018,chb01_18.edf,1,1720.0,1810.0,90.0,63052.0,63142.0,verified_both,1.0.0
+chb01_evt_06,chb01,chb01_rec_021,chb01_21.edf,1,327.0,420.0,93.0,71779.0,71872.0,verified_both,1.0.0
+chb01_evt_07,chb01,chb01_rec_026,chb01_26.edf,1,1862.0,1963.0,101.0,91350.0,91451.0,verified_both,1.0.0

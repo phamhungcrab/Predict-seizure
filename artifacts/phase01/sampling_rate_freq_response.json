@@ -1,0 +1,407 @@
+{
+  "metadata": {
+    "scipy_version": "1.18.1",
+    "mne_version": "1.13.2",
+    "source_sfreq_hz": 256.0,
+    "source_nyquist_hz": 128.0,
+    "window_s": 10,
+    "window_samples_256hz": 2560,
+    "pipeline_3e_v17_config": {
+      "hp_hz": 0.5,
+      "lp_hz": 70.0,
+      "notch_hz": [
+        50,
+        60
+      ],
+      "gamma_band_hz": [
+        30,
+        70
+      ],
+      "band_filter": "butter(order=4, output='sos') + sosfiltfilt (effective 8th-order zero-phase)",
+      "decimate_call": "scipy.signal.decimate(x, q=2, axis=2, ftype='fir', zero_phase=True)",
+      "decimate_fir_taps": 41,
+      "decimate_fir_window": "hamming",
+      "decimate_fir_wn_hz": 64.0,
+      "decimate_fir_group_delay_samples_at_256hz": 20,
+      "decimate_fir_lookahead_ms": 78.125
+    }
+  },
+  "sampling_rate_configs": {
+    "256Hz_full_rate": {
+      "target_sfreq_hz": 256.0,
+      "nyquist_hz": 128.0,
+      "samples_per_10s_window": 2560,
+      "gamma_upper_to_nyquist_ratio": 0.546875,
+      "cutoff_minus3dB_hz": null,
+      "cutoff_minus6dB_hz": null,
+      "passband_ripple_0_5_to_45Hz_dB": 0.0,
+      "attenuation_dB_at_probe_freqs": {
+        "30.0Hz": 0.0,
+        "40.0Hz": 0.0,
+        "45.0Hz": 0.0,
+        "50.0Hz": 0.0,
+        "51.2Hz": 0.0,
+        "55.0Hz": 0.0,
+        "58.0Hz": 0.0,
+        "60.0Hz": 0.0,
+        "62.0Hz": 0.0,
+        "64.0Hz": 0.0,
+        "66.0Hz": 0.0,
+        "68.0Hz": 0.0,
+        "70.0Hz": 0.0,
+        "75.0Hz": 0.0,
+        "80.0Hz": 0.0,
+        "90.0Hz": 0.0,
+        "100.0Hz": 0.0
+      },
+      "energy_white_gamma_30_70": {
+        "retained_energy_ratio": 1.0,
+        "lost_energy_pct": 0.0
+      },
+      "energy_pink_gamma_30_70": {
+        "retained_energy_ratio": 1.0,
+        "lost_energy_pct": 0.0
+      },
+      "energy_white_gamma_55_64": {
+        "retained_energy_ratio": 1.0,
+        "lost_energy_pct": 0.0
+      },
+      "energy_white_gamma_64_70": {
+        "retained_energy_ratio": 1.0,
+        "lost_energy_pct": 0.0
+      }
+    },
+    "200Hz_resample_poly_25_32": {
+      "target_sfreq_hz": 200.0,
+      "nyquist_hz": 100.0,
+      "samples_per_10s_window": 2000,
+      "gamma_upper_to_nyquist_ratio": 0.7,
+      "filter_design": "Kaiser(beta=5.0) polyphase FIR, 641 taps at 6400 Hz (up=25, down=32)",
+      "cutoff_minus3dB_hz": 96.0625,
+      "cutoff_minus6dB_hz": 100.0,
+      "passband_ripple_0_5_to_45Hz_dB": 0.013099136691473482,
+      "attenuation_dB_at_probe_freqs": {
+        "30.0Hz": 0.011943797091838865,
+        "40.0Hz": -0.00035022931671195,
+        "45.0Hz": 0.009376510063827382,
+        "50.0Hz": 0.01202740188321179,
+        "51.2Hz": 0.009890308219975857,
+        "55.0Hz": 0.0005022847836660799,
+        "58.0Hz": -0.0023757472716276393,
+        "60.0Hz": 0.0003440557798374973,
+        "62.0Hz": 0.005921548167280386,
+        "64.0Hz": 0.011917524636704244,
+        "66.0Hz": 0.015360125621694365,
+        "68.0Hz": 0.014123567795728315,
+        "70.0Hz": 0.008185107949023891,
+        "75.0Hz": -0.005839781068856311,
+        "80.0Hz": 0.01774723939763577,
+        "90.0Hz": -0.6620651434164926,
+        "100.0Hz": -6.017888241462498
+      },
+      "energy_white_gamma_30_70": {
+        "retained_energy_ratio": 1.001471479176725,
+        "lost_energy_pct": -0.14714791767249658
+      },
+      "energy_pink_gamma_30_70": {
+        "retained_energy_ratio": 1.001397762562166,
+        "lost_energy_pct": -0.13977625621659495
+      },
+      "energy_white_gamma_55_64": {
+        "retained_energy_ratio": 1.0004254307853988,
+        "lost_energy_pct": -0.0425430785398806
+      },
+      "energy_white_gamma_64_70": {
+        "retained_energy_ratio": 1.0031221099431067,
+        "lost_energy_pct": -0.3122109943106688
+      }
+    },
+    "128Hz_decimate_fir_zero_phase_v17": {
+      "target_sfreq_hz": 128.0,
+      "nyquist_hz": 64.0,
+      "samples_per_10s_window": 1280,
+      "gamma_upper_to_nyquist_ratio": 1.09375,
+      "filter_design": "41-tap Hamming FIR (Wn=0.5 -> 64.0 Hz), single-pass zero-phase via resample_poly",
+      "cutoff_minus3dB_hz": 61.46875,
+      "cutoff_minus6dB_hz": 64.0,
+      "passband_ripple_0_5_to_45Hz_dB": 0.024485927436990323,
+      "causal_group_delay_ms": 78.125,
+      "attenuation_dB_at_probe_freqs": {
+        "30.0Hz": 0.017102835792664743,
+        "40.0Hz": 0.0014251584642747124,
+        "45.0Hz": 0.01920691835902306,
+        "50.0Hz": 0.023191226046796416,
+        "51.2Hz": 0.02667682222712737,
+        "55.0Hz": -0.13051371786163818,
+        "58.0Hz": -0.837910357859208,
+        "60.0Hz": -1.8713256938934608,
+        "62.0Hz": -3.5401104182996197,
+        "64.0Hz": -6.010344859301878,
+        "66.0Hz": -9.475369261686765,
+        "68.0Hz": -14.199387654977297,
+        "70.0Hz": -20.617051980685677,
+        "75.0Hz": -64.41624999758075,
+        "80.0Hz": -62.276421723805804,
+        "90.0Hz": -57.15766390614219,
+        "100.0Hz": -65.9937732670028
+      },
+      "energy_white_gamma_30_55": {
+        "retained_energy_ratio": 1.0021371299758328,
+        "lost_energy_pct": -0.21371299758328188
+      },
+      "energy_white_gamma_55_64": {
+        "retained_energy_ratio": 0.6657992586296678,
+        "lost_energy_pct": 33.42007413703322
+      },
+      "energy_white_gamma_64_70_aliased": {
+        "retained_energy_ratio": 0.08919545004975839,
+        "lost_energy_pct": 91.08045499502417
+      },
+      "energy_white_gamma_30_64_subnyquist": {
+        "retained_energy_ratio": 0.9131065169724363,
+        "lost_energy_pct": 8.689348302756372
+      },
+      "energy_pink_gamma_30_64_subnyquist": {
+        "retained_energy_ratio": 0.9473877268997988,
+        "lost_energy_pct": 5.261227310020122
+      },
+      "aliasing_standalone": {
+        "supra_nyquist_64_70_input_fraction_of_gamma_pct": 14.921875,
+        "aliased_energy_fraction_of_supra_input_pct": 8.835734747194913,
+        "aliased_to_true_58_64_ratio_pct": 16.196439582306496,
+        "aliased_to_true_58_64_dB": -7.90580444698182,
+        "true_subnyquist_gamma_retained_pct": 77.61405394265708,
+        "total_unaliased_gamma_loss_pct": 22.38594605734292
+      },
+      "aliasing_after_v17_gamma_bp": {
+        "supra_nyquist_64_70_input_fraction_of_gamma_pct": 9.920003007601577,
+        "aliased_energy_fraction_of_supra_input_pct": 10.954946999194206,
+        "aliased_to_true_58_64_ratio_pct": 12.146971625095992,
+        "aliased_to_true_58_64_dB": -9.155319830075715,
+        "true_subnyquist_gamma_retained_pct": 82.01563812704133,
+        "total_unaliased_gamma_loss_pct": 17.984361872958676
+      }
+    },
+    "128Hz_decimate_cheby1_iir_zero_phase": {
+      "target_sfreq_hz": 128.0,
+      "nyquist_hz": 64.0,
+      "samples_per_10s_window": 1280,
+      "gamma_upper_to_nyquist_ratio": 1.09375,
+      "filter_design": "Chebyshev Type I order 8 (rp=0.05 dB, Wn=0.4 -> 51.2 Hz) + sosfiltfilt (16th-order effective)",
+      "cutoff_minus3dB_hz": 53.0625,
+      "cutoff_minus6dB_hz": 53.75,
+      "passband_ripple_0_5_to_45Hz_dB": 0.09999993422322322,
+      "attenuation_dB_at_probe_freqs": {
+        "30.0Hz": -0.005442848658844391,
+        "40.0Hz": -0.0895345744144371,
+        "45.0Hz": -0.005922666296205866,
+        "50.0Hz": -0.016317013349362162,
+        "51.2Hz": -0.10008387775036065,
+        "55.0Hz": -13.44525083421107,
+        "58.0Hz": -33.20432592745148,
+        "60.0Hz": -45.142330250660265,
+        "62.0Hz": -56.09818327331723,
+        "64.0Hz": -66.3200851827146,
+        "66.0Hz": -75.99856123636276,
+        "68.0Hz": -85.2722251362016,
+        "70.0Hz": -94.24462888691153,
+        "75.0Hz": -115.85005235559677,
+        "80.0Hz": -136.96885897210765,
+        "90.0Hz": -180.4592695087489,
+        "100.0Hz": -230.38169528682658
+      },
+      "energy_white_gamma_30_55": {
+        "retained_energy_ratio": 0.914109824198102,
+        "lost_energy_pct": 8.589017580189795
+      },
+      "energy_white_gamma_55_64": {
+        "retained_energy_ratio": 0.0032792951798159818,
+        "lost_energy_pct": 99.6720704820184
+      },
+      "energy_white_gamma_64_70_aliased": {
+        "retained_energy_ratio": 3.474132486337504e-08,
+        "lost_energy_pct": 99.99999652586752
+      },
+      "energy_white_gamma_30_64_subnyquist": {
+        "retained_energy_ratio": 0.6730076253403207,
+        "lost_energy_pct": 32.69923746596793
+      },
+      "energy_pink_gamma_30_64_subnyquist": {
+        "retained_energy_ratio": 0.7798871908464002,
+        "lost_energy_pct": 22.011280915359976
+      },
+      "aliasing_standalone": {
+        "supra_nyquist_64_70_input_fraction_of_gamma_pct": 14.921875,
+        "aliased_energy_fraction_of_supra_input_pct": 3.372294953885458e-06,
+        "aliased_to_true_58_64_ratio_pct": 0.05862553967992324,
+        "aliased_to_true_58_64_dB": -32.319131463419545,
+        "true_subnyquist_gamma_retained_pct": 57.20564815392726,
+        "total_unaliased_gamma_loss_pct": 42.79435184607274
+      },
+      "aliasing_after_v17_gamma_bp": {
+        "supra_nyquist_64_70_input_fraction_of_gamma_pct": 9.920003007601577,
+        "aliased_energy_fraction_of_supra_input_pct": 4.61334948066665e-06,
+        "aliased_to_true_58_64_ratio_pct": 0.047510042778803746,
+        "aliased_to_true_58_64_dB": -33.23214578534908,
+        "true_subnyquist_gamma_retained_pct": 59.25917021990968,
+        "total_unaliased_gamma_loss_pct": 40.74082978009032
+      }
+    },
+    "128Hz_decimate_cheby1_iir_causal": {
+      "target_sfreq_hz": 128.0,
+      "nyquist_hz": 64.0,
+      "filter_design": "Chebyshev Type I order 8 (rp=0.05 dB, Wn=0.4 -> 51.2 Hz) + sosfilt (causal, nonlinear phase)",
+      "cutoff_minus3dB_hz": 53.75,
+      "cutoff_minus6dB_hz": 54.78125,
+      "group_delay_ms_at_10Hz": 17.188663899865368,
+      "group_delay_ms_at_30Hz": 21.663359892250323,
+      "group_delay_ms_at_45Hz": 34.83236888358645,
+      "group_delay_ms_at_50Hz": 51.674287853540946,
+      "group_delay_ms_max_0_5_to_51Hz": 63.484420146223336,
+      "attenuation_dB_at_probe_freqs": {
+        "30.0Hz": -0.0027214243294223957,
+        "40.0Hz": -0.04476728720721844,
+        "45.0Hz": -0.0029613331481029934,
+        "50.0Hz": -0.008158506674680842,
+        "51.2Hz": -0.05004193887518045,
+        "55.0Hz": -6.722625417105535,
+        "58.0Hz": -16.60216296372574,
+        "60.0Hz": -22.571165125330133,
+        "62.0Hz": -28.049091636658616,
+        "64.0Hz": -33.1600425913573,
+        "66.0Hz": -37.99928061818138,
+        "68.0Hz": -42.6361125681008,
+        "70.0Hz": -47.122314443455764,
+        "75.0Hz": -57.92502617779839,
+        "80.0Hz": -68.48442948605383,
+        "90.0Hz": -90.22963475437444,
+        "100.0Hz": -115.19084764341329
+      }
+    }
+  },
+  "pipeline_3e_v17_preprocessing_chain": {
+    "mne_bp_0_5_70_attenuation_dB": {
+      "30.0Hz": -0.0025901153598403928,
+      "40.0Hz": -0.005129761172023265,
+      "45.0Hz": -0.014242980738476987,
+      "50.0Hz": -0.00896990657428334,
+      "51.2Hz": 0.00043156601714883637,
+      "55.0Hz": -0.009412349928694467,
+      "58.0Hz": -0.026221835569924842,
+      "60.0Hz": -0.015262846950781358,
+      "62.0Hz": -0.00120866519983344,
+      "64.0Hz": 0.0019165100804606516,
+      "66.0Hz": -0.0008815015502250258,
+      "68.0Hz": 0.0022153127758904323,
+      "70.0Hz": -0.03845458744084005,
+      "75.0Hz": -1.5753948711445098,
+      "80.0Hz": -8.536064835390544,
+      "90.0Hz": -52.763314882797985,
+      "100.0Hz": -62.0508740371497
+    },
+    "mne_bp_plus_notch_50_60_attenuation_dB": {
+      "30.0Hz": -0.002553983478111875,
+      "40.0Hz": -0.00505893689021588,
+      "45.0Hz": -0.01177599153854003,
+      "50.0Hz": -56.00976738109991,
+      "51.2Hz": 0.003423726736082626,
+      "55.0Hz": -0.007829420644906509,
+      "58.0Hz": -0.02135372411550443,
+      "60.0Hz": -56.396163749137955,
+      "62.0Hz": 0.005389689842418945,
+      "64.0Hz": -0.004126252379180214,
+      "66.0Hz": 0.002850951559061441,
+      "68.0Hz": 0.0011379109455349232,
+      "70.0Hz": -0.03951738091047833,
+      "75.0Hz": -1.574334426391091,
+      "80.0Hz": -8.537104200719554,
+      "90.0Hz": -52.76429264978454,
+      "100.0Hz": -62.05177478575318
+    },
+    "butter4_sosfiltfilt_gamma_30_70_attenuation_dB": {
+      "30.0Hz": -6.0205999132796,
+      "40.0Hz": -0.004700737573300166,
+      "45.0Hz": -1.405623158926968e-06,
+      "50.0Hz": -3.616375934936599e-08,
+      "51.2Hz": -1.56798305220052e-06,
+      "55.0Hz": -0.0007867673982764213,
+      "58.0Hz": -0.013338090572628369,
+      "60.0Hz": -0.0571192418299528,
+      "62.0Hz": -0.19643873065605572,
+      "64.0Hz": -0.5718096968201527,
+      "66.0Hz": -1.4424906568853226,
+      "68.0Hz": -3.165320487129328,
+      "70.0Hz": -6.02059991327963,
+      "75.0Hz": -17.29392673349931,
+      "80.0Hz": -30.643976645473213,
+      "90.0Hz": -57.19899581029739,
+      "100.0Hz": -85.16349458826235
+    },
+    "mne_bp_plus_notch_50_60_gamma_white_loss_pct": 4.649035785491106,
+    "mne_bp_only_gamma_white_loss_pct": 0.20487719323349918,
+    "full_v17_chain_256hz_no_decimate_gamma_white_retained_pct": 83.92534723400014,
+    "full_v17_chain_with_128hz_fir_subnyquist_30_64_retained_of_30_70_pct": 68.79792781050308
+  },
+  "empirical_10s_tone_injection_verification": {
+    "40Hz": {
+      "expected_alias_at_128Hz": 40.0,
+      "measured_peak_freq_128Hz_fir": 40.0,
+      "power_retained_256Hz_pct": 100.0,
+      "power_retained_200Hz_poly_pct": 99.9908,
+      "power_retained_128Hz_fir_pct": 100.0328,
+      "power_retained_128Hz_fir_dB": 0.001,
+      "power_retained_128Hz_cheby_zp_pct": 97.959496,
+      "power_retained_128Hz_cheby_zp_dB": -0.09
+    },
+    "55Hz": {
+      "expected_alias_at_128Hz": 55.0,
+      "measured_peak_freq_128Hz_fir": 55.0,
+      "power_retained_256Hz_pct": 100.0,
+      "power_retained_200Hz_poly_pct": 100.0116,
+      "power_retained_128Hz_fir_pct": 97.0395,
+      "power_retained_128Hz_fir_dB": -0.131,
+      "power_retained_128Hz_cheby_zp_pct": 4.523503,
+      "power_retained_128Hz_cheby_zp_dB": -13.445
+    },
+    "62Hz": {
+      "expected_alias_at_128Hz": 62.0,
+      "measured_peak_freq_128Hz_fir": 62.0,
+      "power_retained_256Hz_pct": 100.0,
+      "power_retained_200Hz_poly_pct": 100.1364,
+      "power_retained_128Hz_fir_pct": 44.2577,
+      "power_retained_128Hz_fir_dB": -3.54,
+      "power_retained_128Hz_cheby_zp_pct": 0.000246,
+      "power_retained_128Hz_cheby_zp_dB": -56.098
+    },
+    "66Hz": {
+      "expected_alias_at_128Hz": 62.0,
+      "measured_peak_freq_128Hz_fir": 62.0,
+      "power_retained_256Hz_pct": 100.0,
+      "power_retained_200Hz_poly_pct": 100.3543,
+      "power_retained_128Hz_fir_pct": 11.284,
+      "power_retained_128Hz_fir_dB": -9.475,
+      "power_retained_128Hz_cheby_zp_pct": 3e-06,
+      "power_retained_128Hz_cheby_zp_dB": -75.999
+    },
+    "68Hz": {
+      "expected_alias_at_128Hz": 60.0,
+      "measured_peak_freq_128Hz_fir": 60.0,
+      "power_retained_256Hz_pct": 100.0,
+      "power_retained_200Hz_poly_pct": 100.3264,
+      "power_retained_128Hz_fir_pct": 3.8024,
+      "power_retained_128Hz_fir_dB": -14.199,
+      "power_retained_128Hz_cheby_zp_pct": 0.0,
+      "power_retained_128Hz_cheby_zp_dB": -85.272
+    },
+    "70Hz": {
+      "expected_alias_at_128Hz": 58.0,
+      "measured_peak_freq_128Hz_fir": 58.0,
+      "power_retained_256Hz_pct": 100.0,
+      "power_retained_200Hz_poly_pct": 100.1886,
+      "power_retained_128Hz_fir_pct": 0.8676,
+      "power_retained_128Hz_fir_dB": -20.617,
+      "power_retained_128Hz_cheby_zp_pct": 0.0,
+      "power_retained_128Hz_cheby_zp_dB": -94.245
+    }
+  }
+}

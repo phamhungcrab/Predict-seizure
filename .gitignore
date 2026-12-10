@@ -9,22 +9,29 @@ __pycache__/
 # Credentials & local secrets / private instructor attachments (NEVER commit)
 *oauth*.json
 *credentials*.json
+*token*
 *.pem
 *.key
 .env
+.env.*
 EEG_seizure_prediction_tai_lieu_trao_*.docx
 
-# Raw CHB-MIT EDF files & HDF5 / heavy binary caches & large model weights
+# Raw CHB-MIT EDF files/sidecars, binary caches & large model weights
+cache/
 *.edf
+*.edf.seizures
+*.npy
+*.npz
 *.h5
 *.hdf5
 *.keras
 *.pt
 *.pth
 *.ckpt
+*.part
+*.tmp.*
 
-# Local-only research workspace, reports & agent configs
-10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/
-EEG_Colab_Research_Lab/
+# Local-only temporary/archived folders & agent configs
+temp/
 .agents/
 AGENTS.md

@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0.0",
+  "experiment": "synthetic_eeg_future_dependency_audit",
+  "environment": {
+    "python": "3.12.6",
+    "numpy": "2.5.5",
+    "mne": "1.13.2"
+  },
+  "parameters": {
+    "sfreq_hz": 256.0,
+    "duration_s": 60,
+    "n_samples": 15360,
+    "n_channels": 4,
+    "window_s": 10,
+    "t_cutoff_s": 30.0,
+    "cutoff_idx": 7680,
+    "window_interval_s": [
+      20.0,
+      30.0
+    ],
+    "hp_hz": 0.5,
+    "lp_hz": 70.0,
+    "notch_v17_hz": [
+      50.0,
+      60.0
+    ],
+    "notch_branch_b_hz": 60.0,
+    "ds_factor": 2,
+    "seed": 42,
+    "diff_tolerance_uV": 1e-12
+  },
+  "case_1_full_recording_non_causal": {
+    "case_1a_mne_raw_filter_0p5_70hz": {
+      "max_abs_diff": 237.96844641298048,
+      "leakage_radius_samples": 845,
+      "leakage_radius_s": 3.300781,
+      "earliest_leaked_sample_idx": 6835,
+      "has_future_leakage": true,
+      "filter_taps": 1691,
+      "theoretical_half_taps": 845,
+      "unit": "uV"
+    },
+    "case_1b_mne_notch_50_60hz": {
+      "max_abs_diff": 3.216967735126726,
+      "leakage_radius_samples": 845,
+      "leakage_radius_s": 3.300781,
+      "earliest_leaked_sample_idx": 6835,
+      "has_future_leakage": true,
+      "unit": "uV"
+    },
+    "case_1c_v17_load_edf_cascade": {
+      "max_abs_diff": 235.58973662306266,
+      "leakage_radius_samples": 1690,
+      "leakage_radius_s": 6.601562,
+      "earliest_leaked_sample_idx": 5990,
+      "has_future_leakage": true,
+      "unit": "uV"
+    },
+    "case_1d_v17_end_to_end_window_20_30s": {
+      "window_interval_s": [
+        20.0,
+        30.0
+      ],
+      "per_band_raw_uV": {
+        "delta": {
+          "max_abs_diff_uV": 19.232404684656778
+        },
+        "theta": {
+          "max_abs_diff_uV": 3.685825467170657
+        },
+        "alpha": {
+          "max_abs_diff_uV": 4.039591266645475
+        },
+        "beta": {
+          "max_abs_diff_uV": 34.620563917381766
+        },
+        "gamma": {
+          "max_abs_diff_uV": 46.67027966764709
+        }
+      },
+      "max_abs_diff_multiband_uV": 46.67027966764709,
+      "max_abs_diff_normalized_zscore": 7.4696173667907715,
+      "max_abs_diff_decimated_model_input": 6.306788444519043,
+      "has_future_leakage": true
+    },
+    "case_1e_full_recording_sosfiltfilt_by_band": {
+      "delta": {
+        "max_abs_diff": 184.57304282267341,
+        "leakage_radius_samples": 7680,
+        "leakage_radius_s": 30.0,
+        "earliest_leaked_sample_idx": 0,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "theta": {
+        "max_abs_diff": 86.66756502227048,
+        "leakage_radius_samples": 2406,
+        "leakage_radius_s": 9.398438,
+        "earliest_leaked_sample_idx": 5274,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "alpha": {
+        "max_abs_diff": 65.17499004198721,
+        "leakage_radius_samples": 1679,
+        "leakage_radius_s": 6.558594,
+        "earliest_leaked_sample_idx": 6001,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "beta": {
+        "max_abs_diff": 163.18133141208492,
+        "leakage_radius_samples": 615,
+        "leakage_radius_s": 2.402344,
+        "earliest_leaked_sample_idx": 7065,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "gamma": {
+        "max_abs_diff": 99.35325099198158,
+        "leakage_radius_samples": 236,
+        "leakage_radius_s": 0.921875,
+        "earliest_leaked_sample_idx": 7444,
+        "has_future_leakage": true,
+        "unit": "uV"
+      }
+    }
+  },
+  "case_2_window_local_buffer_causal": {
+    "case_2a_external_future_t_ge_30s": {
+      "window_interval_s": [
+        20.0,
+        30.0
+      ],
+      "max_abs_diff_multiband_uV": 0.0,
+      "max_abs_diff_decimated_model_input": 0.0,
+      "has_future_leakage_beyond_window_end": false
+    },
+    "case_2b_within_window_sosfiltfilt_t_ge_29s": {
+      "delta": {
+        "max_abs_diff": 229.10561610883315,
+        "leakage_radius_samples": 2304,
+        "leakage_radius_s": 9.0,
+        "earliest_leaked_sample_idx": 0,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "theta": {
+        "max_abs_diff": 106.47261297483806,
+        "leakage_radius_samples": 2304,
+        "leakage_radius_s": 9.0,
+        "earliest_leaked_sample_idx": 0,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "alpha": {
+        "max_abs_diff": 76.55544918156085,
+        "leakage_radius_samples": 1693,
+        "leakage_radius_s": 6.613281,
+        "earliest_leaked_sample_idx": 611,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "beta": {
+        "max_abs_diff": 123.3132057502677,
+        "leakage_radius_samples": 614,
+        "leakage_radius_s": 2.398438,
+        "earliest_leaked_sample_idx": 1690,
+        "has_future_leakage": true,
+        "unit": "uV"
+      },
+      "gamma": {
+        "max_abs_diff": 129.05312209150352,
+        "leakage_radius_samples": 236,
+        "leakage_radius_s": 0.921875,
+        "earliest_leaked_sample_idx": 2068,
+        "has_future_leakage": true,
+        "unit": "uV"
+      }
+    },
+    "case_2c_within_window_decimate_zero_phase_t_ge_29s": {
+      "max_abs_diff": 33.58821357814202,
+      "leakage_radius_samples": 9,
+      "leakage_radius_s": 0.070312,
+      "earliest_leaked_sample_idx": 1143,
+      "has_future_leakage": true,
+      "decimated_sfreq_hz": 128.0,
+      "fir_taps_resample_poly": 41,
+      "unit": "uV"
+    }
+  },
+  "case_3_branch_b_causal_streaming": {
+    "bandpass_plus_notch60_sosfilt_zi": {
+      "max_abs_diff": 0.0,
+      "leakage_radius_samples": 0,
+      "leakage_radius_s": 0.0,
+      "earliest_leaked_sample_idx": null,
+      "has_future_leakage": false,
+      "unit": "uV"
+    },
+    "multiband_sosfilt_zi_by_band": {
+      "delta": {
+        "max_abs_diff": 0.0,
+        "leakage_radius_samples": 0,
+        "leakage_radius_s": 0.0,
+        "earliest_leaked_sample_idx": null,
+        "has_future_leakage": false,
+        "unit": "uV"
+      },
+      "theta": {
+        "max_abs_diff": 0.0,
+        "leakage_radius_samples": 0,
+        "leakage_radius_s": 0.0,
+        "earliest_leaked_sample_idx": null,
+        "has_future_leakage": false,
+        "unit": "uV"
+      },
+      "alpha": {
+        "max_abs_diff": 0.0,
+        "leakage_radius_samples": 0,
+        "leakage_radius_s": 0.0,
+        "earliest_leaked_sample_idx": null,
+        "has_future_leakage": false,
+        "unit": "uV"
+      },
+      "beta": {
+        "max_abs_diff": 0.0,
+        "leakage_radius_samples": 0,
+        "leakage_radius_s": 0.0,
+        "earliest_leaked_sample_idx": null,
+        "has_future_leakage": false,
+        "unit": "uV"
+      },
+      "gamma": {
+        "max_abs_diff": 0.0,
+        "leakage_radius_samples": 0,
+        "leakage_radius_s": 0.0,
+        "earliest_leaked_sample_idx": null,
+        "has_future_leakage": false,
+        "unit": "uV"
+      }
+    },
+    "causal_decimate_zero_phase_false": {
+      "max_abs_diff": 0.0,
+      "leakage_radius_samples": 0,
+      "leakage_radius_s": 0.0,
+      "earliest_leaked_sample_idx": null,
+      "has_future_leakage": false,
+      "unit": "uV"
+    },
+    "chunked_1s_vs_full_stream_max_abs_diff_uV": 0.0
+  }
+}

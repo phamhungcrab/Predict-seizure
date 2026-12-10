@@ -1,0 +1,1536 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-10T13:43:56.623761+00:00",
+  "total_audit_wall_seconds": 43.836,
+  "task_coverage": [
+    "P01.10",
+    "P01.11",
+    "P01.14"
+  ],
+  "local_workstation_environment": {
+    "os_platform": "Windows-10-10.0.19045-SP0",
+    "os_system": "Windows",
+    "os_release": "10",
+    "os_version": "10.0.19045",
+    "python_version": "3.12.6",
+    "python_full": "3.12.6 (tags/v3.12.6:a4a2d2b, Sep  6 2024, 20:11:23) [MSC v.1940 64 bit (AMD64)]",
+    "cpu_model": "Intel(R) Core(TM) i7-10870H CPU @ 2.20GHz",
+    "cpu_physical_cores": 8,
+    "cpu_logical_cores": 16,
+    "system_ram_total": {
+      "bytes": 34182582272,
+      "mb_decimal": 34182.582,
+      "mib_binary": 32599.051,
+      "gb_decimal": 34.1826,
+      "gib_binary": 31.835
+    },
+    "system_ram_available_at_probe": {
+      "bytes": 6724628480,
+      "mb_decimal": 6724.628,
+      "mib_binary": 6413.105,
+      "gb_decimal": 6.7246,
+      "gib_binary": 6.2628
+    },
+    "workspace_volume_anchor": "E:\\",
+    "workspace_disk_total": {
+      "bytes": 702079299584,
+      "mb_decimal": 702079.3,
+      "mib_binary": 669554.996,
+      "gb_decimal": 702.0793,
+      "gib_binary": 653.8623
+    },
+    "workspace_disk_free": {
+      "bytes": 235502587904,
+      "mb_decimal": 235502.588,
+      "mib_binary": 224592.77,
+      "gb_decimal": 235.5026,
+      "gib_binary": 219.3289
+    },
+    "hardware_gpus_nvidia_smi": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce GTX 1650 Ti",
+        "vram_total_mib": 4096.0,
+        "vram_total_gib": 4.0,
+        "vram_total_gb": 4.295,
+        "vram_free_mib": 3690.0,
+        "driver_version": "591.86"
+      }
+    ],
+    "packages": {
+      "tensorflow": "2.21.0",
+      "tensorflow_dist_name": "tensorflow_cpu",
+      "torch": "2.9.1",
+      "mne": "1.13.2",
+      "scipy": "1.18.1",
+      "antropy": "0.2.3",
+      "h5py": "3.14.0",
+      "scikit-learn": "1.9.1",
+      "pytest": "9.1.1",
+      "numpy": "2.5.5",
+      "psutil": "7.2.2",
+      "zarr": "NOT_INSTALLED",
+      "google-colab-cli": "0.8.0",
+      "kaggle": "2.2.5",
+      "colab_exe_present": true,
+      "kaggle_exe_present": true
+    },
+    "tensorflow_binding": {
+      "runtime_version": "2.21.0",
+      "distribution": "tensorflow_cpu",
+      "built_with_cuda": false,
+      "physical_cpus": [
+        "/physical_device:CPU:0"
+      ],
+      "physical_gpus": [],
+      "active_device": "CPU_ONLY",
+      "verification_mode": "DIST_METADATA_AND_VERIFIED_SUBPROCESS_PROBE",
+      "windows_native_note": "Verified via `.venv` TensorFlow 2.21.0 (`tensorflow_cpu`): native Windows TensorFlow >= 2.11 has zero CUDA GPU support (`tf.test.is_built_with_cuda() == False`, `physical_gpus == []`)."
+    },
+    "pytorch_binding": {
+      "runtime_version": "2.9.1+cpu",
+      "cuda_compiled_version": null,
+      "cuda_available": false,
+      "cuda_device_count": 0,
+      "active_device": "CPU_ONLY",
+      "verification_mode": "TORCH_VERSION_MODULE_AND_VERIFIED_SUBPROCESS_PROBE",
+      "venv_wheel_note": "`.venv` installs `2.9.1+cpu` (`cuda=None`); host has 1 physical NVIDIA GPU(s) via `nvidia-smi`."
+    }
+  },
+  "google_colab_and_drive_capability": {
+    "phase01_policy_compliance": {
+      "colab_gpu_opened_in_phase01": false,
+      "colab_mode_used": "CPU_ONLY (`colab.exe --auth=oauth2 run` without `--gpu` or `--tpu`)",
+      "oauth_secrets_exposed": false,
+      "post_probe_active_sessions": 0,
+      "post_probe_sessions_stdout": "[colab] No active sessions found on server."
+    },
+    "colab_account_and_quota": {
+      "auth_provider": "oauth2",
+      "authenticated_email": "myshine2k5@gmail.com",
+      "verified_scopes": [
+        "email",
+        "https://www.googleapis.com/auth/cloud-platform",
+        "https://www.googleapis.com/auth/colaboratory",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/userinfo.email",
+        "https://www.googleapis.com/auth/userinfo.profile",
+        "openid",
+        "profile"
+      ],
+      "compute_units_balance": 0.0,
+      "usage_rate_per_hr": 0.0,
+      "tier_assessment": "Free / dynamic quota tier (0.00 paid compute units; ~4h practical GPU session budget)"
+    },
+    "colab_cpu_vm_live_probe": {
+      "session_name": "phase01-cpu-probe (terminated & verified 0 active sessions)",
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "cpu_model": "AMD EPYC 7B12",
+      "cpu_physical_cores": 1,
+      "cpu_logical_cores": 2,
+      "system_ram_total": {
+        "bytes": 13605818368,
+        "mb_decimal": 13605.818,
+        "mib_binary": 12975.52,
+        "gb_decimal": 13.6058,
+        "gib_binary": 12.6714
+      },
+      "system_ram_available": {
+        "bytes": 12578525184,
+        "mb_decimal": 12578.525,
+        "mib_binary": 11995.816,
+        "gb_decimal": 12.5785,
+        "gib_binary": 11.7147
+      },
+      "disk_content_total": {
+        "bytes": 115658190848,
+        "mb_decimal": 115658.191,
+        "mib_binary": 110300.246,
+        "gb_decimal": 115.6582,
+        "gib_binary": 107.7151
+      },
+      "disk_content_free": {
+        "bytes": 115552202752,
+        "mb_decimal": 115552.203,
+        "mib_binary": 110199.168,
+        "gb_decimal": 115.5522,
+        "gib_binary": 107.6164
+      },
+      "preinstalled_packages": {
+        "tensorflow": "2.21.0",
+        "torch": "2.14.1+cpu (CUDA wheel preinstalled on GPU runtime)",
+        "numpy": "2.4.6",
+        "scipy": "1.16.3",
+        "h5py": "3.14.0",
+        "scikit-learn": "1.6.1",
+        "psutil": "5.9.5",
+        "pytest": "9.2.0",
+        "mne": "NOT_INSTALLED (requires `pip install mne` if raw EDFs read on Colab)",
+        "antropy": "NOT_INSTALLED (requires `pip install antropy` if entropy computed on Colab)",
+        "zarr": "NOT_INSTALLED"
+      },
+      "tf_physical_gpus": [],
+      "torch_cuda_available": false
+    },
+    "google_drive_and_file_transfer_verification": {
+      "drive_mount_status": "READY_WITH_INTERACTIVE_USER_CONSENT",
+      "drive_mount_mechanism": "`colab.exe --auth=oauth2 drivemount /content/drive` is supported by CLI v0.8.0 and OAuth2 token includes `drive.file`, but Colab's `dfs_ephemeral` FUSE propagation requires interactive browser consent per new VM rather than silent headless background mounting.",
+      "direct_cli_file_transfer_verification": {
+        "status": "VERIFIED_LIVE",
+        "method": "colab upload -> /content/transfer_test_payload.bin -> colab download",
+        "payload_bytes": 4096,
+        "source_sha256": "f965b526538d757ca2d6114af6517c57cbcb3650b71d8cfb92046a04ef2f566b",
+        "downloaded_sha256": "f965b526538d757ca2d6114af6517c57cbcb3650b71d8cfb92046a04ef2f566b",
+        "sha256_exact_match": true
+      }
+    }
+  },
+  "pipeline_3e_v17_static_stage_audit": {
+    "file_name": "pipeline_3e_v17",
+    "byte_size": 59301,
+    "line_count": 1390,
+    "git_blob_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
+    "git_blob_sha1_matches_expected": true,
+    "sha256": "67449e1255a9d87f8edf8f5c759a59a9b90099c2d28f7657dd8dcae6df98e98c",
+    "functions": {
+      "parse_summary": {
+        "start_line": 178,
+        "end_line": 194
+      },
+      "load_all_seizure_maps": {
+        "start_line": 197,
+        "end_line": 206
+      },
+      "load_edf": {
+        "start_line": 209,
+        "end_line": 238
+      },
+      "make_windows": {
+        "start_line": 241,
+        "end_line": 246
+      },
+      "label_windows": {
+        "start_line": 249,
+        "end_line": 276
+      },
+      "compute_broadband_energy": {
+        "start_line": 279,
+        "end_line": 282
+      },
+      "_histogram_overlap": {
+        "start_line": 285,
+        "end_line": 297
+      },
+      "select_adaptive_sop": {
+        "start_line": 300,
+        "end_line": 335
+      },
+      "design_band_filters": {
+        "start_line": 341,
+        "end_line": 349
+      },
+      "multiband_window": {
+        "start_line": 352,
+        "end_line": 358
+      },
+      "normalize_multiband": {
+        "start_line": 361,
+        "end_line": 365
+      },
+      "_entropy_one": {
+        "start_line": 368,
+        "end_line": 387
+      },
+      "compute_entropy_batch": {
+        "start_line": 390,
+        "end_line": 410
+      },
+      "_robust_stats": {
+        "start_line": 413,
+        "end_line": 418
+      },
+      "compute_entropy_norm_stats": {
+        "start_line": 421,
+        "end_line": 430
+      },
+      "apply_entropy_norm_stats": {
+        "start_line": 433,
+        "end_line": 435
+      },
+      "run_preprocessing": {
+        "start_line": 441,
+        "end_line": 540
+      },
+      "_transform": {
+        "start_line": 546,
+        "end_line": 549
+      },
+      "_augment_window": {
+        "start_line": 552,
+        "end_line": 565
+      },
+      "ensure_xds_cache": {
+        "start_line": 568,
+        "end_line": 604
+      },
+      "make_generator": {
+        "start_line": 607,
+        "end_line": 654
+      },
+      "load_split_to_memory": {
+        "start_line": 657,
+        "end_line": 679
+      },
+      "build_model": {
+        "start_line": 685,
+        "end_line": 711
+      },
+      "asymmetric_focal_huber_loss": {
+        "start_line": 714,
+        "end_line": 723
+      },
+      "_find_runs": {
+        "start_line": 729,
+        "end_line": 738
+      },
+      "_find_event_runs": {
+        "start_line": 741,
+        "end_line": 753
+      },
+      "metrics_one_file": {
+        "start_line": 833,
+        "end_line": 877
+      },
+      "metrics_grouped": {
+        "start_line": 880,
+        "end_line": 907
+      },
+      "fit_platt_scaling": {
+        "start_line": 910,
+        "end_line": 936
+      },
+      "hb_pvalue": {
+        "start_line": 939,
+        "end_line": 951
+      },
+      "select_threshold_ltt": {
+        "start_line": 954,
+        "end_line": 973
+      },
+      "select_threshold": {
+        "start_line": 976,
+        "end_line": 1015
+      },
+      "get_seizure_file_ids": {
+        "start_line": 1021,
+        "end_line": 1024
+      },
+      "generate_loso_folds": {
+        "start_line": 1027,
+        "end_line": 1069
+      },
+      "group_split_train_val": {
+        "start_line": 1072,
+        "end_line": 1120
+      },
+      "run_single_fold": {
+        "start_line": 1123,
+        "end_line": 1245
+      },
+      "aggregate_and_report": {
+        "start_line": 1248,
+        "end_line": 1335
+      },
+      "run_loso_cv": {
+        "start_line": 1338,
+        "end_line": 1359
+      },
+      "_hdf5_is_complete": {
+        "start_line": 1365,
+        "end_line": 1373
+      }
+    },
+    "classes": {
+      "Config": {
+        "start_line": 78,
+        "end_line": 172
+      },
+      "DualThresholdVoter": {
+        "start_line": 756,
+        "end_line": 827
+      }
+    },
+    "static_findings": {
+      "module1_env_thread_caps_lines": [
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "module1_pythonhashseed_after_startup_lines": [
+        9
+      ],
+      "module1_tf_single_thread_lock_lines": [
+        67,
+        68
+      ],
+      "module3_mne_n_jobs_all_cores_lines": [
+        228,
+        229,
+        232
+      ],
+      "module3_dual_50_60_notch_lines": [
+        93
+      ],
+      "module3_sliding_window_stack_copy_lines": [
+        245
+      ],
+      "module3_float64_energy_upcast_lines": [
+        281
+      ],
+      "module4_per_window_sosfiltfilt_loop_lines": [
+        515
+      ],
+      "module4_sample_entropy_o_n2_lines": [
+        378
+      ],
+      "module4_process_pool_per_file_lines": [
+        20,
+        391,
+        402
+      ],
+      "module5_monolithic_hdf5_autochunk_lines": [
+        473
+      ],
+      "module6_per_window_fir_decimate_lines": [
+        548
+      ],
+      "module6_from_generator_lines": [
+        1156
+      ],
+      "module6_load_split_to_memory_lines": [
+        657,
+        1184,
+        1197,
+        1198
+      ],
+      "module11_delete_partial_hdf5_on_resume_lines": [
+        1383
+      ]
+    },
+    "module7_model_and_kernel_audit": {
+      "architecture": "Hybrid Conv1D(32,k7,s2)->Conv1D(64,k5,s2)->MaxPool1D(4)->BiLSTM(32) + Entropy MLP(64->32)",
+      "conv_pool_temporal_reduction": "1280 -> 640 -> 320 -> 80 steps (16x temporal stride before BiLSTM)",
+      "bilstm_sequence_length": 80,
+      "cudnn_lstm_eligibility": {
+        "layer_config_cudnn_compatible": true,
+        "recurrent_dropout": 0.0,
+        "activation": "tanh",
+        "recurrent_activation": "sigmoid",
+        "caveats": [
+          "Module 1 forces `TF_DETERMINISTIC_OPS=1`, `TF_CUDNN_DETERMINISTIC=1`, and `enable_op_determinism()`, restricting cuDNN to deterministic kernels.",
+          "On local Windows `.venv` (`tensorflow_cpu 2.21.0`), no GPU is visible, so BiLSTM executes sequentially across 2x80=160 steps on 1 locked CPU thread (`intra_op=1`).",
+          "With only 71,937 parameters (C=22), GPU kernel launch + Python `from_generator` HDF5/FIR decimation I/O latency completely dominates BiLSTM compute time on Colab GPU."
+        ]
+      },
+      "params_by_channel_count": {
+        "C_22": {
+          "temporal_input_shape": [
+            null,
+            1280,
+            110
+          ],
+          "bilstm_input_shape": [
+            null,
+            80,
+            64
+          ],
+          "entropy_input_shape": [
+            null,
+            66
+          ],
+          "total_params": 71937,
+          "trainable_params": 71745,
+          "non_trainable_params": 192,
+          "weights_fp32_kib": 281.0
+        },
+        "C_23": {
+          "temporal_input_shape": [
+            null,
+            1280,
+            115
+          ],
+          "bilstm_input_shape": [
+            null,
+            80,
+            64
+          ],
+          "entropy_input_shape": [
+            null,
+            69
+          ],
+          "total_params": 73249,
+          "trainable_params": 73057,
+          "non_trainable_params": 192,
+          "weights_fp32_kib": 286.13
+        }
+      },
+      "loss_broadcasting_hazard": {
+        "function": "asymmetric_focal_huber_loss (lines 714-723)",
+        "y_true_shape_from_generator": [
+          64
+        ],
+        "y_pred_shape_from_model": [
+          64,
+          1
+        ],
+        "huber_output_shape": [
+          64
+        ],
+        "focal_weight_broadcast_shape": [
+          64,
+          64
+        ],
+        "final_product_shape_before_reduce_mean": [
+          64,
+          64
+        ],
+        "impact": "Rank mismatch `(B,)` vs `(B, 1)` broadcasts `y_true - y_pred` and `y_true > y_pred` into an O(B^2) `(64, 64)` pairwise cross-sample matrix (verified live in TF 2.21.0), corrupting per-sample loss weights and allocating quadratic intermediate tensors."
+      }
+    }
+  },
+  "cpu_microbenchmarks": {
+    "pure_kernel_benchmark_wall_seconds": 10.697,
+    "benchmark_suite_wall_seconds_including_win32_pool_spawn": 28.338,
+    "benchmark_config": {
+      "n_windows_dsp": 32,
+      "n_windows_entropy_1thread": 2,
+      "n_windows_entropy_pool": 4,
+      "sfreq_hz": 256.0,
+      "window_samples": 2560,
+      "pool_workers": 2,
+      "deterministic_seed": 42
+    },
+    "highlights": {
+      "sample_entropy_cpu_share_of_entropy_pct": 68.66,
+      "sample_entropy_ms_per_window_c22": 279.4549,
+      "spectral_entropy_ms_per_window_c22": 117.891,
+      "perm_entropy_ms_per_window_c22": 9.6743,
+      "combined_entropy_1thread_ms_per_window_c22": 414.0601,
+      "combined_entropy_warm_pool4_ms_per_window_c22": 172.5172,
+      "process_pool_cold_spawn_and_jit_ms": 14298.84,
+      "h5_autochunk_shape_c22": [
+        64,
+        1,
+        2,
+        320
+      ]
+    },
+    "results": [
+      {
+        "operation": "MNE Raw.filter(0.5-70Hz) + notch([50,60]Hz) + uV cast [n_jobs=1]",
+        "device": "CPU (1 thread)",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 935.164,
+        "ms_per_window": 29.2239,
+        "windows_per_sec": 34.22,
+        "peak_tracemalloc_kib": 26981.53,
+        "peak_tracemalloc_mib": 26.349,
+        "extrapolated_28887_win_min": 14.07,
+        "notes": "Continuous 165s record normalized across 32 overlapping 10s/5s windows."
+      },
+      {
+        "operation": "MNE Raw.filter(0.5-70Hz) + single notch([60]Hz US CHB-MIT) + uV cast [n_jobs=1]",
+        "device": "CPU (1 thread)",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 244.455,
+        "ms_per_window": 7.6392,
+        "windows_per_sec": 130.9,
+        "peak_tracemalloc_kib": 21811.71,
+        "peak_tracemalloc_mib": 21.301,
+        "extrapolated_28887_win_min": 3.678,
+        "notes": "Eliminates redundant 50 Hz European notch pass and preserves 50 Hz gamma signal fidelity."
+      },
+      {
+        "operation": "Sliding window slicing: v17 Python list + np.stack copy",
+        "device": "CPU",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 5.351,
+        "ms_per_window": 0.1672,
+        "windows_per_sec": 5980.19,
+        "peak_tracemalloc_kib": 14081.18,
+        "peak_tracemalloc_mib": 13.751,
+        "extrapolated_28887_win_min": 0.081,
+        "notes": "Duplicates 2x overlapping samples in System RAM."
+      },
+      {
+        "operation": "Sliding window slicing: NumPy sliding_window_view (zero-copy)",
+        "device": "CPU",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 0.345,
+        "ms_per_window": 0.0108,
+        "windows_per_sec": 92834.35,
+        "peak_tracemalloc_kib": 2.31,
+        "peak_tracemalloc_mib": 0.002,
+        "extrapolated_28887_win_min": 0.005,
+        "notes": "O(1) metadata view with zero sample duplication."
+      },
+      {
+        "operation": "5-band sosfiltfilt + z-score: v17 per-window Python loop (C=22)",
+        "device": "CPU (1 BLAS thread)",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 689.547,
+        "ms_per_window": 21.5484,
+        "windows_per_sec": 46.41,
+        "peak_tracemalloc_kib": 105867.68,
+        "peak_tracemalloc_mib": 103.386,
+        "extrapolated_28887_win_min": 10.374,
+        "notes": "5 * N_win individual float64 sosfiltfilt calls + double 5x batch allocation in normalize_multiband."
+      },
+      {
+        "operation": "5-band sosfiltfilt + z-score: v17 per-window Python loop (C=23 raw)",
+        "device": "CPU (1 BLAS thread)",
+        "n_windows": 32,
+        "n_channels": 23,
+        "window_samples": 2560,
+        "wall_time_ms_total": 1043.077,
+        "ms_per_window": 32.5962,
+        "windows_per_sec": 30.68,
+        "peak_tracemalloc_kib": 110673.34,
+        "peak_tracemalloc_mib": 108.079,
+        "extrapolated_28887_win_min": 15.693,
+        "notes": "Raw 23-channel cost (+4.5% over canonical C=22)."
+      },
+      {
+        "operation": "5-band sosfiltfilt + in-place z-score: vectorized batch (C=22)",
+        "device": "CPU",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 346.715,
+        "ms_per_window": 10.8348,
+        "windows_per_sec": 92.29,
+        "peak_tracemalloc_kib": 99657.85,
+        "peak_tracemalloc_mib": 97.322,
+        "extrapolated_28887_win_min": 5.216,
+        "notes": "5 vectorized C calls instead of 5*N_win calls; in-place normalization cuts peak RAM."
+      },
+      {
+        "operation": "antropy.sample_entropy ONLY (order=2, N=2560, C=22) [single-thread]",
+        "device": "CPU (Numba 1-thread)",
+        "n_windows": 2,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 558.91,
+        "ms_per_window": 279.4549,
+        "windows_per_sec": 3.58,
+        "peak_tracemalloc_kib": 21.18,
+        "peak_tracemalloc_mib": 0.021,
+        "extrapolated_28887_win_min": 134.544,
+        "notes": "O(N^2) Chebyshev template matching (~3.27M pair comparisons per channel)."
+      },
+      {
+        "operation": "antropy.spectral_entropy ONLY (FFT, N=2560, C=22) [single-thread]",
+        "device": "CPU (1-thread)",
+        "n_windows": 8,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 943.128,
+        "ms_per_window": 117.891,
+        "windows_per_sec": 8.48,
+        "peak_tracemalloc_kib": 199.87,
+        "peak_tracemalloc_mib": 0.195,
+        "extrapolated_28887_win_min": 56.759,
+        "notes": "O(N log N) periodogram Shannon entropy."
+      },
+      {
+        "operation": "antropy.perm_entropy ONLY (order=3, delay=1, N=2560, C=22) [single-thread]",
+        "device": "CPU (1-thread)",
+        "n_windows": 8,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 77.394,
+        "ms_per_window": 9.6743,
+        "windows_per_sec": 103.37,
+        "peak_tracemalloc_kib": 50.43,
+        "peak_tracemalloc_mib": 0.049,
+        "extrapolated_28887_win_min": 4.658,
+        "notes": "O(N) ordinal pattern counting."
+      },
+      {
+        "operation": "Combined Entropy (SE+SPE+PE, C=22) [single-thread]",
+        "device": "CPU (1-thread)",
+        "n_windows": 2,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 828.12,
+        "ms_per_window": 414.0601,
+        "windows_per_sec": 2.42,
+        "peak_tracemalloc_kib": 163.44,
+        "peak_tracemalloc_mib": 0.16,
+        "extrapolated_28887_win_min": 199.349,
+        "notes": "Baseline sequential execution when ProcessPoolExecutor falls back or n < 8."
+      },
+      {
+        "operation": "Combined Entropy (SE+SPE+PE, C=23 raw) [single-thread]",
+        "device": "CPU (1-thread)",
+        "n_windows": 2,
+        "n_channels": 23,
+        "window_samples": 2560,
+        "wall_time_ms_total": 896.785,
+        "ms_per_window": 448.3927,
+        "windows_per_sec": 2.23,
+        "peak_tracemalloc_kib": 164.03,
+        "peak_tracemalloc_mib": 0.16,
+        "extrapolated_28887_win_min": 215.879,
+        "notes": "Raw 23-channel sequential entropy cost."
+      },
+      {
+        "operation": "Combined Entropy (SE+SPE+PE, C=22) [ProcessPoolExecutor workers=2, warm pool]",
+        "device": "CPU (2 processes)",
+        "n_windows": 4,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 690.069,
+        "ms_per_window": 172.5172,
+        "windows_per_sec": 5.8,
+        "peak_tracemalloc_kib": 487.77,
+        "peak_tracemalloc_mib": 0.476,
+        "extrapolated_28887_win_min": 83.058,
+        "notes": "Warm pool steady-state speedup; cold pool spawn+Numba warmup took 14298.8 ms (and in v17 top-level `import tensorflow` adds ~15-25s extra per spawn across 42 files!)."
+      },
+      {
+        "operation": "Combined Entropy (SE+SPE+PE, C=22) [ProcessPoolExecutor workers=2, chunked IPC]",
+        "device": "CPU (2 processes)",
+        "n_windows": 4,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 655.548,
+        "ms_per_window": 163.887,
+        "windows_per_sec": 6.1,
+        "peak_tracemalloc_kib": 948.84,
+        "peak_tracemalloc_mib": 0.927,
+        "extrapolated_28887_win_min": 78.903,
+        "notes": "Batched chunk submission reduces Future/pickle overhead."
+      },
+      {
+        "operation": "sp_decimate(q=2, fir, zero_phase=True): v17 per-window loop (C=22)",
+        "device": "CPU",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 273.28,
+        "ms_per_window": 8.54,
+        "windows_per_sec": 117.1,
+        "peak_tracemalloc_kib": 35511.23,
+        "peak_tracemalloc_mib": 34.679,
+        "extrapolated_28887_win_min": 4.112,
+        "notes": "Executed during Xds cache build AND per-epoch inside make_generator for augmented preictal windows."
+      },
+      {
+        "operation": "sp_decimate(q=2, fir, zero_phase=True): vectorized batch (C=22)",
+        "device": "CPU",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 225.145,
+        "ms_per_window": 7.0358,
+        "windows_per_sec": 142.13,
+        "peak_tracemalloc_kib": 35490.97,
+        "peak_tracemalloc_mib": 34.659,
+        "extrapolated_28887_win_min": 3.387,
+        "notes": "Single vectorized 41-tap Hamming FIR resample_poly call across batch (zero_phase=True)."
+      },
+      {
+        "operation": "HDF5 `X` contiguous slice read [0:32] (v17 chunks=True -> (64, 1, 2, 320))",
+        "device": "Local Disk -> CPU RAM",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 176.477,
+        "ms_per_window": 5.5149,
+        "windows_per_sec": 181.33,
+        "peak_tracemalloc_kib": 35204.29,
+        "peak_tracemalloc_mib": 34.379,
+        "extrapolated_28887_win_min": 2.655,
+        "notes": "Sequential slice read with rdcc disabled to measure true chunk read amplification."
+      },
+      {
+        "operation": "HDF5 `X` scattered fancy-index read [32 random rows] (v17 chunks=True -> (64, 1, 2, 320))",
+        "device": "Local Disk -> CPU RAM",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 2560,
+        "wall_time_ms_total": 1570.67,
+        "ms_per_window": 49.0834,
+        "windows_per_sec": 20.37,
+        "peak_tracemalloc_kib": 35204.48,
+        "peak_tracemalloc_mib": 34.379,
+        "extrapolated_28887_win_min": 23.631,
+        "notes": "Sub-window 4D auto-chunks cause read amplification on random batch access."
+      },
+      {
+        "operation": "HDF5 `Xds` scattered fancy-index read [32 random rows] (chunks=(1, 1280, 110))",
+        "device": "Local Disk -> CPU RAM",
+        "n_windows": 32,
+        "n_channels": 22,
+        "window_samples": 1280,
+        "wall_time_ms_total": 536.527,
+        "ms_per_window": 16.7665,
+        "windows_per_sec": 59.64,
+        "peak_tracemalloc_kib": 17604.46,
+        "peak_tracemalloc_mib": 17.192,
+        "extrapolated_28887_win_min": 8.072,
+        "notes": "Row-aligned 1-window chunking halves payload size and avoids multi-row chunk thrashing."
+      }
+    ]
+  },
+  "storage_and_ram_projections": {
+    "dataset_basis": {
+      "source": "VERIFIED_MANIFEST (`artifacts/phase01/chb01_window_summary_A0_A1.json` + `data_manifests/chb01_records.json`)",
+      "dataset_sha256_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+      "channel_mapping_id": "chb01_22ch_256hz_ed54ec80",
+      "n_edf_files": 42,
+      "n_seizures": 7,
+      "raw_edf_total_bytes": 1719412736,
+      "total_recording_duration_s": 145988.0,
+      "total_recording_duration_hours": 40.552222,
+      "total_samples_per_channel_256hz": 37372928,
+      "patient_timeline_span_s": 163977.0,
+      "total_recording_gaps_s": 17989.0,
+      "total_unfiltered_sliding_windows_10s_5s": 29155,
+      "excluded_ictal_postictal_windows": 268,
+      "valid_non_ictal_postictal_windows_A0": 28887,
+      "valid_non_ictal_postictal_windows_A1": 28887,
+      "A0_sop1800_positive_preictal_plus_sph": 1966,
+      "A0_sop1800_interictal": 26921,
+      "A1_sop1800_positive_preictal_plus_sph": 2462,
+      "A1_sop1800_interictal": 26425
+    },
+    "valid_windows_A0_C22_canonical": {
+      "n_channels": 22,
+      "n_windows": 28887,
+      "disk_and_tensor_footprints": {
+        "raw_42_edfs_int16": {
+          "bytes": 1719412736,
+          "mb_decimal": 1719.413,
+          "mib_binary": 1639.76,
+          "gb_decimal": 1.7194,
+          "gib_binary": 1.6013
+        },
+        "continuous_broadband_float32_no_overlap": {
+          "bytes": 3288817664,
+          "mb_decimal": 3288.818,
+          "mib_binary": 3136.461,
+          "gb_decimal": 3.2888,
+          "gib_binary": 3.063
+        },
+        "continuous_broadband_float16_no_overlap": {
+          "bytes": 1644408832,
+          "mb_decimal": 1644.409,
+          "mib_binary": 1568.23,
+          "gb_decimal": 1.6444,
+          "gib_binary": 1.5315
+        },
+        "windowed_broadband_float32_10s_5s_overlap": {
+          "bytes": 6507663360,
+          "mb_decimal": 6507.663,
+          "mib_binary": 6206.191,
+          "gb_decimal": 6.5077,
+          "gib_binary": 6.0607
+        },
+        "full_rate_multiband_X_N_5_C_2560_float32": {
+          "bytes": 32538316800,
+          "mb_decimal": 32538.317,
+          "mib_binary": 31030.957,
+          "gb_decimal": 32.5383,
+          "gib_binary": 30.3037
+        },
+        "decimated_multiband_Xds_N_1280_5C_float32": {
+          "bytes": 16269158400,
+          "mb_decimal": 16269.158,
+          "mib_binary": 15515.479,
+          "gb_decimal": 16.2692,
+          "gib_binary": 15.1518
+        },
+        "entropy_SE_SPE_PE_N_3_C_float32": {
+          "bytes": 7626168,
+          "mb_decimal": 7.626,
+          "mib_binary": 7.273,
+          "gb_decimal": 0.0076,
+          "gib_binary": 0.0071
+        },
+        "v17_labels_metadata_y_tts_t_fid": {
+          "bytes": 462192,
+          "mb_decimal": 0.462,
+          "mib_binary": 0.441,
+          "gb_decimal": 0.0005,
+          "gib_binary": 0.0004
+        },
+        "contract_v1_window_manifest_metadata": {
+          "bytes": 1848768,
+          "mb_decimal": 1.849,
+          "mib_binary": 1.763,
+          "gb_decimal": 0.0018,
+          "gib_binary": 0.0017
+        },
+        "v17_monolithic_hdf5_X_only": {
+          "bytes": 32546405160,
+          "mb_decimal": 32546.405,
+          "mib_binary": 31038.671,
+          "gb_decimal": 32.5464,
+          "gib_binary": 30.3112
+        },
+        "v17_monolithic_hdf5_X_plus_Xds_total": {
+          "bytes": 48815563560,
+          "mb_decimal": 48815.564,
+          "mib_binary": 46554.149,
+          "gb_decimal": 48.8156,
+          "gib_binary": 45.463
+        },
+        "v17_temp_peak_disk_during_cache_build": {
+          "bytes": 50534976296,
+          "mb_decimal": 50534.976,
+          "mib_binary": 48193.909,
+          "gb_decimal": 50.535,
+          "gib_binary": 47.0644
+        },
+        "recommended_phase02_shared_broadband_shards_plus_entropy": {
+          "bytes": 3298292600,
+          "mb_decimal": 3298.293,
+          "mib_binary": 3145.497,
+          "gb_decimal": 3.2983,
+          "gib_binary": 3.0718
+        },
+        "branch_a_total_disk_if_xds_also_cached": {
+          "bytes": 19567451000,
+          "mb_decimal": 19567.451,
+          "mib_binary": 18660.975,
+          "gb_decimal": 19.5675,
+          "gib_binary": 18.2236
+        },
+        "branch_b_causal_streaming_total_disk": {
+          "bytes": 3290666432,
+          "mb_decimal": 3290.666,
+          "mib_binary": 3138.224,
+          "gb_decimal": 3.2907,
+          "gib_binary": 3.0647
+        }
+      },
+      "system_ram_peak_by_stage": {
+        "stage_mne_edf_load_filter_1h_record": {
+          "bytes": 420249600,
+          "mb_decimal": 420.25,
+          "mib_binary": 400.781,
+          "gb_decimal": 0.4202,
+          "gib_binary": 0.3914
+        },
+        "stage_v17_multiband_feature_build_1h_record": {
+          "bytes": 2253598720,
+          "mb_decimal": 2253.599,
+          "mib_binary": 2149.199,
+          "gb_decimal": 2.2536,
+          "gib_binary": 2.0988
+        },
+        "stage_v17_multiband_feature_build_4h_record_generalization": {
+          "bytes": 7606251520,
+          "mb_decimal": 7606.252,
+          "mib_binary": 7253.887,
+          "gb_decimal": 7.6063,
+          "gib_binary": 7.0839
+        },
+        "stage_v17_loso_fold_training_with_Xds_in_ram": {
+          "bytes": 9116762112,
+          "mb_decimal": 9116.762,
+          "mib_binary": 8694.422,
+          "gb_decimal": 9.1168,
+          "gib_binary": 8.4906
+        },
+        "stage_fullrate_256hz_multiband_45pct_splits_in_ram": {
+          "bytes": 16438362112,
+          "mb_decimal": 16438.362,
+          "mib_binary": 15676.844,
+          "gb_decimal": 16.4384,
+          "gib_binary": 15.3094
+        },
+        "stage_fullrate_256hz_multiband_100pct_in_ram_OOM_ON_COLAB": {
+          "bytes": 33796608000,
+          "mb_decimal": 33796.608,
+          "mib_binary": 32230.957,
+          "gb_decimal": 33.7966,
+          "gib_binary": 31.4755
+        },
+        "stage_recommended_phase02_broadband_shards_in_ram": {
+          "bytes": 4764450232,
+          "mb_decimal": 4764.45,
+          "mib_binary": 4543.734,
+          "gb_decimal": 4.7645,
+          "gib_binary": 4.4372
+        },
+        "exceeds_colab_12_67_gib_ram_if_100pct_X_loaded": true
+      }
+    },
+    "valid_windows_A0_C23_raw": {
+      "n_channels": 23,
+      "n_windows": 28887,
+      "disk_and_tensor_footprints": {
+        "raw_42_edfs_int16": {
+          "bytes": 1719412736,
+          "mb_decimal": 1719.413,
+          "mib_binary": 1639.76,
+          "gb_decimal": 1.7194,
+          "gib_binary": 1.6013
+        },
+        "continuous_broadband_float32_no_overlap": {
+          "bytes": 3438309376,
+          "mb_decimal": 3438.309,
+          "mib_binary": 3279.027,
+          "gb_decimal": 3.4383,
+          "gib_binary": 3.2022
+        },
+        "continuous_broadband_float16_no_overlap": {
+          "bytes": 1719154688,
+          "mb_decimal": 1719.155,
+          "mib_binary": 1639.514,
+          "gb_decimal": 1.7192,
+          "gib_binary": 1.6011
+        },
+        "windowed_broadband_float32_10s_5s_overlap": {
+          "bytes": 6803466240,
+          "mb_decimal": 6803.466,
+          "mib_binary": 6488.291,
+          "gb_decimal": 6.8035,
+          "gib_binary": 6.3362
+        },
+        "full_rate_multiband_X_N_5_C_2560_float32": {
+          "bytes": 34017331200,
+          "mb_decimal": 34017.331,
+          "mib_binary": 32441.455,
+          "gb_decimal": 34.0173,
+          "gib_binary": 31.6811
+        },
+        "decimated_multiband_Xds_N_1280_5C_float32": {
+          "bytes": 17008665600,
+          "mb_decimal": 17008.666,
+          "mib_binary": 16220.728,
+          "gb_decimal": 17.0087,
+          "gib_binary": 15.8406
+        },
+        "entropy_SE_SPE_PE_N_3_C_float32": {
+          "bytes": 7972812,
+          "mb_decimal": 7.973,
+          "mib_binary": 7.603,
+          "gb_decimal": 0.008,
+          "gib_binary": 0.0074
+        },
+        "v17_labels_metadata_y_tts_t_fid": {
+          "bytes": 462192,
+          "mb_decimal": 0.462,
+          "mib_binary": 0.441,
+          "gb_decimal": 0.0005,
+          "gib_binary": 0.0004
+        },
+        "contract_v1_window_manifest_metadata": {
+          "bytes": 1848768,
+          "mb_decimal": 1.849,
+          "mib_binary": 1.763,
+          "gb_decimal": 0.0018,
+          "gib_binary": 0.0017
+        },
+        "v17_monolithic_hdf5_X_only": {
+          "bytes": 34025766204,
+          "mb_decimal": 34025.766,
+          "mib_binary": 32449.499,
+          "gb_decimal": 34.0258,
+          "gib_binary": 31.689
+        },
+        "v17_monolithic_hdf5_X_plus_Xds_total": {
+          "bytes": 51034431804,
+          "mb_decimal": 51034.432,
+          "mib_binary": 48670.227,
+          "gb_decimal": 51.0344,
+          "gib_binary": 47.5295
+        },
+        "v17_temp_peak_disk_during_cache_build": {
+          "bytes": 52753844540,
+          "mb_decimal": 52753.845,
+          "mib_binary": 50309.987,
+          "gb_decimal": 52.7538,
+          "gib_binary": 49.1308
+        },
+        "recommended_phase02_shared_broadband_shards_plus_entropy": {
+          "bytes": 3448130956,
+          "mb_decimal": 3448.131,
+          "mib_binary": 3288.394,
+          "gb_decimal": 3.4481,
+          "gib_binary": 3.2113
+        },
+        "branch_a_total_disk_if_xds_also_cached": {
+          "bytes": 20456796556,
+          "mb_decimal": 20456.797,
+          "mib_binary": 19509.121,
+          "gb_decimal": 20.4568,
+          "gib_binary": 19.0519
+        },
+        "branch_b_causal_streaming_total_disk": {
+          "bytes": 3440158144,
+          "mb_decimal": 3440.158,
+          "mib_binary": 3280.79,
+          "gb_decimal": 3.4402,
+          "gib_binary": 3.2039
+        }
+      },
+      "system_ram_peak_by_stage": {
+        "stage_mne_edf_load_filter_1h_record": {
+          "bytes": 423936000,
+          "mb_decimal": 423.936,
+          "mib_binary": 404.297,
+          "gb_decimal": 0.4239,
+          "gib_binary": 0.3948
+        },
+        "stage_v17_multiband_feature_build_1h_record": {
+          "bytes": 2334586880,
+          "mb_decimal": 2334.587,
+          "mib_binary": 2226.436,
+          "gb_decimal": 2.3346,
+          "gib_binary": 2.1743
+        },
+        "stage_v17_multiband_feature_build_4h_record_generalization": {
+          "bytes": 7930542080,
+          "mb_decimal": 7930.542,
+          "mib_binary": 7563.154,
+          "gb_decimal": 7.9305,
+          "gib_binary": 7.3859
+        },
+        "stage_v17_loso_fold_training_with_Xds_in_ram": {
+          "bytes": 9449562112,
+          "mb_decimal": 9449.562,
+          "mib_binary": 9011.805,
+          "gb_decimal": 9.4496,
+          "gib_binary": 8.8006
+        },
+        "stage_fullrate_256hz_multiband_45pct_splits_in_ram": {
+          "bytes": 17103962112,
+          "mb_decimal": 17103.962,
+          "mib_binary": 16311.609,
+          "gb_decimal": 17.104,
+          "gib_binary": 15.9293
+        },
+        "stage_fullrate_256hz_multiband_100pct_in_ram_OOM_ON_COLAB": {
+          "bytes": 35275622400,
+          "mb_decimal": 35275.622,
+          "mib_binary": 33641.455,
+          "gb_decimal": 35.2756,
+          "gib_binary": 32.853
+        },
+        "stage_recommended_phase02_broadband_shards_in_ram": {
+          "bytes": 4914288588,
+          "mb_decimal": 4914.289,
+          "mib_binary": 4686.631,
+          "gb_decimal": 4.9143,
+          "gib_binary": 4.5768
+        },
+        "exceeds_colab_12_67_gib_ram_if_100pct_X_loaded": true
+      }
+    },
+    "all_sliding_windows_unfiltered_C22": {
+      "n_channels": 22,
+      "n_windows": 29155,
+      "disk_and_tensor_footprints": {
+        "raw_42_edfs_int16": {
+          "bytes": 1719412736,
+          "mb_decimal": 1719.413,
+          "mib_binary": 1639.76,
+          "gb_decimal": 1.7194,
+          "gib_binary": 1.6013
+        },
+        "continuous_broadband_float32_no_overlap": {
+          "bytes": 3288817664,
+          "mb_decimal": 3288.818,
+          "mib_binary": 3136.461,
+          "gb_decimal": 3.2888,
+          "gib_binary": 3.063
+        },
+        "continuous_broadband_float16_no_overlap": {
+          "bytes": 1644408832,
+          "mb_decimal": 1644.409,
+          "mib_binary": 1568.23,
+          "gb_decimal": 1.6444,
+          "gib_binary": 1.5315
+        },
+        "windowed_broadband_float32_10s_5s_overlap": {
+          "bytes": 6568038400,
+          "mb_decimal": 6568.038,
+          "mib_binary": 6263.77,
+          "gb_decimal": 6.568,
+          "gib_binary": 6.117
+        },
+        "full_rate_multiband_X_N_5_C_2560_float32": {
+          "bytes": 32840192000,
+          "mb_decimal": 32840.192,
+          "mib_binary": 31318.848,
+          "gb_decimal": 32.8402,
+          "gib_binary": 30.5848
+        },
+        "decimated_multiband_Xds_N_1280_5C_float32": {
+          "bytes": 16420096000,
+          "mb_decimal": 16420.096,
+          "mib_binary": 15659.424,
+          "gb_decimal": 16.4201,
+          "gib_binary": 15.2924
+        },
+        "entropy_SE_SPE_PE_N_3_C_float32": {
+          "bytes": 7696920,
+          "mb_decimal": 7.697,
+          "mib_binary": 7.34,
+          "gb_decimal": 0.0077,
+          "gib_binary": 0.0072
+        },
+        "v17_labels_metadata_y_tts_t_fid": {
+          "bytes": 466480,
+          "mb_decimal": 0.466,
+          "mib_binary": 0.445,
+          "gb_decimal": 0.0005,
+          "gib_binary": 0.0004
+        },
+        "contract_v1_window_manifest_metadata": {
+          "bytes": 1865920,
+          "mb_decimal": 1.866,
+          "mib_binary": 1.779,
+          "gb_decimal": 0.0019,
+          "gib_binary": 0.0017
+        },
+        "v17_monolithic_hdf5_X_only": {
+          "bytes": 32848355400,
+          "mb_decimal": 32848.355,
+          "mib_binary": 31326.633,
+          "gb_decimal": 32.8484,
+          "gib_binary": 30.5924
+        },
+        "v17_monolithic_hdf5_X_plus_Xds_total": {
+          "bytes": 49268451400,
+          "mb_decimal": 49268.451,
+          "mib_binary": 46986.057,
+          "gb_decimal": 49.2685,
+          "gib_binary": 45.8848
+        },
+        "v17_temp_peak_disk_during_cache_build": {
+          "bytes": 50987864136,
+          "mb_decimal": 50987.864,
+          "mib_binary": 48625.816,
+          "gb_decimal": 50.9879,
+          "gib_binary": 47.4861
+        },
+        "recommended_phase02_shared_broadband_shards_plus_entropy": {
+          "bytes": 3298380504,
+          "mb_decimal": 3298.381,
+          "mib_binary": 3145.581,
+          "gb_decimal": 3.2984,
+          "gib_binary": 3.0719
+        },
+        "branch_a_total_disk_if_xds_also_cached": {
+          "bytes": 19718476504,
+          "mb_decimal": 19718.477,
+          "mib_binary": 18805.005,
+          "gb_decimal": 19.7185,
+          "gib_binary": 18.3643
+        },
+        "branch_b_causal_streaming_total_disk": {
+          "bytes": 3290683584,
+          "mb_decimal": 3290.684,
+          "mib_binary": 3138.24,
+          "gb_decimal": 3.2907,
+          "gib_binary": 3.0647
+        }
+      },
+      "system_ram_peak_by_stage": {
+        "stage_mne_edf_load_filter_1h_record": {
+          "bytes": 420249600,
+          "mb_decimal": 420.25,
+          "mib_binary": 400.781,
+          "gb_decimal": 0.4202,
+          "gib_binary": 0.3914
+        },
+        "stage_v17_multiband_feature_build_1h_record": {
+          "bytes": 2253598720,
+          "mb_decimal": 2253.599,
+          "mib_binary": 2149.199,
+          "gb_decimal": 2.2536,
+          "gib_binary": 2.0988
+        },
+        "stage_v17_multiband_feature_build_4h_record_generalization": {
+          "bytes": 7606251520,
+          "mb_decimal": 7606.252,
+          "mib_binary": 7253.887,
+          "gb_decimal": 7.6063,
+          "gib_binary": 7.0839
+        },
+        "stage_v17_loso_fold_training_with_Xds_in_ram": {
+          "bytes": 9184346112,
+          "mb_decimal": 9184.346,
+          "mib_binary": 8758.875,
+          "gb_decimal": 9.1843,
+          "gib_binary": 8.5536
+        },
+        "stage_fullrate_256hz_multiband_45pct_splits_in_ram": {
+          "bytes": 16573530112,
+          "mb_decimal": 16573.53,
+          "mib_binary": 15805.75,
+          "gb_decimal": 16.5735,
+          "gib_binary": 15.4353
+        },
+        "stage_fullrate_256hz_multiband_100pct_in_ram_OOM_ON_COLAB": {
+          "bytes": 34098483200,
+          "mb_decimal": 34098.483,
+          "mib_binary": 32518.848,
+          "gb_decimal": 34.0985,
+          "gib_binary": 31.7567
+        },
+        "stage_recommended_phase02_broadband_shards_in_ram": {
+          "bytes": 4764520984,
+          "mb_decimal": 4764.521,
+          "mib_binary": 4543.801,
+          "gb_decimal": 4.7645,
+          "gib_binary": 4.4373
+        },
+        "exceeds_colab_12_67_gib_ram_if_100pct_X_loaded": true
+      }
+    },
+    "all_sliding_windows_unfiltered_C23": {
+      "n_channels": 23,
+      "n_windows": 29155,
+      "disk_and_tensor_footprints": {
+        "raw_42_edfs_int16": {
+          "bytes": 1719412736,
+          "mb_decimal": 1719.413,
+          "mib_binary": 1639.76,
+          "gb_decimal": 1.7194,
+          "gib_binary": 1.6013
+        },
+        "continuous_broadband_float32_no_overlap": {
+          "bytes": 3438309376,
+          "mb_decimal": 3438.309,
+          "mib_binary": 3279.027,
+          "gb_decimal": 3.4383,
+          "gib_binary": 3.2022
+        },
+        "continuous_broadband_float16_no_overlap": {
+          "bytes": 1719154688,
+          "mb_decimal": 1719.155,
+          "mib_binary": 1639.514,
+          "gb_decimal": 1.7192,
+          "gib_binary": 1.6011
+        },
+        "windowed_broadband_float32_10s_5s_overlap": {
+          "bytes": 6866585600,
+          "mb_decimal": 6866.586,
+          "mib_binary": 6548.486,
+          "gb_decimal": 6.8666,
+          "gib_binary": 6.395
+        },
+        "full_rate_multiband_X_N_5_C_2560_float32": {
+          "bytes": 34332928000,
+          "mb_decimal": 34332.928,
+          "mib_binary": 32742.432,
+          "gb_decimal": 34.3329,
+          "gib_binary": 31.975
+        },
+        "decimated_multiband_Xds_N_1280_5C_float32": {
+          "bytes": 17166464000,
+          "mb_decimal": 17166.464,
+          "mib_binary": 16371.216,
+          "gb_decimal": 17.1665,
+          "gib_binary": 15.9875
+        },
+        "entropy_SE_SPE_PE_N_3_C_float32": {
+          "bytes": 8046780,
+          "mb_decimal": 8.047,
+          "mib_binary": 7.674,
+          "gb_decimal": 0.008,
+          "gib_binary": 0.0075
+        },
+        "v17_labels_metadata_y_tts_t_fid": {
+          "bytes": 466480,
+          "mb_decimal": 0.466,
+          "mib_binary": 0.445,
+          "gb_decimal": 0.0005,
+          "gib_binary": 0.0004
+        },
+        "contract_v1_window_manifest_metadata": {
+          "bytes": 1865920,
+          "mb_decimal": 1.866,
+          "mib_binary": 1.779,
+          "gb_decimal": 0.0019,
+          "gib_binary": 0.0017
+        },
+        "v17_monolithic_hdf5_X_only": {
+          "bytes": 34341441260,
+          "mb_decimal": 34341.441,
+          "mib_binary": 32750.551,
+          "gb_decimal": 34.3414,
+          "gib_binary": 31.983
+        },
+        "v17_monolithic_hdf5_X_plus_Xds_total": {
+          "bytes": 51507905260,
+          "mb_decimal": 51507.905,
+          "mib_binary": 49121.766,
+          "gb_decimal": 51.5079,
+          "gib_binary": 47.9705
+        },
+        "v17_temp_peak_disk_during_cache_build": {
+          "bytes": 53227317996,
+          "mb_decimal": 53227.318,
+          "mib_binary": 50761.526,
+          "gb_decimal": 53.2273,
+          "gib_binary": 49.5718
+        },
+        "recommended_phase02_shared_broadband_shards_plus_entropy": {
+          "bytes": 3448222076,
+          "mb_decimal": 3448.222,
+          "mib_binary": 3288.481,
+          "gb_decimal": 3.4482,
+          "gib_binary": 3.2114
+        },
+        "branch_a_total_disk_if_xds_also_cached": {
+          "bytes": 20614686076,
+          "mb_decimal": 20614.686,
+          "mib_binary": 19659.697,
+          "gb_decimal": 20.6147,
+          "gib_binary": 19.1989
+        },
+        "branch_b_causal_streaming_total_disk": {
+          "bytes": 3440175296,
+          "mb_decimal": 3440.175,
+          "mib_binary": 3280.807,
+          "gb_decimal": 3.4402,
+          "gib_binary": 3.2039
+        }
+      },
+      "system_ram_peak_by_stage": {
+        "stage_mne_edf_load_filter_1h_record": {
+          "bytes": 423936000,
+          "mb_decimal": 423.936,
+          "mib_binary": 404.297,
+          "gb_decimal": 0.4239,
+          "gib_binary": 0.3948
+        },
+        "stage_v17_multiband_feature_build_1h_record": {
+          "bytes": 2334586880,
+          "mb_decimal": 2334.587,
+          "mib_binary": 2226.436,
+          "gb_decimal": 2.3346,
+          "gib_binary": 2.1743
+        },
+        "stage_v17_multiband_feature_build_4h_record_generalization": {
+          "bytes": 7930542080,
+          "mb_decimal": 7930.542,
+          "mib_binary": 7563.154,
+          "gb_decimal": 7.9305,
+          "gib_binary": 7.3859
+        },
+        "stage_v17_loso_fold_training_with_Xds_in_ram": {
+          "bytes": 9520218112,
+          "mb_decimal": 9520.218,
+          "mib_binary": 9079.188,
+          "gb_decimal": 9.5202,
+          "gib_binary": 8.8664
+        },
+        "stage_fullrate_256hz_multiband_45pct_splits_in_ram": {
+          "bytes": 17245274112,
+          "mb_decimal": 17245.274,
+          "mib_binary": 16446.375,
+          "gb_decimal": 17.2453,
+          "gib_binary": 16.0609
+        },
+        "stage_fullrate_256hz_multiband_100pct_in_ram_OOM_ON_COLAB": {
+          "bytes": 35591219200,
+          "mb_decimal": 35591.219,
+          "mib_binary": 33942.432,
+          "gb_decimal": 35.5912,
+          "gib_binary": 33.1469
+        },
+        "stage_recommended_phase02_broadband_shards_in_ram": {
+          "bytes": 4914362556,
+          "mb_decimal": 4914.363,
+          "mib_binary": 4686.701,
+          "gb_decimal": 4.9144,
+          "gib_binary": 4.5769
+        },
+        "exceeds_colab_12_67_gib_ram_if_100pct_X_loaded": true
+      }
+    },
+    "gpu_vram_projections": {
+      "colab_t4_vram_ceiling": {
+        "bytes": 16106127360,
+        "mb_decimal": 16106.127,
+        "mib_binary": 15360.0,
+        "gb_decimal": 16.1061,
+        "gib_binary": 15.0
+      },
+      "colab_l4_vram_ceiling": {
+        "bytes": 24159191040,
+        "mb_decimal": 24159.191,
+        "mib_binary": 23040.0,
+        "gb_decimal": 24.1592,
+        "gib_binary": 22.5
+      },
+      "local_gtx_1650_ti_vram_ceiling": {
+        "bytes": 4294967296,
+        "mb_decimal": 4294.967,
+        "mib_binary": 4096.0,
+        "gb_decimal": 4.295,
+        "gib_binary": 4.0
+      },
+      "models_batch_size_64_fp32": {
+        "branch_a_m1_cnn_bilstm_v17_72k_params": {
+          "bytes": 681574400,
+          "mb_decimal": 681.574,
+          "mib_binary": 650.0,
+          "gb_decimal": 0.6816,
+          "gib_binary": 0.6348
+        },
+        "branch_a_m2_multiscale_cnn_tcn_350k_params": {
+          "bytes": 996147200,
+          "mb_decimal": 996.147,
+          "mib_binary": 950.0,
+          "gb_decimal": 0.9961,
+          "gib_binary": 0.9277
+        },
+        "branch_a_m3_cnn_temporal_transformer_1_2m_params": {
+          "bytes": 1939865600,
+          "mb_decimal": 1939.866,
+          "mib_binary": 1850.0,
+          "gb_decimal": 1.9399,
+          "gib_binary": 1.8066
+        },
+        "branch_a_m4_lightweight_eeg_vit_2_5m_params": {
+          "bytes": 2778726400,
+          "mb_decimal": 2778.726,
+          "mib_binary": 2650.0,
+          "gb_decimal": 2.7787,
+          "gib_binary": 2.5879
+        },
+        "branch_b_causal_tcn_gru_streaming_250k_params_b1": {
+          "bytes": 335544320,
+          "mb_decimal": 335.544,
+          "mib_binary": 320.0,
+          "gb_decimal": 0.3355,
+          "gib_binary": 0.3125
+        }
+      },
+      "note": "CUDA/cuDNN context reserves ~350-500 MiB baseline VRAM; all 4 Branch A architectures fit comfortably inside Colab T4 (15 GiB VRAM) at batch_size=64-128 without gradient accumulation."
+    }
+  }
+}

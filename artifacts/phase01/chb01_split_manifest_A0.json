@@ -1,0 +1,1490 @@
+{
+  "contract_version": "1.0.0",
+  "patient_id": "chb01",
+  "protocol_id": "A0",
+  "preictal_horizon_s": 1800.0,
+  "sph_s": 60.0,
+  "effective_early_warning_span_s": 1740.0,
+  "post_ictal_s": 120.0,
+  "split_seed": 42,
+  "n_records_total": 42,
+  "n_events_total": 7,
+  "n_independent_groups": 7,
+  "n_folds": 7,
+  "merged_event_groups": [],
+  "dependency_groups": [
+    {
+      "group_id": "chb01_A0_grp_01",
+      "event_ids": [
+        "chb01_evt_01"
+      ],
+      "record_ids": [
+        "chb01_rec_003"
+      ],
+      "filenames": [
+        "chb01_03.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 10206.0
+    },
+    {
+      "group_id": "chb01_A0_grp_02",
+      "event_ids": [
+        "chb01_evt_02"
+      ],
+      "record_ids": [
+        "chb01_rec_004"
+      ],
+      "filenames": [
+        "chb01_04.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 12285.0
+    },
+    {
+      "group_id": "chb01_A0_grp_03",
+      "event_ids": [
+        "chb01_evt_03"
+      ],
+      "record_ids": [
+        "chb01_rec_015"
+      ],
+      "filenames": [
+        "chb01_15.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 52242.0
+    },
+    {
+      "group_id": "chb01_A0_grp_04",
+      "event_ids": [
+        "chb01_evt_04"
+      ],
+      "record_ids": [
+        "chb01_rec_016"
+      ],
+      "filenames": [
+        "chb01_16.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 55132.0
+    },
+    {
+      "group_id": "chb01_A0_grp_05",
+      "event_ids": [
+        "chb01_evt_05"
+      ],
+      "record_ids": [
+        "chb01_rec_018"
+      ],
+      "filenames": [
+        "chb01_18.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 63052.0
+    },
+    {
+      "group_id": "chb01_A0_grp_06",
+      "event_ids": [
+        "chb01_evt_06"
+      ],
+      "record_ids": [
+        "chb01_rec_021"
+      ],
+      "filenames": [
+        "chb01_21.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 71779.0
+    },
+    {
+      "group_id": "chb01_A0_grp_07",
+      "event_ids": [
+        "chb01_evt_07"
+      ],
+      "record_ids": [
+        "chb01_rec_026"
+      ],
+      "filenames": [
+        "chb01_26.edf"
+      ],
+      "shared_records_causing_merge": [],
+      "earliest_onset_s": 91350.0
+    }
+  ],
+  "notes": [],
+  "folds": [
+    {
+      "fold_id": 0,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_01"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_02"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 0,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_005",
+            "chb01_rec_006",
+            "chb01_rec_007",
+            "chb01_rec_008",
+            "chb01_rec_011",
+            "chb01_rec_012",
+            "chb01_rec_013",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_019",
+            "chb01_rec_021",
+            "chb01_rec_023",
+            "chb01_rec_024",
+            "chb01_rec_025",
+            "chb01_rec_026",
+            "chb01_rec_027",
+            "chb01_rec_030",
+            "chb01_rec_032",
+            "chb01_rec_034",
+            "chb01_rec_036",
+            "chb01_rec_037",
+            "chb01_rec_039",
+            "chb01_rec_040"
+          ],
+          "filenames": [
+            "chb01_05.edf",
+            "chb01_06.edf",
+            "chb01_07.edf",
+            "chb01_08.edf",
+            "chb01_11.edf",
+            "chb01_12.edf",
+            "chb01_13.edf",
+            "chb01_14.edf",
+            "chb01_15.edf",
+            "chb01_17.edf",
+            "chb01_18.edf",
+            "chb01_19.edf",
+            "chb01_21.edf",
+            "chb01_23.edf",
+            "chb01_24.edf",
+            "chb01_25.edf",
+            "chb01_26.edf",
+            "chb01_27.edf",
+            "chb01_31.edf",
+            "chb01_33.edf",
+            "chb01_36.edf",
+            "chb01_38.edf",
+            "chb01_39.edf",
+            "chb01_41.edf",
+            "chb01_42.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_03",
+            "chb01_evt_05",
+            "chb01_evt_06",
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_03",
+            "chb01_A0_grp_05",
+            "chb01_A0_grp_06",
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 17120,
+          "n_windows_valid": 16953,
+          "n_windows_preictal": 1064,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 15841,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 0,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_016",
+            "chb01_rec_020",
+            "chb01_rec_028",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_16.edf",
+            "chb01_20.edf",
+            "chb01_29.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_04"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_04"
+          ],
+          "n_windows_total": 3407,
+          "n_windows_valid": 3371,
+          "n_windows_preictal": 190,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3169,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 0,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_004",
+            "chb01_rec_029",
+            "chb01_rec_031",
+            "chb01_rec_035",
+            "chb01_rec_038"
+          ],
+          "filenames": [
+            "chb01_02.edf",
+            "chb01_04.edf",
+            "chb01_30.edf",
+            "chb01_32.edf",
+            "chb01_37.edf",
+            "chb01_40.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_02"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_02"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4283,
+          "n_windows_preictal": 280,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3991,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 0,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_003",
+            "chb01_rec_009",
+            "chb01_rec_010",
+            "chb01_rec_022",
+            "chb01_rec_033",
+            "chb01_rec_041"
+          ],
+          "filenames": [
+            "chb01_03.edf",
+            "chb01_09.edf",
+            "chb01_10.edf",
+            "chb01_22.edf",
+            "chb01_34.edf",
+            "chb01_43.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4280,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3920,
+          "contract_version": "1.0.0"
+        }
+      }
+    },
+    {
+      "fold_id": 1,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_02"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_03"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 1,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_003",
+            "chb01_rec_007",
+            "chb01_rec_008",
+            "chb01_rec_010",
+            "chb01_rec_011",
+            "chb01_rec_012",
+            "chb01_rec_016",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_020",
+            "chb01_rec_025",
+            "chb01_rec_026",
+            "chb01_rec_027",
+            "chb01_rec_029",
+            "chb01_rec_030",
+            "chb01_rec_031",
+            "chb01_rec_032",
+            "chb01_rec_033",
+            "chb01_rec_035",
+            "chb01_rec_037",
+            "chb01_rec_038",
+            "chb01_rec_040",
+            "chb01_rec_041",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_03.edf",
+            "chb01_07.edf",
+            "chb01_08.edf",
+            "chb01_10.edf",
+            "chb01_11.edf",
+            "chb01_12.edf",
+            "chb01_16.edf",
+            "chb01_17.edf",
+            "chb01_18.edf",
+            "chb01_20.edf",
+            "chb01_25.edf",
+            "chb01_26.edf",
+            "chb01_27.edf",
+            "chb01_30.edf",
+            "chb01_31.edf",
+            "chb01_32.edf",
+            "chb01_33.edf",
+            "chb01_34.edf",
+            "chb01_37.edf",
+            "chb01_39.edf",
+            "chb01_40.edf",
+            "chb01_42.edf",
+            "chb01_43.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_04",
+            "chb01_evt_05",
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01",
+            "chb01_A0_grp_04",
+            "chb01_A0_grp_05",
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 16932,
+          "n_windows_valid": 16773,
+          "n_windows_preictal": 1217,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 15508,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 1,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_009",
+            "chb01_rec_021",
+            "chb01_rec_022",
+            "chb01_rec_036"
+          ],
+          "filenames": [
+            "chb01_02.edf",
+            "chb01_09.edf",
+            "chb01_21.edf",
+            "chb01_22.edf",
+            "chb01_38.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_06"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_06"
+          ],
+          "n_windows_total": 3595,
+          "n_windows_valid": 3551,
+          "n_windows_preictal": 52,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3487,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 1,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_006",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_019",
+            "chb01_rec_028",
+            "chb01_rec_039"
+          ],
+          "filenames": [
+            "chb01_06.edf",
+            "chb01_14.edf",
+            "chb01_15.edf",
+            "chb01_19.edf",
+            "chb01_29.edf",
+            "chb01_41.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_03"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_03"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4280,
+          "n_windows_preictal": 333,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3935,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 1,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_004",
+            "chb01_rec_005",
+            "chb01_rec_013",
+            "chb01_rec_023",
+            "chb01_rec_024",
+            "chb01_rec_034"
+          ],
+          "filenames": [
+            "chb01_04.edf",
+            "chb01_05.edf",
+            "chb01_13.edf",
+            "chb01_23.edf",
+            "chb01_24.edf",
+            "chb01_36.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_02"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_02"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4283,
+          "n_windows_preictal": 280,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3991,
+          "contract_version": "1.0.0"
+        }
+      }
+    },
+    {
+      "fold_id": 2,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_03"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_04"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 2,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_004",
+            "chb01_rec_005",
+            "chb01_rec_006",
+            "chb01_rec_008",
+            "chb01_rec_009",
+            "chb01_rec_012",
+            "chb01_rec_013",
+            "chb01_rec_014",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_019",
+            "chb01_rec_021",
+            "chb01_rec_022",
+            "chb01_rec_023",
+            "chb01_rec_024",
+            "chb01_rec_026",
+            "chb01_rec_027",
+            "chb01_rec_028",
+            "chb01_rec_029",
+            "chb01_rec_031",
+            "chb01_rec_034",
+            "chb01_rec_039",
+            "chb01_rec_040",
+            "chb01_rec_041"
+          ],
+          "filenames": [
+            "chb01_02.edf",
+            "chb01_04.edf",
+            "chb01_05.edf",
+            "chb01_06.edf",
+            "chb01_08.edf",
+            "chb01_09.edf",
+            "chb01_12.edf",
+            "chb01_13.edf",
+            "chb01_14.edf",
+            "chb01_17.edf",
+            "chb01_18.edf",
+            "chb01_19.edf",
+            "chb01_21.edf",
+            "chb01_22.edf",
+            "chb01_23.edf",
+            "chb01_24.edf",
+            "chb01_26.edf",
+            "chb01_27.edf",
+            "chb01_29.edf",
+            "chb01_30.edf",
+            "chb01_32.edf",
+            "chb01_36.edf",
+            "chb01_41.edf",
+            "chb01_42.edf",
+            "chb01_43.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_02",
+            "chb01_evt_05",
+            "chb01_evt_06",
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_02",
+            "chb01_A0_grp_05",
+            "chb01_A0_grp_06",
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 17120,
+          "n_windows_valid": 16956,
+          "n_windows_preictal": 1011,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 15897,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 2,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_003",
+            "chb01_rec_010",
+            "chb01_rec_033",
+            "chb01_rec_035",
+            "chb01_rec_038"
+          ],
+          "filenames": [
+            "chb01_03.edf",
+            "chb01_10.edf",
+            "chb01_34.edf",
+            "chb01_37.edf",
+            "chb01_40.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01"
+          ],
+          "n_windows_total": 3595,
+          "n_windows_valid": 3561,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3201,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 2,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_011",
+            "chb01_rec_016",
+            "chb01_rec_020",
+            "chb01_rec_025",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_11.edf",
+            "chb01_16.edf",
+            "chb01_20.edf",
+            "chb01_25.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_04"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_04"
+          ],
+          "n_windows_total": 4126,
+          "n_windows_valid": 4090,
+          "n_windows_preictal": 190,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3888,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 2,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_007",
+            "chb01_rec_015",
+            "chb01_rec_030",
+            "chb01_rec_032",
+            "chb01_rec_036",
+            "chb01_rec_037"
+          ],
+          "filenames": [
+            "chb01_07.edf",
+            "chb01_15.edf",
+            "chb01_31.edf",
+            "chb01_33.edf",
+            "chb01_38.edf",
+            "chb01_39.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_03"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_03"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4280,
+          "n_windows_preictal": 333,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3935,
+          "contract_version": "1.0.0"
+        }
+      }
+    },
+    {
+      "fold_id": 3,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_04"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_05"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 3,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_002",
+            "chb01_rec_003",
+            "chb01_rec_004",
+            "chb01_rec_006",
+            "chb01_rec_007",
+            "chb01_rec_011",
+            "chb01_rec_013",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_019",
+            "chb01_rec_020",
+            "chb01_rec_021",
+            "chb01_rec_024",
+            "chb01_rec_025",
+            "chb01_rec_028",
+            "chb01_rec_030",
+            "chb01_rec_031",
+            "chb01_rec_032",
+            "chb01_rec_034",
+            "chb01_rec_036",
+            "chb01_rec_037",
+            "chb01_rec_038",
+            "chb01_rec_039",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_02.edf",
+            "chb01_03.edf",
+            "chb01_04.edf",
+            "chb01_06.edf",
+            "chb01_07.edf",
+            "chb01_11.edf",
+            "chb01_13.edf",
+            "chb01_14.edf",
+            "chb01_15.edf",
+            "chb01_19.edf",
+            "chb01_20.edf",
+            "chb01_21.edf",
+            "chb01_24.edf",
+            "chb01_25.edf",
+            "chb01_29.edf",
+            "chb01_31.edf",
+            "chb01_32.edf",
+            "chb01_33.edf",
+            "chb01_36.edf",
+            "chb01_38.edf",
+            "chb01_39.edf",
+            "chb01_40.edf",
+            "chb01_41.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_02",
+            "chb01_evt_03",
+            "chb01_evt_06"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01",
+            "chb01_A0_grp_02",
+            "chb01_A0_grp_03",
+            "chb01_A0_grp_06"
+          ],
+          "n_windows_total": 17787,
+          "n_windows_valid": 17644,
+          "n_windows_preictal": 1013,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 16583,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 3,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_005",
+            "chb01_rec_023",
+            "chb01_rec_026",
+            "chb01_rec_029",
+            "chb01_rec_035"
+          ],
+          "filenames": [
+            "chb01_05.edf",
+            "chb01_23.edf",
+            "chb01_26.edf",
+            "chb01_30.edf",
+            "chb01_37.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 3340,
+          "n_windows_valid": 3294,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 2934,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 3,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_009",
+            "chb01_rec_010",
+            "chb01_rec_018",
+            "chb01_rec_022",
+            "chb01_rec_033",
+            "chb01_rec_041"
+          ],
+          "filenames": [
+            "chb01_09.edf",
+            "chb01_10.edf",
+            "chb01_18.edf",
+            "chb01_22.edf",
+            "chb01_34.edf",
+            "chb01_43.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_05"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_05"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4271,
+          "n_windows_preictal": 331,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3928,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 3,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_008",
+            "chb01_rec_012",
+            "chb01_rec_016",
+            "chb01_rec_017",
+            "chb01_rec_027",
+            "chb01_rec_040"
+          ],
+          "filenames": [
+            "chb01_08.edf",
+            "chb01_12.edf",
+            "chb01_16.edf",
+            "chb01_17.edf",
+            "chb01_27.edf",
+            "chb01_42.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_04"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_04"
+          ],
+          "n_windows_total": 3714,
+          "n_windows_valid": 3678,
+          "n_windows_preictal": 190,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3476,
+          "contract_version": "1.0.0"
+        }
+      }
+    },
+    {
+      "fold_id": 4,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_05"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_06"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 4,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_003",
+            "chb01_rec_004",
+            "chb01_rec_006",
+            "chb01_rec_007",
+            "chb01_rec_008",
+            "chb01_rec_009",
+            "chb01_rec_010",
+            "chb01_rec_011",
+            "chb01_rec_012",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_016",
+            "chb01_rec_019",
+            "chb01_rec_020",
+            "chb01_rec_022",
+            "chb01_rec_025",
+            "chb01_rec_030",
+            "chb01_rec_033",
+            "chb01_rec_036",
+            "chb01_rec_037",
+            "chb01_rec_039",
+            "chb01_rec_040",
+            "chb01_rec_041",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_03.edf",
+            "chb01_04.edf",
+            "chb01_06.edf",
+            "chb01_07.edf",
+            "chb01_08.edf",
+            "chb01_09.edf",
+            "chb01_10.edf",
+            "chb01_11.edf",
+            "chb01_12.edf",
+            "chb01_14.edf",
+            "chb01_15.edf",
+            "chb01_16.edf",
+            "chb01_19.edf",
+            "chb01_20.edf",
+            "chb01_22.edf",
+            "chb01_25.edf",
+            "chb01_31.edf",
+            "chb01_34.edf",
+            "chb01_38.edf",
+            "chb01_39.edf",
+            "chb01_41.edf",
+            "chb01_42.edf",
+            "chb01_43.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_02",
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01",
+            "chb01_A0_grp_02",
+            "chb01_A0_grp_03",
+            "chb01_A0_grp_04"
+          ],
+          "n_windows_total": 17787,
+          "n_windows_valid": 17652,
+          "n_windows_preictal": 1151,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 16453,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 4,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_017",
+            "chb01_rec_026",
+            "chb01_rec_027",
+            "chb01_rec_028",
+            "chb01_rec_032"
+          ],
+          "filenames": [
+            "chb01_17.edf",
+            "chb01_26.edf",
+            "chb01_27.edf",
+            "chb01_29.edf",
+            "chb01_33.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 2740,
+          "n_windows_valid": 2694,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 2334,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 4,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_005",
+            "chb01_rec_013",
+            "chb01_rec_021",
+            "chb01_rec_023",
+            "chb01_rec_024",
+            "chb01_rec_034"
+          ],
+          "filenames": [
+            "chb01_05.edf",
+            "chb01_13.edf",
+            "chb01_21.edf",
+            "chb01_23.edf",
+            "chb01_24.edf",
+            "chb01_36.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_06"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_06"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4270,
+          "n_windows_preictal": 52,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 4206,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 4,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_018",
+            "chb01_rec_029",
+            "chb01_rec_031",
+            "chb01_rec_035",
+            "chb01_rec_038"
+          ],
+          "filenames": [
+            "chb01_02.edf",
+            "chb01_18.edf",
+            "chb01_30.edf",
+            "chb01_32.edf",
+            "chb01_37.edf",
+            "chb01_40.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_05"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_05"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4271,
+          "n_windows_preictal": 331,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3928,
+          "contract_version": "1.0.0"
+        }
+      }
+    },
+    {
+      "fold_id": 5,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_06"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_07"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 5,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_002",
+            "chb01_rec_003",
+            "chb01_rec_008",
+            "chb01_rec_009",
+            "chb01_rec_011",
+            "chb01_rec_012",
+            "chb01_rec_013",
+            "chb01_rec_015",
+            "chb01_rec_016",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_020",
+            "chb01_rec_022",
+            "chb01_rec_024",
+            "chb01_rec_025",
+            "chb01_rec_027",
+            "chb01_rec_029",
+            "chb01_rec_031",
+            "chb01_rec_033",
+            "chb01_rec_034",
+            "chb01_rec_035",
+            "chb01_rec_038",
+            "chb01_rec_040",
+            "chb01_rec_041"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_02.edf",
+            "chb01_03.edf",
+            "chb01_08.edf",
+            "chb01_09.edf",
+            "chb01_11.edf",
+            "chb01_12.edf",
+            "chb01_13.edf",
+            "chb01_15.edf",
+            "chb01_16.edf",
+            "chb01_17.edf",
+            "chb01_18.edf",
+            "chb01_20.edf",
+            "chb01_22.edf",
+            "chb01_24.edf",
+            "chb01_25.edf",
+            "chb01_27.edf",
+            "chb01_30.edf",
+            "chb01_32.edf",
+            "chb01_34.edf",
+            "chb01_36.edf",
+            "chb01_37.edf",
+            "chb01_40.edf",
+            "chb01_42.edf",
+            "chb01_43.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_03",
+            "chb01_evt_04",
+            "chb01_evt_05"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01",
+            "chb01_A0_grp_03",
+            "chb01_A0_grp_04",
+            "chb01_A0_grp_05"
+          ],
+          "n_windows_total": 17187,
+          "n_windows_valid": 17040,
+          "n_windows_preictal": 1202,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 15790,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 5,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_004",
+            "chb01_rec_005",
+            "chb01_rec_010",
+            "chb01_rec_023",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_04.edf",
+            "chb01_05.edf",
+            "chb01_10.edf",
+            "chb01_23.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_02"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_02"
+          ],
+          "n_windows_total": 3595,
+          "n_windows_valid": 3564,
+          "n_windows_preictal": 280,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3272,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 5,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_007",
+            "chb01_rec_026",
+            "chb01_rec_030",
+            "chb01_rec_032",
+            "chb01_rec_036",
+            "chb01_rec_037"
+          ],
+          "filenames": [
+            "chb01_07.edf",
+            "chb01_26.edf",
+            "chb01_31.edf",
+            "chb01_33.edf",
+            "chb01_38.edf",
+            "chb01_39.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 4059,
+          "n_windows_valid": 4013,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3653,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 5,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_006",
+            "chb01_rec_014",
+            "chb01_rec_019",
+            "chb01_rec_021",
+            "chb01_rec_028",
+            "chb01_rec_039"
+          ],
+          "filenames": [
+            "chb01_06.edf",
+            "chb01_14.edf",
+            "chb01_19.edf",
+            "chb01_21.edf",
+            "chb01_29.edf",
+            "chb01_41.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_06"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_06"
+          ],
+          "n_windows_total": 4314,
+          "n_windows_valid": 4270,
+          "n_windows_preictal": 52,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 4206,
+          "contract_version": "1.0.0"
+        }
+      }
+    },
+    {
+      "fold_id": 6,
+      "patient_id": "chb01",
+      "protocol_id": "A0",
+      "split_seed": 42,
+      "test_event_ids": [
+        "chb01_evt_07"
+      ],
+      "calibration_event_ids": [
+        "chb01_evt_01"
+      ],
+      "roles": {
+        "fit_train": {
+          "fold_id": 6,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "fit_train",
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_005",
+            "chb01_rec_007",
+            "chb01_rec_009",
+            "chb01_rec_010",
+            "chb01_rec_013",
+            "chb01_rec_015",
+            "chb01_rec_016",
+            "chb01_rec_018",
+            "chb01_rec_019",
+            "chb01_rec_021",
+            "chb01_rec_022",
+            "chb01_rec_023",
+            "chb01_rec_024",
+            "chb01_rec_028",
+            "chb01_rec_029",
+            "chb01_rec_030",
+            "chb01_rec_031",
+            "chb01_rec_033",
+            "chb01_rec_034",
+            "chb01_rec_035",
+            "chb01_rec_036",
+            "chb01_rec_037",
+            "chb01_rec_039",
+            "chb01_rec_041"
+          ],
+          "filenames": [
+            "chb01_02.edf",
+            "chb01_05.edf",
+            "chb01_07.edf",
+            "chb01_09.edf",
+            "chb01_10.edf",
+            "chb01_13.edf",
+            "chb01_15.edf",
+            "chb01_16.edf",
+            "chb01_18.edf",
+            "chb01_19.edf",
+            "chb01_21.edf",
+            "chb01_22.edf",
+            "chb01_23.edf",
+            "chb01_24.edf",
+            "chb01_29.edf",
+            "chb01_30.edf",
+            "chb01_31.edf",
+            "chb01_32.edf",
+            "chb01_34.edf",
+            "chb01_36.edf",
+            "chb01_37.edf",
+            "chb01_38.edf",
+            "chb01_39.edf",
+            "chb01_41.edf",
+            "chb01_43.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_03",
+            "chb01_evt_04",
+            "chb01_evt_05",
+            "chb01_evt_06"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_03",
+            "chb01_A0_grp_04",
+            "chb01_A0_grp_05",
+            "chb01_A0_grp_06"
+          ],
+          "n_windows_total": 17975,
+          "n_windows_valid": 17818,
+          "n_windows_preictal": 906,
+          "n_windows_sph": 48,
+          "n_windows_interictal": 16864,
+          "contract_version": "1.0.0"
+        },
+        "inner_validation": {
+          "fold_id": 6,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "inner_validation",
+          "record_ids": [
+            "chb01_rec_004",
+            "chb01_rec_006",
+            "chb01_rec_014",
+            "chb01_rec_032",
+            "chb01_rec_038"
+          ],
+          "filenames": [
+            "chb01_04.edf",
+            "chb01_06.edf",
+            "chb01_14.edf",
+            "chb01_33.edf",
+            "chb01_40.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_02"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_02"
+          ],
+          "n_windows_total": 3595,
+          "n_windows_valid": 3564,
+          "n_windows_preictal": 280,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3272,
+          "contract_version": "1.0.0"
+        },
+        "calibration": {
+          "fold_id": 6,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "calibration",
+          "record_ids": [
+            "chb01_rec_003",
+            "chb01_rec_008",
+            "chb01_rec_012",
+            "chb01_rec_017",
+            "chb01_rec_027",
+            "chb01_rec_040"
+          ],
+          "filenames": [
+            "chb01_03.edf",
+            "chb01_08.edf",
+            "chb01_12.edf",
+            "chb01_17.edf",
+            "chb01_27.edf",
+            "chb01_42.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_01"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_01"
+          ],
+          "n_windows_total": 3714,
+          "n_windows_valid": 3680,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3320,
+          "contract_version": "1.0.0"
+        },
+        "outer_test": {
+          "fold_id": 6,
+          "patient_id": "chb01",
+          "protocol_id": "A0",
+          "split_seed": 42,
+          "role": "outer_test",
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_011",
+            "chb01_rec_020",
+            "chb01_rec_025",
+            "chb01_rec_026",
+            "chb01_rec_042"
+          ],
+          "filenames": [
+            "chb01_01.edf",
+            "chb01_11.edf",
+            "chb01_20.edf",
+            "chb01_25.edf",
+            "chb01_26.edf",
+            "chb01_46.edf"
+          ],
+          "event_ids": [
+            "chb01_evt_07"
+          ],
+          "dependency_group_ids": [
+            "chb01_A0_grp_07"
+          ],
+          "n_windows_total": 3871,
+          "n_windows_valid": 3825,
+          "n_windows_preictal": 348,
+          "n_windows_sph": 12,
+          "n_windows_interictal": 3465,
+          "contract_version": "1.0.0"
+        }
+      }
+    }
+  ]
+}
