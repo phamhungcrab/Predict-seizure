@@ -1,0 +1,384 @@
+{
+  "evidence_classification": [
+    "REAL_DATA_TESTED",
+    "LOCAL_EXECUTED"
+  ],
+  "execution_record": {
+    "command": "benchmark_preprocessing.py",
+    "working_directory": ".",
+    "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+    "start_timestamp_utc": "2026-12-10T14:35:11.839068+00:00",
+    "end_timestamp_utc": "2026-12-10T14:47:49.954276+00:00",
+    "wall_clock_s": 758.117,
+    "exit_code": 0,
+    "runtime_environment": {
+      "os_platform": "Windows-10-10.0.19045-SP0",
+      "python_version": "3.12.6",
+      "cpu_brand": "Intel(R) Core(TM) i7-10870H CPU @ 2.20GHz",
+      "physical_cores": 8,
+      "logical_cores": 16,
+      "ram_total_bytes": 34182582272,
+      "ram_total_gib": 31.835,
+      "ram_available_bytes": 5776175104,
+      "ram_available_gib": 5.379,
+      "disk_total_bytes": 702079299584,
+      "disk_total_gib": 653.862,
+      "disk_free_bytes": 235496722432,
+      "disk_free_gib": 219.323,
+      "disk_free_gb_decimal": 235.497
+    },
+    "library_versions": {
+      "python": "3.12.6",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "mne": "1.13.2",
+      "antropy": "0.2.3",
+      "numba": "0.68.1",
+      "h5py": "3.14.0"
+    },
+    "input_artifact_identity": {
+      "patient_id": "chb01",
+      "benchmark_edfs": [
+        {
+          "record_id": "chb01_rec_001",
+          "filename": "chb01_01.edf",
+          "sha256": "92ec026f633dca94ee74c2e2b67cf9d58aa50da700b650a1696cf497dac073e3",
+          "n_windows": 719
+        },
+        {
+          "record_id": "chb01_rec_003",
+          "filename": "chb01_03.edf",
+          "sha256": "4c4a95a9b4331aeaadadd538763eb2e735950d9aa615b85ee6246c784be8ae90",
+          "n_windows": 719
+        }
+      ],
+      "total_windows_benchmarked": 1438
+    },
+    "test_status": "PASSED"
+  },
+  "stage1_and_2_single_record_timings": [
+    {
+      "record_id": "chb01_rec_001",
+      "filename": "chb01_01.edf",
+      "n_channels": 22,
+      "n_samples": 921600,
+      "n_windows": 719,
+      "layer1_extract_s": 0.9606,
+      "layer2_mne_filter_s": 2.8339,
+      "layer1_bytes": 81100928,
+      "layer2_bytes": 81100928
+    },
+    {
+      "record_id": "chb01_rec_003",
+      "filename": "chb01_03.edf",
+      "n_channels": 22,
+      "n_samples": 921600,
+      "n_windows": 719,
+      "layer1_extract_s": 0.8119,
+      "layer2_mne_filter_s": 2.1126,
+      "layer1_bytes": 81100928,
+      "layer2_bytes": 81100928
+    }
+  ],
+  "entropy_jit_and_antropy_microbenchmark": {
+    "n_real_windows_tested": 16,
+    "in_process_numba_warmup_s": 5.0436,
+    "fast_numba_batch_s": 1.2608,
+    "fast_numba_ms_per_window": 78.799,
+    "antropy_reference_batch_s": 5.1016,
+    "antropy_reference_ms_per_window": 318.852,
+    "speedup_vs_antropy_single_thread": 4.05,
+    "se_parity": {
+      "exact_equality": true,
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0,
+      "rmse": 0.0,
+      "mismatched_elements": 0,
+      "total_elements": 352,
+      "atol": 1e-05,
+      "rtol": 1e-05,
+      "passed_tolerance": true
+    },
+    "spe_parity": {
+      "exact_equality": false,
+      "max_abs_err": 1.1920928955078125e-07,
+      "max_rel_err": 2.092329478286014e-07,
+      "rmse": 4.851986664279599e-08,
+      "mismatched_elements": 0,
+      "total_elements": 352,
+      "atol": 1e-05,
+      "rtol": 1e-05,
+      "passed_tolerance": true
+    },
+    "pe_parity": {
+      "exact_equality": true,
+      "max_abs_err": 0.0,
+      "max_rel_err": 0.0,
+      "rmse": 0.0,
+      "mismatched_elements": 0,
+      "total_elements": 352,
+      "atol": 1e-05,
+      "rtol": 1e-05,
+      "passed_tolerance": true
+    }
+  },
+  "multi_worker_scaling_benchmark": {
+    "worker_counts_tested": [
+      1,
+      2,
+      4,
+      6,
+      8
+    ],
+    "total_windows_per_trial": 1438,
+    "entropy_chunk_size": 64,
+    "multiband_chunk_size": 32,
+    "selected_optimal_workers": 6,
+    "selection_criterion": "minimum_projected_42_edf_feature_wall_s_with_bit_exact_parity_and_bounded_rss",
+    "results": [
+      {
+        "n_workers": 1,
+        "pool_spawn_and_jit_startup_s": 0.0001,
+        "ipc_roundtrip_ms_per_task": 0.005,
+        "worker_isolation_verified": false,
+        "entropy_1438win_wall_s": 103.1069,
+        "entropy_windows_per_sec": 13.95,
+        "multiband_1438win_wall_s": 49.278,
+        "multiband_windows_per_sec": 29.18,
+        "combined_feature_compute_s": 152.3849,
+        "combined_windows_per_sec": 9.44,
+        "total_with_pool_startup_s": 152.385,
+        "projected_42_edf_feature_wall_s": 3089.56,
+        "bit_exact_se_vs_1worker": true,
+        "se_max_abs_err_vs_1worker": 0.0,
+        "bit_exact_multiband_vs_1worker": true,
+        "multiband_max_abs_err_vs_1worker": 0.0,
+        "telemetry": {
+          "parent_peak_rss_mib": 701.66,
+          "children_peak_rss_mib": 0.0,
+          "process_tree_peak_rss_mib": 701.66,
+          "process_tree_peak_rss_gib": 0.6852,
+          "max_observed_worker_processes": 0,
+          "system_cpu_percent_mean": 50.13,
+          "system_cpu_percent_peak": 98.8,
+          "io_read_mib_delta": 1.09,
+          "io_write_mib_delta": 0.0,
+          "n_telemetry_samples": 1049
+        },
+        "compute_speedup_vs_1worker": 1.0
+      },
+      {
+        "n_workers": 2,
+        "pool_spawn_and_jit_startup_s": 29.592,
+        "ipc_roundtrip_ms_per_task": 0.326,
+        "worker_isolation_verified": false,
+        "entropy_1438win_wall_s": 61.8447,
+        "entropy_windows_per_sec": 23.25,
+        "multiband_1438win_wall_s": 26.9199,
+        "multiband_windows_per_sec": 53.42,
+        "combined_feature_compute_s": 88.7646,
+        "combined_windows_per_sec": 16.2,
+        "total_with_pool_startup_s": 118.3566,
+        "projected_42_edf_feature_wall_s": 1829.27,
+        "bit_exact_se_vs_1worker": true,
+        "se_max_abs_err_vs_1worker": 0.0,
+        "bit_exact_multiband_vs_1worker": true,
+        "multiband_max_abs_err_vs_1worker": 0.0,
+        "telemetry": {
+          "parent_peak_rss_mib": 647.75,
+          "children_peak_rss_mib": 1225.69,
+          "process_tree_peak_rss_mib": 1812.23,
+          "process_tree_peak_rss_gib": 1.7698,
+          "max_observed_worker_processes": 2,
+          "system_cpu_percent_mean": 59.6,
+          "system_cpu_percent_peak": 100.0,
+          "io_read_mib_delta": 772.86,
+          "io_write_mib_delta": 0.06,
+          "n_telemetry_samples": 2159
+        },
+        "compute_speedup_vs_1worker": 1.72
+      },
+      {
+        "n_workers": 4,
+        "pool_spawn_and_jit_startup_s": 36.6096,
+        "ipc_roundtrip_ms_per_task": 0.296,
+        "worker_isolation_verified": false,
+        "entropy_1438win_wall_s": 33.407,
+        "entropy_windows_per_sec": 43.04,
+        "multiband_1438win_wall_s": 17.1956,
+        "multiband_windows_per_sec": 83.63,
+        "combined_feature_compute_s": 50.6026,
+        "combined_windows_per_sec": 28.42,
+        "total_with_pool_startup_s": 87.2122,
+        "projected_42_edf_feature_wall_s": 1062.56,
+        "bit_exact_se_vs_1worker": true,
+        "se_max_abs_err_vs_1worker": 0.0,
+        "bit_exact_multiband_vs_1worker": true,
+        "multiband_max_abs_err_vs_1worker": 0.0,
+        "telemetry": {
+          "parent_peak_rss_mib": 786.7,
+          "children_peak_rss_mib": 2392.07,
+          "process_tree_peak_rss_mib": 3029.58,
+          "process_tree_peak_rss_gib": 2.9586,
+          "max_observed_worker_processes": 4,
+          "system_cpu_percent_mean": 67.68,
+          "system_cpu_percent_peak": 100.0,
+          "io_read_mib_delta": 772.85,
+          "io_write_mib_delta": 0.07,
+          "n_telemetry_samples": 1511
+        },
+        "compute_speedup_vs_1worker": 3.01
+      },
+      {
+        "n_workers": 6,
+        "pool_spawn_and_jit_startup_s": 35.1377,
+        "ipc_roundtrip_ms_per_task": 0.392,
+        "worker_isolation_verified": false,
+        "entropy_1438win_wall_s": 24.144,
+        "entropy_windows_per_sec": 59.56,
+        "multiband_1438win_wall_s": 14.7311,
+        "multiband_windows_per_sec": 97.62,
+        "combined_feature_compute_s": 38.8751,
+        "combined_windows_per_sec": 36.99,
+        "total_with_pool_startup_s": 74.0128,
+        "projected_42_edf_feature_wall_s": 823.32,
+        "bit_exact_se_vs_1worker": true,
+        "se_max_abs_err_vs_1worker": 0.0,
+        "bit_exact_multiband_vs_1worker": true,
+        "multiband_max_abs_err_vs_1worker": 0.0,
+        "telemetry": {
+          "parent_peak_rss_mib": 912.49,
+          "children_peak_rss_mib": 3574.36,
+          "process_tree_peak_rss_mib": 4283.57,
+          "process_tree_peak_rss_gib": 4.1832,
+          "max_observed_worker_processes": 6,
+          "system_cpu_percent_mean": 72.8,
+          "system_cpu_percent_peak": 100.0,
+          "io_read_mib_delta": 772.85,
+          "io_write_mib_delta": 0.07,
+          "n_telemetry_samples": 1257
+        },
+        "compute_speedup_vs_1worker": 3.92
+      },
+      {
+        "n_workers": 8,
+        "pool_spawn_and_jit_startup_s": 58.7035,
+        "ipc_roundtrip_ms_per_task": 0.455,
+        "worker_isolation_verified": false,
+        "entropy_1438win_wall_s": 25.4879,
+        "entropy_windows_per_sec": 56.42,
+        "multiband_1438win_wall_s": 15.2175,
+        "multiband_windows_per_sec": 94.5,
+        "combined_feature_compute_s": 40.7054,
+        "combined_windows_per_sec": 35.33,
+        "total_with_pool_startup_s": 99.4089,
+        "projected_42_edf_feature_wall_s": 883.99,
+        "bit_exact_se_vs_1worker": true,
+        "se_max_abs_err_vs_1worker": 0.0,
+        "bit_exact_multiband_vs_1worker": true,
+        "multiband_max_abs_err_vs_1worker": 0.0,
+        "telemetry": {
+          "parent_peak_rss_mib": 1018.68,
+          "children_peak_rss_mib": 4704.94,
+          "process_tree_peak_rss_mib": 5482.94,
+          "process_tree_peak_rss_gib": 5.3544,
+          "max_observed_worker_processes": 8,
+          "system_cpu_percent_mean": 90.44,
+          "system_cpu_percent_peak": 100.0,
+          "io_read_mib_delta": 772.85,
+          "io_write_mib_delta": 0.07,
+          "n_telemetry_samples": 1292
+        },
+        "compute_speedup_vs_1worker": 3.74
+      }
+    ]
+  },
+  "storage_and_cache_tradeoff_benchmark": {
+    "batch_size": 64,
+    "n_batches_measured": 40,
+    "single_record_windows": 719,
+    "tensor_shape_per_batch": [
+      64,
+      5,
+      22,
+      1280
+    ],
+    "bytes_per_materialized_batch": 36044800,
+    "single_record_shard_sizes_bytes": {
+      "npy_memmap": 404940928,
+      "hdf5_chunk1_uncompressed": 404993384,
+      "hdf5_chunk1_gzip4": 376291163
+    },
+    "single_record_write_seconds": {
+      "xds_multiband_compute_s": 20.1983,
+      "npy_atomic_write_plus_sha256_s": 2.8226,
+      "hdf5_uncompressed_write_s": 0.4347,
+      "hdf5_gzip4_write_s": 22.2199
+    },
+    "batch_materialization_ms_per_batch": {
+      "npy_memmap_pooled_sequential_ms": 41.712,
+      "npy_memmap_pooled_random_ms": 44.073,
+      "npy_memmap_reopen_random_ms": 57.641,
+      "hdf5_chunk1_uncompressed_sequential_ms": 76.444,
+      "hdf5_chunk1_uncompressed_random_ms": 1521.497,
+      "hdf5_chunk1_gzip4_random_ms": 1614.903,
+      "onthefly_sosfiltfilt_decimate_from_layer2_random_ms": 1347.086
+    },
+    "random_batch_speedup_npy_pooled_vs_hdf5_uncompressed": 34.52,
+    "random_batch_speedup_npy_pooled_vs_hdf5_gzip4": 36.64,
+    "random_batch_speedup_precomputed_xds_vs_onthefly_layer2": 30.56,
+    "projected_42edf_epoch_data_loading_seconds": {
+      "npy_memmap_pooled_s": 19.893,
+      "hdf5_chunk1_uncompressed_s": 686.742,
+      "hdf5_chunk1_gzip4_s": 728.902,
+      "onthefly_multiband_from_layer2_s": 608.02,
+      "cpu_seconds_saved_per_150_epochs_by_layer4_xds": 88219.1
+    },
+    "projected_42edf_total_footprint": {
+      "layer1_shared_raw_gb": 3.2888,
+      "layer1_shared_raw_gib": 3.063,
+      "layer2_branch_a_filtered_gb": 3.2888,
+      "layer2_branch_a_filtered_gib": 3.063,
+      "layer3_window_features_gb": 0.0102,
+      "layer4_xds_128hz_29155win_gb": 16.4201,
+      "layer4_xds_128hz_29155win_gib": 15.2924
+    },
+    "numerical_parity": {
+      "npy_vs_hdf5_uncompressed": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 9011200,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true
+      },
+      "npy_vs_hdf5_gzip4": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 9011200,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true
+      },
+      "precomputed_xds_vs_onthefly_layer2": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 9011200,
+        "atol": 1e-06,
+        "rtol": 1e-06,
+        "passed_tolerance": true
+      }
+    },
+    "decision_materialize_layer4_xds_locally": true,
+    "decision_rationale": "Precomputing per-record Layer-4 Xds (128 Hz, ~16.43 GB / 15.30 GiB across all 29,155 windows) fits easily within 219+ GiB free local disk on E: and eliminates repeated per-epoch sosfiltfilt + FIR decimation overhead during multi-fold PyTorch GPU/CPU training, while pooled .npy memmap delivers the fastest random B=64 tensor materialization with zero HDF5 chunk-lock contention."
+  }
+}

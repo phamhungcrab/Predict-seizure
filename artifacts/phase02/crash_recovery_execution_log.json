@@ -1,0 +1,104 @@
+{
+  "evidence_classification": [
+    "REAL_DATA_TESTED",
+    "LOCAL_EXECUTED"
+  ],
+  "execution_record": {
+    "command": "python.exe scripts/run_preprocessing.py --run-recovery-test",
+    "working_directory": ".",
+    "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+    "start_timestamp_utc": "2026-12-10T15:11:48.077548+00:00",
+    "end_timestamp_utc": "2026-12-10T15:16:10.502626+00:00",
+    "wall_clock_s": 262.424,
+    "exit_code": 0,
+    "test_records_used": [
+      "chb01_26.edf",
+      "chb01_27.edf"
+    ],
+    "sandbox_directory": "cache/_recovery_test",
+    "sandbox_cleaned_after_run": true,
+    "test_status": "PASSED"
+  },
+  "all_scenarios_passed": true,
+  "n_scenarios": 4,
+  "scenarios": [
+    {
+      "scenario_id": "S1_LIVE_SUBPROCESS_KILL_AND_RESUME",
+      "description": "Terminate live preprocessing subprocess mid-run after chb01_rec_026 Layer-1 commit, leave partial .tmp file, and resume.",
+      "interrupted_run": {
+        "command": "python.exe scripts/run_preprocessing.py --patient chb01 --cache-dir cache/_recovery_test --workers 1 --subset chb01_26.edf chb01_27.edf --no-write-phase02-artifacts --quiet-json",
+        "pid": 46404,
+        "killed_mid_flight": true,
+        "start_timestamp_utc": "2026-12-10T15:11:48.079553+00:00",
+        "end_timestamp_utc": "2026-12-10T15:12:09.948706+00:00",
+        "exit_code": 1
+      },
+      "resume_run": {
+        "start_timestamp_utc": "2026-12-10T15:12:10.102698+00:00",
+        "end_timestamp_utc": "2026-12-10T15:13:27.660506+00:00",
+        "exit_code": 0,
+        "rec_026_layer1_status": "skipped_cached",
+        "rec_027_layer3_status": "built",
+        "orphan_tmp_cleaned": true,
+        "stale_tmp_cleaned_report": {
+          "layer1_shared_raw": [],
+          "layer2_filtered": [],
+          "layer3_window_features": [
+            "chb01_rec_027__SE.npy.tmp.46404"
+          ],
+          "layer4_model_ready": []
+        },
+        "surviving_rec_026_layer1_sha256_before": "e9f5105f8f5dc6d24f37a2efdd0673856073f12c3e7ccbc5911405c9802f2d8d",
+        "surviving_rec_026_layer1_sha256_after": "e9f5105f8f5dc6d24f37a2efdd0673856073f12c3e7ccbc5911405c9802f2d8d",
+        "surviving_sha256_unchanged": true
+      },
+      "passed": true
+    },
+    {
+      "scenario_id": "S2_SILENT_PAYLOAD_CORRUPTION_SHA256_REBUILD",
+      "description": "Flip 16 payload bytes in chb01_rec_027__SE.npy while .meta.json still claims COMPLETE; verify SHA-256 resume detects and rebuilds bit-identically.",
+      "start_timestamp_utc": "2026-12-10T15:13:27.815507+00:00",
+      "end_timestamp_utc": "2026-12-10T15:13:58.069872+00:00",
+      "exit_code": 0,
+      "baseline_sha256": "af52a00cc660ccb22a8699aa32c4be61d8699b5e8a8913fa6e5b4b4eef982a9d",
+      "corrupted_sha256": "072bddf8c0b0dce4acf79d4057430efe7e790e25cd3909d6087cdddb2bb1ec31",
+      "rebuilt_sha256": "af52a00cc660ccb22a8699aa32c4be61d8699b5e8a8913fa6e5b4b4eef982a9d",
+      "rec_027_layer3_status": "rebuilt:sha256_mismatch:chb01_rec_027__SE.npy",
+      "rec_026_layer3_status": "skipped_cached",
+      "passed": true
+    },
+    {
+      "scenario_id": "S3_DELETED_COMPLETION_MARKER_RECOVERY",
+      "description": "Delete chb01_rec_027.meta.json in Layer 2 while .npy remains; verify Layer 2 rebuilds cleanly while Layer 1 and chb01_rec_026 remain skipped_cached.",
+      "start_timestamp_utc": "2026-12-10T15:13:58.105868+00:00",
+      "end_timestamp_utc": "2026-12-10T15:14:22.788610+00:00",
+      "exit_code": 0,
+      "baseline_l2_sha256": "ff0f276feb8b98044dcde5a82e8a489e8c253178646f39378c78f4e5bdb3f8d7",
+      "rebuilt_l2_sha256": "ff0f276feb8b98044dcde5a82e8a489e8c253178646f39378c78f4e5bdb3f8d7",
+      "rec_027_layer1_status": "skipped_cached",
+      "rec_027_layer2_status": "built",
+      "rec_026_layer2_status": "skipped_cached",
+      "passed": true
+    },
+    {
+      "scenario_id": "S4_DAG_SELECTIVE_CACHE_INVALIDATION",
+      "description": "Verify changing split_seed=99 invalidates ZERO Layer 1-4 shards, whereas changing lp_hz=65.0 preserves Layer 1 untouched and selectively rebuilds Layers 2, 3, and 4.",
+      "seed_change_check": {
+        "start_timestamp_utc": "2026-12-10T15:14:22.823607+00:00",
+        "end_timestamp_utc": "2026-12-10T15:14:48.219115+00:00",
+        "exit_code": 0,
+        "all_layers_skipped_cached": true
+      },
+      "filter_cutoff_change_check": {
+        "start_timestamp_utc": "2026-12-10T15:14:48.525396+00:00",
+        "end_timestamp_utc": "2026-12-10T15:16:10.179173+00:00",
+        "exit_code": 0,
+        "layer1_all_skipped_cached": true,
+        "layers_2_3_4_all_rebuilt_on_fingerprint_mismatch": true,
+        "rec_026_layer1_sha256_unchanged": true,
+        "rec_026_layer2_sha256_updated": true
+      },
+      "passed": true
+    }
+  ]
+}

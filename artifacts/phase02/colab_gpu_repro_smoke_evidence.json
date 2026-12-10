@@ -1,0 +1,481 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_state": "COLAB_GPU_EXECUTED",
+  "test_status": "PASS",
+  "command": "colab.exe --auth=oauth2 new -s phase02-t4-smoke --gpu T4 -> colab.exe install mne antropy pyyaml -> colab.exe exec -s phase02-t4-smoke -f colab_t4_portability_and_suite.py (2x independent subprocesses via scripts/run_deterministic.py --seed 42 --cublas-config :4096:8) -> colab.exe stop -s phase02-t4-smoke",
+  "working_directory": "/content/Predict-seizure",
+  "source_commit": "1d12d57bb3333cdc7478e8359da5f306b6991c9f",
+  "config_fingerprint_sha256": "25ab34708e5c9f792108519501ccd1ac22ec40b1da8a9d122c4b79a8e382bef8",
+  "started_at_utc": "2026-12-10T15:37:03.914578+00:00",
+  "completed_at_utc": "2026-12-10T15:40:43.562213+00:00",
+  "total_orchestration_wall_seconds": 219.6473,
+  "exit_code": 0,
+  "runtime_environment": {
+    "os_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "uname": "Linux ff5dd2f19f3d 6.6.159+ #1 SMP Thu Oct 22 03:07:54 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "python_version": "3.13.18",
+    "python_full": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_physical_cores": 1,
+    "cpu_logical_cores": 2,
+    "ram_total_bytes": 13605818368,
+    "ram_total_gib": 12.671,
+    "ram_available_gib": 11.059,
+    "disk_total_gib": 112.637,
+    "disk_free_gib": 112.491,
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "gpu_name": "Tesla T4",
+    "gpu_total_vram_mib": 14912.69,
+    "gpu_compute_capability": "7.5",
+    "torch_cuda_version": "13.0",
+    "cudnn_version": 92900,
+    "nvidia_smi_summary": "Tesla T4, 580.82.07, 15360 MiB, 7.5",
+    "tested_package_versions": {
+      "numpy": "2.4.6",
+      "scipy": "1.16.3",
+      "mne": "1.13.2",
+      "antropy": "0.2.3",
+      "numba": "0.64.0",
+      "llvmlite": "0.46.0",
+      "h5py": "3.14.0",
+      "pandas": "2.2.3",
+      "PyYAML": "6.0.4",
+      "psutil": "5.9.5",
+      "tqdm": "4.67.3",
+      "torch": "2.14.1+cu130",
+      "scikit-learn": "1.6.1",
+      "matplotlib": "3.10.0",
+      "nbclient": "0.10.4",
+      "nbformat": "5.11.1",
+      "jupyter-client": "7.4.9",
+      "ipykernel": "6.17.1",
+      "pytest": "9.2.0"
+    }
+  },
+  "input_artifact_identity": {
+    "patient_id": "chb01",
+    "primary_seizure_record": "chb01_rec_003 (chb01_03.edf)",
+    "smoke_edf_record": "chb01_rec_027 (chb01_27.edf)",
+    "pulled_from_logical_root": "gdrive://EEG_Research/",
+    "total_pulled_bytes": 503866333
+  },
+  "output_artifact_identity": {
+    "lockfile": "requirements-lock-colab-gpu.txt",
+    "lockfile_sha256": "37c50864f68cccad6de5918387123d1fb3ad5fbb414dfd8926dc7b05ba4dc41d",
+    "lockfile_bytes": 1618,
+    "evidence_json": "artifacts/phase02/colab_gpu_repro_smoke_evidence.json"
+  },
+  "actual_measured_values": {
+    "test_10_portability_summary": {
+      "status": "PASS",
+      "exact_sha256_matches_vs_windows_index": {
+        "L1_raw_eeg_uv_sha256_match": true,
+        "L3_SE_sha256_match": true,
+        "L3_SPE_sha256_match": true,
+        "L3_PE_sha256_match": true,
+        "L4_X_multiband_sha256_match": true
+      },
+      "pulled_tensor_numerical_parity_vs_windows": {
+        "L1_chb01_rec_003_first_10s_22x2560": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 56320,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "L3_chb01_rec_003_full_SE_719x22": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 15818,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "L4_chb01_rec_003_win0_5x22x1280": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 140800,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        }
+      },
+      "colab_1edf_preprocessing_and_resume": {
+        "record_id": "chb01_rec_027",
+        "filename": "chb01_27.edf",
+        "n_windows": 119,
+        "pass1_wall_s": 16.0053,
+        "pass1_statuses": {
+          "L1": "built",
+          "L2": "built",
+          "L3": "built",
+          "L4": "built"
+        },
+        "pass2_resume_wall_s": 5.9065,
+        "pass2_resume_statuses": {
+          "L1": "skipped_cached",
+          "L2": "skipped_cached",
+          "L3": "skipped_cached",
+          "L4": "skipped_cached"
+        },
+        "entropy_failure_stats": {
+          "expected": 7854,
+          "computed": 7854,
+          "valid": 7854,
+          "valid_zero": 0,
+          "math_edge_case": 0,
+          "invalid": 0,
+          "replaced": 0,
+          "corrupt_input": 0,
+          "failed": 0
+        },
+        "cross_os_windows_py312_vs_colab_linux_py313_entropy_parity": {
+          "SE_windows_vs_colab_linux": {
+            "exact_equality": true,
+            "max_abs_err": 0.0,
+            "max_rel_err": 0.0,
+            "rmse": 0.0,
+            "mismatched_elements": 0,
+            "total_elements": 2618,
+            "atol": 1e-06,
+            "rtol": 1e-06,
+            "passed_tolerance": true
+          },
+          "SPE_windows_vs_colab_linux": {
+            "exact_equality": false,
+            "max_abs_err": 1.1920928955078125e-07,
+            "max_rel_err": 2.073234306678831e-07,
+            "rmse": 8.717446614827283e-09,
+            "mismatched_elements": 0,
+            "total_elements": 2618,
+            "atol": 1e-06,
+            "rtol": 1e-06,
+            "passed_tolerance": true
+          },
+          "PE_windows_vs_colab_linux": {
+            "exact_equality": true,
+            "max_abs_err": 0.0,
+            "max_rel_err": 0.0,
+            "rmse": 0.0,
+            "mismatched_elements": 0,
+            "total_elements": 2618,
+            "atol": 1e-06,
+            "rtol": 1e-06,
+            "passed_tolerance": true
+          }
+        }
+      }
+    },
+    "test_11_cuda_reproducibility": {
+      "test_id": "Test_11_Colab_GPU_CUDA_Determinism_And_Synchronized_Timing",
+      "evidence_state": "COLAB_GPU_EXECUTED",
+      "status": "PASS",
+      "started_utc": "2026-12-10T15:39:52.020235+00:00",
+      "completed_utc": "2026-12-10T15:40:34.946792+00:00",
+      "wall_seconds": 42.9266,
+      "commands_executed": [
+        "/usr/bin/python3 /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/colab_t4_repro_worker.py --run-id 1 --cache-root /content/drive_pull/cache --out-dir /content/t4_repro_runs --seed 42",
+        "/usr/bin/python3 /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/colab_t4_repro_worker.py --run-id 2 --cache-root /content/drive_pull/cache --out-dir /content/t4_repro_runs --seed 42"
+      ],
+      "working_directory": "/content/Predict-seizure",
+      "run1_pid": 1031,
+      "run2_pid": 1155,
+      "runtime_determinism_report": {
+        "python_version": "3.13.18",
+        "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+        "torch_version": "2.14.1+cu130",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "cudnn_version": 92900,
+        "cuda_device_name": "Tesla T4",
+        "env_verification": {
+          "ok": true,
+          "pythonhashseed": "42",
+          "pythonhashseed_ok": true,
+          "cublas_workspace_config": ":4096:8",
+          "cublas_workspace_ok": true,
+          "hash_witness": {
+            "eeg_seizure_repro_witness_v1": -6825300945575116459,
+            "chb01_03.edf": 8802275943419305251,
+            "FP1-F7": -4327208723653743756,
+            "OFFLINE_NON_CAUSAL_REFERENCE": 7826250695659333446
+          },
+          "issues": []
+        },
+        "deterministic_algorithms_enabled": true,
+        "deterministic_algorithms_warn_only": false,
+        "cudnn_benchmark": false,
+        "cudnn_deterministic": true,
+        "cuda_matmul_allow_tf32": false,
+        "cudnn_allow_tf32": false,
+        "torch_num_threads": 1,
+        "torch_num_interop_threads": 1,
+        "applied_global_seeds": {
+          "python_stdlib": 3952923091,
+          "numpy_legacy": 4074543990,
+          "torch_cpu": 1650804905344531000,
+          "torch_cuda": 3650628670851800035
+        },
+        "seed_manifest": {
+          "schema_version": "1.0.0",
+          "master_seed": 42,
+          "split_seed": 42,
+          "train_seed": 42,
+          "pythonhashseed_env": "42",
+          "n_streams": 4,
+          "streams": [
+            {
+              "domain": "python_stdlib",
+              "base_seed": 42,
+              "patient_id": "",
+              "fold_id": "",
+              "component_id": "global_random",
+              "epoch": 0,
+              "sample_id": "",
+              "draw_idx": 0,
+              "entropy_hex_128": "bd7f6d106e947c1c5f33c93ad27851f0",
+              "seed_u32": 3952923091,
+              "seed_u63": 3166037796194144723
+            },
+            {
+              "domain": "numpy_legacy",
+              "base_seed": 42,
+              "patient_id": "",
+              "fold_id": "",
+              "component_id": "global_numpy",
+              "epoch": 0,
+              "sample_id": "",
+              "draw_idx": 0,
+              "entropy_hex_128": "600ea30aa1244711b5ad129d2504b372",
+              "seed_u32": 4074543990,
+              "seed_u63": 4796467593023888246
+            },
+            {
+              "domain": "torch_cpu",
+              "base_seed": 42,
+              "patient_id": "",
+              "fold_id": "",
+              "component_id": "global_torch_cpu",
+              "epoch": 0,
+              "sample_id": "",
+              "draw_idx": 0,
+              "entropy_hex_128": "55f7a1600d8f1b5b9aa0a8e3d3e4a215",
+              "seed_u32": 2827516472,
+              "seed_u63": 1650804905344531000
+            },
+            {
+              "domain": "torch_cuda",
+              "base_seed": 42,
+              "patient_id": "",
+              "fold_id": "",
+              "component_id": "global_torch_cuda",
+              "epoch": 0,
+              "sample_id": "",
+              "draw_idx": 0,
+              "entropy_hex_128": "a14cf45e0d6b0050a771702fb7302961",
+              "seed_u32": 754605027,
+              "seed_u63": 3650628670851800035
+            }
+          ],
+          "manifest_sha256": "d398359ea9f1597add24955cfb3532758495484a4d5cb7562d029278de9db714"
+        }
+      },
+      "batch_details": {
+        "patient_id": "chb01",
+        "source_record_id": "chb01_rec_003",
+        "source_edf": "chb01_03.edf",
+        "fit_train_normalizer_record_count": 41,
+        "fit_train_normalizer_sample_records": [
+          "chb01_rec_001",
+          "chb01_rec_002",
+          "chb01_rec_004",
+          "chb01_rec_005",
+          "chb01_rec_006",
+          "chb01_rec_007"
+        ],
+        "batch_composition": {
+          "n_preictal": 32,
+          "n_interictal": 32,
+          "total_selected": 64
+        },
+        "temporal_shape": [
+          64,
+          5,
+          22,
+          1280
+        ],
+        "entropy_shape": [
+          64,
+          66
+        ],
+        "model_parameter_count": 76737,
+        "run1_step1_loss": 0.6978804469108582,
+        "run2_step1_loss": 0.6978804469108582
+      },
+      "two_run_cuda_determinism_comparisons": {
+        "initial_parameters": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 76737,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "loaded_eeg_batch": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 9015488,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "forward_logits": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 64,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "loss": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 1,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "gradients": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 76737,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "post_step_parameters": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 76737,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        }
+      },
+      "all_six_checkpoints_bit_exact": true,
+      "cuda_exact_checkpoint_resume_verification": {
+        "checkpoint_sha256": "1c7433ecc7d04a2dac0f5f5809ef837ec43826b5ba2806c99049461f448f900b",
+        "checkpoint_bytes": 953504,
+        "rng_restored": true,
+        "step2_logits_parity": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 64,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        },
+        "step2_parameters_parity": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 76737,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true
+        }
+      },
+      "synchronized_gpu_timings_ms": {
+        "dataloader_host_batch_materialize_ms": 106.9068,
+        "gpu_context_and_model_init_ms": 278.0186,
+        "h2d_transfer_b64_ms": 8.2864,
+        "cold_first_step_fwd_bwd_opt_ms": 2090.5882,
+        "warm_20_steps_fwd_bwd_opt": {
+          "n_steps": 20,
+          "mean_ms": 11.5888,
+          "median_ms": 12.5236,
+          "p95_ms": 12.8253,
+          "min_ms": 6.9557,
+          "max_ms": 13.6783
+        },
+        "d2h_transfer_logits_loss_ms": 0.1766
+      },
+      "memory_footprint_mib": {
+        "process_rss_system_ram_mib": 1963.504,
+        "peak_vram_allocated_mib": 486.743,
+        "peak_vram_reserved_mib": 566.0
+      },
+      "cpu_vs_t4_gpu_batched_fft_5band_benchmark": {
+        "input_batch_shape": [
+          64,
+          22,
+          2560
+        ],
+        "output_multiband_shape": [
+          64,
+          5,
+          22,
+          2560
+        ],
+        "input_payload_mib": 13.75,
+        "output_payload_mib": 68.75,
+        "cpu_torch_fft_mean_ms": 110.4964,
+        "gpu_cufft_kernel_only_mean_ms": 4.2729,
+        "gpu_full_h2d_kernel_d2h_mean_ms": 47.5184,
+        "kernel_only_speedup_vs_cpu": 25.86,
+        "end_to_end_speedup_vs_cpu": 2.33,
+        "cpu_vs_gpu_numerical_parity": {
+          "exact_equality": false,
+          "max_abs_err": 6.866455078125e-05,
+          "max_rel_err": 3.0,
+          "rmse": 3.831171398819778e-06,
+          "mismatched_elements": 0,
+          "total_elements": 18022400,
+          "atol": 0.001,
+          "rtol": 0.001,
+          "passed_tolerance": true
+        }
+      },
+      "scientific_scope_caveat": "This 2-run independent subprocess CUDA determinism and checkpoint exact-resume smoke test verifies strict single-step operator, cuDNN/cuBLAS, RNG, DataLoader, and checkpoint reproducibility on Tesla T4 (`cuda:0`); it does NOT by itself prove full multi-epoch 5-fold training convergence reproducibility across different GPU architectures or CUDA versions."
+    }
+  },
+  "session_teardown_verification": {
+    "session_stopped": true,
+    "zero_active_sessions_verified": true,
+    "sessions_cli_summary": "No active sessions found on server."
+  }
+}

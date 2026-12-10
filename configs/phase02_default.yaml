@@ -1,0 +1,144 @@
+# ==============================================================================
+# Single Official GPU-Reproducible Research Architecture — Phase 02 Default Config
+# Scope: Generalizable EEG seizure prediction pipeline (default patient: chb01)
+# Policy: Zero hardcoded OS drive paths; single deterministic execution model
+#         (no legacy/fast/strict multi-profile fragmentation).
+# ==============================================================================
+
+schema_version: "2.0.0"
+data_contract_version: "1.0.0"
+phase_scope: "phase02_infrastructure_and_gpu_smoke_only"  # Decision D7: full model suite in Phase 05
+
+# ── Portable Paths (resolved relative to repo root or env overrides) ──────────
+paths:
+  raw_data_dir: "EEG dataset"           # Override via EEG_DATASET_PATH
+  manifests_dir: "data_manifests"
+  cache_dir: "cache"                    # Git-ignored local 4-layer sharded store
+  artifacts_dir: "artifacts/phase02"
+  drive_root: "Predict-seizure"         # Google Drive App/Sync root folder name
+
+# ── Patient & Dataset Selection (generalizable; not hardcoded in core code) ───
+dataset:
+  name: "CHB-MIT"
+  patient_id: "chb01"
+  expected_sfreq_hz: 256.0
+  units: "uV"                           # MNE Volts * 1e6 -> microvolts
+  volts_to_uv_scale: 1000000.0
+  regional_mains_hz: 60.0               # Boston, USA (CHB-MIT); 50.0 Hz for EU datasets
+  canonical_channel_policy: "deduplicate_exact_bipolar_canonical_order"
+
+# ── Centralized Reproducibility & Decoupled Seed Streams (Tasks P02.01-02) ────
+reproducibility:
+  master_seed: 42
+  split_seed: 42                        # Decoupled: changing train_seed MUST NOT alter splits
+  train_seed: 42
+  python_hash_seed: 42                  # Enforced BEFORE interpreter startup via run_deterministic.py
+  cublas_workspace_config: ":4096:8"    # Enforced BEFORE CUDA initialization
+  torch_deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  allow_tf32: false
+
+# ── Framework & Execution Architecture (Decision D2) ──────────────────────────
+framework:
+  primary_dl: "pytorch"                 # Single primary DL framework; TF legacy parity only
+  device_preference: "cuda_if_available_else_cpu"
+
+# ── Labeling, Horizons & Split Protocol (Decisions D1, D3, D4) ────────────────
+protocol:
+  primary_split_protocol: "A1_timeline_cross_file"   # D1: 5-fold Leave-One-Cluster-Out (all 7 chb01 seizures in outer test)
+  retain_reference_metadata_protocols:
+    - "A0_file_local_reference"
+  window_s: 10.0
+  step_s: 5.0
+  pre_ictal_s: 1800.0
+  sph_s: 60.0
+  sop_s: 1740.0                         # pre_ictal_s - sph_s
+  post_ictal_s: 120.0                   # D4: 120s reference; 300s queued for Phase 05 ablation
+  label_smooth: 0.03
+  gap_tolerance_s: 30.0
+  preserve_distinct_states:             # D3: never drop SPH state metadata from index
+    - "interictal"
+    - "preictal"
+    - "sph"
+    - "ictal"
+    - "postictal"
+  sph_supervision_mode: "countdown"     # D3: reference countdown; Phase 05 configurable exclude|plateau|countdown
+
+# ── 4-Layer Sharded Storage & Branch Preprocessing Contracts ──────────────────
+storage:
+  primary_format: "npy_memmap"          # Per-record float32 .npy memmap + atomic JSON sidecars
+  dtype: "float32"
+  atomic_crash_recovery: true
+  verify_sha256_on_resume: true
+  layers:
+    layer1_shared_raw: "shared_raw"                      # Unfiltered canonical 22-ch 256 Hz uV (shared Branch A & B)
+    layer2_branch_a_filtered: "branch_a/A_offline_original_filter"
+    layer3_window_features: "branch_a/window_features"   # Raw (un-normalized) SE, SPE, PE + failure audit
+    layer4_model_ready: "branch_a/model_ready"           # Derived 128 Hz reference Xds & 256 Hz adapter interface
+
+preprocessing:
+  branch_a_reference:
+    causality_tag: "OFFLINE_NON_CAUSAL_REFERENCE"        # Explicit look-ahead provenance guard
+    allow_in_branch_b: false
+    filter_engine: "mne_firwin_zero_phase"
+    hp_hz: 0.5
+    lp_hz: 70.0
+    notch_hz: [50.0, 60.0]              # Matches pipeline_3e_v17 Module 3 verbatim for reference parity
+    bands_hz:
+      - [0.5, 4.0]
+      - [4.0, 8.0]
+      - [8.0, 13.0]
+      - [13.0, 30.0]
+      - [30.0, 70.0]
+    band_filter_type: "butter_sosfiltfilt"
+    band_filter_order: 4
+    per_window_zscore_eps: 1.0e-6       # Matches pipeline_3e_v17 line 365 verbatim
+    decimate_q: 2                       # 256 Hz -> 128 Hz reference
+    decimate_ftype: "fir"
+    decimate_zero_phase: true
+    full_rate_sfreq_hz: 256.0           # Supported natively via Layer 1/2 + 256 Hz model adapters
+  branch_b_causal_contract:
+    causality_tag: "CAUSAL_REALTIME_256HZ"
+    input_layer: "layer1_shared_raw"
+    sfreq_hz: 256.0
+    notch_hz: [60.0]                    # Region-matched US mains notch for CHB-MIT
+    filter_engine: "scipy_sosfilt_stateful"
+    reset_state_on_gap_gt_s: 7.5        # 1.5 * step_s
+  entropy:
+    metrics: ["SE", "SPE", "PE"]
+    sample_entropy_order: 2
+    sample_entropy_metric: "chebyshev"
+    sample_entropy_r_factor: 0.2
+    sample_entropy_std_ddof: 0
+    spectral_entropy_method: "fft"
+    spectral_entropy_normalize: true
+    perm_entropy_order: 3
+    perm_entropy_delay: 1
+    perm_entropy_normalize: true
+    silent_exception_swallowing: false  # Strictly forbidden; classify & log all edge cases
+    normalization: "fit_train_only_robust_median_iqr"
+
+# ── CPU Multi-Worker Engine Defaults (Task P02.03) ────────────────────────────
+compute:
+  preprocessing_workers: 4              # Conservative default for 8C/16T; tuned by P02.03 benchmark
+  blas_threads_per_worker: 1            # Prevents BLAS/OpenMP oversubscription inside worker processes
+  dataloader_num_workers: 2
+  batch_size: 64
+  pin_memory: true
+
+# ── Phase 04 Calibration & Phase 05 Targets (Decisions D5 & D6) ───────────────
+evaluation:
+  calibration_methods_phase04: ["platt", "temperature"]
+  thresholding_modes_phase04: ["apt", "ltt"]             # D5: distinct modes; n_eff alone does not restore HB validity
+  targets:                                               # D6: unchanged quantitative targets
+    event_sensitivity_min: 0.80
+    far_per_h_max: 0.50
+    auc_roc_min: 0.75
+    auc_pr_min: 0.50
+    median_warning_time_s_min: 120.0
+  required_statistical_checks:
+    - "snyder_2008_poisson_pvalue"
+    - "empirical_tiw_chance_pvalue"
+    - "clopper_pearson_95_ci"
+    - "brier_score_and_bss"

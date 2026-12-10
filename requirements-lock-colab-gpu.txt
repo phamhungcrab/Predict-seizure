@@ -1,0 +1,37 @@
+# ==============================================================================
+# Verified Google Colab Linux x86_64 GPU Dependency Lockfile — Phase 02
+# Environment verified live via: colab.exe 0.8.0 (-s phase02-t4-smoke --gpu T4)
+# OS / Kernel: Linux-6.6.159+-x86_64-with-glibc2.39
+# Python runtime: 3.13.18 | GPU: Tesla T4 (14912.69 MiB VRAM, CUDA 13.0, cuDNN 92900)
+# Policy: Zero speculative/unverified pins; all versions queried directly via
+#         importlib.metadata inside live Tesla T4 session (Tests 10 & 11).
+# Bootstrap on fresh Colab VM: pip install mne antropy PyYAML
+# ==============================================================================
+
+# ── (a) CPU Preprocessing, DSP, Entropy & Sharded Storage ────────────────────
+numpy==2.4.6
+scipy==1.16.3
+mne==1.13.2
+antropy==0.2.3
+numba==0.64.0
+llvmlite==0.46.0
+h5py==3.14.0
+pandas==2.2.3
+PyYAML==6.0.4
+psutil==5.9.5
+tqdm==4.67.3
+
+# ── (b) PyTorch GPU Training (Single Primary DL Framework — Decision D2) ─────
+# Live Colab GPU verified wheel: torch 2.14.1+cu130
+torch==2.14.1
+scikit-learn==1.6.1
+
+# ── (c) Visualization & Portable Notebooks ───────────────────────────────────
+matplotlib==3.10.0
+nbclient==0.10.4
+nbformat==5.11.1
+jupyter-client==7.4.9
+ipykernel==6.17.1
+
+# ── (d) Automated Testing ────────────────────────────────────────────────────
+pytest==9.2.0

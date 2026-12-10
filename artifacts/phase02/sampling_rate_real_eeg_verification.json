@@ -1,0 +1,573 @@
+{
+  "metadata": {
+    "task_id": "P02.08",
+    "scipy_version": "1.18.1",
+    "mne_version": "1.13.2",
+    "numpy_version": "2.5.5",
+    "source_sfreq_hz": 256.0,
+    "window_s": 10,
+    "window_samples": 2560,
+    "evidence_tags": [
+      "SYNTHETIC_TESTED",
+      "REAL_DATA_TESTED",
+      "LOCAL_EXECUTED"
+    ]
+  },
+  "class_1_pure_sine_waves": {
+    "40.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 40.0,
+      "measured_peak_128Hz_fir": 40.0,
+      "power_ratio_200Hz_poly_pct": 99.993,
+      "power_ratio_128Hz_fir_pct": 100.0328,
+      "power_ratio_128Hz_fir_dB": 0.001,
+      "power_ratio_128Hz_cheby_zp_pct": 97.959496,
+      "power_ratio_128Hz_cheby_zp_dB": -0.09,
+      "power_ratio_128Hz_cheby_causal_pct": 98.97449
+    },
+    "55.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 55.0,
+      "measured_peak_128Hz_fir": 55.0,
+      "power_ratio_200Hz_poly_pct": 100.0116,
+      "power_ratio_128Hz_fir_pct": 97.0395,
+      "power_ratio_128Hz_fir_dB": -0.131,
+      "power_ratio_128Hz_cheby_zp_pct": 4.523503,
+      "power_ratio_128Hz_cheby_zp_dB": -13.445,
+      "power_ratio_128Hz_cheby_causal_pct": 21.268529
+    },
+    "62.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 62.0,
+      "measured_peak_128Hz_fir": 62.0,
+      "power_ratio_200Hz_poly_pct": 100.1364,
+      "power_ratio_128Hz_fir_pct": 44.2577,
+      "power_ratio_128Hz_fir_dB": -3.54,
+      "power_ratio_128Hz_cheby_zp_pct": 0.000246,
+      "power_ratio_128Hz_cheby_zp_dB": -56.098,
+      "power_ratio_128Hz_cheby_causal_pct": 0.156708
+    },
+    "64.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 64.0,
+      "measured_peak_128Hz_fir": 64.0,
+      "power_ratio_200Hz_poly_pct": 100.2749,
+      "power_ratio_128Hz_fir_pct": 50.1182,
+      "power_ratio_128Hz_fir_dB": -3.0,
+      "power_ratio_128Hz_cheby_zp_pct": 4.7e-05,
+      "power_ratio_128Hz_cheby_zp_dB": -63.31,
+      "power_ratio_128Hz_cheby_causal_pct": 0.005306
+    },
+    "66.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 62.0,
+      "measured_peak_128Hz_fir": 62.0,
+      "power_ratio_200Hz_poly_pct": 100.3543,
+      "power_ratio_128Hz_fir_pct": 11.284,
+      "power_ratio_128Hz_fir_dB": -9.475,
+      "power_ratio_128Hz_cheby_zp_pct": 3e-06,
+      "power_ratio_128Hz_cheby_zp_dB": -75.999,
+      "power_ratio_128Hz_cheby_causal_pct": 0.015852
+    },
+    "68.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 60.0,
+      "measured_peak_128Hz_fir": 60.0,
+      "power_ratio_200Hz_poly_pct": 100.3251,
+      "power_ratio_128Hz_fir_pct": 3.8024,
+      "power_ratio_128Hz_fir_dB": -14.199,
+      "power_ratio_128Hz_cheby_zp_pct": 0.0,
+      "power_ratio_128Hz_cheby_zp_dB": -85.272,
+      "power_ratio_128Hz_cheby_causal_pct": 0.00545
+    },
+    "70.0Hz": {
+      "waveform": "cos(2*pi*f0*t) (avoids sin(pi*n)==0 phase-null at exact 64 Hz Nyquist)",
+      "expected_alias_at_128Hz": 58.0,
+      "measured_peak_128Hz_fir": 58.0,
+      "power_ratio_200Hz_poly_pct": 100.1886,
+      "power_ratio_128Hz_fir_pct": 0.8676,
+      "power_ratio_128Hz_fir_dB": -20.617,
+      "power_ratio_128Hz_cheby_zp_pct": 0.0,
+      "power_ratio_128Hz_cheby_zp_dB": -94.245,
+      "power_ratio_128Hz_cheby_causal_pct": 0.00194
+    }
+  },
+  "class_2_mixed_frequency_composite": {
+    "component_bin_retention": {
+      "delta_2Hz": {
+        "ref_256Hz_power": 312.5,
+        "200Hz_retention_pct": 100.027,
+        "128Hz_fir_no_supra_retention_pct": 100.105,
+        "128Hz_fir_with_67Hz_collision_pct": 100.105,
+        "128Hz_cheby_zp_retention_pct": 97.8835
+      },
+      "theta_6Hz": {
+        "ref_256Hz_power": 112.5,
+        "200Hz_retention_pct": 100.184,
+        "128Hz_fir_no_supra_retention_pct": 100.471,
+        "128Hz_fir_with_67Hz_collision_pct": 100.471,
+        "128Hz_cheby_zp_retention_pct": 98.9163
+      },
+      "alpha_10Hz": {
+        "ref_256Hz_power": 72.0,
+        "200Hz_retention_pct": 100.269,
+        "128Hz_fir_no_supra_retention_pct": 100.187,
+        "128Hz_fir_with_67Hz_collision_pct": 100.187,
+        "128Hz_cheby_zp_retention_pct": 99.9031
+      },
+      "beta_20Hz": {
+        "ref_256Hz_power": 18.0,
+        "200Hz_retention_pct": 99.998,
+        "128Hz_fir_no_supra_retention_pct": 100.472,
+        "128Hz_fir_with_67Hz_collision_pct": 100.472,
+        "128Hz_cheby_zp_retention_pct": 97.9532
+      },
+      "gamma_42Hz": {
+        "ref_256Hz_power": 4.5,
+        "200Hz_retention_pct": 100.069,
+        "128Hz_fir_no_supra_retention_pct": 100.264,
+        "128Hz_fir_with_67Hz_collision_pct": 100.264,
+        "128Hz_cheby_zp_retention_pct": 99.045
+      },
+      "gamma_61Hz": {
+        "ref_256Hz_power": 2.0,
+        "200Hz_retention_pct": 100.067,
+        "128Hz_fir_no_supra_retention_pct": 54.749,
+        "128Hz_fir_with_67Hz_collision_pct": 99.752,
+        "128Hz_cheby_zp_retention_pct": 0.0009
+      }
+    },
+    "collision_67Hz_into_61Hz_fir": {
+      "aliased_67Hz_power_at_61Hz": 0.13651,
+      "true_61Hz_power_after_fir": 1.09498,
+      "alias_to_true_ratio_pct": 12.467,
+      "alias_to_true_dB": -9.042
+    }
+  },
+  "class_3_near_nyquist_60_68Hz_sweep": {
+    "60.5Hz": {
+      "is_supra_nyquist_at_128Hz": false,
+      "alias_freq_at_128Hz": 60.5,
+      "measured_peak_128Hz_fir": 60.5,
+      "fir_power_pct": 59.9421,
+      "cheby_zp_power_pct": 0.001598
+    },
+    "62.0Hz": {
+      "is_supra_nyquist_at_128Hz": false,
+      "alias_freq_at_128Hz": 62.0,
+      "measured_peak_128Hz_fir": 62.0,
+      "fir_power_pct": 44.2577,
+      "cheby_zp_power_pct": 0.000246
+    },
+    "63.5Hz": {
+      "is_supra_nyquist_at_128Hz": false,
+      "alias_freq_at_128Hz": 63.5,
+      "measured_peak_128Hz_fir": 63.5,
+      "fir_power_pct": 29.4588,
+      "cheby_zp_power_pct": 4.1e-05
+    },
+    "64.0Hz": {
+      "is_supra_nyquist_at_128Hz": false,
+      "alias_freq_at_128Hz": 64.0,
+      "measured_peak_128Hz_fir": 64.0,
+      "fir_power_pct": 50.1182,
+      "cheby_zp_power_pct": 4.7e-05
+    },
+    "64.5Hz": {
+      "is_supra_nyquist_at_128Hz": true,
+      "alias_freq_at_128Hz": 63.5,
+      "measured_peak_128Hz_fir": 63.5,
+      "fir_power_pct": 21.015,
+      "cheby_zp_power_pct": 1.3e-05
+    },
+    "66.0Hz": {
+      "is_supra_nyquist_at_128Hz": true,
+      "alias_freq_at_128Hz": 62.0,
+      "measured_peak_128Hz_fir": 62.0,
+      "fir_power_pct": 11.284,
+      "cheby_zp_power_pct": 3e-06
+    },
+    "68.0Hz": {
+      "is_supra_nyquist_at_128Hz": true,
+      "alias_freq_at_128Hz": 60.0,
+      "measured_peak_128Hz_fir": 60.0,
+      "fir_power_pct": 3.8024,
+      "cheby_zp_power_pct": 0.0
+    }
+  },
+  "class_4_broadband_gamma_30_70Hz": {
+    "white_30_70": {
+      "n_trials": 20,
+      "input_supra_64_70_share_of_gamma_pct": 15.377,
+      "200Hz_poly_gamma_30_70_retained_pct": 100.152,
+      "128Hz_fir_55_64_retained_pct": 66.14,
+      "128Hz_fir_55_64_lost_pct": 33.86,
+      "128Hz_fir_aliased_64_70_fraction_of_supra_pct": 8.872,
+      "128Hz_fir_aliased_to_true_58_64_pct": 16.106,
+      "128Hz_fir_aliased_to_true_58_64_dB": -7.93,
+      "128Hz_cheby_zp_55_64_retained_pct": 0.4809,
+      "128Hz_cheby_zp_55_64_lost_pct": 99.5191,
+      "128Hz_cheby_zp_aliased_64_70_fraction_pct": 3e-06
+    },
+    "pink_1_f_1p5_30_70": {
+      "n_trials": 20,
+      "input_supra_64_70_share_of_gamma_pct": 8.725,
+      "200Hz_poly_gamma_30_70_retained_pct": 100.156,
+      "128Hz_fir_55_64_retained_pct": 67.987,
+      "128Hz_fir_55_64_lost_pct": 32.013,
+      "128Hz_fir_aliased_64_70_fraction_of_supra_pct": 9.093,
+      "128Hz_fir_aliased_to_true_58_64_pct": 14.255,
+      "128Hz_fir_aliased_to_true_58_64_dB": -8.46,
+      "128Hz_cheby_zp_55_64_retained_pct": 0.5527,
+      "128Hz_cheby_zp_55_64_lost_pct": 99.4473,
+      "128Hz_cheby_zp_aliased_64_70_fraction_pct": 3e-06
+    }
+  },
+  "class_5_step_and_impulse_transients": {
+    "256Hz_identity": {
+      "noncausal_pre_step_max_abs": 0.0,
+      "noncausal_pre_step_energy": 0.0,
+      "noncausal_pre_impulse_max_abs": 0.0,
+      "measured_lookahead_ms_gt_1e_6": 0.0,
+      "step_peak_overshoot_pct": 0.0,
+      "step_settling_time_1pct_ms": 0.0
+    },
+    "200Hz_resample_poly_25_32": {
+      "noncausal_pre_step_max_abs": 0.035937,
+      "noncausal_pre_step_energy": 0.001862,
+      "noncausal_pre_impulse_max_abs": 0.0,
+      "measured_lookahead_ms_gt_1e_6": 45.0,
+      "step_peak_overshoot_pct": 3.597,
+      "step_settling_time_1pct_ms": 15.0
+    },
+    "128Hz_fir41_zero_phase_v17": {
+      "noncausal_pre_step_max_abs": 0.067176,
+      "noncausal_pre_step_energy": 0.006387,
+      "noncausal_pre_impulse_max_abs": 0.0,
+      "measured_lookahead_ms_gt_1e_6": 70.312,
+      "step_peak_overshoot_pct": 6.718,
+      "step_settling_time_1pct_ms": 31.25
+    },
+    "128Hz_cheby1_8_zero_phase": {
+      "noncausal_pre_step_max_abs": 0.032448,
+      "noncausal_pre_step_energy": 0.00378,
+      "noncausal_pre_impulse_max_abs": 0.074464,
+      "measured_lookahead_ms_gt_1e_6": 601.562,
+      "step_peak_overshoot_pct": 8.516,
+      "step_settling_time_1pct_ms": 62.5
+    },
+    "128Hz_cheby1_8_causal": {
+      "noncausal_pre_step_max_abs": 0.0,
+      "noncausal_pre_step_energy": 0.0,
+      "noncausal_pre_impulse_max_abs": 0.0,
+      "measured_lookahead_ms_gt_1e_6": 0.0,
+      "step_peak_overshoot_pct": 10.556,
+      "step_settling_time_1pct_ms": 132.812
+    }
+  },
+  "class_6_real_chb01_eeg_and_linear_rank_audit": {
+    "sampled_real_chb01_windows": [
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 300
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 600
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 900
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 1200
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 1500
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 1800
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 2100
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 2400
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 2700
+      },
+      {
+        "file": "chb01_01.edf",
+        "role": "interictal",
+        "start_s": 3000
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 300
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 600
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 900
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 1250
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 1500
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 1800
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 2100
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 2400
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 2700
+      },
+      {
+        "file": "chb01_03.edf",
+        "role": "mixed_interictal_and_preictal",
+        "start_s": 2900
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 10
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 60
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 120
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 180
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 240
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 600
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 1200
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 1800
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 2400
+      },
+      {
+        "file": "chb01_21.edf",
+        "role": "early_preictal_and_post_recovery",
+        "start_s": 3000
+      }
+    ],
+    "real_chb01_raw_canonical_22ch_uv": {
+      "signal_stage": "raw_canonical_22ch_uV_unfiltered",
+      "n_windows": 30,
+      "n_channels": 22,
+      "total_channel_windows": 660,
+      "empirical_256Hz_power_uV2": {
+        "gamma_30_55": 52.170918,
+        "gamma_55_64": 3.58578,
+        "gamma_58_64": 3.435208,
+        "gamma_64_70": 0.575256,
+        "supra_64_128": 16.624634,
+        "gamma_30_70_total": 56.286829,
+        "gamma_64_70_share_of_30_70_pct": 1.022
+      },
+      "200Hz_resample_poly": {
+        "gamma_30_70_retained_pct": 100.159,
+        "gamma_55_64_retained_pct": 100.179
+      },
+      "128Hz_fir41_v17": {
+        "gamma_30_55_retained_pct": 100.2,
+        "gamma_55_64_retained_pct": 65.986,
+        "gamma_55_64_lost_pct": 34.014,
+        "aliased_64_70_power_in_58_64_uV2": 0.031623,
+        "aliased_64_70_fraction_of_input_64_70_pct": 5.497,
+        "aliased_64_70_to_true_58_64_ratio_pct": 1.424,
+        "aliased_64_70_to_true_58_64_dB": -18.464,
+        "total_supra_64_128_aliased_power_in_0_64_uV2": 0.065037
+      },
+      "128Hz_cheby1_8_zp": {
+        "gamma_30_55_retained_pct": 98.087,
+        "gamma_55_64_retained_pct": 0.4505,
+        "gamma_55_64_lost_pct": 99.5495,
+        "aliased_64_70_power_in_58_64_uV2": 0.001004677
+      }
+    },
+    "real_chb01_v17_mne_bp05_70_notch50_60": {
+      "signal_stage": "v17_mne_bp_0.5_70_notch_50_60_uV",
+      "n_windows": 30,
+      "n_channels": 22,
+      "total_channel_windows": 660,
+      "empirical_256Hz_power_uV2": {
+        "gamma_30_55": 51.627651,
+        "gamma_55_64": 0.304847,
+        "gamma_58_64": 0.157328,
+        "gamma_64_70": 0.564289,
+        "supra_64_128": 4.941303,
+        "gamma_30_70_total": 52.451855,
+        "gamma_64_70_share_of_30_70_pct": 1.076
+      },
+      "200Hz_resample_poly": {
+        "gamma_30_70_retained_pct": 100.16,
+        "gamma_55_64_retained_pct": 102.574
+      },
+      "128Hz_fir41_v17": {
+        "gamma_30_55_retained_pct": 100.193,
+        "gamma_55_64_retained_pct": 77.452,
+        "gamma_55_64_lost_pct": 22.548,
+        "aliased_64_70_power_in_58_64_uV2": 0.03047,
+        "aliased_64_70_fraction_of_input_64_70_pct": 5.4,
+        "aliased_64_70_to_true_58_64_ratio_pct": 32.841,
+        "aliased_64_70_to_true_58_64_dB": -4.836,
+        "total_supra_64_128_aliased_power_in_0_64_uV2": 0.062941
+      },
+      "128Hz_cheby1_8_zp": {
+        "gamma_30_55_retained_pct": 98.082,
+        "gamma_55_64_retained_pct": 4.6475,
+        "gamma_55_64_lost_pct": 95.3525,
+        "aliased_64_70_power_in_58_64_uV2": 0.000855234
+      }
+    },
+    "linear_patch_projection_rank_audit_P32_C22": {
+      "d_model_32": {
+        "input_patch_dim_C_times_P": 704,
+        "max_linear_rank": 32,
+        "discarded_nullspace_dims": 672,
+        "compression_ratio": 22.0,
+        "is_lossy_linear_map": true,
+        "pca_upper_bound_broadband_var_retained_pct": 89.248,
+        "pca_upper_bound_broadband_var_lost_pct": 10.752,
+        "pca_upper_bound_gamma_30_70_var_retained_pct": 85.071,
+        "pca_upper_bound_gamma_30_70_var_lost_pct": 14.929
+      },
+      "d_model_64": {
+        "input_patch_dim_C_times_P": 704,
+        "max_linear_rank": 64,
+        "discarded_nullspace_dims": 640,
+        "compression_ratio": 11.0,
+        "is_lossy_linear_map": true,
+        "pca_upper_bound_broadband_var_retained_pct": 95.781,
+        "pca_upper_bound_broadband_var_lost_pct": 4.219,
+        "pca_upper_bound_gamma_30_70_var_retained_pct": 95.003,
+        "pca_upper_bound_gamma_30_70_var_lost_pct": 4.997
+      },
+      "d_model_128": {
+        "input_patch_dim_C_times_P": 704,
+        "max_linear_rank": 128,
+        "discarded_nullspace_dims": 576,
+        "compression_ratio": 5.5,
+        "is_lossy_linear_map": true,
+        "pca_upper_bound_broadband_var_retained_pct": 99.139,
+        "pca_upper_bound_broadband_var_lost_pct": 0.861,
+        "pca_upper_bound_gamma_30_70_var_retained_pct": 99.145,
+        "pca_upper_bound_gamma_30_70_var_lost_pct": 0.855
+      },
+      "d_model_256": {
+        "input_patch_dim_C_times_P": 704,
+        "max_linear_rank": 256,
+        "discarded_nullspace_dims": 448,
+        "compression_ratio": 2.75,
+        "is_lossy_linear_map": true,
+        "pca_upper_bound_broadband_var_retained_pct": 99.952,
+        "pca_upper_bound_broadband_var_lost_pct": 0.048,
+        "pca_upper_bound_gamma_30_70_var_retained_pct": 99.979,
+        "pca_upper_bound_gamma_30_70_var_lost_pct": 0.021
+      },
+      "d_model_704": {
+        "input_patch_dim_C_times_P": 704,
+        "max_linear_rank": 704,
+        "discarded_nullspace_dims": 0,
+        "compression_ratio": 1.0,
+        "is_lossy_linear_map": false,
+        "pca_upper_bound_broadband_var_retained_pct": 100.0,
+        "pca_upper_bound_broadband_var_lost_pct": 0.0,
+        "pca_upper_bound_gamma_30_70_var_retained_pct": 100.0,
+        "pca_upper_bound_gamma_30_70_var_lost_pct": 0.0
+      }
+    },
+    "strided_conv1d_rank_audit": {
+      "conv1d_c32_k7_s4_on_110feat_256Hz": {
+        "input_dof_per_stride_step": 440,
+        "output_dof_per_step": 32,
+        "compression_ratio": 13.75,
+        "discarded_linear_dims_per_step": 408,
+        "is_lossy": true
+      },
+      "conv1d_c32_k7_s2_on_110feat_128Hz_v17": {
+        "input_dof_per_stride_step": 220,
+        "output_dof_per_step": 32,
+        "compression_ratio": 6.875,
+        "discarded_linear_dims_per_step": 188,
+        "is_lossy": true
+      },
+      "conv1d_c32_k15_s4_on_22ch_raw_256Hz": {
+        "input_dof_per_stride_step": 88,
+        "output_dof_per_step": 32,
+        "compression_ratio": 2.75,
+        "discarded_linear_dims_per_step": 56,
+        "is_lossy": true
+      },
+      "scientific_conclusion": "Linear patch projection (d_model < C*P) and strided Conv1D (out_ch < in_ch*stride) are STRICTLY LOSSY subspace projections; they do NOT preserve 100% of raw waveform information. Their genuine advantage over fixed 128 Hz pre-decimation is that their retained low-rank subspace is task-learned across the entire 0-128 Hz Nyquist spectrum (including 55-70 Hz Gamma) rather than hard-attenuating/aliasing >64 Hz prior to learning."
+    }
+  }
+}
