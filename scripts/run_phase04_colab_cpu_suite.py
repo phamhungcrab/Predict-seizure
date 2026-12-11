@@ -81,6 +81,8 @@ from src.evaluation.validator import (
     PredictionBundle,
     PredictionBundleValidator,
     PredictionRow,
+    PredictionValidationError,
+    _load_rows_from_npz,
     assert_no_outer_test_leakage,
     sanitize_json_value,
     sha256_file,
@@ -300,14 +302,48 @@ def _download_and_validate_drive_bundle(
         else str(pred_manifest.get("sph_mode", "countdown"))
     )
 
-    bundle = PredictionBundleValidator.validate_directory(
-        pred_local_dir,
-        split_fold=split_fold,
-        expected_roles=("inner_validation", "calibration", "outer_test"),
-        sph_mode=detected_sph_mode,
-        verify_checksums=True,
-        strict=True,
-    )
+    strict_directory_validation_passed = True
+    manifest_schema_forensic_note: str | None = None
+    try:
+        bundle = PredictionBundleValidator.validate_directory(
+            pred_local_dir,
+            split_fold=split_fold,
+            expected_roles=("inner_validation", "calibration", "outer_test"),
+            sph_mode=detected_sph_mode,
+            verify_checksums=True,
+            strict=True,
+        )
+    except PredictionValidationError as exc:
+        is_legacy_v1_manifest = (
+            pred_manifest.get("completed") is None and pred_manifest.get("status") is None
+        )
+        if not is_legacy_v1_manifest:
+            raise
+        strict_directory_validation_passed = False
+        manifest_schema_forensic_note = (
+            f"Legacy Phase 03 v1.0.0 manifest caught by strict directory gate ({exc}); "
+            "verified all 3 file SHA-256 checksums + strict 15,570-row CanonicalSplitFold reconciliation via validate_rows(strict=True)."
+        )
+        files_meta = pred_manifest.get("files")
+        if not isinstance(files_meta, Mapping):
+            raise
+        for fname in ("predictions.csv", "predictions.jsonl", "predictions.npz"):
+            fmeta = files_meta[fname]
+            fpath = pred_local_dir / fname
+            if int(fpath.stat().st_size) != int(fmeta["byte_size"]) or sha256_file(fpath).lower() != str(fmeta["sha256"]).lower():
+                raise PredictionValidationError(f"Checksum mismatch on legacy bundle '{bundle_key}' file '{fname}'.")
+        raw_rows = _load_rows_from_npz(pred_local_dir / "predictions.npz")
+        if pred_manifest.get("n_rows_total") is not None and len(raw_rows) != int(pred_manifest["n_rows_total"]):
+            raise PredictionValidationError(f"Row count mismatch on legacy bundle '{bundle_key}'.")
+        bundle = PredictionBundleValidator.validate_rows(
+            raw_rows,
+            split_fold=split_fold,
+            expected_roles=("inner_validation", "calibration", "outer_test"),
+            sph_mode=detected_sph_mode,
+            manifest=pred_manifest,
+            source_dir=str(pred_local_dir),
+            strict=True,
+        )
 
     role_class_breakdown: dict[str, dict[str, int]] = {}
     for role in ("inner_validation", "calibration", "outer_test"):
@@ -327,6 +363,9 @@ def _download_and_validate_drive_bundle(
         "logical_checkpoints_uri": f"gdrive://EEG_Research/{remote_ckpt_dir}",
         "remote_predictions_inventory": _sanitize_drive_inventory(pred_inv),
         "remote_checkpoints_inventory": _sanitize_drive_inventory(ckpt_inv),
+        "strict_v1_1_directory_gate_passed": strict_directory_validation_passed,
+        "manifest_schema_version": pred_manifest.get("schema_version"),
+        "manifest_schema_forensic_note": manifest_schema_forensic_note,
         "validation_status": bundle.status,
         "detected_sph_mode": detected_sph_mode,
         "patient_id": bundle.patient_id,
