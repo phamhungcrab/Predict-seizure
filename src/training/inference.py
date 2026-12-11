@@ -38,12 +38,19 @@ from src.training.checkpoints import (
     CheckpointMode,
     load_checkpoint_with_mode,
 )
+from src.training.cloud_sync import DurableCloudSyncManager
 from src.training.datasets import (
     BranchMode,
     RepresentationMode,
     RobustEntropyNormalizer,
     WindowSampleRef,
     iter_streaming_record_windows,
+)
+from src.training.identity import (
+    ALL_IDENTITY_AXES,
+    ArtifactIdentityContract,
+    build_inference_identity_contract,
+    compute_inference_chunk_fingerprints,
 )
 from src.training.split_reader import CanonicalSplitFold, REQUIRED_SPLIT_ROLES
 
@@ -165,6 +172,9 @@ class StreamingInferenceConfig:
     representation_mode: str = RepresentationMode.MULTIBAND_128HZ.value
     branch_mode: str = BranchMode.BRANCH_A_OFFLINE.value
     seed: int = 42
+    sync_every_n_records: int = 1
+    max_runtime_seconds: float | None = None
+    deadline_safety_margin_s: float = 45.0
 
     def validate(self) -> None:
         if self.batch_size < 1:
@@ -174,6 +184,14 @@ class StreamingInferenceConfig:
         unknown = [r for r in self.roles if r not in REQUIRED_SPLIT_ROLES]
         if unknown:
             raise ValueError(f"Unknown split roles {unknown}; allowed: {REQUIRED_SPLIT_ROLES}")
+        if self.sync_every_n_records < 1:
+            raise ValueError(f"sync_every_n_records must be >= 1, got {self.sync_every_n_records}")
+        if self.max_runtime_seconds is not None and self.max_runtime_seconds <= 0.0:
+            raise ValueError(f"max_runtime_seconds must be > 0, got {self.max_runtime_seconds}")
+        if self.deadline_safety_margin_s < 0.0:
+            raise ValueError(
+                f"deadline_safety_margin_s must be >= 0, got {self.deadline_safety_margin_s}"
+            )
 
 
 class StreamingInferenceEngine:
@@ -190,6 +208,8 @@ class StreamingInferenceEngine:
         output_dir: Path | str,
         device: str | torch.device = "cpu",
         expected_experiment_id: str | None = None,
+        durable_sync_manager: DurableCloudSyncManager | None = None,
+        durable_sync_dir: Path | str | None = None,
     ) -> None:
         config.validate()
         self.config = config
@@ -205,11 +225,43 @@ class StreamingInferenceEngine:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.chunks_dir.mkdir(parents=True, exist_ok=True)
 
+        if durable_sync_manager is not None:
+            self.durable_sync: DurableCloudSyncManager | None = durable_sync_manager
+        elif durable_sync_dir is not None:
+            self.durable_sync = DurableCloudSyncManager(durable_sync_dir=durable_sync_dir)
+        else:
+            self.durable_sync = None
+
         self.model: BaseEEGForecastingModel
+        self.model_cfg: dict[str, Any]
         self.normalizer: RobustEntropyNormalizer
         self.checkpoint_fingerprint: str
         self.checkpoint_meta: dict[str, Any]
         self._load_and_verify_checkpoint()
+
+        self._ordered_tasks: list[tuple[str, str, list[WindowSampleRef]]] = self._build_ordered_tasks()
+        self.artifact_identity: ArtifactIdentityContract = build_inference_identity_contract(
+            fold=self.fold,
+            config=self.config,
+            checkpoint_meta=self.checkpoint_meta,
+            model_cfg=self.model_cfg,
+            temporal_layer_dir=self.temporal_layer_dir,
+            entropy_layer_dir=self.entropy_layer_dir,
+            ordered_role_samples=[(r, recs) for r, _, recs in self._ordered_tasks],
+        )
+
+    def _build_ordered_tasks(self) -> list[tuple[str, str, list[WindowSampleRef]]]:
+        ordered_tasks: list[tuple[str, str, list[WindowSampleRef]]] = []
+        for role in self.config.roles:
+            role_samples = self.fold.samples_for_role(role, sph_mode=self.config.sph_mode)
+            by_record: dict[str, list[WindowSampleRef]] = {}
+            for ref in role_samples:
+                by_record.setdefault(ref.record_id, []).append(ref)
+            for rec_id in self.fold.role_record_ids[role]:
+                recs = by_record.get(rec_id, [])
+                if recs:
+                    ordered_tasks.append((role, rec_id, recs))
+        return ordered_tasks
 
     def _load_and_verify_checkpoint(self) -> None:
         """Load model weights & persisted normalizer via safe MODEL_LOAD and verify all fingerprints."""
@@ -270,6 +322,7 @@ class StreamingInferenceEngine:
 
         self.model = model
         self.model.eval()
+        self.model_cfg = dict(model_cfg)
         self.normalizer = RobustEntropyNormalizer.from_dict(norm_state)
         self.checkpoint_fingerprint = str(load_meta["payload_sha256"])
         self.checkpoint_meta = load_meta
@@ -285,7 +338,7 @@ class StreamingInferenceEngine:
         *,
         split_role: str,
         record_id: str,
-        expected_n_rows: int,
+        record_samples: Sequence[WindowSampleRef],
     ) -> bool:
         jsonl_path, sidecar_path = self._chunk_paths(split_role, record_id)
         if not jsonl_path.is_file() or not sidecar_path.is_file():
@@ -296,6 +349,8 @@ class StreamingInferenceEngine:
             return False
         if not isinstance(sc, Mapping):
             return False
+
+        exp_win_sha, exp_tgt_sha = compute_inference_chunk_fingerprints(split_role, record_samples)
         if (
             str(sc.get("checkpoint_fingerprint", "")) != self.checkpoint_fingerprint
             or str(sc.get("dataset_fingerprint", "")) != self.fold.dataset_fingerprint
@@ -303,9 +358,25 @@ class StreamingInferenceEngine:
             or str(sc.get("fold_id", "")) != str(self.fold.fold_id)
             or str(sc.get("split_role", "")) != split_role
             or str(sc.get("record_id", "")) != record_id
-            or int(sc.get("n_rows", -1)) != int(expected_n_rows)
+            or int(sc.get("n_rows", -1)) != len(record_samples)
+            or str(sc.get("inference_policy_fingerprint", ""))
+            != self.artifact_identity.inference_policy_fingerprint
+            or str(sc.get("chunk_window_ids_sha256", "")) != exp_win_sha
+            or str(sc.get("chunk_targets_sha256", "")) != exp_tgt_sha
         ):
             return False
+
+        # Full 9-axis identity check on cached chunk sidecar (fail-closed if missing or mismatched!).
+        sc_id_raw = sc.get("artifact_identity")
+        if not isinstance(sc_id_raw, Mapping):
+            return False
+        try:
+            sc_id = ArtifactIdentityContract.from_dict(sc_id_raw)
+        except Exception:
+            return False
+        if self.artifact_identity.diff(sc_id, axes=ALL_IDENTITY_AXES, check_provenance=True):
+            return False
+
         actual_bytes = int(jsonl_path.stat().st_size)
         if actual_bytes != int(sc.get("byte_size", -1)):
             return False
@@ -395,11 +466,13 @@ class StreamingInferenceEngine:
         *,
         split_role: str,
         record_id: str,
+        record_samples: Sequence[WindowSampleRef],
         rows: Sequence[Mapping[str, Any]],
     ) -> dict[str, Any]:
         jsonl_path, sidecar_path = self._chunk_paths(split_role, record_id)
         lines = "".join(json.dumps(dict(r), sort_keys=False) + "\n" for r in rows)
         sha, byte_size = _write_text_atomic(jsonl_path, lines)
+        win_sha, tgt_sha = compute_inference_chunk_fingerprints(split_role, record_samples)
         sidecar = {
             "schema_version": PREDICTION_SCHEMA_VERSION,
             "chunk_file": jsonl_path.name,
@@ -412,6 +485,10 @@ class StreamingInferenceEngine:
             "dataset_fingerprint": self.fold.dataset_fingerprint,
             "split_fingerprint": self.fold.split_fingerprint,
             "checkpoint_fingerprint": self.checkpoint_fingerprint,
+            "inference_policy_fingerprint": self.artifact_identity.inference_policy_fingerprint,
+            "chunk_window_ids_sha256": win_sha,
+            "chunk_targets_sha256": tgt_sha,
+            "artifact_identity": self.artifact_identity.to_dict(),
             "saved_utc": datetime.now(timezone.utc).isoformat(),
         }
         _write_json_atomic(sidecar_path, sidecar)
@@ -529,6 +606,8 @@ class StreamingInferenceEngine:
 
         manifest_payload = {
             "schema_version": PREDICTION_SCHEMA_VERSION,
+            "completed": True,
+            "status": "COMPLETE",
             "columns": list(PREDICTION_COLUMNS_23),
             "n_columns": len(PREDICTION_COLUMNS_23),
             "n_rows_total": len(all_rows),
@@ -540,6 +619,7 @@ class StreamingInferenceEngine:
             "split_fingerprint": self.fold.split_fingerprint,
             "checkpoint_fingerprint": self.checkpoint_fingerprint,
             "checkpoint_file": self.checkpoint_path.name,
+            "artifact_identity": self.artifact_identity.to_dict(),
             "normalizer_fitted_window_ids_sha256": self.normalizer.fitted_window_ids_sha256_,
             "files": {
                 "predictions.csv": {"sha256": csv_sha, "byte_size": csv_bytes},
@@ -564,30 +644,51 @@ class StreamingInferenceEngine:
         resume: bool = True,
         stop_after_records: int | None = None,
     ) -> dict[str, Any]:
-        """Run chronological streaming inference across configured roles with per-record resume."""
+        """Run chronological streaming inference across configured roles with periodic durable sync."""
         t0 = time.perf_counter()
-        ordered_tasks: list[tuple[str, str, list[WindowSampleRef]]] = []
+        t_mono_start = time.monotonic()
+        ordered_tasks = list(self._ordered_tasks)
 
-        for role in self.config.roles:
-            role_samples = self.fold.samples_for_role(role, sph_mode=self.config.sph_mode)
-            by_record: dict[str, list[WindowSampleRef]] = {}
-            for ref in role_samples:
-                by_record.setdefault(ref.record_id, []).append(ref)
-            # Preserve exact chronological record order from the canonical fold.
-            for rec_id in self.fold.role_record_ids[role]:
-                recs = by_record.get(rec_id, [])
-                if recs:
-                    ordered_tasks.append((role, rec_id, recs))
+        durable_restore_report: dict[str, Any] | None = None
+        if resume and self.durable_sync is not None:
+            # Pull any remote verified chunks that are missing locally before resuming.
+            missing_local = any(
+                not self._is_valid_cached_chunk(
+                    split_role=role,
+                    record_id=rec_id,
+                    record_samples=recs,
+                )
+                for role, rec_id, recs in ordered_tasks
+            )
+            if missing_local:
+                durable_restore_report = self.durable_sync.restore_inference_chunks(self.chunks_dir)
 
         computed_records = 0
         reused_records = 0
         interrupted_early = False
+        interruption_class: str | None = None
+        interrupt_reason: str | None = None
+        pending_sync_chunks: list[tuple[Path, Path]] = []
+        synced_chunks_count = 0
+
+        def _flush_pending_chunks() -> None:
+            nonlocal synced_chunks_count
+            if self.durable_sync is None or not pending_sync_chunks:
+                pending_sync_chunks.clear()
+                return
+            for j_path, sc_path in pending_sync_chunks:
+                self.durable_sync.sync_inference_chunk(
+                    chunk_jsonl_path=j_path,
+                    chunk_sidecar_path=sc_path,
+                )
+                synced_chunks_count += 1
+            pending_sync_chunks.clear()
 
         for role, rec_id, recs in ordered_tasks:
             if resume and self._is_valid_cached_chunk(
                 split_role=role,
                 record_id=rec_id,
-                expected_n_rows=len(recs),
+                record_samples=recs,
             ):
                 reused_records += 1
                 continue
@@ -597,26 +698,95 @@ class StreamingInferenceEngine:
                 record_id=rec_id,
                 record_samples=recs,
             )
-            self._save_chunk_atomic(split_role=role, record_id=rec_id, rows=rows)
+            self._save_chunk_atomic(
+                split_role=role,
+                record_id=rec_id,
+                record_samples=recs,
+                rows=rows,
+            )
             computed_records += 1
 
-            if stop_after_records is not None and computed_records >= int(stop_after_records):
-                if (computed_records + reused_records) < len(ordered_tasks):
+            j_path, sc_path = self._chunk_paths(role, rec_id)
+            if self.durable_sync is not None:
+                pending_sync_chunks.append((j_path, sc_path))
+                if computed_records % int(self.config.sync_every_n_records) == 0:
+                    _flush_pending_chunks()
+
+            records_done = computed_records + reused_records
+            more_records_remain = records_done < len(ordered_tasks)
+
+            if self.config.max_runtime_seconds is not None and more_records_remain:
+                rem_s = float(self.config.max_runtime_seconds) - (time.monotonic() - t_mono_start)
+                if rem_s <= float(self.config.deadline_safety_margin_s):
+                    _flush_pending_chunks()
                     interrupted_early = True
+                    interruption_class = "runtime_budget_deadline"
+                    interrupt_reason = (
+                        f"runtime_budget_deadline(remaining_s={rem_s:.3f}, "
+                        f"safety_margin_s={self.config.deadline_safety_margin_s:.3f})"
+                    )
                     break
 
-        merged_info: dict[str, Any] | None = None
-        if not interrupted_early:
-            merged_info = self._merge_all_chunks([(r, rec) for r, rec, _ in ordered_tasks])
+            if stop_after_records is not None and computed_records >= int(stop_after_records):
+                if more_records_remain:
+                    _flush_pending_chunks()
+                    interrupted_early = True
+                    interruption_class = "controlled_process_stop"
+                    interrupt_reason = f"stop_after_records={stop_after_records}"
+                    break
 
-        return {
-            "completed": not interrupted_early,
+        _flush_pending_chunks()
+
+        remaining_records = max(0, len(ordered_tasks) - (computed_records + reused_records))
+        completed = (not interrupted_early) and (remaining_records == 0)
+        if completed:
+            run_status = "COMPLETE"
+        elif interruption_class == "runtime_budget_deadline":
+            run_status = "PARTIAL_BUDGET_STOP"
+        else:
+            run_status = "PARTIAL_INTERRUPTED"
+
+        merged_info: dict[str, Any] | None = None
+        merged_sync_receipt: dict[str, Any] | None = None
+        if completed:
+            merged_info = self._merge_all_chunks([(r, rec) for r, rec, _ in ordered_tasks])
+            if self.durable_sync is not None:
+                merged_sync_receipt = self.durable_sync.sync_inference_merged(self.output_dir)
+
+        status_payload = {
+            "completed": completed,
+            "status": run_status,
             "interrupted_early": interrupted_early,
+            "interruption_class": interruption_class,
+            "interrupt_reason": interrupt_reason,
             "total_records": len(ordered_tasks),
             "computed_records": computed_records,
             "reused_records": reused_records,
+            "remaining_records": remaining_records,
             "roles": list(self.config.roles),
             "checkpoint_fingerprint": self.checkpoint_fingerprint,
+            "artifact_identity": self.artifact_identity.to_dict(),
+            "durable_restore_report": durable_restore_report,
+            "durable_sync_receipt": (
+                {
+                    "enabled": True,
+                    "backend_mode": self.durable_sync.backend_mode,
+                    "synced_chunks_count": synced_chunks_count,
+                    "merged_synced": merged_sync_receipt is not None,
+                }
+                if self.durable_sync is not None
+                else {"enabled": False}
+            ),
             "elapsed_s": round(time.perf_counter() - t0, 4),
+            "updated_utc": datetime.now(timezone.utc).isoformat(),
+        }
+        status_path = self.output_dir / "inference_status.json"
+        _write_json_atomic(status_path, status_payload)
+        if self.durable_sync is not None:
+            self.durable_sync.sync_inference_status(status_path)
+
+        return {
+            **status_payload,
+            "status_path": str(status_path),
             "merged": merged_info,
         }

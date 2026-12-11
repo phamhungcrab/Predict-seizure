@@ -315,6 +315,83 @@ def resolve_or_clone_repository(
     }
 
 
+def _is_interactive_colab_frontend_available() -> bool:
+    """Return True only when an interactive IPython kernel supporting stdin prompts is active."""
+    if os.environ.get("EEG_NONINTERACTIVE", "").strip().lower() in ("1", "true", "yes"):
+        return False
+    if importlib.util.find_spec("google.colab") is None:
+        return False
+    try:
+        from IPython import get_ipython  # type: ignore[import-not-found]
+    except Exception:
+        return False
+    ip = get_ipython()
+    if ip is None:
+        return False
+    kernel = getattr(ip, "kernel", None)
+    if kernel is None:
+        return False
+    # nbclient and headless batch kernels disable `_allow_stdin` so prompts never hang!
+    return bool(getattr(kernel, "_allow_stdin", False))
+
+
+def ensure_colab_drive_mount(
+    drive_root_name: str = "EEG_Research",
+    *,
+    auto_mount: bool = True,
+    mount_point: Path = Path("/content/drive"),
+) -> dict[str, Any]:
+    """Detect or interactively mount Google Drive in Colab without hanging headless/nbclient kernels."""
+    clean_name = str(drive_root_name).strip("/") or "EEG_Research"
+    mydrive = Path(mount_point) / "MyDrive"
+    project_path = mydrive / clean_name
+
+    if mydrive.is_dir():
+        project_path.mkdir(parents=True, exist_ok=True)
+        return {
+            "drive_mounted": True,
+            "drive_mount_status": "mounted_ready",
+            "mounted_drive_path": project_path,
+            "instructions": None,
+        }
+
+    mount_status = "unmounted_auto_mount_disabled"
+    if auto_mount:
+        if _is_interactive_colab_frontend_available():
+            try:
+                from google.colab import drive as colab_drive  # type: ignore[import-not-found]
+
+                colab_drive.mount(str(mount_point))
+                if mydrive.is_dir():
+                    project_path.mkdir(parents=True, exist_ok=True)
+                    return {
+                        "drive_mounted": True,
+                        "drive_mount_status": "mounted_via_interactive_colab_consent",
+                        "mounted_drive_path": project_path,
+                        "instructions": None,
+                    }
+                mount_status = "unmounted_after_mount_attempt"
+            except Exception as exc:
+                mount_status = f"unmounted_mount_declined_or_unavailable:{type(exc).__name__}"
+        elif importlib.util.find_spec("google.colab") is not None:
+            mount_status = "unmounted_headless_noninteractive_colab_kernel"
+        else:
+            mount_status = "unmounted_non_colab_environment"
+
+    instructions = (
+        f"Google Drive is not mounted at '{mydrive}'. In an interactive Colab browser tab run "
+        f"`from google.colab import drive; drive.mount('{mount_point}')`, or in headless CLI/batch "
+        "sessions stage & sync artifacts via `python scripts/sync_drive.py` (OAuth2 drive.file scope) "
+        "or set `EEG_CACHE_DIR` / `EEG_PHASE03_DURABLE_SYNC_DIR` (zero raw credential copying)."
+    )
+    return {
+        "drive_mounted": False,
+        "drive_mount_status": mount_status,
+        "mounted_drive_path": project_path,
+        "instructions": instructions,
+    }
+
+
 def select_records_for_mode(
     *,
     mode: PreprocessingMode | str,

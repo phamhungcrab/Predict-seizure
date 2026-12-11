@@ -44,6 +44,7 @@ from src.training.split_reader import CanonicalSplitFold, DataLeakageError
 
 
 AUGMENTATION_VERSION_V1_XDS: str = "aug_v1_xds_post_decimate"
+AUGMENTATION_VERSION_V0_V17_REF: str = "aug_v0_v17_reference_128hz"
 IMBALANCE_POLICIES: frozenset[str] = frozenset(
     {
         "epoch_resampled_2to1",
@@ -365,6 +366,51 @@ def aug_v1_xds_post_decimate(
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
+def aug_v0_v17_reference_128hz(
+    temporal: np.ndarray,
+    rng: np.random.Generator,
+    *,
+    noise_std_rel: float = 0.01,
+    gain_low: float = 0.85,
+    gain_high: float = 1.15,
+    roll_low: int = -5,
+    roll_high: int = 5,
+    polarity_flip_prob: float = 0.25,
+) -> np.ndarray:
+    """Upstream-aligned `pipeline_3e_v17` (L552-565) 4-operator augmentation on 128 Hz `Xds`.
+
+    Explicitly versioned (`aug_v0_v17_reference_128hz`) for the Branch A Architecture 1 `A0`
+    upstream-aligned PyTorch reference configuration (NOT exact legacy pre-decimation Keras
+    reproduction: applies post-decimation on 128 Hz `[F, C, T]` `fit_train` positive windows
+    under deterministic PyTorch `SeedManager` rather than pre-decimation 256 Hz NumPy
+    `RandomState`). Preserves all 4 equal-probability upstream operators:
+      - `op=0`: Gaussian noise `N(0, 0.01 * (std + 1e-6))`
+      - `op=1`: Uniform amplitude scaling `U(0.85, 1.15)`
+      - `op=2`: Circular `np.roll` by `[-5, 5)` samples at 128 Hz (matching `[-10, 10)` at 256 Hz)
+      - `op=3`: Independent 25% per-channel polarity flip (`x[:, flip, :] *= -1` on `[F, C, T]`)
+    """
+    x = np.array(temporal, dtype=np.float32, copy=True)
+    op = int(rng.integers(0, 4))
+    if op == 0:
+        scale = float(np.std(x)) + 1e-6
+        x += rng.normal(0.0, noise_std_rel * scale, size=x.shape).astype(np.float32)
+    elif op == 1:
+        x *= np.float32(rng.uniform(gain_low, gain_high))
+    elif op == 2:
+        shift = int(rng.integers(roll_low, roll_high))
+        x = np.roll(x, shift, axis=-1)
+    else:
+        if x.ndim == 3:
+            flip = rng.random(x.shape[1]) < polarity_flip_prob
+            x[:, flip, :] *= np.float32(-1.0)
+        elif x.ndim == 2:
+            flip = rng.random(x.shape[0]) < polarity_flip_prob
+            x[flip, :] *= np.float32(-1.0)
+        else:
+            raise ValueError(f"aug_v0_v17_reference_128hz expects 2D or 3D array, got {x.shape}")
+    return np.ascontiguousarray(x, dtype=np.float32)
+
+
 def resolve_augmentation_fn(version: str | None) -> StatelessAugmentationFn | None:
     """Map an explicit versioned augmentation identifier to its stateless function."""
     if version is None or str(version).strip().lower() in ("", "none", "off"):
@@ -372,11 +418,13 @@ def resolve_augmentation_fn(version: str | None) -> StatelessAugmentationFn | No
     ver = str(version).strip()
     if ver == AUGMENTATION_VERSION_V1_XDS:
         return aug_v1_xds_post_decimate
+    if ver == AUGMENTATION_VERSION_V0_V17_REF:
+        return aug_v0_v17_reference_128hz
     if ver == "gaussian_jitter_and_gain":
         return gaussian_jitter_and_gain_augment
     raise ValueError(
         f"Unknown augmentation version {version!r}; supported: "
-        f"None, {AUGMENTATION_VERSION_V1_XDS!r}, 'gaussian_jitter_and_gain'."
+        f"None, {AUGMENTATION_VERSION_V1_XDS!r}, {AUGMENTATION_VERSION_V0_V17_REF!r}, 'gaussian_jitter_and_gain'."
     )
 
 

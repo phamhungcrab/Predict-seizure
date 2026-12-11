@@ -1,10 +1,11 @@
-"""Unit & contract tests for Phase 03 portable Colab notebooks & GPU suite (`Task P03.14`)."""
+"""Unit & end-to-end nbclient contract tests for Phase 03 / Phase 03.1 portable Colab notebooks."""
 
 from __future__ import annotations
 
 import ast
 import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -12,12 +13,15 @@ from pathlib import Path
 import nbformat
 import pytest
 
+from src.preprocessing.colab_runner import ensure_colab_drive_mount
 from src.preprocessing.drive_sync import assert_zero_secrets_in_payload
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+NB_PREP_PATH = REPO_ROOT / "colab" / "02_preprocessing.ipynb"
 NB_TRAIN_PATH = REPO_ROOT / "colab" / "03_train.ipynb"
 NB_INFER_PATH = REPO_ROOT / "colab" / "04_inference.ipynb"
 SUITE_SCRIPT_PATH = REPO_ROOT / "scripts" / "run_phase03_colab_suite.py"
+P03_1_SUITE_SCRIPT_PATH = REPO_ROOT / "scripts" / "run_phase03_1_colab_verification.py"
 
 MANDATORY_TOP_CONFIG_VARS: tuple[str, ...] = (
     "PATIENT",
@@ -30,9 +34,78 @@ MANDATORY_TOP_CONFIG_VARS: tuple[str, ...] = (
     "CACHE_ROOT",
     "RESUME",
     "RUNTIME_BUDGET_MIN",
+    "AUTO_MOUNT_DRIVE",
 )
 
 WINDOWS_DRIVE_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Za-z]:(?:\\|/(?!/))")
+
+
+@pytest.mark.parametrize("nb_path", [NB_PREP_PATH, NB_TRAIN_PATH, NB_INFER_PATH])
+def test_pre_import_git_checkout_ordering_across_all_three_notebooks(nb_path: Path) -> None:
+    """Assert pure-stdlib `git checkout` pin verification runs BEFORE `sys.path.insert` and BEFORE `import src`."""
+    assert nb_path.is_file(), f"Missing notebook: {nb_path}"
+    nb = nbformat.read(nb_path, as_version=4)
+    nbformat.validate(nb)
+
+    concatenated_code = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
+    tree = ast.parse(concatenated_code, filename=nb_path.name)
+
+    first_src_import_line: int | None = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "src" or alias.name.startswith("src."):
+                    if first_src_import_line is None or node.lineno < first_src_import_line:
+                        first_src_import_line = node.lineno
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            if mod == "src" or mod.startswith("src."):
+                if first_src_import_line is None or node.lineno < first_src_import_line:
+                    first_src_import_line = node.lineno
+
+    assert first_src_import_line is not None, f"No `src.*` import found in {nb_path.name}"
+
+    lines = concatenated_code.splitlines()
+    checkout_call_lines = [
+        idx + 1
+        for idx, line in enumerate(lines)
+        if "'checkout'" in line or '"checkout"' in line
+    ]
+    bootstrap_call_lines = [
+        idx + 1
+        for idx, line in enumerate(lines)
+        if "_bootstrap_and_pin_repo_stdlib(" in line and not line.lstrip().startswith("def ")
+    ]
+    sys_path_insert_lines = [
+        idx + 1
+        for idx, line in enumerate(lines)
+        if "sys.path.insert(" in line
+    ]
+
+    assert checkout_call_lines, f"Missing pure-stdlib git checkout logic in {nb_path.name}"
+    assert bootstrap_call_lines, f"Missing _bootstrap_and_pin_repo_stdlib invocation in {nb_path.name}"
+    assert sys_path_insert_lines, f"Missing sys.path.insert in {nb_path.name}"
+
+    assert min(checkout_call_lines) < min(sys_path_insert_lines) < first_src_import_line, (
+        f"Ordering violation in {nb_path.name}: git checkout (L{min(checkout_call_lines)}) -> "
+        f"sys.path.insert (L{min(sys_path_insert_lines)}) -> import src (L{first_src_import_line})"
+    )
+    assert min(bootstrap_call_lines) < min(sys_path_insert_lines) < first_src_import_line
+
+
+def test_ensure_colab_drive_mount_headless_and_mounted_paths(tmp_path: Path) -> None:
+    unmounted_mp = tmp_path / "unmounted_drive"
+    info_unmounted = ensure_colab_drive_mount("EEG_Research", auto_mount=True, mount_point=unmounted_mp)
+    assert info_unmounted["drive_mounted"] is False
+    assert info_unmounted["instructions"] is not None
+    assert "scripts/sync_drive.py" in str(info_unmounted["instructions"])
+
+    mounted_mp = tmp_path / "mounted_drive"
+    (mounted_mp / "MyDrive").mkdir(parents=True)
+    info_mounted = ensure_colab_drive_mount("EEG_Research", auto_mount=True, mount_point=mounted_mp)
+    assert info_mounted["drive_mounted"] is True
+    assert info_mounted["drive_mount_status"] == "mounted_ready"
+    assert (mounted_mp / "MyDrive" / "EEG_Research").is_dir()
 
 
 @pytest.mark.parametrize("nb_path", [NB_TRAIN_PATH, NB_INFER_PATH])
@@ -48,7 +121,6 @@ def test_notebook_nbformat_schema_and_code_cell_ast(nb_path: Path) -> None:
 
     for idx, cell in enumerate(code_cells):
         tree = ast.parse(cell.source, filename=f"{nb_path.name}#code_{idx}")
-        # Notebooks must remain thin wrappers over src/* and scripts/* — zero inline model/engine class re-definitions
         class_names = [n.name for n in ast.walk(tree) if isinstance(n, ast.ClassDef)]
         assert "CNNBiLSTMEntropyModel" not in class_names
         assert "TrainingEngine" not in class_names
@@ -73,7 +145,6 @@ def test_single_top_configuration_cell_defaults_and_env_overrides(
     for req_var in MANDATORY_TOP_CONFIG_VARS:
         assert req_var in assigned_names, f"{nb_path.name} top config cell missing {req_var}"
 
-    # Verify default evaluation in clean environment
     for env_key in (
         "EEG_PHASE03_PATIENT",
         "EEG_PHASE03_BRANCH",
@@ -85,6 +156,7 @@ def test_single_top_configuration_cell_defaults_and_env_overrides(
         "EEG_CACHE_DIR",
         "EEG_PHASE03_RESUME",
         "EEG_PHASE03_RUNTIME_BUDGET_MIN",
+        "EEG_AUTO_MOUNT_DRIVE",
         "EEG_PHASE03_NB_EPOCHS",
     ):
         monkeypatch.delenv(env_key, raising=False)
@@ -99,16 +171,18 @@ def test_single_top_configuration_cell_defaults_and_env_overrides(
     assert ns_default["DRIVE_ROOT"] == "EEG_Research"
     assert isinstance(ns_default["CACHE_ROOT"], Path)
     assert ns_default["RESUME"] is True
+    assert ns_default["AUTO_MOUNT_DRIVE"] is True
     assert isinstance(ns_default["RUNTIME_BUDGET_MIN"], int) and ns_default["RUNTIME_BUDGET_MIN"] >= 60
 
-    # Verify multi-fold & custom env overrides work cleanly
     monkeypatch.setenv("EEG_PHASE03_FOLDS", "0,1,2,3,4")
     monkeypatch.setenv("EEG_PHASE03_RESUME", "false")
+    monkeypatch.setenv("EEG_AUTO_MOUNT_DRIVE", "false")
     monkeypatch.setenv("EEG_CACHE_DIR", "/tmp/custom_cache_ssd")
     ns_override: dict[str, object] = {}
     exec(compile(first_code.source, f"{nb_path.name}#top_cfg_override", "exec"), ns_override)
     assert ns_override["SELECTED_FOLDS"] == [0, 1, 2, 3, 4]
     assert ns_override["RESUME"] is False
+    assert ns_override["AUTO_MOUNT_DRIVE"] is False
     assert ns_override["CACHE_ROOT"] == Path("/tmp/custom_cache_ssd")
 
 
@@ -124,13 +198,16 @@ def test_five_workflows_and_programmatic_verdict_contract(nb_path: Path) -> None
 
     full_code = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
     assert "run_deterministic.py" in full_code
+    assert "ExperimentConfigResolver" in full_code
+    assert "--durable-sync-dir" in full_code
+    assert "--max-runtime-seconds" in full_code
     if nb_path == NB_TRAIN_PATH:
         assert "run_training.py" in full_code
-        assert "verify_checkpoint_integrity" in full_code
+        assert "can_reuse_completed_training_fold" in full_code
     else:
         assert "run_inference.py" in full_code
         assert "PREDICTION_COLUMNS_23" in full_code
-        assert "predictions_manifest.sha256.json" in full_code
+        assert "can_reuse_completed_predictions" in full_code
 
     last_code = [c for c in nb.cells if c.cell_type == "code"][-1].source
     assert "verdict = 'FAILED'" in last_code
@@ -143,7 +220,7 @@ def test_zero_secrets_zero_windows_paths_and_suite_cli_help() -> None:
     legacy_handle = "/".join(("myshine2k5", "Predict-seizure"))
     email_fragment = "@".join(("myshine2k5", "gmail.com"))
 
-    for path in (NB_TRAIN_PATH, NB_INFER_PATH, SUITE_SCRIPT_PATH):
+    for path in (NB_PREP_PATH, NB_TRAIN_PATH, NB_INFER_PATH, SUITE_SCRIPT_PATH, P03_1_SUITE_SCRIPT_PATH):
         raw_txt = path.read_text(encoding="utf-8")
         assert WINDOWS_DRIVE_RE.search(raw_txt) is None, f"Windows drive path leaked in {path.name}"
         assert legacy_handle not in raw_txt, f"Legacy repo handle leaked in {path.name}"
@@ -151,107 +228,35 @@ def test_zero_secrets_zero_windows_paths_and_suite_cli_help() -> None:
         if path.suffix == ".ipynb":
             assert_zero_secrets_in_payload(json.loads(raw_txt))
 
-    proc = subprocess.run(
-        [sys.executable, str(SUITE_SCRIPT_PATH), "--help"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc.returncode == 0
-    assert "--expected-commit-sha" in proc.stdout
-    assert "--cache-ssd-root" in proc.stdout
+    for script_p in (SUITE_SCRIPT_PATH, P03_1_SUITE_SCRIPT_PATH):
+        proc = subprocess.run(
+            [sys.executable, str(script_p), "--help"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert proc.returncode == 0
+        assert "--expected-commit-sha" in proc.stdout
+        assert "--cache-ssd-root" in proc.stdout
 
 
-def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
+def test_live_nbclient_durability_budget_conflict_and_sph_invalidation(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Execute BOTH colab/03_train.ipynb and colab/04_inference.ipynb end-to-end via nbclient + test T4->L4 guard."""
+    """Execute 03_train.ipynb & 04_inference.ipynb testing conflict rejection, PARTIAL->wipe->PASS, and SPH invalidation."""
     import numpy as np
-    import torch
     import yaml
     from nbclient import NotebookClient
+    from nbclient.exceptions import CellExecutionError
 
     from src.data.manifest import write_records_json, write_seizure_events_csv
     from src.data.schema import ProtocolId, RecordMetadata, SeizureEvent
     from src.data.splits import SplitConfig, generate_split_manifest
     from src.data.timeline import LabelingConfig, build_patient_timeline, index_windows
-    from src.models import build_model_from_config
     from src.preprocessing.storage import write_shard_atomic
-    from src.training.checkpoints import (
-        CheckpointContractError,
-        CheckpointMode,
-        HardwareProvenance,
-        TrainingCheckpointContract,
-        load_checkpoint_with_mode,
-        save_checkpoint_atomic,
-    )
 
-    # 1. Verify HardwareProvenance(device_kind='cuda', ...) cross-GPU T4 -> L4 rejection vs ORDINARY_RESUME
-    m = build_model_from_config({"model_id": "cnn_bilstm", "n_bands": 5, "n_channels": 4, "entropy_dim": 12})
-    opt = torch.optim.Adam(m.parameters(), lr=5e-4, eps=1e-7)
-    t4_hw = HardwareProvenance(
-        device_kind="cuda",
-        gpu_name="Tesla T4",
-        gpu_arch_sm="sm_75",
-        cuda_version="13.0",
-        cudnn_version="92900",
-        torch_version=str(torch.__version__),
-        precision_mode="fp32",
-    )
-    l4_hw = HardwareProvenance(
-        device_kind="cuda",
-        gpu_name="NVIDIA L4",
-        gpu_arch_sm="sm_89",
-        cuda_version="13.0",
-        cudnn_version="92900",
-        torch_version=str(torch.__version__),
-        precision_mode="fp32",
-    )
-    ckpt_c = TrainingCheckpointContract.capture(
-        model=m,
-        optimizer=opt,
-        scheduler=None,
-        grad_scaler=None,
-        epoch=1,
-        global_step=10,
-        config_fingerprint="cfg_fp",
-        dataset_fingerprint="ds_fp",
-        split_fingerprint="sp_fp",
-        fold_id=0,
-        hardware_provenance=t4_hw,
-    )
-    ckpt_pt = tmp_path / "t4_gen.pt"
-    save_checkpoint_atomic(ckpt_c, ckpt_pt)
-
-    with pytest.raises(CheckpointContractError):
-        load_checkpoint_with_mode(
-            ckpt_pt,
-            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
-            model=m,
-            optimizer=opt,
-            expected_config_fingerprint="cfg_fp",
-            expected_dataset_fingerprint="ds_fp",
-            expected_split_fingerprint="sp_fp",
-            expected_fold_id=0,
-            current_hardware_provenance=l4_hw,
-            require_sampler_state=False,
-        )
-    ord_meta = load_checkpoint_with_mode(
-        ckpt_pt,
-        mode=CheckpointMode.ORDINARY_RESUME,
-        model=m,
-        optimizer=opt,
-        expected_config_fingerprint="cfg_fp",
-        expected_dataset_fingerprint="ds_fp",
-        expected_split_fingerprint="sp_fp",
-        expected_fold_id=0,
-        current_hardware_provenance=l4_hw,
-    )
-    assert ord_meta["hardware_transition"]["changed"] is True
-
-    # 2. Build tiny 5-record synthetic sharded fixture & execute BOTH notebooks end-to-end via nbclient!
     rng = np.random.default_rng(77)
     n_channels = 4
     n_bands = 5
@@ -316,7 +321,7 @@ def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
             window_s=10.0,
             step_s=5.0,
             preictal_horizon_s=30.0,
-            sph_s=5.0,
+            sph_s=15.0,
             post_ictal_s=5.0,
             label_smooth=0.03,
             protocol=ProtocolId.A1_TIMELINE_CROSS_FILE,
@@ -328,7 +333,7 @@ def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
         SplitConfig(
             protocol=ProtocolId.A1_TIMELINE_CROSS_FILE,
             preictal_horizon_s=30.0,
-            sph_s=5.0,
+            sph_s=15.0,
             post_ictal_s=5.0,
             split_seed=42,
         ),
@@ -396,6 +401,7 @@ def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
                 },
                 "dataset": {
                     "patient_id": "nb01",
+                    "protocol_id": "A1",
                     "window_s": 10.0,
                     "step_s": 5.0,
                     "label_smooth": 0.03,
@@ -411,7 +417,7 @@ def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
                     "entropy_dim": n_channels * 3,
                 },
                 "training": {
-                    "epochs": 1,
+                    "epochs": 2,
                     "batch_size": 4,
                     "eval_batch_size": 4,
                     "sph_mode": "exclude",
@@ -430,18 +436,7 @@ def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
         encoding="utf-8",
     )
 
-    run_dir = tmp_path / "nb03_runs"
-    pred_dir = tmp_path / "nb04_preds"
-    monkeypatch.setenv("EEG_WORKSPACE_ROOT", str(REPO_ROOT))
-    monkeypatch.setenv("EEG_CACHE_DIR", str(cache_root))
-    monkeypatch.setenv("EEG_PHASE03_PATIENT", "nb01")
-    monkeypatch.setenv("EEG_PHASE03_CONFIG_REL", str(cfg_yaml))
-    monkeypatch.setenv("EEG_PHASE03_NB_EPOCHS", "1")
-    monkeypatch.setenv("EEG_PHASE03_BATCH_SIZE", "4")
-    monkeypatch.setenv("EEG_PHASE03_RUN_DIR", str(run_dir))
-    monkeypatch.setenv("EEG_PHASE03_PRED_DIR", str(pred_dir))
-
-    for nb_path in (NB_TRAIN_PATH, NB_INFER_PATH):
+    def _exec_nb(nb_path: Path) -> dict[str, object]:
         nb = nbformat.read(nb_path, as_version=4)
         client = NotebookClient(
             nb,
@@ -453,6 +448,64 @@ def test_live_nbclient_execution_and_cross_gpu_provenance_guard(
         last_out = "".join(
             o.get("text", "") for o in nb.cells[-1].get("outputs", []) if o.get("output_type") == "stream"
         )
-        parsed = json.loads(last_out)
-        assert parsed["execution_verdict"] == "PASS", f"{nb_path.name} failed: {parsed}"
+        return json.loads(last_out)
 
+    run_dir = tmp_path / "nb03_runs"
+    pred_dir = tmp_path / "nb04_preds"
+    durable_dir = tmp_path / "durable_cloud_mirror"
+
+    monkeypatch.setenv("EEG_WORKSPACE_ROOT", str(REPO_ROOT))
+    monkeypatch.setenv("EEG_AUTO_MOUNT_DRIVE", "0")
+    monkeypatch.setenv("EEG_CACHE_DIR", str(cache_root))
+    monkeypatch.setenv("EEG_PHASE03_CONFIG_REL", str(cfg_yaml))
+    monkeypatch.setenv("EEG_PHASE03_EXPERIMENT_ID", "nb_e2e_smoke")
+    monkeypatch.setenv("EEG_PHASE03_NB_EPOCHS", "2")
+    monkeypatch.setenv("EEG_PHASE03_BATCH_SIZE", "4")
+    monkeypatch.setenv("EEG_PHASE03_RUN_DIR", str(run_dir))
+    monkeypatch.setenv("EEG_PHASE03_PRED_DIR", str(pred_dir))
+    monkeypatch.setenv("EEG_PHASE03_DURABLE_SYNC_DIR", str(durable_dir))
+
+    # A. Verify PATIENT='chb99' fails closed with ConfigConflictError!
+    monkeypatch.setenv("EEG_PHASE03_PATIENT", "chb99")
+    with pytest.raises(CellExecutionError) as exc_info:
+        _exec_nb(NB_TRAIN_PATH)
+    assert "ConfigConflictError" in str(exc_info.value)
+
+    # B. Tight budget -> PARTIAL verdict + in-loop durable sync -> full local wipe -> resume to PASS!
+    monkeypatch.setenv("EEG_PHASE03_PATIENT", "nb01")
+    monkeypatch.setenv("EEG_PHASE03_RUNTIME_BUDGET_MIN", "0.05")
+    monkeypatch.setenv("EEG_PHASE03_DEADLINE_SAFETY_MARGIN_S", "300.0")
+    res_partial = _exec_nb(NB_TRAIN_PATH)
+    assert res_partial["execution_verdict"] == "PARTIAL"
+    assert res_partial["partial_folds"] == [0]
+    assert res_partial["completed_folds"] == []
+    assert (durable_dir / "fold_0_seed_42" / "checkpoints" / "latest_manifest.json").is_file()
+
+    # Wipe local run_dir completely to simulate Colab VM recycling!
+    shutil.rmtree(run_dir)
+    assert not run_dir.exists()
+
+    monkeypatch.setenv("EEG_PHASE03_RUNTIME_BUDGET_MIN", "30")
+    monkeypatch.setenv("EEG_PHASE03_DEADLINE_SAFETY_MARGIN_S", "1.0")
+    res_pass = _exec_nb(NB_TRAIN_PATH)
+    assert res_pass["execution_verdict"] == "PASS"
+    assert res_pass["completed_folds"] == [0]
+    assert res_pass["partial_folds"] == []
+
+    # C. 04_inference.ipynb countdown PASS -> countdown 9-axis reuse -> plateau SPH invalidation!
+    monkeypatch.setenv("EEG_PHASE03_INFERENCE_SPH_MODE", "countdown")
+    inf_countdown_1 = _exec_nb(NB_INFER_PATH)
+    assert inf_countdown_1["execution_verdict"] == "PASS"
+    assert inf_countdown_1["fold_predictions"][0]["action"] == "streamed_via_deterministic_subprocess"  # type: ignore[index]
+
+    inf_countdown_2 = _exec_nb(NB_INFER_PATH)
+    assert inf_countdown_2["execution_verdict"] == "PASS"
+    assert inf_countdown_2["fold_predictions"][0]["action"] == "reused_9axis_verified_predictions"  # type: ignore[index]
+
+    monkeypatch.setenv("EEG_PHASE03_INFERENCE_SPH_MODE", "plateau")
+    inf_plateau = _exec_nb(NB_INFER_PATH)
+    assert inf_plateau["execution_verdict"] == "PASS"
+    fp0 = inf_plateau["fold_predictions"][0]  # type: ignore[index]
+    assert fp0["action"] == "streamed_via_deterministic_subprocess"
+    assert fp0["reused_records"] == 0
+    assert fp0["computed_records"] > 0

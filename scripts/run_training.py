@@ -1,6 +1,12 @@
 #!/usr/bin/env python
 """Canonical CLI runner for deterministic Phase 03–06 PyTorch EEG model training.
 
+Integrates:
+  - Single-source-of-truth `ExperimentConfigResolver` (fails closed on config/manifest conflicts)
+  - 9-axis `ArtifactIdentityContract` & optional `--skip-if-complete` reuse gate
+  - In-loop periodic durable sync (`--durable-sync-dir`, `--sync-every-n-epochs`, `--sync-every-n-steps`)
+  - Deadline-aware runtime budget stop (`--max-runtime-seconds`, `--deadline-safety-margin-s`)
+
 Recommended invocation via pre-launch determinism wrapper:
     python scripts/run_deterministic.py --seed 42 -- scripts/run_training.py \\
         --config configs/phase03_cnn_bilstm.yaml --fold 0 --cache-root cache \\
@@ -13,10 +19,8 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from typing import Any
 
 import torch
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -26,6 +30,10 @@ from src.repro.runtime import RuntimeConfig, configure_deterministic_runtime, ve
 from src.repro.seed import SeedManager
 from src.training.checkpoints import CheckpointMode
 from src.training.engine import TrainingEngine, TrainingEngineConfig
+from src.training.identity import (
+    ExperimentConfigResolver,
+    can_reuse_completed_training_fold,
+)
 from src.training.split_reader import CanonicalSplitReader
 
 
@@ -40,13 +48,6 @@ def _resolve_device(device_arg: str) -> torch.device:
     return torch.device(device_arg)
 
 
-def _load_yaml_config(path: Path) -> dict[str, Any]:
-    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        raise ValueError(f"Config YAML '{path}' must decode to a top-level mapping.")
-    return raw
-
-
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Deterministic Phase 03–06 PyTorch EEG Seizure Forecasting Training CLI"
@@ -57,7 +58,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=REPO_ROOT / "configs" / "phase03_cnn_bilstm.yaml",
         help="Path to experiment YAML config.",
     )
-    parser.add_argument("--fold", type=int, default=0, help="Canonical fold ID (0..4 for A1).")
+    parser.add_argument("--experiment-id", type=str, default=None, help="Override experiment_id.")
+    parser.add_argument("--patient-id", type=str, default=None, help="Override/assert dataset.patient_id.")
+    parser.add_argument("--branch", type=str, default=None, help="Override/assert branch ('branch_a'|'branch_b').")
+    parser.add_argument("--model-id", type=str, default=None, help="Override/assert model.model_id.")
+    parser.add_argument("--fold", type=int, default=0, help="Canonical fold ID (0..4 for A1, 0..6 for A0).")
     parser.add_argument("--seed", type=int, default=None, help="Override train_seed/master_seed.")
     parser.add_argument("--split-seed", type=int, default=None, help="Override split_seed.")
     parser.add_argument("--cache-root", type=Path, default=None, help="Override 4-layer cache root.")
@@ -65,6 +70,27 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--records-json", type=Path, default=None, help="Override records JSON.")
     parser.add_argument("--events-csv", type=Path, default=None, help="Override seizure events CSV.")
     parser.add_argument("--output-dir", type=Path, default=None, help="Output directory for checkpoints & telemetry.")
+    parser.add_argument(
+        "--durable-sync-dir",
+        type=Path,
+        default=None,
+        help="Optional durable mirror directory (e.g. mounted Google Drive) for periodic in-loop sync & auto-restore.",
+    )
+    parser.add_argument("--sync-every-n-epochs", type=int, default=None, help="Durable sync cadence in epochs.")
+    parser.add_argument("--sync-every-n-steps", type=int, default=None, help="Optional mid-epoch durable sync step cadence.")
+    parser.add_argument("--keep-remote-generations", type=int, default=None, help="Minimum verified remote generations (>=2).")
+    parser.add_argument(
+        "--max-runtime-seconds",
+        type=float,
+        default=None,
+        help="Optional deadline-aware wall-clock budget in seconds before clean PARTIAL_BUDGET_STOP.",
+    )
+    parser.add_argument(
+        "--deadline-safety-margin-s",
+        type=float,
+        default=None,
+        help="Safety margin in seconds before hard budget deadline (default: 45.0).",
+    )
     parser.add_argument("--epochs", type=int, default=None, help="Override total epochs.")
     parser.add_argument("--batch-size", type=int, default=None, help="Override fit_train batch size.")
     parser.add_argument("--eval-batch-size", type=int, default=None, help="Override inner_val batch size.")
@@ -108,10 +134,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--augmentation",
         type=str,
         default=None,
-        help="Override augmentation version ('aug_v1_xds_post_decimate' or 'none').",
+        help="Override augmentation version ('aug_v1_xds_post_decimate', 'aug_v0_v17_reference_128hz', or 'none').",
     )
     parser.add_argument("--device", type=str, default="auto", help="Execution device ('auto', 'cpu', 'cuda:0').")
     parser.add_argument("--resume", action="store_true", help="Resume from latest valid generation checkpoint.")
+    parser.add_argument(
+        "--skip-if-complete",
+        action="store_true",
+        help="Skip training only if output_dir passes strict 9-axis ArtifactIdentityContract completion gate.",
+    )
     parser.add_argument(
         "--resume-mode",
         type=str,
@@ -171,18 +202,51 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
-    cfg = _load_yaml_config(args.config)
-    paths_cfg = cfg.get("paths", {})
-    ds_cfg = cfg.get("dataset", {})
-    repro_cfg = cfg.get("reproducibility", {})
-    model_cfg = dict(cfg.get("model", {}))
-    train_cfg = cfg.get("training", {})
+    overrides = {
+        "experiment_id": args.experiment_id,
+        "patient_id": args.patient_id,
+        "branch": args.branch,
+        "model_id": args.model_id,
+        "seed": args.seed,
+        "split_seed": args.split_seed,
+        "cache_root": str(args.cache_root) if args.cache_root is not None else None,
+        "split_manifest": str(args.split_manifest) if args.split_manifest is not None else None,
+        "records_json": str(args.records_json) if args.records_json is not None else None,
+        "events_csv": str(args.events_csv) if args.events_csv is not None else None,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "eval_batch_size": args.eval_batch_size,
+        "precision": args.precision,
+        "sph_mode": args.sph_mode,
+        "imbalance_policy": args.imbalance_policy,
+        "augmentation": args.augmentation,
+        "num_workers": args.num_workers,
+        "prefetch_factor": args.prefetch_factor,
+        "persistent_workers": args.persistent_workers,
+        "sync_every_n_epochs": args.sync_every_n_epochs,
+        "sync_every_n_steps": args.sync_every_n_steps,
+        "keep_remote_generations": args.keep_remote_generations,
+        "max_runtime_seconds": args.max_runtime_seconds,
+        "deadline_safety_margin_s": args.deadline_safety_margin_s,
+    }
+    cfg = ExperimentConfigResolver.resolve_experiment_config(
+        args.config,
+        overrides=overrides,
+        repo_root=REPO_ROOT,
+        validate_manifests_on_disk=True,
+    )
+
+    paths_cfg = cfg["paths"]
+    ds_cfg = cfg["dataset"]
+    repro_cfg = cfg["reproducibility"]
+    model_cfg = dict(cfg["model"])
+    train_cfg = cfg["training"]
     loss_cfg = train_cfg.get("loss", {})
     es_cfg = train_cfg.get("early_stopping", {})
-    dl_cfg = cfg.get("dataloader", {})
+    dl_cfg = cfg["dataloader"]
 
-    train_seed = int(args.seed if args.seed is not None else repro_cfg.get("train_seed", 42))
-    split_seed = int(args.split_seed if args.split_seed is not None else repro_cfg.get("split_seed", 42))
+    train_seed = int(repro_cfg.get("train_seed", 42))
+    split_seed = int(repro_cfg.get("split_seed", 42))
     device = _resolve_device(args.device)
 
     if args.strict_env:
@@ -206,11 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         strict_env=args.strict_env,
     )
 
-    cache_root = (
-        args.cache_root
-        if args.cache_root is not None
-        else _resolve_path(paths_cfg.get("cache_dir", "cache"), base=REPO_ROOT)
-    )
+    cache_root = _resolve_path(paths_cfg.get("cache_dir", "cache"), base=REPO_ROOT)
     temporal_dir = cache_root / str(
         paths_cfg.get(
             "temporal_layer_rel",
@@ -220,21 +280,9 @@ def main(argv: list[str] | None = None) -> int:
     entropy_dir = cache_root / str(
         paths_cfg.get("entropy_layer_rel", f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}")
     )
-    split_manifest = (
-        args.split_manifest
-        if args.split_manifest is not None
-        else _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
-    )
-    records_json = (
-        args.records_json
-        if args.records_json is not None
-        else _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
-    )
-    events_csv = (
-        args.events_csv
-        if args.events_csv is not None
-        else _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
-    )
+    split_manifest = _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
+    records_json = _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
+    events_csv = _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
 
     exp_id = str(cfg.get("experiment_id", "phase03_cnn_bilstm"))
     output_dir = (
@@ -259,28 +307,18 @@ def main(argv: list[str] | None = None) -> int:
         roles_to_verify_on_disk=("fit_train", "inner_validation"),
     )
 
-    aug_ver = train_cfg.get("augmentation_version", "aug_v1_xds_post_decimate")
-    if args.augmentation is not None:
-        aug_ver = None if args.augmentation.strip().lower() == "none" else args.augmentation
-
     betas_raw = train_cfg.get("adam_betas", [0.9, 0.999])
     engine_cfg = TrainingEngineConfig(
         experiment_id=exp_id,
         branch=str(cfg.get("branch", "branch_a")),
         model_cfg=model_cfg,
-        epochs=int(args.epochs if args.epochs is not None else train_cfg.get("epochs", 20)),
-        batch_size=int(args.batch_size if args.batch_size is not None else train_cfg.get("batch_size", 64)),
-        eval_batch_size=int(
-            args.eval_batch_size if args.eval_batch_size is not None else train_cfg.get("eval_batch_size", 64)
-        ),
-        sph_mode=str(args.sph_mode if args.sph_mode is not None else train_cfg.get("sph_mode", "exclude")),
-        imbalance_policy=str(
-            args.imbalance_policy
-            if args.imbalance_policy is not None
-            else train_cfg.get("imbalance_policy", "epoch_resampled_2to1")
-        ),
+        epochs=int(train_cfg.get("epochs", 20)),
+        batch_size=int(train_cfg.get("batch_size", 64)),
+        eval_batch_size=int(train_cfg.get("eval_batch_size", 64)),
+        sph_mode=str(train_cfg.get("sph_mode", "exclude")),
+        imbalance_policy=str(train_cfg.get("imbalance_policy", "epoch_resampled_2to1")),
         neg_to_pos_ratio=float(train_cfg.get("neg_to_pos_ratio", 2.0)),
-        augmentation_version=aug_ver,
+        augmentation_version=train_cfg.get("augmentation_version", "aug_v1_xds_post_decimate"),
         augmentation_positive_only=bool(train_cfg.get("augmentation_positive_only", True)),
         optimizer_name=str(train_cfg.get("optimizer_name", "adam")),
         lr_init=float(train_cfg.get("lr_init", 5e-4)),
@@ -295,23 +333,28 @@ def main(argv: list[str] | None = None) -> int:
         loss_alpha_fp=float(loss_cfg.get("alpha_fp", 1.0)),
         early_stopping_patience=int(es_cfg.get("patience", 8)),
         early_stopping_min_delta=float(es_cfg.get("min_delta", 0.0)),
-        precision_mode=str(
-            args.precision if args.precision is not None else train_cfg.get("precision_mode", "fp32")
-        ),
-        num_workers=int(args.num_workers if args.num_workers is not None else dl_cfg.get("num_workers", 2)),
-        prefetch_factor=int(
-            args.prefetch_factor if args.prefetch_factor is not None else dl_cfg.get("prefetch_factor", 2)
-        ),
-        persistent_workers=bool(
-            args.persistent_workers
-            if args.persistent_workers is not None
-            else dl_cfg.get("persistent_workers", True)
-        ),
+        precision_mode=str(train_cfg.get("precision_mode", "fp32")),
+        num_workers=int(dl_cfg.get("num_workers", 2)),
+        prefetch_factor=int(dl_cfg.get("prefetch_factor", 2)),
+        persistent_workers=bool(dl_cfg.get("persistent_workers", True)),
         pin_memory=bool(dl_cfg.get("pin_memory", True)),
         non_blocking_h2d=bool(dl_cfg.get("non_blocking_h2d", False)),
         drop_last=bool(dl_cfg.get("drop_last", False)),
         keep_generations=int(train_cfg.get("keep_generations", 2)),
+        keep_remote_generations=int(train_cfg.get("keep_remote_generations", 2)),
         checkpoint_every_n_steps=args.checkpoint_every_n_steps,
+        sync_every_n_epochs=int(train_cfg.get("sync_every_n_epochs", 1)),
+        sync_every_n_steps=(
+            int(train_cfg["sync_every_n_steps"])
+            if train_cfg.get("sync_every_n_steps") is not None
+            else None
+        ),
+        max_runtime_seconds=(
+            float(train_cfg["max_runtime_seconds"])
+            if train_cfg.get("max_runtime_seconds") is not None
+            else None
+        ),
+        deadline_safety_margin_s=float(train_cfg.get("deadline_safety_margin_s", 45.0)),
         record_step_telemetry=not args.no_step_telemetry and bool(train_cfg.get("record_step_telemetry", True)),
         temporal_array_name=str(ds_cfg.get("temporal_array_name", "X_multiband")),
         representation_mode=str(ds_cfg.get("representation_mode", "multiband_128hz")),
@@ -331,7 +374,21 @@ def main(argv: list[str] | None = None) -> int:
         output_dir=output_dir,
         seed_manager=seed_mgr,
         device=device,
+        durable_sync_dir=args.durable_sync_dir,
     )
+
+    if args.skip_if_complete:
+        can_reuse, reuse_details = can_reuse_completed_training_fold(
+            output_dir,
+            engine.artifact_identity,
+            require_best_checkpoint=True,
+        )
+        if can_reuse:
+            print(json.dumps({"reused_completed_fold": True, "details": reuse_details}, indent=2, sort_keys=True))
+            return 0
+
+    ExperimentConfigResolver.write_effective_config_yaml(cfg, output_dir / "effective_config.yaml")
+
     summary = engine.run(
         resume=bool(args.resume),
         resume_mode=args.resume_mode,

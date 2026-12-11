@@ -1,8 +1,11 @@
 #!/usr/bin/env python
 """Canonical decoupled CLI runner for Phase 03–06 chronological StreamingInferenceEngine.
 
-Emits standardized 23-column predictions (`.csv`, `.jsonl`, `.npz`, `predictions_manifest.sha256.json`)
-from an audited checkpoint (`best_inner_val.pt`) with per-record resumable chunk persistence.
+Integrates:
+  - Single-source-of-truth `ExperimentConfigResolver` (fails closed on config/manifest conflicts)
+  - 9-axis `ArtifactIdentityContract` & optional `--skip-if-complete` reuse gate
+  - Periodic in-loop durable chunk & merged-prediction sync (`--durable-sync-dir`, `--sync-every-n-records`)
+  - Deadline-aware runtime budget stop (`--max-runtime-seconds`, `--deadline-safety-margin-s`)
 
 Example invocation:
     python scripts/run_deterministic.py --seed 42 -- scripts/run_inference.py \\
@@ -17,16 +20,18 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from typing import Any
 
 import torch
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.repro.runtime import RuntimeConfig, configure_deterministic_runtime, verify_prelaunch_env
+from src.training.identity import (
+    ExperimentConfigResolver,
+    can_reuse_completed_predictions,
+)
 from src.training.inference import StreamingInferenceConfig, StreamingInferenceEngine
 from src.training.split_reader import CanonicalSplitReader
 
@@ -40,13 +45,6 @@ def _resolve_device(device_arg: str) -> torch.device:
     if device_arg.strip().lower() == "auto":
         return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
     return torch.device(device_arg)
-
-
-def _load_yaml_config(path: Path) -> dict[str, Any]:
-    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        raise ValueError(f"Config YAML '{path}' must decode to a top-level mapping.")
-    return raw
 
 
 def _parse_roles(raw_roles: str | None, default_roles: list[str]) -> tuple[str, ...]:
@@ -66,7 +64,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=REPO_ROOT / "configs" / "phase03_cnn_bilstm.yaml",
         help="Path to experiment YAML config.",
     )
-    parser.add_argument("--fold", type=int, default=0, help="Canonical fold ID (0..4 for A1).")
+    parser.add_argument("--experiment-id", type=str, default=None, help="Override experiment_id.")
+    parser.add_argument("--patient-id", type=str, default=None, help="Override/assert dataset.patient_id.")
+    parser.add_argument("--branch", type=str, default=None, help="Override/assert branch ('branch_a'|'branch_b').")
+    parser.add_argument("--model-id", type=str, default=None, help="Override/assert model.model_id.")
+    parser.add_argument("--fold", type=int, default=0, help="Canonical fold ID (0..4 for A1, 0..6 for A0).")
     parser.add_argument(
         "--roles",
         type=str,
@@ -78,6 +80,25 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--records-json", type=Path, default=None, help="Override records JSON.")
     parser.add_argument("--events-csv", type=Path, default=None, help="Override seizure events CSV.")
     parser.add_argument("--output-dir", type=Path, required=True, help="Output directory for predictions.")
+    parser.add_argument(
+        "--durable-sync-dir",
+        type=Path,
+        default=None,
+        help="Optional durable mirror directory for periodic chunk sync, restore, and final manifest sync.",
+    )
+    parser.add_argument("--sync-every-n-records", type=int, default=1, help="Periodic durable chunk sync cadence.")
+    parser.add_argument(
+        "--max-runtime-seconds",
+        type=float,
+        default=None,
+        help="Optional deadline-aware wall-clock budget in seconds before clean PARTIAL_BUDGET_STOP.",
+    )
+    parser.add_argument(
+        "--deadline-safety-margin-s",
+        type=float,
+        default=45.0,
+        help="Safety margin in seconds before hard budget deadline (default: 45.0).",
+    )
     parser.add_argument("--batch-size", type=int, default=None, help="Override streaming chunk batch size.")
     parser.add_argument(
         "--sph-mode",
@@ -102,6 +123,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Recompute all records even if valid chunks exist.",
     )
     parser.add_argument(
+        "--skip-if-complete",
+        action="store_true",
+        help="Skip inference only if output_dir passes strict 9-axis ArtifactIdentityContract completion gate.",
+    )
+    parser.add_argument(
         "--stop-after-records",
         type=int,
         default=None,
@@ -121,14 +147,33 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
-    cfg = _load_yaml_config(args.config)
-    paths_cfg = cfg.get("paths", {})
-    ds_cfg = cfg.get("dataset", {})
-    repro_cfg = cfg.get("reproducibility", {})
-    model_cfg = dict(cfg.get("model", {}))
-    inf_cfg = cfg.get("inference", {})
+    overrides = {
+        "experiment_id": args.experiment_id,
+        "patient_id": args.patient_id,
+        "branch": args.branch,
+        "model_id": args.model_id,
+        "seed": args.seed,
+        "cache_root": str(args.cache_root) if args.cache_root is not None else None,
+        "split_manifest": str(args.split_manifest) if args.split_manifest is not None else None,
+        "records_json": str(args.records_json) if args.records_json is not None else None,
+        "events_csv": str(args.events_csv) if args.events_csv is not None else None,
+        "inference_batch_size": args.batch_size,
+        "inference_sph_mode": args.sph_mode,
+    }
+    cfg = ExperimentConfigResolver.resolve_experiment_config(
+        args.config,
+        overrides=overrides,
+        repo_root=REPO_ROOT,
+        validate_manifests_on_disk=True,
+    )
 
-    seed = int(args.seed if args.seed is not None else repro_cfg.get("train_seed", 42))
+    paths_cfg = cfg["paths"]
+    ds_cfg = cfg["dataset"]
+    repro_cfg = cfg["reproducibility"]
+    model_cfg = dict(cfg["model"])
+    inf_cfg = cfg["inference"]
+
+    seed = int(repro_cfg.get("train_seed", 42))
     device = _resolve_device(args.device)
 
     if args.strict_env:
@@ -149,11 +194,7 @@ def main(argv: list[str] | None = None) -> int:
         strict_env=args.strict_env,
     )
 
-    cache_root = (
-        args.cache_root
-        if args.cache_root is not None
-        else _resolve_path(paths_cfg.get("cache_dir", "cache"), base=REPO_ROOT)
-    )
+    cache_root = _resolve_path(paths_cfg.get("cache_dir", "cache"), base=REPO_ROOT)
     temporal_dir = cache_root / str(
         paths_cfg.get(
             "temporal_layer_rel",
@@ -163,21 +204,9 @@ def main(argv: list[str] | None = None) -> int:
     entropy_dir = cache_root / str(
         paths_cfg.get("entropy_layer_rel", f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}")
     )
-    split_manifest = (
-        args.split_manifest
-        if args.split_manifest is not None
-        else _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
-    )
-    records_json = (
-        args.records_json
-        if args.records_json is not None
-        else _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
-    )
-    events_csv = (
-        args.events_csv
-        if args.events_csv is not None
-        else _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
-    )
+    split_manifest = _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
+    records_json = _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
+    events_csv = _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
 
     roles = _parse_roles(
         args.roles,
@@ -197,18 +226,22 @@ def main(argv: list[str] | None = None) -> int:
         shard_dirs_to_verify=(temporal_dir, entropy_dir),
         roles_to_verify_on_disk=roles,
     )
+
     stream_cfg = StreamingInferenceConfig(
         experiment_id=str(cfg.get("experiment_id", "phase03_cnn_bilstm")),
         branch=str(cfg.get("branch", "branch_a")),
         model_cfg=model_cfg if model_cfg else None,
         roles=roles,
-        batch_size=int(args.batch_size if args.batch_size is not None else inf_cfg.get("batch_size", 128)),
-        sph_mode=str(args.sph_mode if args.sph_mode is not None else inf_cfg.get("sph_mode", "countdown")),
+        batch_size=int(inf_cfg.get("batch_size", 128)),
+        sph_mode=str(inf_cfg.get("sph_mode", "countdown")),
         use_best_model_state=bool(inf_cfg.get("use_best_model_state", True)),
         temporal_array_name=str(ds_cfg.get("temporal_array_name", "X_multiband")),
         representation_mode=str(ds_cfg.get("representation_mode", "multiband_128hz")),
         branch_mode=str(ds_cfg.get("branch_mode", "branch_a_offline")),
         seed=seed,
+        sync_every_n_records=int(args.sync_every_n_records),
+        max_runtime_seconds=args.max_runtime_seconds,
+        deadline_safety_margin_s=float(args.deadline_safety_margin_s),
     )
 
     engine = StreamingInferenceEngine(
@@ -219,7 +252,21 @@ def main(argv: list[str] | None = None) -> int:
         entropy_layer_dir=entropy_dir,
         output_dir=args.output_dir,
         device=device,
+        durable_sync_dir=args.durable_sync_dir,
     )
+
+    if args.skip_if_complete:
+        can_reuse, reuse_details = can_reuse_completed_predictions(
+            args.output_dir,
+            engine.artifact_identity,
+            expected_checkpoint_fingerprint=engine.checkpoint_fingerprint,
+        )
+        if can_reuse:
+            print(json.dumps({"reused_completed_predictions": True, "details": reuse_details}, indent=2, sort_keys=True))
+            return 0
+
+    ExperimentConfigResolver.write_effective_config_yaml(cfg, args.output_dir / "effective_config.yaml")
+
     result = engine.run(
         resume=bool(args.resume),
         stop_after_records=args.stop_after_records,

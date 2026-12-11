@@ -43,13 +43,16 @@ from src.preprocessing.fingerprints import compute_training_fingerprint
 from src.repro.seed import RNGDomain, SeedManager
 from src.training.checkpoints import (
     CheckpointContractError,
+    CheckpointIntegrityError,
     CheckpointMode,
     EarlyStoppingState,
     GenerationCheckpointManager,
     HardwareProvenance,
     TrainingCheckpointContract,
+    checkpoint_sha256_sidecar_path,
     load_checkpoint_with_mode,
 )
+from src.training.cloud_sync import DurableCloudSyncManager
 from src.training.datasets import (
     AUGMENTATION_VERSION_V1_XDS,
     BranchMode,
@@ -59,6 +62,11 @@ from src.training.datasets import (
     RobustEntropyNormalizer,
     create_eeg_dataloader,
     resolve_augmentation_fn,
+)
+from src.training.identity import (
+    TRAINING_IDENTITY_AXES,
+    ArtifactIdentityContract,
+    build_training_identity_contract,
 )
 from src.training.losses import AsymmetricFocalHuberLoss
 from src.training.split_reader import CanonicalSplitFold, fit_fold_entropy_normalizer
@@ -205,7 +213,12 @@ class TrainingEngineConfig:
     non_blocking_h2d: bool = False
     drop_last: bool = False
     keep_generations: int = 2
+    keep_remote_generations: int = 2
     checkpoint_every_n_steps: int | None = None
+    sync_every_n_epochs: int = 1
+    sync_every_n_steps: int | None = None
+    max_runtime_seconds: float | None = None
+    deadline_safety_margin_s: float = 45.0
     max_consecutive_skipped_amp_steps: int = 16
     min_grad_scale: float = 1.0
     record_step_telemetry: bool = True
@@ -236,6 +249,18 @@ class TrainingEngineConfig:
             )
         if self.keep_generations < 2:
             raise ValueError(f"keep_generations must be >= 2, got {self.keep_generations}")
+        if self.keep_remote_generations < 2:
+            raise ValueError(
+                f"keep_remote_generations must be >= 2, got {self.keep_remote_generations}"
+            )
+        if self.sync_every_n_epochs < 1:
+            raise ValueError(f"sync_every_n_epochs must be >= 1, got {self.sync_every_n_epochs}")
+        if self.max_runtime_seconds is not None and self.max_runtime_seconds <= 0.0:
+            raise ValueError(f"max_runtime_seconds must be > 0, got {self.max_runtime_seconds}")
+        if self.deadline_safety_margin_s < 0.0:
+            raise ValueError(
+                f"deadline_safety_margin_s must be >= 0, got {self.deadline_safety_margin_s}"
+            )
         if self.num_workers < 0:
             raise ValueError(f"num_workers must be >= 0, got {self.num_workers}")
 
@@ -304,6 +329,8 @@ class TrainingEngine:
         device: str | torch.device = "cpu",
         normalizer: RobustEntropyNormalizer | None = None,
         current_hardware_provenance: HardwareProvenance | Mapping[str, Any] | None = None,
+        durable_sync_manager: DurableCloudSyncManager | None = None,
+        durable_sync_dir: Path | str | None = None,
     ) -> None:
         config.validate()
         self.config = config
@@ -323,6 +350,15 @@ class TrainingEngine:
             self.checkpoints_dir,
             keep_generations=config.keep_generations,
         )
+        if durable_sync_manager is not None:
+            self.durable_sync: DurableCloudSyncManager | None = durable_sync_manager
+        elif durable_sync_dir is not None:
+            self.durable_sync = DurableCloudSyncManager(
+                durable_sync_dir=durable_sync_dir,
+                keep_remote_generations=config.keep_remote_generations,
+            )
+        else:
+            self.durable_sync = None
 
         # Fit or verify fit_train-only RobustEntropyNormalizer.
         if normalizer is None:
@@ -401,6 +437,20 @@ class TrainingEngine:
                 "alpha_fp": config.loss_alpha_fp,
                 "from_logits": True,
             },
+        )
+        self.split_seed: int = int(
+            seed_manager.config.split_seed
+            if seed_manager.config.split_seed is not None
+            else fold.split_seed
+        )
+        self.artifact_identity: ArtifactIdentityContract = build_training_identity_contract(
+            fold=self.fold,
+            config=self.config,
+            temporal_layer_dir=self.temporal_layer_dir,
+            entropy_layer_dir=self.entropy_layer_dir,
+            train_seed=self.train_seed,
+            split_seed=self.split_seed,
+            config_fingerprint=self.config_fingerprint,
         )
 
     def _seed_model_init(self) -> None:
@@ -588,6 +638,7 @@ class TrainingEngine:
         """Execute deterministic multi-epoch training with durable checkpointing & optional resume."""
         started_utc = datetime.now(timezone.utc).isoformat()
         t_run_start = time.perf_counter()
+        t_mono_start = time.monotonic()
 
         train_ds, train_sampler, val_ds = self._build_datasets_and_sampler()
 
@@ -619,6 +670,7 @@ class TrainingEngine:
         start_epoch = 0
         start_batch_offset = 0
         global_step = 0
+        final_last_completed_batch_idx = -1
         es_state = EarlyStoppingState(
             best_metric=float("inf"),
             best_epoch=-1,
@@ -629,6 +681,7 @@ class TrainingEngine:
         training_history: list[dict[str, Any]] = []
         in_progress_accum: dict[str, Any] | None = None
         resume_report: dict[str, Any] = {"resumed": False}
+        durable_restore_report: dict[str, Any] | None = None
         consecutive_skipped_amp_steps = 0
 
         if resume:
@@ -637,7 +690,20 @@ class TrainingEngine:
             )
             fallback_info: dict[str, Any] = {}
             if ckpt_to_load is None:
-                resolved = self.ckpt_manager.resolve_latest_valid_checkpoint()
+                resolved = None
+                try:
+                    resolved = self.ckpt_manager.resolve_latest_valid_checkpoint()
+                except CheckpointIntegrityError:
+                    resolved = None
+
+                # Auto-restore from durable remote mirror/Drive when local checkpoints are missing or corrupt.
+                if resolved is None and self.durable_sync is not None:
+                    durable_restore_report = self.durable_sync.restore_training_checkpoints(
+                        self.checkpoints_dir
+                    )
+                    if durable_restore_report.get("restored"):
+                        resolved = self.ckpt_manager.resolve_latest_valid_checkpoint()
+
                 if resolved is not None:
                     ckpt_to_load = Path(resolved["path"])
                     fallback_info = {
@@ -669,6 +735,17 @@ class TrainingEngine:
                     current_hardware_provenance=self.hardware_provenance,
                     precision_mode=self.config.precision_mode,
                 )
+                extra_meta = dict(restore_meta.get("extra_metadata") or {})
+                ckpt_identity_raw = extra_meta.get("artifact_identity")
+                if isinstance(ckpt_identity_raw, Mapping):
+                    ckpt_identity = ArtifactIdentityContract.from_dict(ckpt_identity_raw)
+                    self.artifact_identity.assert_matches(
+                        ckpt_identity,
+                        context=f"resume checkpoint '{ckpt_to_load.name}'",
+                        axes=TRAINING_IDENTITY_AXES,
+                        check_provenance=True,
+                    )
+
                 if restore_meta.get("normalizer_state"):
                     self.normalizer = RobustEntropyNormalizer.from_dict(restore_meta["normalizer_state"])
                     train_ds.entropy_normalizer = self.normalizer
@@ -678,7 +755,7 @@ class TrainingEngine:
                 es_state = EarlyStoppingState.from_dict(restore_meta.get("early_stopping_state"))
                 training_history = list(restore_meta.get("training_history") or [])
                 last_batch_idx = int(restore_meta.get("last_completed_batch_idx", -1))
-                extra_meta = dict(restore_meta.get("extra_metadata") or {})
+                final_last_completed_batch_idx = last_batch_idx
 
                 if last_batch_idx >= 0:
                     # Resuming mid-epoch!
@@ -703,6 +780,7 @@ class TrainingEngine:
                     "resumed_global_step": global_step,
                     "rng_restored": bool(restore_meta.get("rng_restored", False)),
                     "hardware_transition": restore_meta.get("hardware_transition"),
+                    "durable_restore_report": durable_restore_report,
                     **fallback_info,
                 }
             else:
@@ -749,8 +827,42 @@ class TrainingEngine:
         step_telemetry_records: list[dict[str, Any]] = []
         interrupted_early = False
         interrupt_reason: str | None = None
+        interruption_class: str | None = None
         last_gen_info: dict[str, Any] | None = None
         best_ckpt_info: dict[str, Any] | None = None
+        ewma_epoch_s: float | None = None
+        durable_sync_events_count = 0
+
+        def _sync_generation_if_configured(gen_info: Mapping[str, Any]) -> None:
+            nonlocal durable_sync_events_count
+            if self.durable_sync is None:
+                return
+            p_ckpt = Path(gen_info["path"])
+            self.durable_sync.sync_training_generation(
+                checkpoint_path=p_ckpt,
+                sidecar_path=checkpoint_sha256_sidecar_path(p_ckpt),
+                latest_manifest_path=Path(gen_info["manifest_path"]),
+                generation_id=int(gen_info["generation_id"]),
+                kept_generation_ids=list(gen_info.get("kept_generation_ids", [])),
+            )
+            durable_sync_events_count += 1
+
+        def _sync_best_if_configured(best_info: Mapping[str, Any]) -> None:
+            nonlocal durable_sync_events_count
+            if self.durable_sync is None:
+                return
+            p_best = Path(best_info["path"])
+            self.durable_sync.sync_best_inner_val(
+                best_checkpoint_path=p_best,
+                best_sidecar_path=checkpoint_sha256_sidecar_path(p_best),
+                best_manifest_path=Path(best_info["manifest_path"]),
+            )
+            durable_sync_events_count += 1
+
+        def _remaining_budget_s() -> float | None:
+            if self.config.max_runtime_seconds is None:
+                return None
+            return float(self.config.max_runtime_seconds) - (time.monotonic() - t_mono_start)
 
         try:
             for epoch in range(start_epoch, int(self.config.epochs)):
@@ -906,17 +1018,29 @@ class TrainingEngine:
                         step_telemetry_records.append(step_rec)
                         _append_jsonl_line(step_telemetry_path, step_rec)
 
+                    rem_step_s = _remaining_budget_s()
+                    hit_budget_step = (
+                        rem_step_s is not None
+                        and rem_step_s <= float(self.config.deadline_safety_margin_s)
+                    )
                     should_mid_ckpt = (
                         self.config.checkpoint_every_n_steps is not None
                         and self.config.checkpoint_every_n_steps > 0
                         and (global_step % int(self.config.checkpoint_every_n_steps) == 0)
+                    )
+                    should_mid_sync_step = (
+                        self.config.sync_every_n_steps is not None
+                        and self.config.sync_every_n_steps > 0
+                        and (global_step % int(self.config.sync_every_n_steps) == 0)
                     )
                     hit_stop_step = (
                         stop_after_global_step is not None
                         and global_step >= int(stop_after_global_step)
                     )
 
-                    if (should_mid_ckpt or hit_stop_step) and (batch_idx + 1 < total_batches_epoch):
+                    if (
+                        should_mid_ckpt or should_mid_sync_step or hit_stop_step or hit_budget_step
+                    ) and (batch_idx + 1 < total_batches_epoch):
                         mid_accum = {
                             "loss_sum": epoch_loss_sum,
                             "sample_count": epoch_sample_count,
@@ -924,6 +1048,11 @@ class TrainingEngine:
                             "skipped_steps": epoch_skipped_steps,
                             "batch_count": epoch_batch_count,
                         }
+                        ckpt_reason = (
+                            "runtime_budget_deadline"
+                            if hit_budget_step
+                            else ("stop_after_global_step" if hit_stop_step else "mid_epoch_step")
+                        )
                         ckpt_obj = TrainingCheckpointContract.capture(
                             model=model,
                             optimizer=optimizer,
@@ -946,6 +1075,7 @@ class TrainingEngine:
                             extra_metadata={
                                 "experiment_id": self.config.experiment_id,
                                 "model_id": model.model_id,
+                                "artifact_identity": self.artifact_identity.to_dict(),
                                 "in_progress_epoch_accum": mid_accum,
                                 "consecutive_skipped_amp_steps": consecutive_skipped_amp_steps,
                                 "epoch_schedule_sha256": schedule_hash,
@@ -953,12 +1083,23 @@ class TrainingEngine:
                         )
                         last_gen_info = self.ckpt_manager.save_generation(
                             ckpt_obj,
-                            reason="stop_after_global_step" if hit_stop_step else "mid_epoch_step",
+                            reason=ckpt_reason,
                         )
+                        final_last_completed_batch_idx = batch_idx
+                        if should_mid_sync_step or should_mid_ckpt or hit_stop_step or hit_budget_step:
+                            _sync_generation_if_configured(last_gen_info)
 
-                    if hit_stop_step and (batch_idx + 1 < total_batches_epoch):
+                    if (hit_budget_step or hit_stop_step) and (batch_idx + 1 < total_batches_epoch):
                         interrupted_early = True
-                        interrupt_reason = f"stop_after_global_step={stop_after_global_step}"
+                        if hit_budget_step:
+                            interruption_class = "runtime_budget_deadline"
+                            interrupt_reason = (
+                                f"runtime_budget_deadline(remaining_s={rem_step_s:.3f}, "
+                                f"safety_margin_s={self.config.deadline_safety_margin_s:.3f})"
+                            )
+                        else:
+                            interruption_class = "controlled_process_stop"
+                            interrupt_reason = f"stop_after_global_step={stop_after_global_step}"
                         break
 
                 if interrupted_early:
@@ -976,6 +1117,11 @@ class TrainingEngine:
                 )
                 val_loss = float(val_metrics["val_loss"])
                 epoch_elapsed_s = time.perf_counter() - t_ep0
+                ewma_epoch_s = (
+                    epoch_elapsed_s
+                    if ewma_epoch_s is None
+                    else (0.5 * epoch_elapsed_s + 0.5 * ewma_epoch_s)
+                )
 
                 improved = val_loss < (es_state.best_metric - float(self.config.early_stopping_min_delta))
                 if improved:
@@ -1002,8 +1148,10 @@ class TrainingEngine:
                             "seed": self.train_seed,
                             "model_cfg": self.config.model_cfg,
                             "sph_mode": self.config.sph_mode,
+                            "artifact_identity": self.artifact_identity.to_dict(),
                         },
                     )
+                    _sync_best_if_configured(best_ckpt_info)
                 else:
                     es_state.bad_epochs += 1
                     if es_state.bad_epochs >= int(self.config.early_stopping_patience):
@@ -1056,22 +1204,67 @@ class TrainingEngine:
                     extra_metadata={
                         "experiment_id": self.config.experiment_id,
                         "model_id": model.model_id,
+                        "artifact_identity": self.artifact_identity.to_dict(),
                         "in_progress_epoch_accum": None,
                         "consecutive_skipped_amp_steps": consecutive_skipped_amp_steps,
                         "epoch_schedule_sha256": schedule_hash,
                     },
                 )
                 last_gen_info = self.ckpt_manager.save_generation(ckpt_end, reason="epoch_end")
+                final_last_completed_batch_idx = -1
                 in_progress_accum = None
 
-                if stop_after_global_step is not None and global_step >= int(stop_after_global_step):
+                more_epochs_remain = (epoch + 1 < int(self.config.epochs)) and (not es_state.stopped)
+                rem_ep_s = _remaining_budget_s()
+                hit_budget_epoch = (
+                    more_epochs_remain
+                    and rem_ep_s is not None
+                    and (
+                        rem_ep_s <= float(self.config.deadline_safety_margin_s)
+                        or (
+                            ewma_epoch_s is not None
+                            and rem_ep_s <= float(self.config.deadline_safety_margin_s) + ewma_epoch_s
+                        )
+                    )
+                )
+                hit_stop_after_ep = (
+                    more_epochs_remain
+                    and (
+                        (stop_after_global_step is not None and global_step >= int(stop_after_global_step))
+                        or (stop_after_epoch is not None and epoch >= int(stop_after_epoch))
+                    )
+                )
+
+                should_sync_ep = (
+                    ((epoch + 1) % int(self.config.sync_every_n_epochs) == 0)
+                    or (not more_epochs_remain)
+                    or hit_budget_epoch
+                    or hit_stop_after_ep
+                )
+                if should_sync_ep:
+                    _sync_generation_if_configured(last_gen_info)
+
+                if hit_budget_epoch:
                     interrupted_early = True
-                    interrupt_reason = f"stop_after_global_step={stop_after_global_step}"
+                    interruption_class = "runtime_budget_deadline"
+                    interrupt_reason = (
+                        f"runtime_budget_deadline_epoch_boundary(remaining_s={rem_ep_s:.3f}, "
+                        f"safety_margin_s={self.config.deadline_safety_margin_s:.3f})"
+                    )
+                    break
+
+                if stop_after_global_step is not None and global_step >= int(stop_after_global_step):
+                    if more_epochs_remain:
+                        interrupted_early = True
+                        interruption_class = "controlled_process_stop"
+                        interrupt_reason = f"stop_after_global_step={stop_after_global_step}"
                     break
 
                 if stop_after_epoch is not None and epoch >= int(stop_after_epoch):
-                    interrupted_early = True
-                    interrupt_reason = f"stop_after_epoch={stop_after_epoch}"
+                    if more_epochs_remain:
+                        interrupted_early = True
+                        interruption_class = "controlled_process_stop"
+                        interrupt_reason = f"stop_after_epoch={stop_after_epoch}"
                     break
         finally:
             _shutdown_dataloader_workers(train_loader)
@@ -1090,7 +1283,20 @@ class TrainingEngine:
             except (OSError, json.JSONDecodeError):
                 best_sha = None
 
-        summary_payload = {
+        genuinely_complete = (not interrupted_early) and (
+            len(training_history) >= int(self.config.epochs) or bool(es_state.stopped)
+        )
+        if genuinely_complete:
+            run_status = "COMPLETE"
+        elif interruption_class == "runtime_budget_deadline":
+            run_status = "PARTIAL_BUDGET_STOP"
+        else:
+            run_status = "PARTIAL_INTERRUPTED"
+
+        summary_payload: dict[str, Any] = {
+            "completed": genuinely_complete,
+            "status": run_status,
+            "interruption_class": interruption_class,
             "experiment_id": self.config.experiment_id,
             "branch": self.config.branch,
             "model_id": model.model_id,
@@ -1104,6 +1310,7 @@ class TrainingEngine:
             "config_fingerprint": self.config_fingerprint,
             "dataset_fingerprint": self.fold.dataset_fingerprint,
             "split_fingerprint": self.fold.split_fingerprint,
+            "artifact_identity": self.artifact_identity.to_dict(),
             "normalizer_fitted_window_ids_sha256": self.normalizer.fitted_window_ids_sha256_,
             "normalizer_n_windows": self.normalizer.fitted_n_samples_,
             "started_utc": started_utc,
@@ -1113,6 +1320,7 @@ class TrainingEngine:
             "interrupt_reason": interrupt_reason,
             "resume_report": resume_report,
             "global_step": global_step,
+            "last_completed_batch_idx": final_last_completed_batch_idx,
             "epochs_completed": len(training_history),
             "early_stopping_state": es_state.to_dict(),
             "best_checkpoint_path": (
@@ -1127,10 +1335,28 @@ class TrainingEngine:
             "latest_checkpoint_path": (
                 str(last_gen_info["path"]) if last_gen_info is not None else None
             ),
+            "durable_sync_receipt": (
+                {
+                    "enabled": True,
+                    "backend_mode": self.durable_sync.backend_mode,
+                    "n_sync_events": durable_sync_events_count,
+                }
+                if self.durable_sync is not None
+                else {"enabled": False}
+            ),
             "final_param_l2_norm": _flatten_model_param_norm(model),
             "training_history": training_history,
             "n_step_telemetry_logged": len(step_telemetry_records),
             "config": self.config.to_dict(),
         }
-        _write_json_atomic(self.output_dir / "training_summary.json", summary_payload)
+        summary_path = self.output_dir / "training_summary.json"
+        _write_json_atomic(summary_path, summary_payload)
+        if self.durable_sync is not None:
+            eff_cfg = self.output_dir / "effective_config.yaml"
+            sync_sum = self.durable_sync.sync_training_summary(
+                summary_path,
+                effective_config_path=eff_cfg if eff_cfg.is_file() else None,
+            )
+            summary_payload["durable_sync_receipt"]["summary_synced"] = True
+            summary_payload["durable_sync_receipt"]["summary_sha256"] = sync_sum["training_summary"]["sha256"]
         return summary_payload

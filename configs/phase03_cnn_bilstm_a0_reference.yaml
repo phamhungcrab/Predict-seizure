@@ -1,0 +1,157 @@
+# ==============================================================================
+# Phase 03.1 — Branch A Architecture 1 (CNN-BiLSTM) Upstream-Aligned A0 Reference
+# Scope: Reference configuration of Architecture 1 (`CNN-BiLSTM`, NOT a 5th model)
+# Framing: `upstream_aligned_pytorch_reference_not_exact_legacy_reproduction`
+#   - Aligns preprocessing (Module 3 offline filter, 128 Hz Xds), file-local A0
+#     7-fold LOSO, countdown SPH target, static_v17_2to1 undersampling, 4-op
+#     post-decimation augmentation (`aug_v0_v17_reference_128hz`), 30 epochs,
+#     B=64, patience=8, Adam(lr=5e-4->1e-5, eps=1e-7), AsymmetricFocalHuberLoss.
+#   - Explicitly preserves all verified Phase 01-03 bug fixes:
+#     (a) AUD-20 1D elementwise AsymmetricFocalHuberLoss (no (B, B) outer product)
+#     (b) LK-02 fit_train-only RobustEntropyNormalizer + zero-IQR guard (AUD-15)
+#     (c) Strict 4-role pairwise disjointness (`fit_train`, `inner_validation`,
+#         `calibration`, `outer_test`) and SeedManager determinism.
+# ==============================================================================
+
+schema_version: "3.1.0"
+phase_scope: "phase03_1_upstream_aligned_a0_reference_config"
+experiment_id: "phase03_cnn_bilstm_chb01_a0_reference"
+branch: "branch_a"
+architecture_slot: 1
+architecture_note: "Reference configuration of Branch A Architecture 1 (CNN-BiLSTM); NOT a 5th Branch A architecture."
+reference_framing: "upstream_aligned_pytorch_reference_not_exact_legacy_reproduction"
+
+# ── Portable Paths (resolved relative to repo root or CLI/env overrides) ──────
+paths:
+  raw_data_dir: "EEG dataset"
+  manifests_dir: "data_manifests"
+  split_manifest: "artifacts/phase01/chb01_split_manifest_A0.json"
+  records_json: "data_manifests/chb01_records.json"
+  events_csv: "data_manifests/chb01_seizure_events.csv"
+  cache_dir: "cache"
+  temporal_layer_rel: "branch_a/model_ready/xds_128hz_bands_channels_time/chb01"
+  entropy_layer_rel: "branch_a/window_features/chb01"
+  artifacts_dir: "artifacts/phase03"
+
+# ── Dataset & File-Local A0 Protocol Binding (7-Fold Event-Based LOSO) ────────
+dataset:
+  name: "CHB-MIT"
+  patient_id: "chb01"
+  protocol_id: "A0"
+  n_folds: 7
+  expected_sfreq_hz: 256.0
+  temporal_sfreq_hz: 128.0
+  window_s: 10.0
+  step_s: 5.0
+  preictal_horizon_s: 1800.0
+  sph_s: 60.0
+  post_ictal_s: 120.0
+  label_smooth: 0.03
+  branch_mode: "branch_a_offline"
+  representation_mode: "multiband_128hz"
+  temporal_array_name: "X_multiband"
+
+# ── Reproducibility & Decoupled Seed Streams ──────────────────────────────────
+reproducibility:
+  master_seed: 42
+  split_seed: 42
+  train_seed: 42
+  python_hash_seed: 42
+  cublas_workspace_config: ":4096:8"
+  torch_deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  allow_tf32: false
+
+# ── Branch A Architecture 1: Faithful PyTorch CNN-BiLSTM + Entropy MLP ────────
+model:
+  model_id: "cnn_bilstm"
+  n_bands: 5
+  n_channels: 22
+  entropy_dim: 66
+  conv1_filters: 32
+  conv1_kernel: 7
+  conv1_stride: 2
+  conv2_filters: 64
+  conv2_kernel: 5
+  conv2_stride: 2
+  pool_size: 4
+  pre_lstm_dropout: 0.2
+  lstm_hidden: 32
+  lstm_input_dropout: 0.1
+  lstm_dropout_timestep_locked: true
+  temporal_proj_dim: 32
+  entropy_hidden1: 64
+  entropy_dropout: 0.3
+  entropy_hidden2: 32
+  fusion_hidden: 48
+  fusion_dropout: 0.25
+  bn_eps: 1.0e-3
+  bn_momentum: 0.01
+  ln_eps: 1.0e-3
+
+# ── Upstream-Aligned A0 Reference Hyperparameters (Bug-Fixed PyTorch Engine) ──
+training:
+  epochs: 30
+  batch_size: 64
+  eval_batch_size: 64
+  sph_mode: "countdown"                        # Upstream-aligned countdown urgency on SPH windows
+  imbalance_policy: "static_v17_2to1"          # Static fold-level 2:1 undersampling matching v17 L1143-1145
+  neg_to_pos_ratio: 2.0
+  augmentation_version: "aug_v0_v17_reference_128hz"  # Post-decimation 4-op v17 reference under SeedManager
+  augmentation_positive_only: true
+  optimizer_name: "adam"
+  lr_init: 5.0e-4
+  lr_min: 1.0e-5
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-7
+  weight_decay: 0.0
+  clip_grad_norm: 1.0
+  loss:
+    name: "AsymmetricFocalHuberLoss"           # Preserves AUD-20 1D elementwise fix (no (B, B) outer product)
+    delta: 0.5
+    gamma: 1.5
+    alpha_fn: 3.0
+    alpha_fp: 1.0
+    from_logits: true
+  early_stopping:
+    monitor: "inner_validation_loss"
+    mode: "min"
+    patience: 8
+    min_delta: 0.0
+  precision_mode: "fp32"
+  keep_generations: 2
+  keep_remote_generations: 2
+  sync_every_n_epochs: 1
+  record_step_telemetry: true
+
+# ── DataLoader & CUDA Execution Defaults ──────────────────────────────────────
+dataloader:
+  num_workers: 2
+  prefetch_factor: 2
+  persistent_workers: true
+  pin_memory: true
+  non_blocking_h2d: false
+  drop_last: false
+
+# ── Decoupled Chronological Streaming Inference Defaults ──────────────────────
+inference:
+  roles:
+    - "inner_validation"
+    - "calibration"
+    - "outer_test"
+  batch_size: 128
+  sph_mode: "countdown"
+  use_best_model_state: true
+  sync_every_n_records: 1
+
+# ── Phase 04 Clinical Evaluation Handoff Contract ─────────────────────────────
+evaluation_handoff:
+  prediction_schema_columns: 23
+  phase03_computes_clinical_metrics: false
+  phase04_thresholding_methods:
+    - name: "APT"
+      description: "Adaptive Percentile Thresholding calibrated on calibration split (distinct method 1)"
+    - name: "LTT"
+      description: "Learn-Then-Test risk-controlling thresholding calibrated on calibration split (distinct method 2; n_eff diagnostic tracked separately)"
+  note: "APT and LTT are two strictly separate Phase 04 thresholding methods consuming the shared 23-column prediction artifacts; never conflate them."
