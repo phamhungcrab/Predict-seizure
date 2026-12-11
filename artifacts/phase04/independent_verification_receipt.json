@@ -1,0 +1,443 @@
+{
+  "full_regression_pytest": {
+    "command": "pytest tests -v",
+    "failed": 0,
+    "passed": 100,
+    "phase_breakdown": {
+      "phase01_tests": 24,
+      "phase02_and_02_1_tests": 25,
+      "phase03_1_tests": 9,
+      "phase03_tests": 22,
+      "phase04_tests": 20
+    },
+    "skipped": 0,
+    "status": "PASS",
+    "wall_seconds": 575.15,
+    "warning_note": "Benign Windows ProactorEventLoop zmq RuntimeWarning inside Phase 03 nbclient test",
+    "warnings": 1
+  },
+  "generated_utc": "2026-12-11T10:40:34.468744+00:00",
+  "hygiene_scan": {
+    "files_scanned": 18,
+    "hits": {
+      "email": [],
+      "file_uri": [],
+      "legacy_handle": [],
+      "oauth_token": [],
+      "win_drive": []
+    },
+    "status": "PASS"
+  },
+  "live_google_drive_v3_audit": {
+    "folder_counts": {
+      "apt": 10,
+      "calibration": 2,
+      "comparison": 2,
+      "figures": 2,
+      "ltt": 10,
+      "root": 6
+    },
+    "remote_evaluation_uri": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/evaluation",
+    "status": "PASS",
+    "total_live_files": 32
+  },
+  "phase": "phase04_independent_verification_and_stage6_recalculation",
+  "schema_version": "1.0.0",
+  "stage6_independent_recalculation": {
+    "alarm_sequence_parity": {
+      "apt_alarm_bit_exact": true,
+      "apt_firing_power_max_abs_diff": 0.0,
+      "ltt_alarm_bit_exact": true,
+      "ltt_firing_power_max_abs_diff": 0.0
+    },
+    "all_within_tolerance": true,
+    "direct_T_xatol1e12_cross_check": {
+      "T_direct_xatol_1e12": 0.534223494109469,
+      "T_reported": 0.534222879506772,
+      "abs_diff": 6.146026969577889e-07,
+      "downstream_alarm_bit_exact": true
+    },
+    "invariants": {
+      "apt.actual_monitored_hours": {
+        "abs_diff": 0.0,
+        "independent": 8.063888888888888,
+        "reported": 8.063888888888888
+      },
+      "apt.alarm_eligible_interictal_hours": {
+        "abs_diff": 0.0,
+        "independent": 6.645833333333333,
+        "reported": 6.645833333333333
+      },
+      "apt.average_precision": {
+        "abs_diff": 0.0,
+        "independent": 0.40800455609521913,
+        "reported": 0.40800455609521913
+      },
+      "apt.clopper_pearson_ci_hi": {
+        "abs_diff": 0.0,
+        "independent": 1.0,
+        "reported": 1.0
+      },
+      "apt.clopper_pearson_ci_lo": {
+        "abs_diff": 0.0,
+        "independent": 0.15811388300841897,
+        "reported": 0.15811388300841897
+      },
+      "apt.ep1.deactivation_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 7430.0,
+        "reported": 7430.0
+      },
+      "apt.ep1.duration_s": {
+        "abs_diff": 0.0,
+        "independent": 50.0,
+        "reported": 50.0
+      },
+      "apt.ep1.onset_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 7385.0,
+        "reported": 7385.0
+      },
+      "apt.ep2.deactivation_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 8615.0,
+        "reported": 8615.0
+      },
+      "apt.ep2.duration_s": {
+        "abs_diff": 0.0,
+        "independent": 120.0,
+        "reported": 120.0
+      },
+      "apt.ep2.onset_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 8500.0,
+        "reported": 8500.0
+      },
+      "apt.ep3.deactivation_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 10205.0,
+        "reported": 10205.0
+      },
+      "apt.ep3.duration_s": {
+        "abs_diff": 0.0,
+        "independent": 30.0,
+        "reported": 30.0
+      },
+      "apt.ep3.onset_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 10180.0,
+        "reported": 10180.0
+      },
+      "apt.ep4.deactivation_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 11848.0,
+        "reported": 11848.0
+      },
+      "apt.ep4.duration_s": {
+        "abs_diff": 0.0,
+        "independent": 110.0,
+        "reported": 110.0
+      },
+      "apt.ep4.onset_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 11743.0,
+        "reported": 11743.0
+      },
+      "apt.ep5.deactivation_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 92252.0,
+        "reported": 92252.0
+      },
+      "apt.ep5.duration_s": {
+        "abs_diff": 0.0,
+        "independent": 395.0,
+        "reported": 395.0
+      },
+      "apt.ep5.onset_decision_time": {
+        "abs_diff": 0.0,
+        "independent": 91862.0,
+        "reported": 91862.0
+      },
+      "apt.fa_episodes": {
+        "abs_diff": 0.0,
+        "independent": 2.0,
+        "reported": 2.0
+      },
+      "apt.far_eligible_per_h": {
+        "abs_diff": 0.0,
+        "independent": 0.30094043887147337,
+        "reported": 0.30094043887147337
+      },
+      "apt.far_per_h": {
+        "abs_diff": 0.0,
+        "independent": 0.2830188679245283,
+        "reported": 0.2830188679245283
+      },
+      "apt.fn_late": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "apt.fn_miss": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "apt.interictal_exposure_hours": {
+        "abs_diff": 0.0,
+        "independent": 7.066666666666666,
+        "reported": 7.066666666666666
+      },
+      "apt.median_warning_time_s": {
+        "abs_diff": 0.0,
+        "independent": 1124.0,
+        "reported": 1124.0
+      },
+      "apt.n_events": {
+        "abs_diff": 0.0,
+        "independent": 2.0,
+        "reported": 2.0
+      },
+      "apt.pr_auc_trapezoidal": {
+        "abs_diff": 0.0,
+        "independent": 0.4072193396068015,
+        "reported": 0.4072193396068015
+      },
+      "apt.roc_auc": {
+        "abs_diff": 0.0,
+        "independent": 0.9058453070342377,
+        "reported": 0.9058453070342377
+      },
+      "apt.selected_score_threshold": {
+        "abs_diff": 4.04121180963557e-14,
+        "independent": 0.7447092975555993,
+        "reported": 0.7447092975556397
+      },
+      "apt.sensitivity": {
+        "abs_diff": 0.0,
+        "independent": 1.0,
+        "reported": 1.0
+      },
+      "apt.snyder_poisson_p_sz": {
+        "abs_diff": 0.0,
+        "independent": 0.12784878013357814,
+        "reported": 0.12784878013357814
+      },
+      "apt.snyder_poisson_p_value": {
+        "abs_diff": 0.0,
+        "independent": 0.016345310581644006,
+        "reported": 0.016345310581644006
+      },
+      "apt.snyder_tiw_p_sz": {
+        "abs_diff": 0.0,
+        "independent": 0.017492138364779874,
+        "reported": 0.017492138364779874
+      },
+      "apt.snyder_tiw_p_value": {
+        "abs_diff": 0.0,
+        "independent": 0.0003059749045726039,
+        "reported": 0.0003059749045726039
+      },
+      "apt.tiw_interictal": {
+        "abs_diff": 0.0,
+        "independent": 0.017492138364779874,
+        "reported": 0.017492138364779874
+      },
+      "apt.tiw_overall": {
+        "abs_diff": 0.0,
+        "independent": 0.02428522218394764,
+        "reported": 0.02428522218394764
+      },
+      "apt.tp": {
+        "abs_diff": 0.0,
+        "independent": 2.0,
+        "reported": 2.0
+      },
+      "calibration.temperature": {
+        "abs_diff": 1.0624834345662748e-13,
+        "independent": 0.5342228795068783,
+        "reported": 0.534222879506772
+      },
+      "ltt.actual_monitored_hours": {
+        "abs_diff": 0.0,
+        "independent": 8.063888888888888,
+        "reported": 8.063888888888888
+      },
+      "ltt.alarm_eligible_interictal_hours": {
+        "abs_diff": 0.0,
+        "independent": 7.066666666666666,
+        "reported": 7.066666666666666
+      },
+      "ltt.average_precision": {
+        "abs_diff": 0.0,
+        "independent": 0.40800455609521913,
+        "reported": 0.40800455609521913
+      },
+      "ltt.clopper_pearson_ci_hi": {
+        "abs_diff": 0.0,
+        "independent": 0.841886116991581,
+        "reported": 0.841886116991581
+      },
+      "ltt.clopper_pearson_ci_lo": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.fa_episodes": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.far_eligible_per_h": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.far_per_h": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.first_rejected_pvalue": {
+        "abs_diff": 0.0,
+        "independent": 0.3659883242684895,
+        "reported": 0.3659883242684895
+      },
+      "ltt.fn_late": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.fn_miss": {
+        "abs_diff": 0.0,
+        "independent": 2.0,
+        "reported": 2.0
+      },
+      "ltt.interictal_exposure_hours": {
+        "abs_diff": 0.0,
+        "independent": 7.066666666666666,
+        "reported": 7.066666666666666
+      },
+      "ltt.lag1_autocorr": {
+        "abs_diff": 5.88418203051333e-15,
+        "independent": 0.8256470299565244,
+        "reported": 0.8256470299565185
+      },
+      "ltt.min_units_exact_binomial": {
+        "abs_diff": 0.0,
+        "independent": 76.0,
+        "reported": 76.0
+      },
+      "ltt.n_events": {
+        "abs_diff": 0.0,
+        "independent": 2.0,
+        "reported": 2.0
+      },
+      "ltt.n_risk_units": {
+        "abs_diff": 0.0,
+        "independent": 33.0,
+        "reported": 33.0
+      },
+      "ltt.pr_auc_trapezoidal": {
+        "abs_diff": 0.0,
+        "independent": 0.4072193396068015,
+        "reported": 0.4072193396068015
+      },
+      "ltt.roc_auc": {
+        "abs_diff": 0.0,
+        "independent": 0.9058453070342377,
+        "reported": 0.9058453070342377
+      },
+      "ltt.sensitivity": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.snyder_poisson_p_sz": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.snyder_poisson_p_value": {
+        "abs_diff": 0.0,
+        "independent": 1.0,
+        "reported": 1.0
+      },
+      "ltt.snyder_tiw_p_sz": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.snyder_tiw_p_value": {
+        "abs_diff": 0.0,
+        "independent": 1.0,
+        "reported": 1.0
+      },
+      "ltt.tiw_interictal": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.tiw_overall": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      },
+      "ltt.tp": {
+        "abs_diff": 0.0,
+        "independent": 0.0,
+        "reported": 0.0
+      }
+    },
+    "ltt_independent_abstention_verified": true,
+    "max_abs_diff_all_invariants": 1.0624834345662748e-13,
+    "n_calibration_interictal": 5685,
+    "n_inner_validation_non_sph": 3351,
+    "n_outer_test_windows": 5806,
+    "n_scalar_invariants_checked": 66,
+    "n_windows_total_npz": 15570,
+    "prediction_source_rel": "artifacts/phase04/fold0_pilot_eval/predictions_source/predictions.npz",
+    "raw_logit_vs_raw_prediction_max_abs_diff": 7.266213364331975e-08,
+    "src_evaluation_imported": false,
+    "status": "PASS",
+    "tolerance_threshold": 1e-09,
+    "worst_invariant_key": "calibration.temperature"
+  },
+  "static_ast_and_hygiene_audits": {
+    "colab_active_sessions": 0,
+    "eeg_ai_audit_colab": {
+      "errors": 0,
+      "scanned_notebooks": 5,
+      "warnings": 0
+    },
+    "eeg_ai_audit_scripts": {
+      "errors": 0,
+      "scanned_files": 16,
+      "warnings": 0
+    },
+    "eeg_ai_audit_src": {
+      "errors": 0,
+      "scanned_files": 42,
+      "warnings": 0
+    },
+    "eeg_ai_audit_tests": {
+      "errors": 0,
+      "scanned_files": 16,
+      "warnings": 0
+    },
+    "paper_citation_audit_docs": {
+      "placeholder_issues": 0,
+      "scanned_files": 18,
+      "unique_arxiv": 9,
+      "unique_dois": 59,
+      "unique_pmid_pmc": 57
+    }
+  },
+  "verified_by": "lead-verifier",
+  "verified_git_commits": {
+    "clean_colab_cpu_executed_code_sha": "e9aa55447ab4d26ea285cdbfe3577a98ba86ff81",
+    "immutable_legacy_pipeline_3e_v17_blob_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
+    "legacy_baseline_diff_empty": true,
+    "phase04_evidence_commit_sha": "b691287221e83702975a598f48257e390f341089"
+  }
+}
