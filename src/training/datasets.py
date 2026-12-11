@@ -45,6 +45,7 @@ from src.training.split_reader import CanonicalSplitFold, DataLeakageError
 
 AUGMENTATION_VERSION_V1_XDS: str = "aug_v1_xds_post_decimate"
 AUGMENTATION_VERSION_V0_V17_REF: str = "aug_v0_v17_reference_128hz"
+AUGMENTATION_VERSION_V2_RAW256: str = "aug_v2_raw_256hz"
 IMBALANCE_POLICIES: frozenset[str] = frozenset(
     {
         "epoch_resampled_2to1",
@@ -411,6 +412,75 @@ def aug_v0_v17_reference_128hz(
     return np.ascontiguousarray(x, dtype=np.float32)
 
 
+def aug_v2_raw_256hz(
+    temporal: np.ndarray,
+    rng: np.random.Generator,
+    *,
+    noise_std_rel: float = 0.01,
+    gain_low: float = 0.85,
+    gain_high: float = 1.15,
+    max_shift_samples: int = 10,
+) -> np.ndarray:
+    """Versioned full-rate 256 Hz EEG augmentation (`aug_v2_raw_256hz`).
+
+    Physically safe edge-replicated temporal shift (`±10` samples ≈ `±39 ms` at 256 Hz,
+    matching `±5` samples at 128 Hz), Gaussian jitter, and amplitude scaling on `[C, T]`
+    or `[F, C, T]` `fit_train` windows without circular wrap-around or polarity inversion.
+    """
+    return aug_v1_xds_post_decimate(
+        temporal,
+        rng,
+        noise_std_rel=noise_std_rel,
+        gain_low=gain_low,
+        gain_high=gain_high,
+        max_shift_samples=max_shift_samples,
+    )
+
+
+def per_window_zscore_2d(window_ct: np.ndarray, *, eps: float = 1e-6) -> np.ndarray:
+    """Apply zero-leakage per-window, per-channel Z-score normalization on `[C, T]` EEG."""
+    arr = np.asarray(window_ct, dtype=np.float32)
+    if arr.ndim != 2:
+        raise ValueError(f"per_window_zscore_2d expects 2D [C, T], got shape {arr.shape}.")
+    mean = arr.mean(axis=-1, keepdims=True)
+    std = arr.std(axis=-1, keepdims=True)
+    return np.ascontiguousarray((arr - mean) / (std + np.float32(eps)), dtype=np.float32)
+
+
+def _compute_on_the_fly_multiband_256hz(
+    window_ct: np.ndarray,
+    *,
+    sfreq: float = 256.0,
+    zscore_eps: float = 1e-6,
+    sos_list: list[np.ndarray] | None = None,
+) -> tuple[np.ndarray, list[np.ndarray]]:
+    """Compute per-window 5-band 256 Hz Z-scored tensor `[5, C, T]` from continuous Layer 2 EEG."""
+    from src.preprocessing.dsp_parity import (
+        BranchAReferenceConfig,
+        compute_model_ready_multiband,
+        design_band_filters,
+    )
+
+    cfg = BranchAReferenceConfig(
+        sfreq=float(sfreq),
+        zscore_eps=float(zscore_eps),
+        ds_factor=1,
+    )
+    resolved_sos = (
+        sos_list
+        if sos_list is not None
+        else design_band_filters(cfg.bands, cfg.sfreq, cfg.band_filter_order)
+    )
+    mb = compute_model_ready_multiband(
+        np.asarray(window_ct, dtype=np.float32)[None, :, :],
+        cfg,
+        sos_list=resolved_sos,
+        ds_factor=1,
+        axis_layout="bands_channels_time",
+    )[0]
+    return np.ascontiguousarray(mb, dtype=np.float32), resolved_sos
+
+
 def resolve_augmentation_fn(version: str | None) -> StatelessAugmentationFn | None:
     """Map an explicit versioned augmentation identifier to its stateless function."""
     if version is None or str(version).strip().lower() in ("", "none", "off"):
@@ -420,11 +490,14 @@ def resolve_augmentation_fn(version: str | None) -> StatelessAugmentationFn | No
         return aug_v1_xds_post_decimate
     if ver == AUGMENTATION_VERSION_V0_V17_REF:
         return aug_v0_v17_reference_128hz
+    if ver == AUGMENTATION_VERSION_V2_RAW256:
+        return aug_v2_raw_256hz
     if ver == "gaussian_jitter_and_gain":
         return gaussian_jitter_and_gain_augment
     raise ValueError(
         f"Unknown augmentation version {version!r}; supported: "
-        f"None, {AUGMENTATION_VERSION_V1_XDS!r}, {AUGMENTATION_VERSION_V0_V17_REF!r}, 'gaussian_jitter_and_gain'."
+        f"None, {AUGMENTATION_VERSION_V1_XDS!r}, {AUGMENTATION_VERSION_V0_V17_REF!r}, "
+        f"{AUGMENTATION_VERSION_V2_RAW256!r}, 'gaussian_jitter_and_gain'."
     )
 
 
@@ -688,6 +761,10 @@ class EEGWindowDataset(Dataset):
         fold_id: int | str = 0,
         epoch: int = 0,
         max_open_memmaps: int = 8,
+        per_window_zscore_on_raw_256hz: bool | None = None,
+        on_the_fly_256hz_multiband: bool = False,
+        use_entropy: bool = True,
+        zscore_eps: float = 1e-6,
     ) -> None:
         role_val = split_role.value if isinstance(split_role, SplitRole) else str(split_role).strip()
         if augment_fn is not None and role_val != SplitRole.FIT_TRAIN.value:
@@ -711,7 +788,20 @@ class EEGWindowDataset(Dataset):
         self.fold_id = fold_id
         self._epoch = int(epoch)
         self._max_open_memmaps = int(max_open_memmaps)
+        # Default per-window Z-score ON strictly for offline Branch A R2/R3 (matches Module 4
+        # amplitude invariance) and OFF for causal Branch B raw passthrough (prevents within-window
+        # non-causal lookahead across future samples inside a 10s window).
+        self.per_window_zscore_on_raw_256hz = (
+            bool(branch_mode == BranchMode.BRANCH_A_OFFLINE)
+            if per_window_zscore_on_raw_256hz is None
+            else bool(per_window_zscore_on_raw_256hz)
+        )
+        self.on_the_fly_256hz_multiband = bool(on_the_fly_256hz_multiband)
+        self.use_entropy = bool(use_entropy)
+        self.zscore_eps = float(zscore_eps)
         self._memmap_pool: _BoundedMemmapPool | None = None
+        self._sos_256_cache: list[np.ndarray] | None = None
+        self._entropy_dim_inferred: int | None = None
 
         self._temporal_paths: dict[str, Path] = {}
         self._temporal_is_continuous: dict[str, bool] = {}
@@ -730,7 +820,8 @@ class EEGWindowDataset(Dataset):
             spec = meta.arrays[self.temporal_array_name]
             self._temporal_paths[rec_id] = self.temporal_layer_dir / spec.filename
             self._temporal_is_continuous[rec_id] = (
-                self.representation_mode == RepresentationMode.RAW_256HZ and len(spec.shape) == 2
+                self.representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.MULTIBAND_256HZ)
+                and len(spec.shape) == 2
             )
             self._shard_provenance[rec_id] = meta.causality_tag
 
@@ -738,14 +829,19 @@ class EEGWindowDataset(Dataset):
                 ent_meta = load_shard_metadata(self.entropy_layer_dir, rec_id)
                 validate_branch_provenance(self.branch_mode, ent_meta, require_complete=True)
                 ent_files: list[Path] = []
+                dim_sum = 0
                 for name in self.entropy_array_names:
                     if name not in ent_meta.arrays:
                         raise KeyError(
                             f"Entropy array '{name}' missing in shard '{ent_meta.shard_id}'. "
                             f"Available: {sorted(ent_meta.arrays.keys())}"
                         )
-                    ent_files.append(self.entropy_layer_dir / ent_meta.arrays[name].filename)
+                    arr_spec = ent_meta.arrays[name]
+                    ent_files.append(self.entropy_layer_dir / arr_spec.filename)
+                    dim_sum += int(np.prod(arr_spec.shape[1:])) if len(arr_spec.shape) > 1 else 1
                 self._entropy_paths[rec_id] = tuple(ent_files)
+                if self._entropy_dim_inferred is None:
+                    self._entropy_dim_inferred = dim_sum
 
     def _pool(self) -> _BoundedMemmapPool:
         if self._memmap_pool is None:
@@ -768,6 +864,7 @@ class EEGWindowDataset(Dataset):
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()
         state["_memmap_pool"] = None
+        state["_sos_256_cache"] = None
         return state
 
     def __len__(self) -> int:
@@ -777,11 +874,32 @@ class EEGWindowDataset(Dataset):
         mm = self._pool().get(self._temporal_paths[ref.record_id])
         if self._temporal_is_continuous[ref.record_id]:
             raw_slice = mm[:, ref.start_sample : ref.end_sample]
-        else:
-            raw_slice = mm[ref.local_window_idx]
-        return np.array(raw_slice, dtype=np.float32, copy=True, order="C")
+            arr = np.array(raw_slice, dtype=np.float32, copy=True, order="C")
+            if self.on_the_fly_256hz_multiband or self.representation_mode == RepresentationMode.MULTIBAND_256HZ:
+                mb, self._sos_256_cache = _compute_on_the_fly_multiband_256hz(
+                    arr,
+                    sfreq=float(ref.sampling_rate) if ref.sampling_rate > 0 else 256.0,
+                    zscore_eps=self.zscore_eps,
+                    sos_list=self._sos_256_cache,
+                )
+                return mb
+            if self.representation_mode == RepresentationMode.RAW_256HZ and self.per_window_zscore_on_raw_256hz:
+                return per_window_zscore_2d(arr, eps=self.zscore_eps)
+            return arr
+        raw_slice = mm[ref.local_window_idx]
+        arr = np.array(raw_slice, dtype=np.float32, copy=True, order="C")
+        if (
+            self.representation_mode == RepresentationMode.RAW_256HZ
+            and arr.ndim == 2
+            and self.per_window_zscore_on_raw_256hz
+        ):
+            return per_window_zscore_2d(arr, eps=self.zscore_eps)
+        return arr
 
     def _read_entropy_window(self, ref: WindowSampleRef) -> np.ndarray:
+        if not self.use_entropy:
+            dim = int(self._entropy_dim_inferred or 0)
+            return np.zeros((dim,), dtype=np.float32)
         parts = []
         for path in self._entropy_paths[ref.record_id]:
             mm = self._pool().get(path)
@@ -916,13 +1034,23 @@ def iter_streaming_record_windows(
     entropy_normalizer: RobustEntropyNormalizer | None = None,
     adapter: EEGModelInputAdapter | None = None,
     batch_size: int = 64,
+    per_window_zscore_on_raw_256hz: bool | None = None,
+    on_the_fly_256hz_multiband: bool = False,
+    use_entropy: bool = True,
+    zscore_eps: float = 1e-6,
 ) -> Iterator[dict[str, Any]]:
     """Chronological streaming validation/inference iterator opening at most 1 record at a time."""
     if batch_size < 1:
         raise ValueError(f"batch_size must be >= 1, got {batch_size}")
+    effective_zscore_raw = (
+        bool(branch_mode == BranchMode.BRANCH_A_OFFLINE)
+        if per_window_zscore_on_raw_256hz is None
+        else bool(per_window_zscore_on_raw_256hz)
+    )
     t_dir = Path(temporal_layer_dir)
     e_dir = None if entropy_layer_dir is None else Path(entropy_layer_dir)
     adp = adapter if adapter is not None else EEGModelInputAdapter(representation_mode)
+    sos_256_cache: list[np.ndarray] | None = None
 
     grouped: OrderedDict[str, list[WindowSampleRef]] = OrderedDict()
     for ref in samples:
@@ -933,18 +1061,25 @@ def iter_streaming_record_windows(
         meta = load_shard_metadata(t_dir, rec_id)
         validate_branch_provenance(branch_mode, meta, require_complete=True)
         spec = meta.arrays[temporal_array_name]
-        is_cont = representation_mode == RepresentationMode.RAW_256HZ and len(spec.shape) == 2
+        is_cont = (
+            representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.MULTIBAND_256HZ)
+            and len(spec.shape) == 2
+        )
 
         t_mm = np.load(t_dir / spec.filename, mmap_mode="r", allow_pickle=False)
         e_mms: list[np.ndarray] = []
+        ent_dim_inferred = 0
         try:
             if e_dir is not None:
                 ent_meta = load_shard_metadata(e_dir, rec_id)
                 validate_branch_provenance(branch_mode, ent_meta, require_complete=True)
                 for name in entropy_array_names:
-                    e_mms.append(
-                        np.load(e_dir / ent_meta.arrays[name].filename, mmap_mode="r", allow_pickle=False)
-                    )
+                    arr_spec = ent_meta.arrays[name]
+                    ent_dim_inferred += int(np.prod(arr_spec.shape[1:])) if len(arr_spec.shape) > 1 else 1
+                    if use_entropy:
+                        e_mms.append(
+                            np.load(e_dir / arr_spec.filename, mmap_mode="r", allow_pickle=False)
+                        )
 
             for start in range(0, len(rec_refs_sorted), batch_size):
                 chunk = rec_refs_sorted[start : start + batch_size]
@@ -958,18 +1093,38 @@ def iter_streaming_record_windows(
                         if is_cont
                         else t_mm[ref.local_window_idx]
                     )
-                    t_list.append(adp.adapt_sample(np.array(raw_slice, dtype=np.float32, copy=True)))
-                    if e_mms:
-                        vec = np.concatenate(
-                            [
-                                np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
-                                for m in e_mms
-                            ],
-                            axis=0,
+                    arr_t = np.array(raw_slice, dtype=np.float32, copy=True)
+                    if is_cont and (
+                        on_the_fly_256hz_multiband
+                        or representation_mode == RepresentationMode.MULTIBAND_256HZ
+                    ):
+                        arr_t, sos_256_cache = _compute_on_the_fly_multiband_256hz(
+                            arr_t,
+                            sfreq=float(ref.sampling_rate) if ref.sampling_rate > 0 else 256.0,
+                            zscore_eps=float(zscore_eps),
+                            sos_list=sos_256_cache,
                         )
-                        if entropy_normalizer is not None:
-                            vec = entropy_normalizer.transform(vec[None, :])[0]
-                        e_list.append(vec)
+                    elif (
+                        representation_mode == RepresentationMode.RAW_256HZ
+                        and arr_t.ndim == 2
+                        and effective_zscore_raw
+                    ):
+                        arr_t = per_window_zscore_2d(arr_t, eps=float(zscore_eps))
+                    t_list.append(adp.adapt_sample(arr_t))
+                    if e_dir is not None:
+                        if use_entropy and e_mms:
+                            vec = np.concatenate(
+                                [
+                                    np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
+                                    for m in e_mms
+                                ],
+                                axis=0,
+                            )
+                            if entropy_normalizer is not None:
+                                vec = entropy_normalizer.transform(vec[None, :])[0]
+                            e_list.append(vec)
+                        else:
+                            e_list.append(np.zeros((ent_dim_inferred,), dtype=np.float32))
                     y_list.append(float(ref.label))
                     w_ids.append(ref.window_id)
 

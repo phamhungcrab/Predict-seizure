@@ -107,6 +107,38 @@ def build_arg_parser() -> argparse.ArgumentParser:
         choices=["exclude", "countdown", "plateau"],
         help="SPH mode for inference timeline (default: countdown, keeping all SPH windows chronologically).",
     )
+    parser.add_argument(
+        "--representation-mode",
+        type=str,
+        default=None,
+        choices=["multiband_128hz", "raw_256hz", "multiband_256hz"],
+        help="Override temporal input representation mode (R1/R2/R3).",
+    )
+    parser.add_argument(
+        "--temporal-array-name",
+        type=str,
+        default=None,
+        help="Override temporal shard logical array name (e.g. 'X_multiband', 'filtered_eeg_uv').",
+    )
+    parser.add_argument(
+        "--temporal-layer-rel",
+        type=str,
+        default=None,
+        help="Override relative cache path for temporal layer.",
+    )
+    parser.add_argument(
+        "--use-entropy",
+        dest="use_entropy",
+        action="store_true",
+        default=None,
+        help="Enable Entropy MLP stream fusion.",
+    )
+    parser.add_argument(
+        "--no-use-entropy",
+        dest="use_entropy",
+        action="store_false",
+        help="Disable Entropy MLP stream fusion (Temporal-only ablation).",
+    )
     parser.add_argument("--seed", type=int, default=None, help="Seed provenance override.")
     parser.add_argument("--device", type=str, default="auto", help="Execution device ('auto', 'cpu', 'cuda:0').")
     parser.add_argument(
@@ -159,6 +191,10 @@ def main(argv: list[str] | None = None) -> int:
         "events_csv": str(args.events_csv) if args.events_csv is not None else None,
         "inference_batch_size": args.batch_size,
         "inference_sph_mode": args.sph_mode,
+        "representation_mode": args.representation_mode,
+        "temporal_array_name": args.temporal_array_name,
+        "temporal_layer_rel": args.temporal_layer_rel,
+        "use_entropy": args.use_entropy,
     }
     cfg = ExperimentConfigResolver.resolve_experiment_config(
         args.config,

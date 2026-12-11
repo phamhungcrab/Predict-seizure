@@ -68,11 +68,48 @@ from src.training.identity import (
     ArtifactIdentityContract,
     build_training_identity_contract,
 )
-from src.training.losses import AsymmetricFocalHuberLoss
+from src.training.losses import (
+    SUPPORTED_LOSS_NAMES,
+    AsymmetricFocalHuberLoss,
+    build_loss_from_config,
+)
 from src.training.split_reader import CanonicalSplitFold, fit_fold_entropy_normalizer
 
 PRECISION_MODES: frozenset[str] = frozenset({"fp32", "amp_fp16", "amp_bf16"})
 OPTIMIZER_NAMES: frozenset[str] = frozenset({"adam", "adamw"})
+EARLY_STOPPING_MONITORS: frozenset[str] = frozenset({"inner_validation_loss", "inner_validation_ap"})
+
+
+def _binary_roc_auc_and_ap(
+    y_true_cont: np.ndarray,
+    y_score: np.ndarray,
+    *,
+    pos_threshold: float = 0.0,
+) -> tuple[float | None, float | None]:
+    """Compute exact tie-aware ROC-AUC and exact step-function Average Precision on `y > pos_threshold`."""
+    y_bin = (np.asarray(y_true_cont, dtype=np.float64) > float(pos_threshold)).astype(np.int64)
+    scores = np.asarray(y_score, dtype=np.float64)
+    n_pos = int(np.sum(y_bin == 1))
+    n_neg = int(len(y_bin) - n_pos)
+    if n_pos == 0 or n_neg == 0 or not np.all(np.isfinite(scores)):
+        return None, None
+
+    order = np.argsort(-scores, kind="mergesort")
+    s_sorted = scores[order]
+    y_sorted = y_bin[order]
+    distinct_mask = np.r_[np.where(np.diff(s_sorted) != 0.0)[0], len(s_sorted) - 1]
+    tps = np.cumsum(y_sorted, dtype=np.float64)[distinct_mask]
+    fps = (distinct_mask + 1).astype(np.float64) - tps
+
+    tpr = np.r_[0.0, tps / float(n_pos)]
+    fpr = np.r_[0.0, fps / float(n_neg)]
+    roc_auc = float(np.trapezoid(tpr, fpr))
+
+    rec = tps / float(n_pos)
+    prec = tps / np.maximum(tps + fps, 1.0)
+    rec_prev = np.r_[0.0, rec[:-1]]
+    ap = float(np.sum((rec - rec_prev) * prec))
+    return roc_auc, ap
 
 
 class TrainingNumericalError(RuntimeError):
@@ -199,10 +236,17 @@ class TrainingEngineConfig:
     adam_eps: float = 1e-7
     weight_decay: float = 0.0
     clip_grad_norm: float = 1.0
+    loss_name: str = "AsymmetricFocalHuberLoss"
     loss_delta: float = 0.5
     loss_gamma: float = 1.5
     loss_alpha_fn: float = 3.0
     loss_alpha_fp: float = 1.0
+    loss_early_warning_boost: float = 0.75
+    loss_sop_early_cap: float = 0.70
+    loss_rank_weight: float = 0.25
+    loss_rank_margin: float = 1.0
+    loss_alpha_pos: float = 0.75
+    early_stopping_monitor: str = "inner_validation_loss"
     early_stopping_patience: int = 8
     early_stopping_min_delta: float = 0.0
     precision_mode: str = "fp32"
@@ -225,6 +269,27 @@ class TrainingEngineConfig:
     temporal_array_name: str = "X_multiband"
     representation_mode: str = RepresentationMode.MULTIBAND_128HZ.value
     branch_mode: str = BranchMode.BRANCH_A_OFFLINE.value
+    per_window_zscore_on_raw_256hz: bool = True
+    on_the_fly_256hz_multiband: bool = False
+    use_entropy: bool = True
+
+    def resolved_loss_config(self) -> dict[str, Any]:
+        cfg: dict[str, Any] = {
+            "loss_name": str(self.loss_name),
+            "delta": float(self.loss_delta),
+            "gamma": float(self.loss_gamma),
+            "alpha_fn": float(self.loss_alpha_fn),
+            "alpha_fp": float(self.loss_alpha_fp),
+            "from_logits": True,
+        }
+        if self.loss_name == "SOPFocusedPairwiseRankHuberLoss":
+            cfg["early_warning_boost"] = float(self.loss_early_warning_boost)
+            cfg["sop_early_cap"] = float(self.loss_sop_early_cap)
+            cfg["rank_weight"] = float(self.loss_rank_weight)
+            cfg["rank_margin"] = float(self.loss_rank_margin)
+        elif self.loss_name == "BinaryFocalWithLogitsLoss":
+            cfg["alpha_pos"] = float(self.loss_alpha_pos)
+        return cfg
 
     def validate(self) -> None:
         if self.epochs < 1:
@@ -238,6 +303,15 @@ class TrainingEngineConfig:
         if self.optimizer_name.lower() not in OPTIMIZER_NAMES:
             raise ValueError(
                 f"Unknown optimizer_name '{self.optimizer_name}'. Allowed: {sorted(OPTIMIZER_NAMES)}"
+            )
+        if self.loss_name not in SUPPORTED_LOSS_NAMES:
+            raise ValueError(
+                f"Unknown loss_name '{self.loss_name}'. Allowed: {SUPPORTED_LOSS_NAMES}"
+            )
+        if self.early_stopping_monitor not in EARLY_STOPPING_MONITORS:
+            raise ValueError(
+                f"Unknown early_stopping_monitor '{self.early_stopping_monitor}'. "
+                f"Allowed: {sorted(EARLY_STOPPING_MONITORS)}"
             )
         if self.lr_init <= 0.0 or self.lr_min < 0.0 or self.lr_min > self.lr_init:
             raise ValueError(f"Invalid LR bounds: lr_init={self.lr_init}, lr_min={self.lr_min}")
@@ -390,15 +464,45 @@ class TrainingEngine:
         )
 
         # Compute canonical config fingerprint binding representation, protocol, split, model, seed, opt & loss.
+        effective_use_entropy = bool(config.model_cfg.get("use_entropy", config.use_entropy))
+        feat_repr_payload: dict[str, Any] = {
+            "branch_mode": config.branch_mode,
+            "representation_mode": config.representation_mode,
+            "temporal_array_name": config.temporal_array_name,
+            "normalizer_sha256": self.normalizer.fitted_window_ids_sha256_,
+        }
+        if (
+            config.representation_mode in (RepresentationMode.RAW_256HZ.value, RepresentationMode.MULTIBAND_256HZ.value)
+            or not config.per_window_zscore_on_raw_256hz
+            or config.on_the_fly_256hz_multiband
+            or not effective_use_entropy
+        ):
+            feat_repr_payload["per_window_zscore_on_raw_256hz"] = bool(config.per_window_zscore_on_raw_256hz)
+            feat_repr_payload["on_the_fly_256hz_multiband"] = bool(config.on_the_fly_256hz_multiband)
+            feat_repr_payload["use_entropy"] = effective_use_entropy
+
+        opt_cfg_payload: dict[str, Any] = {
+            "optimizer_name": config.optimizer_name,
+            "lr_init": config.lr_init,
+            "lr_min": config.lr_min,
+            "adam_betas": list(config.adam_betas),
+            "adam_eps": config.adam_eps,
+            "weight_decay": config.weight_decay,
+            "clip_grad_norm": config.clip_grad_norm,
+            "epochs": config.epochs,
+            "batch_size": config.batch_size,
+            "imbalance_policy": config.imbalance_policy,
+            "neg_to_pos_ratio": config.neg_to_pos_ratio,
+            "augmentation_version": config.augmentation_version,
+            "augmentation_positive_only": config.augmentation_positive_only,
+            "precision_mode": config.precision_mode,
+            "model_cfg": config.model_cfg,
+        }
+        if config.early_stopping_monitor != "inner_validation_loss":
+            opt_cfg_payload["early_stopping_monitor"] = config.early_stopping_monitor
+
         self.config_fingerprint = compute_training_fingerprint(
-            feature_representation_fingerprint=_sha256_canonical(
-                {
-                    "branch_mode": config.branch_mode,
-                    "representation_mode": config.representation_mode,
-                    "temporal_array_name": config.temporal_array_name,
-                    "normalizer_sha256": self.normalizer.fitted_window_ids_sha256_,
-                }
-            ),
+            feature_representation_fingerprint=_sha256_canonical(feat_repr_payload),
             labeling_protocol_fingerprint=_sha256_canonical(
                 {
                     "protocol_id": fold.protocol_id,
@@ -412,31 +516,8 @@ class TrainingEngine:
             split_fingerprint=fold.split_fingerprint,
             model_name=str(config.model_cfg.get("model_id", "unknown")),
             train_seed=self.train_seed,
-            optimizer_config={
-                "optimizer_name": config.optimizer_name,
-                "lr_init": config.lr_init,
-                "lr_min": config.lr_min,
-                "adam_betas": list(config.adam_betas),
-                "adam_eps": config.adam_eps,
-                "weight_decay": config.weight_decay,
-                "clip_grad_norm": config.clip_grad_norm,
-                "epochs": config.epochs,
-                "batch_size": config.batch_size,
-                "imbalance_policy": config.imbalance_policy,
-                "neg_to_pos_ratio": config.neg_to_pos_ratio,
-                "augmentation_version": config.augmentation_version,
-                "augmentation_positive_only": config.augmentation_positive_only,
-                "precision_mode": config.precision_mode,
-                "model_cfg": config.model_cfg,
-            },
-            loss_config={
-                "loss_name": "AsymmetricFocalHuberLoss",
-                "delta": config.loss_delta,
-                "gamma": config.loss_gamma,
-                "alpha_fn": config.loss_alpha_fn,
-                "alpha_fp": config.loss_alpha_fp,
-                "from_logits": True,
-            },
+            optimizer_config=opt_cfg_payload,
+            loss_config=config.resolved_loss_config(),
         )
         self.split_seed: int = int(
             seed_manager.config.split_seed
@@ -515,6 +596,7 @@ class TrainingEngine:
                 f"Fold {self.fold.fold_id} has zero inner_validation samples after sph_mode='{self.config.sph_mode}'."
             )
 
+        effective_use_entropy = bool(self.config.model_cfg.get("use_entropy", self.config.use_entropy))
         aug_fn = resolve_augmentation_fn(self.config.augmentation_version)
         train_ds = EEGWindowDataset(
             train_samples,
@@ -530,6 +612,9 @@ class TrainingEngine:
             augment_fn=aug_fn,
             augment_positive_only=self.config.augmentation_positive_only,
             split_role="fit_train",
+            per_window_zscore_on_raw_256hz=self.config.per_window_zscore_on_raw_256hz,
+            on_the_fly_256hz_multiband=self.config.on_the_fly_256hz_multiband,
+            use_entropy=effective_use_entropy,
         )
         train_sampler = EpochAwareDeterministicSampler(
             train_samples,
@@ -556,6 +641,9 @@ class TrainingEngine:
             epoch=0,
             augment_fn=None,
             split_role="inner_validation",
+            per_window_zscore_on_raw_256hz=self.config.per_window_zscore_on_raw_256hz,
+            on_the_fly_256hz_multiband=self.config.on_the_fly_256hz_multiband,
+            use_entropy=effective_use_entropy,
         )
         return train_ds, train_sampler, val_ds
 
@@ -565,16 +653,18 @@ class TrainingEngine:
         *,
         model: BaseEEGForecastingModel,
         val_loader: torch.utils.data.DataLoader[Any],
-        criterion: AsymmetricFocalHuberLoss,
+        criterion: torch.nn.Module,
         autocast_factory: Any,
     ) -> dict[str, Any]:
-        """Compute exact sample-weighted inner_validation loss & regression diagnostics."""
+        """Compute exact sample-weighted inner_validation loss, regression & ranking diagnostics (ROC-AUC, AP)."""
         model.eval()
         loss_sum = 0.0
         mae_sum = 0.0
         mse_sum = 0.0
         n_total = 0
         n_batches = 0
+        y_true_chunks: list[np.ndarray] = []
+        pred_chunks: list[np.ndarray] = []
 
         for batch in val_loader:
             roles = set(batch["split_role"])
@@ -611,16 +701,24 @@ class TrainingEngine:
             loss_sum += float(loss_t.item()) * bs
             mae_sum += float(err.abs().sum().item())
             mse_sum += float(err.pow(2).sum().item())
+            y_true_chunks.append(y_true.detach().cpu().float().numpy())
+            pred_chunks.append(pred_p.detach().cpu().float().numpy())
             n_total += bs
             n_batches += 1
 
         if n_total == 0:
             raise RuntimeError("inner_validation DataLoader yielded 0 samples.")
 
+        y_all = np.concatenate(y_true_chunks, axis=0)
+        p_all = np.concatenate(pred_chunks, axis=0)
+        val_roc_auc, val_ap = _binary_roc_auc_and_ap(y_all, p_all)
+
         return {
             "val_loss": loss_sum / float(n_total),
             "val_mae": mae_sum / float(n_total),
             "val_mse": mse_sum / float(n_total),
+            "val_roc_auc": val_roc_auc,
+            "val_ap": val_ap,
             "val_samples": n_total,
             "val_batches": n_batches,
         }
@@ -654,14 +752,7 @@ class TrainingEngine:
             decay_steps=total_decay_steps,
             lr_min=float(self.config.lr_min),
         )
-        criterion = AsymmetricFocalHuberLoss(
-            delta=float(self.config.loss_delta),
-            gamma=float(self.config.loss_gamma),
-            alpha_fn=float(self.config.loss_alpha_fn),
-            alpha_fp=float(self.config.loss_alpha_fp),
-            from_logits=True,
-            reduction="mean",
-        )
+        criterion = build_loss_from_config(self.config.resolved_loss_config())
         autocast_factory, grad_scaler = _resolve_amp_context(self.device, self.config.precision_mode)
         if grad_scaler_override is not None:
             grad_scaler = grad_scaler_override
@@ -671,12 +762,13 @@ class TrainingEngine:
         start_batch_offset = 0
         global_step = 0
         final_last_completed_batch_idx = -1
+        monitor_is_max = self.config.early_stopping_monitor == "inner_validation_ap"
         es_state = EarlyStoppingState(
-            best_metric=float("inf"),
+            best_metric=float("-inf") if monitor_is_max else float("inf"),
             best_epoch=-1,
             bad_epochs=0,
             stopped=False,
-            mode="min",
+            mode="max" if monitor_is_max else "min",
         )
         training_history: list[dict[str, Any]] = []
         in_progress_accum: dict[str, Any] | None = None
@@ -1116,6 +1208,8 @@ class TrainingEngine:
                     autocast_factory=autocast_factory,
                 )
                 val_loss = float(val_metrics["val_loss"])
+                val_roc_auc = val_metrics.get("val_roc_auc")
+                val_ap = val_metrics.get("val_ap")
                 epoch_elapsed_s = time.perf_counter() - t_ep0
                 ewma_epoch_s = (
                     epoch_elapsed_s
@@ -1123,9 +1217,22 @@ class TrainingEngine:
                     else (0.5 * epoch_elapsed_s + 0.5 * ewma_epoch_s)
                 )
 
-                improved = val_loss < (es_state.best_metric - float(self.config.early_stopping_min_delta))
-                if improved:
-                    es_state.best_metric = val_loss
+                if self.config.early_stopping_monitor == "inner_validation_ap":
+                    monitored_val = float(val_ap) if val_ap is not None else None
+                    improved = (
+                        monitored_val is not None
+                        and monitored_val > (es_state.best_metric + float(self.config.early_stopping_min_delta))
+                    )
+                    if monitored_val is None and es_state.best_epoch < 0:
+                        # Single-class inner_validation fallback on epoch 0 so a valid best checkpoint still exists.
+                        monitored_val = -val_loss
+                        improved = True
+                else:
+                    monitored_val = val_loss
+                    improved = val_loss < (es_state.best_metric - float(self.config.early_stopping_min_delta))
+
+                if improved and monitored_val is not None:
+                    es_state.best_metric = float(monitored_val)
                     es_state.best_epoch = epoch
                     es_state.bad_epochs = 0
                     best_ckpt_info = self.ckpt_manager.save_best_inner_val(
@@ -1148,6 +1255,13 @@ class TrainingEngine:
                             "seed": self.train_seed,
                             "model_cfg": self.config.model_cfg,
                             "sph_mode": self.config.sph_mode,
+                            "loss_config": self.config.resolved_loss_config(),
+                            "per_window_zscore_on_raw_256hz": self.config.per_window_zscore_on_raw_256hz,
+                            "on_the_fly_256hz_multiband": self.config.on_the_fly_256hz_multiband,
+                            "use_entropy": bool(self.config.model_cfg.get("use_entropy", self.config.use_entropy)),
+                            "early_stopping_monitor": self.config.early_stopping_monitor,
+                            "inner_val_roc_auc": val_roc_auc,
+                            "inner_val_ap": val_ap,
                             "artifact_identity": self.artifact_identity.to_dict(),
                         },
                     )
@@ -1168,10 +1282,18 @@ class TrainingEngine:
                     "inner_val_loss": val_loss,
                     "inner_val_mae": float(val_metrics["val_mae"]),
                     "inner_val_mse": float(val_metrics["val_mse"]),
+                    "inner_val_roc_auc": val_roc_auc,
+                    "inner_val_ap": val_ap,
                     "inner_val_samples": int(val_metrics["val_samples"]),
                     "lr_end": float(optimizer.param_groups[0]["lr"]),
+                    "early_stopping_monitor": self.config.early_stopping_monitor,
                     "improved_best_inner_val": improved,
-                    "best_inner_val_loss": float(es_state.best_metric),
+                    "best_monitored_metric": float(es_state.best_metric),
+                    "best_inner_val_loss": (
+                        float(es_state.best_metric)
+                        if self.config.early_stopping_monitor == "inner_validation_loss"
+                        else float(min(h["inner_val_loss"] for h in [*training_history, {"inner_val_loss": val_loss}]))
+                    ),
                     "best_epoch": int(es_state.best_epoch),
                     "bad_epochs": int(es_state.bad_epochs),
                     "early_stopped": bool(es_state.stopped),

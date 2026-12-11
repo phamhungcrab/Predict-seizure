@@ -134,8 +134,63 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--augmentation",
         type=str,
         default=None,
-        help="Override augmentation version ('aug_v1_xds_post_decimate', 'aug_v0_v17_reference_128hz', or 'none').",
+        help="Override augmentation version ('aug_v1_xds_post_decimate', 'aug_v0_v17_reference_128hz', 'aug_v2_raw_256hz', or 'none').",
     )
+    parser.add_argument(
+        "--loss-name",
+        type=str,
+        default=None,
+        choices=["AsymmetricFocalHuberLoss", "SOPFocusedPairwiseRankHuberLoss", "BinaryFocalWithLogitsLoss"],
+        help="Override training loss function class.",
+    )
+    parser.add_argument(
+        "--early-stopping-monitor",
+        type=str,
+        default=None,
+        choices=["inner_validation_loss", "inner_validation_ap"],
+        help="Override development-only early stopping monitor.",
+    )
+    parser.add_argument(
+        "--representation-mode",
+        type=str,
+        default=None,
+        choices=["multiband_128hz", "raw_256hz", "multiband_256hz"],
+        help="Override temporal input representation mode (R1/R2/R3).",
+    )
+    parser.add_argument(
+        "--temporal-array-name",
+        type=str,
+        default=None,
+        help="Override temporal shard logical array name (e.g. 'X_multiband', 'filtered_eeg_uv').",
+    )
+    parser.add_argument(
+        "--temporal-layer-rel",
+        type=str,
+        default=None,
+        help="Override relative cache path for temporal layer.",
+    )
+    parser.add_argument(
+        "--use-entropy",
+        dest="use_entropy",
+        action="store_true",
+        default=None,
+        help="Enable Entropy MLP stream fusion.",
+    )
+    parser.add_argument(
+        "--no-use-entropy",
+        dest="use_entropy",
+        action="store_false",
+        help="Disable Entropy MLP stream fusion (Temporal-only ablation).",
+    )
+    parser.add_argument(
+        "--optimizer-name",
+        type=str,
+        default=None,
+        choices=["adam", "adamw"],
+        help="Override optimizer ('adam' or 'adamw').",
+    )
+    parser.add_argument("--lr-init", type=float, default=None, help="Override initial learning rate.")
+    parser.add_argument("--weight-decay", type=float, default=None, help="Override optimizer weight decay.")
     parser.add_argument("--device", type=str, default="auto", help="Execution device ('auto', 'cpu', 'cuda:0').")
     parser.add_argument("--resume", action="store_true", help="Resume from latest valid generation checkpoint.")
     parser.add_argument(
@@ -220,6 +275,15 @@ def main(argv: list[str] | None = None) -> int:
         "sph_mode": args.sph_mode,
         "imbalance_policy": args.imbalance_policy,
         "augmentation": args.augmentation,
+        "loss_name": args.loss_name,
+        "early_stopping_monitor": args.early_stopping_monitor,
+        "representation_mode": args.representation_mode,
+        "temporal_array_name": args.temporal_array_name,
+        "temporal_layer_rel": args.temporal_layer_rel,
+        "use_entropy": args.use_entropy,
+        "optimizer_name": args.optimizer_name,
+        "lr_init": args.lr_init,
+        "weight_decay": args.weight_decay,
         "num_workers": args.num_workers,
         "prefetch_factor": args.prefetch_factor,
         "persistent_workers": args.persistent_workers,
@@ -327,10 +391,17 @@ def main(argv: list[str] | None = None) -> int:
         adam_eps=float(train_cfg.get("adam_eps", 1e-7)),
         weight_decay=float(train_cfg.get("weight_decay", 0.0)),
         clip_grad_norm=float(train_cfg.get("clip_grad_norm", 1.0)),
+        loss_name=str(loss_cfg.get("name", loss_cfg.get("loss_name", "AsymmetricFocalHuberLoss"))),
         loss_delta=float(loss_cfg.get("delta", 0.5)),
         loss_gamma=float(loss_cfg.get("gamma", 1.5)),
         loss_alpha_fn=float(loss_cfg.get("alpha_fn", 3.0)),
         loss_alpha_fp=float(loss_cfg.get("alpha_fp", 1.0)),
+        loss_early_warning_boost=float(loss_cfg.get("early_warning_boost", 0.75)),
+        loss_sop_early_cap=float(loss_cfg.get("sop_early_cap", 0.70)),
+        loss_rank_weight=float(loss_cfg.get("rank_weight", 0.25)),
+        loss_rank_margin=float(loss_cfg.get("rank_margin", 1.0)),
+        loss_alpha_pos=float(loss_cfg.get("alpha_pos", 0.75)),
+        early_stopping_monitor=str(es_cfg.get("monitor", "inner_validation_loss")),
         early_stopping_patience=int(es_cfg.get("patience", 8)),
         early_stopping_min_delta=float(es_cfg.get("min_delta", 0.0)),
         precision_mode=str(train_cfg.get("precision_mode", "fp32")),
@@ -359,6 +430,9 @@ def main(argv: list[str] | None = None) -> int:
         temporal_array_name=str(ds_cfg.get("temporal_array_name", "X_multiband")),
         representation_mode=str(ds_cfg.get("representation_mode", "multiband_128hz")),
         branch_mode=str(ds_cfg.get("branch_mode", "branch_a_offline")),
+        per_window_zscore_on_raw_256hz=bool(ds_cfg.get("per_window_zscore_on_raw_256hz", True)),
+        on_the_fly_256hz_multiband=bool(ds_cfg.get("on_the_fly_256hz_multiband", False)),
+        use_entropy=bool(model_cfg.get("use_entropy", train_cfg.get("use_entropy", True))),
     )
 
     seed_mgr = SeedManager.from_master_seed(

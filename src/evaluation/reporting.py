@@ -660,6 +660,7 @@ def format_evaluation_summary_markdown(
     ltt_payload: Mapping[str, Any] | None,
     comparison_payload: Mapping[str, Any],
     total_protocol_folds: int | None = None,
+    ltt_heuristic_payload: Mapping[str, Any] | None = None,
 ) -> str:
     """Format the required 12-column clinical table, DOCX-vs-target reference table, and 18-field provenance table."""
     lines: list[str] = []
@@ -674,6 +675,8 @@ def format_evaluation_summary_markdown(
             n_out_ev = int(apt_payload.get("outer_test_evaluation", {}).get("n_events", 0))
         elif ltt_payload is not None:
             n_out_ev = int(ltt_payload.get("outer_test_evaluation", {}).get("n_events", 0))
+        elif ltt_heuristic_payload is not None:
+            n_out_ev = int(ltt_heuristic_payload.get("outer_test_evaluation", {}).get("n_events", 0))
         lines.append(
             f"> **Pilot Scope Notice (`{bundle.patient_id}` `{proto}` `{fold_str}`, `n_events={n_out_ev}` in `outer_test`):** "
             "Single-fold pilot results validate end-to-end zero-leakage calibration, decoupled alarm hysteresis, "
@@ -693,6 +696,8 @@ def format_evaluation_summary_markdown(
         method_entries.append(("APT", apt_payload))
     if ltt_payload is not None:
         method_entries.append(("LTT", ltt_payload))
+    if ltt_heuristic_payload is not None:
+        method_entries.append(("LTT-Heuristic", ltt_heuristic_payload))
 
     for label, payload in method_entries:
         thr_sel = payload.get("threshold_selection", {})
@@ -868,7 +873,7 @@ def restore_evaluation_tree_if_needed(
     remote_base = str(getattr(durable_sync_manager, "remote_rel_dir", "")).strip("/")
     if drive_backend is not None and not (eval_root / "evaluation_manifest.json").is_file():
         if hasattr(drive_backend, "list_folder_inventory"):
-            subdirs = ("", "calibration", "apt", "ltt", "comparison", "figures")
+            subdirs = ("", "calibration", "apt", "ltt", "ltt_heuristic", "comparison", "figures")
             for sub in subdirs:
                 rem_folder = f"{remote_base}/{sub}".strip("/") if sub else remote_base
                 inv = drive_backend.list_folder_inventory(rem_folder)

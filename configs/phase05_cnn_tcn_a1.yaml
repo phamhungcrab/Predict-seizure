@@ -1,0 +1,136 @@
+# ==============================================================================
+# Phase 05 — Branch A Architecture 2 (Multi-Scale CNN-TCN) Primary A1 5-Fold
+# Representation: R1 (128 Hz 5-Band X_multiband + 66-dim Entropy MLP, 136,001 params)
+# Receptive Field: 1,783 samples (13.93 s >= 10.0 s full-window coverage at 128 Hz)
+# ==============================================================================
+
+schema_version: "5.0.0"
+phase_scope: "phase05_branch_a_full_chb01_experiments"
+experiment_id: "phase05_cnn_tcn_chb01_a1"
+branch: "branch_a"
+architecture_slot: 2
+representation_id: "R1_multiband_128hz"
+
+paths:
+  raw_data_dir: "EEG dataset"
+  manifests_dir: "data_manifests"
+  split_manifest: "artifacts/phase01/chb01_split_manifest_A1.json"
+  records_json: "data_manifests/chb01_records.json"
+  events_csv: "data_manifests/chb01_seizure_events.csv"
+  cache_dir: "cache"
+  temporal_layer_rel: "branch_a/model_ready/xds_128hz_bands_channels_time/chb01"
+  entropy_layer_rel: "branch_a/window_features/chb01"
+  artifacts_dir: "artifacts/phase05"
+
+dataset:
+  name: "CHB-MIT"
+  patient_id: "chb01"
+  protocol_id: "A1"
+  n_folds: 5
+  expected_sfreq_hz: 256.0
+  temporal_sfreq_hz: 128.0
+  window_s: 10.0
+  step_s: 5.0
+  preictal_horizon_s: 1800.0
+  sph_s: 60.0
+  post_ictal_s: 120.0
+  label_smooth: 0.03
+  branch_mode: "branch_a_offline"
+  representation_mode: "multiband_128hz"
+  temporal_array_name: "X_multiband"
+  per_window_zscore_on_raw_256hz: true
+  on_the_fly_256hz_multiband: false
+
+reproducibility:
+  master_seed: 42
+  split_seed: 42
+  train_seed: 42
+  python_hash_seed: 42
+  cublas_workspace_config: ":4096:8"
+  torch_deterministic_algorithms: true
+  cudnn_deterministic: true
+  cudnn_benchmark: false
+  allow_tf32: false
+
+model:
+  model_id: "cnn_tcn"
+  n_bands: 5
+  n_channels: 22
+  entropy_dim: 66
+  use_entropy: true
+  stem_kernels: [3, 7, 15]
+  stem_branch_channels: 16
+  stem_stride: 2
+  stem_channels: 64
+  stage2_kernel: 5
+  stage2_stride: 2
+  tcn_channels: 64
+  tcn_kernel: 5
+  dilations: [1, 2, 4, 8, 16, 24]
+  dropout: 0.15
+  causal_padding: false
+  temporal_proj_dim: 32
+  entropy_hidden1: 64
+  entropy_dropout: 0.3
+  entropy_hidden2: 32
+  fusion_hidden: 48
+  fusion_dropout: 0.25
+
+training:
+  epochs: 20
+  batch_size: 64
+  eval_batch_size: 64
+  sph_mode: "exclude"
+  imbalance_policy: "epoch_resampled_2to1"
+  neg_to_pos_ratio: 2.0
+  augmentation_version: "aug_v1_xds_post_decimate"
+  augmentation_positive_only: true
+  optimizer_name: "adamw"
+  lr_init: 5.0e-4
+  lr_min: 1.0e-5
+  adam_betas: [0.9, 0.999]
+  adam_eps: 1.0e-7
+  weight_decay: 1.0e-4
+  clip_grad_norm: 1.0
+  loss:
+    name: "AsymmetricFocalHuberLoss"
+    delta: 0.5
+    gamma: 1.5
+    alpha_fn: 3.0
+    alpha_fp: 1.0
+    from_logits: true
+  early_stopping:
+    monitor: "inner_validation_loss"
+    mode: "min"
+    patience: 8
+    min_delta: 0.0
+  precision_mode: "fp32"
+  keep_generations: 2
+  keep_remote_generations: 2
+  sync_every_n_epochs: 1
+  record_step_telemetry: true
+
+dataloader:
+  num_workers: 2
+  prefetch_factor: 2
+  persistent_workers: true
+  pin_memory: true
+  non_blocking_h2d: false
+  drop_last: false
+
+inference:
+  roles:
+    - "inner_validation"
+    - "calibration"
+    - "outer_test"
+  batch_size: 128
+  sph_mode: "countdown"
+  use_best_model_state: true
+  sync_every_n_records: 1
+
+evaluation_handoff:
+  evaluation_config: "configs/phase04_evaluation.yaml"
+  evaluation_implementation_version: "4.1.0"
+  primary_thresholding_method: "apt"
+  secondary_thresholding_methods: ["ltt_strict", "ltt_heuristic_uncertified"]
+  require_full_patient_for_headline_claims: true

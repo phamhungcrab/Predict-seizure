@@ -225,18 +225,37 @@ def compute_loss_fingerprint(
     alpha_fn: float = 3.0,
     alpha_fp: float = 1.0,
     from_logits: bool = True,
+    early_warning_boost: float | None = None,
+    sop_early_cap: float | None = None,
+    rank_weight: float | None = None,
+    rank_margin: float | None = None,
+    alpha_pos: float | None = None,
+    extra_loss_params: Mapping[str, Any] | None = None,
 ) -> str:
-    """Canonical SHA-256 over loss function class and hyperparameters."""
-    return _sha256_canonical(
-        {
-            "loss_name": str(loss_name),
-            "delta": float(delta),
-            "gamma": float(gamma),
-            "alpha_fn": float(alpha_fn),
-            "alpha_fp": float(alpha_fp),
-            "from_logits": bool(from_logits),
-        }
-    )
+    """Canonical SHA-256 over loss function class and all active hyperparameters."""
+    payload: dict[str, Any] = {
+        "loss_name": str(loss_name),
+        "delta": float(delta),
+        "gamma": float(gamma),
+        "alpha_fn": float(alpha_fn),
+        "alpha_fp": float(alpha_fp),
+        "from_logits": bool(from_logits),
+    }
+    if early_warning_boost is not None:
+        payload["early_warning_boost"] = float(early_warning_boost)
+    if sop_early_cap is not None:
+        payload["sop_early_cap"] = float(sop_early_cap)
+    if rank_weight is not None:
+        payload["rank_weight"] = float(rank_weight)
+    if rank_margin is not None:
+        payload["rank_margin"] = float(rank_margin)
+    if alpha_pos is not None:
+        payload["alpha_pos"] = float(alpha_pos)
+    if extra_loss_params:
+        for k, v in sorted(extra_loss_params.items()):
+            if v is not None:
+                payload[str(k)] = v
+    return _sha256_canonical(payload)
 
 
 def compute_seed_fingerprint(*, train_seed: int, split_seed: int) -> str:
@@ -252,18 +271,26 @@ def compute_inference_policy_fingerprint(
     branch_mode: str,
     use_best_model_state: bool,
     roles: Sequence[str],
+    per_window_zscore_on_raw_256hz: bool | None = None,
+    on_the_fly_256hz_multiband: bool | None = None,
+    use_entropy: bool | None = None,
 ) -> str:
     """Canonical SHA-256 over all inference-time policy settings."""
-    return _sha256_canonical(
-        {
-            "sph_mode": str(sph_mode),
-            "representation_mode": str(representation_mode),
-            "temporal_array_name": str(temporal_array_name),
-            "branch_mode": str(branch_mode),
-            "use_best_model_state": bool(use_best_model_state),
-            "roles": [str(r) for r in roles],
-        }
-    )
+    payload: dict[str, Any] = {
+        "sph_mode": str(sph_mode),
+        "representation_mode": str(representation_mode),
+        "temporal_array_name": str(temporal_array_name),
+        "branch_mode": str(branch_mode),
+        "use_best_model_state": bool(use_best_model_state),
+        "roles": [str(r) for r in roles],
+    }
+    if per_window_zscore_on_raw_256hz is not None:
+        payload["per_window_zscore_on_raw_256hz"] = bool(per_window_zscore_on_raw_256hz)
+    if on_the_fly_256hz_multiband is not None:
+        payload["on_the_fly_256hz_multiband"] = bool(on_the_fly_256hz_multiband)
+    if use_entropy is not None:
+        payload["use_entropy"] = bool(use_entropy)
+    return _sha256_canonical(payload)
 
 
 @dataclass(frozen=True)
@@ -405,19 +432,29 @@ def build_training_identity_contract(
         temporal_layer_dir=temporal_layer_dir,
         entropy_layer_dir=entropy_layer_dir,
     )
+    loss_name = str(getattr(config, "loss_name", "AsymmetricFocalHuberLoss"))
+    loss_kwargs: dict[str, Any] = {
+        "loss_name": loss_name,
+        "delta": float(getattr(config, "loss_delta", 0.5)),
+        "gamma": float(getattr(config, "loss_gamma", 1.5)),
+        "alpha_fn": float(getattr(config, "loss_alpha_fn", 3.0)),
+        "alpha_fp": float(getattr(config, "loss_alpha_fp", 1.0)),
+        "from_logits": True,
+    }
+    if loss_name == "SOPFocusedPairwiseRankHuberLoss":
+        loss_kwargs["early_warning_boost"] = float(getattr(config, "loss_early_warning_boost", 0.75))
+        loss_kwargs["sop_early_cap"] = float(getattr(config, "loss_sop_early_cap", 0.70))
+        loss_kwargs["rank_weight"] = float(getattr(config, "loss_rank_weight", 0.25))
+        loss_kwargs["rank_margin"] = float(getattr(config, "loss_rank_margin", 1.0))
+    elif loss_name == "BinaryFocalWithLogitsLoss":
+        loss_kwargs["alpha_pos"] = float(getattr(config, "loss_alpha_pos", 0.75))
+
     return ArtifactIdentityContract(
         dataset_fingerprint=str(fold.dataset_fingerprint),
         split_fingerprint=compute_split_axis_fingerprint(fold),
         preprocessing_fingerprint=prep_fp,
         model_fingerprint=compute_model_fingerprint(config.model_cfg),
-        loss_fingerprint=compute_loss_fingerprint(
-            loss_name="AsymmetricFocalHuberLoss",
-            delta=float(config.loss_delta),
-            gamma=float(config.loss_gamma),
-            alpha_fn=float(config.loss_alpha_fn),
-            alpha_fp=float(config.loss_alpha_fp),
-            from_logits=True,
-        ),
+        loss_fingerprint=compute_loss_fingerprint(**loss_kwargs),
         seed_fingerprint=compute_seed_fingerprint(
             train_seed=int(train_seed),
             split_seed=int(split_seed),
@@ -475,13 +512,27 @@ def build_inference_identity_contract(
     )
     exp_cfg_fp = str(checkpoint_meta.get("config_fingerprint", ""))
     model_fp = compute_model_fingerprint(model_cfg)
+    rep_mode_str = str(config.representation_mode)
+    zscore_256 = getattr(config, "per_window_zscore_on_raw_256hz", None)
+    if zscore_256 is None and rep_mode_str == "raw_256hz":
+        zscore_256 = bool(extra.get("per_window_zscore_on_raw_256hz", True))
+    otf_mb_256 = getattr(config, "on_the_fly_256hz_multiband", None)
+    if otf_mb_256 is None and rep_mode_str == "multiband_256hz":
+        otf_mb_256 = bool(extra.get("on_the_fly_256hz_multiband", False))
+    use_ent = getattr(config, "use_entropy", None)
+    if use_ent is None and "use_entropy" in model_cfg:
+        use_ent = bool(model_cfg["use_entropy"])
+
     inf_policy_fp = compute_inference_policy_fingerprint(
         sph_mode=str(config.sph_mode),
-        representation_mode=str(config.representation_mode),
+        representation_mode=rep_mode_str,
         temporal_array_name=str(config.temporal_array_name),
         branch_mode=str(config.branch_mode),
         use_best_model_state=bool(config.use_best_model_state),
         roles=config.roles,
+        per_window_zscore_on_raw_256hz=zscore_256,
+        on_the_fly_256hz_multiband=otf_mb_256,
+        use_entropy=use_ent,
     )
     overall_win_sha = compute_inference_overall_window_targets_sha256(ordered_role_samples)
 
@@ -677,6 +728,33 @@ class ExperimentConfigResolver:
             cfg["dataset"]["patient_id"] = str(ov["patient_id"]).strip()
         if ov.get("model_id") is not None:
             cfg["model"]["model_id"] = str(ov["model_id"]).strip().lower()
+        if ov.get("use_entropy") is not None:
+            cfg["model"]["use_entropy"] = bool(ov["use_entropy"])
+            cfg["training"]["use_entropy"] = bool(ov["use_entropy"])
+
+        # Dataset representation overrides
+        for ov_k, ds_k in (
+            ("representation_mode", "representation_mode"),
+            ("temporal_array_name", "temporal_array_name"),
+            ("per_window_zscore_on_raw_256hz", "per_window_zscore_on_raw_256hz"),
+            ("on_the_fly_256hz_multiband", "on_the_fly_256hz_multiband"),
+        ):
+            if ov.get(ov_k) is not None:
+                cfg["dataset"][ds_k] = ov[ov_k]
+
+        if ov.get("loss_name") is not None:
+            cfg["training"].setdefault("loss", {})
+            cfg["training"]["loss"]["name"] = str(ov["loss_name"]).strip()
+        if ov.get("early_stopping_monitor") is not None:
+            cfg["training"].setdefault("early_stopping", {})
+            cfg["training"]["early_stopping"]["monitor"] = str(ov["early_stopping_monitor"]).strip()
+        for ov_k, tr_k in (
+            ("optimizer_name", "optimizer_name"),
+            ("lr_init", "lr_init"),
+            ("weight_decay", "weight_decay"),
+        ):
+            if ov.get(ov_k) is not None:
+                cfg["training"][tr_k] = ov[ov_k]
 
         if ov.get("seed") is not None:
             seed_val = int(ov["seed"])

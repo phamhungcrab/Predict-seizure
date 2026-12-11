@@ -923,7 +923,7 @@ def _extract_method_config_signature(
         }
     else:
         thr_sig = {
-            "method": "ltt",
+            "method": str(method).strip().lower(),
             "alpha": thr_sel.get("alpha"),
             "delta": thr_sel.get("delta"),
             "pvalue_mode": thr_sel.get("pvalue_mode"),
@@ -965,9 +965,9 @@ def validate_and_aggregate_fold_directories(
 ) -> dict[str, Any]:
     """Fail-closed multi-fold aggregation verifying integrity, provenance, disjointness & patient coverage."""
     method_norm = str(method).strip().lower()
-    if method_norm not in ("apt", "ltt"):
+    if method_norm not in ("apt", "ltt", "ltt_heuristic"):
         raise AggregationValidationError(
-            f"Unsupported aggregation method={method!r}; expected 'apt' or 'ltt'."
+            f"Unsupported aggregation method={method!r}; expected one of ('apt', 'ltt', 'ltt_heuristic')."
         )
     if not eval_dirs:
         raise AggregationValidationError("eval_dirs must contain at least one fold evaluation directory.")
@@ -1087,7 +1087,11 @@ def validate_and_aggregate_fold_directories(
             "seed": int(manifest.get("seed", -1)),
             "dataset_fingerprint": str(manifest.get("dataset_fingerprint", "")),
             "protocol_id": str(manifest.get("protocol_id", "")).strip().upper(),
-            "preprocessing_fingerprint": manifest.get("preprocessing_fingerprint"),
+            # Note: `preprocessing_fingerprint` in streaming inference hashes only the fold's
+            # `inner_validation + calibration + outer_test` record subset, so it legitimately differs
+            # across folds; bind fold-invariant `inference_policy_fingerprint` & `representation_mode` instead.
+            "inference_policy_fingerprint": manifest.get("inference_policy_fingerprint"),
+            "representation_mode": manifest.get("representation_mode"),
             "schema_version": str(manifest.get("schema_version", "")),
             "evaluation_implementation_version": manifest.get("evaluation_implementation_version"),
             "method_config": _extract_method_config_signature(

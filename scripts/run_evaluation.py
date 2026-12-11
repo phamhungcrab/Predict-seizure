@@ -245,7 +245,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--methods",
         type=str,
         default="apt,ltt",
-        help="Comma-separated threshold methods to run (subset of 'apt,ltt'; default 'apt,ltt').",
+        help="Comma-separated threshold methods to run (subset of 'apt,ltt,ltt_heuristic'; default 'apt,ltt').",
     )
     parser.add_argument(
         "--sph-mode",

@@ -1,0 +1,1119 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "05",
+  "milestone": "05-B",
+  "title": "Phase 05 Paper-Driven Architecture, Representation, Objective & Candidate-Lineup Matrix",
+  "generated_by": "research-theory",
+  "base_commit_sha": "c09c400f97c2463c079da769412756caee95a1f8",
+  "clinical_boundary": "Strictly retrospective biomedical research specification; not a certified clinical diagnostic or medical alerting device.",
+  "verification_summary": {
+    "prompt_section5_candidates_audited": 9,
+    "prompt_candidates_resolved": 8,
+    "prompt_candidates_unresolvable": 1,
+    "total_verified_papers_in_18_field_matrix": 19,
+    "full_text_verified_count": 14,
+    "abstract_only_count": 5,
+    "retracted_count": 0,
+    "all_18_fields_complete_on_all_papers": true
+  },
+  "candidate_source_audit": [
+    {
+      "candidate_input": "https://www.mdpi.com/2227-7390/14/11/1926",
+      "resolved_doi": "10.3390/math14111926",
+      "resolved_pmid": null,
+      "resolved_pmcid": null,
+      "resolution_status": "VERIFIED_ABSTRACT_OR_METADATA",
+      "access_and_verification_tier": "ABSTRACT_ONLY",
+      "title": "Enhanced Attention-Based Multi-Channel Feature Fusion Network for Accurate Epilepsy Prediction",
+      "authors": [
+        "Ziyang Gong",
+        "Junho Yoon",
+        "Xin Su",
+        "Chang Choi"
+      ],
+      "venue_and_year": "Mathematics (MDPI) 14(11):1926 (2026-06-01)",
+      "retracted": false,
+      "verification_proof": "DOI Handle API HTTP 200 -> mdpi.com/2227-7390/14/11/1926; OpenAlex W7163014174 metadata & full abstract verified."
+    },
+    {
+      "candidate_input": "https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2026.1856135/full",
+      "resolved_doi": "10.3389/fnins.2026.1856135",
+      "resolved_pmid": "42338796",
+      "resolved_pmcid": "PMC13285407",
+      "resolution_status": "VERIFIED_FULL_TEXT",
+      "access_and_verification_tier": "FULL_TEXT_VERIFIED",
+      "title": "Enhancing seizure prediction using a DC-SA-EBiLSTM framework with self-attention mechanism",
+      "authors": [
+        "Shunyun Wang",
+        "Jie Zhang",
+        "Wenna Chen",
+        "Fei Xiang",
+        "Hongwei Jiang",
+        "Ganqin Du"
+      ],
+      "venue_and_year": "Frontiers in Neuroscience 20:1856135 (2026)",
+      "retracted": false,
+      "verification_proof": "OpenAlex W7163638845 + Europe PMC JATS XML PMC13285407 (196 KB) directly inspected."
+    },
+    {
+      "candidate_input": "PMID: 42208570",
+      "resolved_doi": "10.1088/2057-1976/ae744a",
+      "resolved_pmid": "42208570",
+      "resolved_pmcid": null,
+      "resolution_status": "VERIFIED_ABSTRACT_OR_METADATA",
+      "access_and_verification_tier": "ABSTRACT_ONLY",
+      "title": "Epilepsy seizure prediction based on ViT-2DCNN spatio-temporal fusion model",
+      "authors": [
+        "Deshui Yao",
+        "Dan Chen"
+      ],
+      "venue_and_year": "Biomedical Physics & Engineering Express 12(3):035065 (2026-06-05)",
+      "retracted": false,
+      "verification_proof": "PubMed esummary & efetch XML (PMID 42208570) + OpenAlex W7162658518 + Europe PMC verified; paywalled full text."
+    },
+    {
+      "candidate_input": "https://www.sciencedirect.com/science/article/pii/S174680942600409X",
+      "resolved_doi": null,
+      "resolved_pmid": null,
+      "resolved_pmcid": null,
+      "resolution_status": "UNVERIFIED_UNRESOLVABLE",
+      "access_and_verification_tier": "UNVERIFIED_UNRESOLVABLE",
+      "title": null,
+      "authors": [],
+      "venue_and_year": "Unresolved Elsevier PII prefix S17468094 (ISSN 1746-8094 = Biomedical Signal Processing and Control)",
+      "retracted": null,
+      "verification_proof": "OpenAlex primary_location.landing_page_url filter returned count=0; PubMed aid search returned count=0; ScienceDirect web search returned zero indexed article metadata; Elsevier linkinghub returned only a generic HTML meta-refresh redirect without title/authors/DOI. Recorded strictly as UNVERIFIED_UNRESOLVABLE and excluded from docs/RESEARCH_REFERENCES.md DOIs."
+    },
+    {
+      "candidate_input": "https://www.mdpi.com/2076-3425/14/8/839",
+      "resolved_doi": "10.3390/brainsci14080839",
+      "resolved_pmid": "39199530",
+      "resolved_pmcid": "PMC11352294",
+      "resolution_status": "VERIFIED_FULL_TEXT",
+      "access_and_verification_tier": "FULL_TEXT_VERIFIED",
+      "title": "EEG-Based Seizure Prediction Using Hybrid DenseNet-ViT Network with Attention Fusion",
+      "authors": [
+        "Shasha Yuan",
+        "Kuiting Yan",
+        "Shihan Wang",
+        "Jin-Xing Liu",
+        "Juan Wang"
+      ],
+      "venue_and_year": "Brain Sciences 14(8):839 (2024)",
+      "retracted": false,
+      "verification_proof": "OpenAlex W4401895152 + NCBI PMC HTML PMC11352294 (225 KB) directly inspected."
+    },
+    {
+      "candidate_input": "PMID: 42394103",
+      "resolved_doi": "10.3233/SHTI260941",
+      "resolved_pmid": "42394103",
+      "resolved_pmcid": null,
+      "resolution_status": "VERIFIED_ABSTRACT_OR_METADATA",
+      "access_and_verification_tier": "ABSTRACT_ONLY",
+      "title": "Temporal Modelling for EEG Seizure Prediction: Saturation and Cross-Patient Variability",
+      "authors": [
+        "Kashinath Basu",
+        "William Riddell",
+        "Tetiana Biloborodova",
+        "Inna Skarga-Bandurova"
+      ],
+      "venue_and_year": "Studies in Health Technology and Informatics 338:729-733 (2026-06-29)",
+      "retracted": false,
+      "verification_proof": "PubMed esummary & efetch XML (PMID 42394103) + OpenAlex W7167145875 + DOI Handle API HTTP 200 verified."
+    },
+    {
+      "candidate_input": "10.1016/j.jneumeth.2025.110665",
+      "resolved_doi": "10.1016/j.jneumeth.2025.110665",
+      "resolved_pmid": "41513149",
+      "resolved_pmcid": null,
+      "resolution_status": "VERIFIED_ABSTRACT_OR_METADATA",
+      "access_and_verification_tier": "ABSTRACT_ONLY",
+      "title": "A causal attention network with time frequency channel feature fusion for epileptic seizure prediction",
+      "authors": [
+        "Yimin Qu",
+        "Songhui Rao",
+        "Ting Li",
+        "Ying Li",
+        "Yan Niu",
+        "Ruiyun Chang",
+        "Xianchuan Chen",
+        "Bin Wang"
+      ],
+      "venue_and_year": "Journal of Neuroscience Methods 428:110665 (2026; PII S0165-0270(25)00309-7)",
+      "retracted": false,
+      "verification_proof": "DOI Handle API HTTP 200 + Crossref HTTP 200 + OpenAlex W7119141228 + PubMed efetch XML (PMID 41513149) verified; paywalled full text."
+    },
+    {
+      "candidate_input": "10.1016/j.bspc.2025.108470",
+      "resolved_doi": "10.1016/j.bspc.2025.108470",
+      "resolved_pmid": null,
+      "resolved_pmcid": null,
+      "resolution_status": "VERIFIED_ABSTRACT_OR_METADATA",
+      "access_and_verification_tier": "ABSTRACT_ONLY",
+      "title": "KAN-MemViT: A memory cached vision transformer with Kolmogorov-Arnold network for seizure prediction",
+      "authors": [
+        "Hao Peng",
+        "Wenqian Feng",
+        "Chenxi Nie",
+        "Hailing Feng",
+        "Hongbin Lv",
+        "Shuai Wang",
+        "Yanna Zhao"
+      ],
+      "venue_and_year": "Biomedical Signal Processing and Control 112:108470 (2025/2026; PII S1746809425009814)",
+      "retracted": false,
+      "verification_proof": "DOI Handle API HTTP 200 (S1746809425009814) + OpenAlex W4413414544 verified; publisher paywall (abstract not in OpenAlex/PubMed; internal architecture & metrics strictly tagged UNVERIFIED)."
+    },
+    {
+      "candidate_input": "10.3389/fninf.2026.1888743",
+      "resolved_doi": "10.3389/fninf.2026.1888743",
+      "resolved_pmid": "42876682",
+      "resolved_pmcid": "PMC13661927",
+      "resolution_status": "VERIFIED_FULL_TEXT",
+      "access_and_verification_tier": "FULL_TEXT_VERIFIED",
+      "title": "CLSP-REQA: a real-time quality-aware closed-loop seizure prediction framework with Mamba-BiLSTM and confidence-gated intervention",
+      "authors": [
+        "Mufeng Chen",
+        "Qi Wu",
+        "Bingchao Huang",
+        "Xiwen Lai",
+        "Zekai Chen",
+        "Xinge Ouyang",
+        "Quansheng Ren"
+      ],
+      "venue_and_year": "Frontiers in Neuroinformatics 20:1888743 (2026; arXiv:2606.00074)",
+      "retracted": false,
+      "verification_proof": "OpenAlex W7163186511 + Europe PMC JATS XML PMC13661927 (170 KB) directly inspected."
+    }
+  ],
+  "four_architecture_lineup_and_mamba_critique": {
+    "decision": "RETAIN_FROZEN_4_MODEL_LINEUP_NO_MAMBA_REPLACEMENT",
+    "provenance_tag": "INTERPRETATION",
+    "frozen_lineup": [
+      {
+        "slot": 1,
+        "model_key": "cnn_bilstm",
+        "name": "CNN-BiLSTM (+ Entropy MLP)",
+        "inductive_bias": "Local 1D Conv + Bidirectional Recurrent state memory",
+        "target_param_budget": "72,001 trainable params (exact v17 PyTorch port)",
+        "representations_supported": [
+          "R1 (128 Hz multiband cache, primary A0 & A1 baseline)",
+          "R2 (256 Hz continuous waveform via adaptive stride stem)"
+        ],
+        "branch_b_inheritance": "Reference offline baseline (BiLSTM non-causal; unidirectional GRU/LSTM counterpart for Phase 06 Branch B)",
+        "grounding_papers": [
+          "Hochreiter & Schmidhuber 1997",
+          "Schuster & Paliwal 1997",
+          "Wang et al. 2026 (PMC13285407)",
+          "Basu et al. 2026 (PMID:42394103)"
+        ]
+      },
+      {
+        "slot": 2,
+        "model_key": "cnn_tcn",
+        "name": "Multi-scale CNN-TCN (+ optional Entropy MLP)",
+        "inductive_bias": "Parallel multi-kernel local filters + exponentially dilated residual temporal convolutions (RF covering full 10s window)",
+        "target_param_budget": "60K-180K trainable params",
+        "representations_supported": [
+          "R1 (128 Hz multiband)",
+          "R2 (256 Hz continuous waveform)"
+        ],
+        "branch_b_inheritance": "DIRECT 1-to-1 causal inheritance via left-padded dilated causal TCN in Phase 06 Branch B (Bai 2018; Qu 2026)",
+        "grounding_papers": [
+          "Bai, Kolter & Koltun 2018 (arXiv:1803.01271)",
+          "Zhang, Liu & Cai 2026 (PMC13801227)",
+          "Qu et al. 2026 (PMID:41513149)",
+          "Gong et al. 2026 (10.3390/math14111926)"
+        ]
+      },
+      {
+        "slot": 3,
+        "model_key": "cnn_transformer",
+        "name": "CNN-Temporal Transformer (+ optional Entropy MLP)",
+        "inductive_bias": "Shift-equivariant 1D Conv local stem compressing 1280/2560 samples -> ~40-80 temporal tokens + Pre-LN Multi-Head Self-Attention (d_model=64, 4 heads, 2 layers)",
+        "target_param_budget": "80K-220K trainable params",
+        "representations_supported": [
+          "R1 (128 Hz multiband)",
+          "R2 (256 Hz continuous waveform)"
+        ],
+        "branch_b_inheritance": "Direct causal inheritance via causal Conv stem + causal attention mask in Phase 06 Branch B (Qu 2026)",
+        "grounding_papers": [
+          "Vaswani et al. 2017 (arXiv:1706.03762)",
+          "Vafaei & Hosseini 2025 (PMC11902326)",
+          "Basu et al. 2026 (PMID:42394103 — temporal context saturates at 5-10 steps)",
+          "Zhu et al. 2024 (PMC11451120)"
+        ]
+      },
+      {
+        "slot": 4,
+        "model_key": "eeg_vit",
+        "name": "Lightweight Spectro-Temporal Conv-Stem EEG-ViT (+ optional Entropy MLP)",
+        "inductive_bias": "2D Spatial-Spectral Conv Stem (Conv2d(C,32,k=3)->Conv2d(32,48,k=3)) + 2D Spectro-Temporal Patch Embedding (6 freq x 10 time = 60 tokens, factorized 2D pos embed, ZERO ImageNet RGB resize) + 3 Pre-LN Transformer layers (d_model=64, 4 heads, ffn=192)",
+        "target_param_budget": "80K-250K (target ~145K-195K trainable params)",
+        "representations_supported": [
+          "R3 (256 Hz STFT log-power 2-72 Hz [B, C, 36, 80], primary native representation)",
+          "R1 (128 Hz multiband projected to [B, stem, 36, 80] for controlled architecture ablation)"
+        ],
+        "branch_b_inheritance": "Offline Branch A spectro-temporal upper bound; causal sliding-frame STFT + causal temporal patch mask possible in Phase 06",
+        "grounding_papers": [
+          "Dosovitskiy et al. 2021 (arXiv:2010.11929 — pure ViT small-data deficit)",
+          "Xiao et al. 2021 (arXiv:2106.14881 — early Conv stem stability)",
+          "Yu et al. 2026 (PMC13624727 Table 3 & 6: 137K HViT beats 137K ViT by +0.070 AUC & -31% FPR and beats 7.54M SALT)",
+          "Yuan et al. 2024 (PMC11352294)",
+          "Yao & Chen 2026 (PMID:42208570)",
+          "Meng et al. 2025 (PMC12723167)"
+        ]
+      }
+    ],
+    "mamba_s4_replacement_evaluation": {
+      "question": "Should Slot 3 (CNN-Temporal Transformer) or Slot 4 (Lightweight Conv-Stem EEG-ViT) be replaced by Mamba/S4 on CHB-MIT / chb01?",
+      "verdict": "NO — Keep the frozen 4-model lineup; retain Mamba/Gated-Conv strictly as an optional contingent replacement inside the 4-slot cap ONLY if Slot 4 collapses on development inner_validation.",
+      "five_evidence_grounded_reasons": [
+        "1. Empirical parameter & performance audit (Chen et al. 2026 PMC13661927 Table 7 & 11): CLSP-REQA Mamba-BiLSTM uses 3.5M parameters (~20x-48x over our 72K-195K chb01 budget) trained across 198 CHB-MIT seizures on an A100, and standalone EEGMamba scored only AUC=0.6841 / Se=61.42% (requiring BiLSTM + REQA/ECLO to lift performance).",
+        "2. Head-to-head 2026 CHB-MIT LOSO efficiency proof (Yu et al. 2026 PMC13624727 Table 3 & 6): Manual 137K-param Hybrid Conv+ViT (HViT) achieved AUC=0.922, Sn=87.5%, FPR=0.146/h (16/18 p<0.05) with 0h NAS search — within 0.008 AUC of CMS-NAS Mamba+CNN+SNN (0.930) which required 11h of RTX 4090 evolutionary search over 1.74e17 candidates.",
+        "3. Short-sequence regime negates Mamba's O(L) advantage (Vaswani 2017; Basu 2026 PMID:42394103): After convolutional/STFT tokenization, our sequences have only L=32-80 tokens (and Basu 2026 proves EEG temporal gains saturate around 5-10 steps). At L<=80, native PyTorch SDPA O(L^2*d) runs in <0.5 ms on T4, so Mamba's O(L) scaling offers zero meaningful speed advantage.",
+        "4. Strict determinism & Colab T4 CUDA wheel hazard (Gu & Dao 2023 arXiv:2312.00752 sec:method:scan): Mamba relies on custom fused CUDA kernels (`mamba_ssm` / `causal_conv1d`) that cause wheel/ABI drift on Colab T4 (`sm_75`, PyTorch `2.14.1+cu130`) and risk violating `torch.use_deterministic_algorithms(True)` bit-exact reproducibility.",
+        "5. Orthogonal inductive-bias coverage + Phase 02 SVD proof: Keeping [Recurrent, Dilated Multi-Scale Conv, 1D Temporal Self-Attention, 2D Spectro-Temporal Conv-Stem Patch Attention] covers all four canonical deep EEG paradigms cleanly under 100% native deterministic PyTorch, while Phase 02 P02.08 verified d_model=64 retains 95.78% broadband / 95.00% Gamma variance on real chb01 patches."
+      ]
+    }
+  },
+  "representation_and_objective_synthesis": {
+    "representations": {
+      "R1_128hz_multiband_v17_cache": "Primary reference representation ([B, 5, C, 1280] + 66 entropy features) enabling apples-to-apples architecture comparisons across all 4 models and direct bug-fix ablation against legacy pipeline_3e_v17.",
+      "R2_256hz_continuous_waveform": "Native 256 Hz continuous waveform ([B, C, 2560], 60 Hz US notch, zero cross-EDF concatenation) preserving 55-70 Hz Gamma without the 22.55% loss & 32.84% aliased contamination proven in Phase 02 P02.08 (grounded in Kuang 2026, Zhang 2026, Yu 2026, Wang 2026).",
+      "R3_256hz_stft_log_power": "Native 256 Hz STFT log-power spectrogram (`n_fft=128, hop_length=32`, bins 1..36 = 2.0-72.0 Hz -> [B, C, 36, 80]) directly powering `LightweightEEGViTModel` without ImageNet RGB resizing (grounded in Meng 2025, Truong 2018, Yuan 2024, Yao & Chen 2026)."
+    },
+    "loss_and_imbalance_objectives": {
+      "AsymmetricFocalHuberLoss": "Reference continuous urgency loss (Phase 03 elementwise FP32 fix for AUD-20) preserving exact continuity with v17 urgency regression.",
+      "SOPFocusedPairwiseRankHuberLoss": "Controlled Milestone 05-E improvement adding early-SOP weighting (preventing near-SPH y~0.95 windows from drowning out early preictal windows [600s..1800s]) + all-pairs margin ranking loss directly optimizing preictal-vs-interictal precision/AP ranking.",
+      "BinaryFocalWithLogitsLoss": "Clean binary classification focal objective grounded in Meng et al. (2025 PMC12723167 Table 6: Focal +14.28% Sens over CE on imbalanced windows) and Yu et al. (2026 PMC13624727 Table 2), avoiding synthetic SMOTE leakage and majority-class information loss (Chen 2026 PMC13661927 Sec 4.8)."
+    },
+    "literature_leakage_red_flags_prevented_in_phase05": [
+      "Impossible segment sensitivity disguised as event sensitivity: Yuan et al. (2024, PMC11352294 Table 2) CHB01 99.67% and Zhu et al. (2024, PMC11451120) CHB01 99.07% (mathematically impossible for N=7 events, whose discrete grid is k/7 = 14.29% steps!).",
+      "Balanced window-level accuracy without event FAR/h: Yao & Chen (2026, PMID:42208570) 97.95% and Gong et al. (2026, 10.3390/math14111926) 2.7% segment FPR.",
+      "Dropping difficult/truncated seizures: Wang et al. (2026, PMC13285407 Table 6) evaluated only 6 of chb01's 7 seizures; Phase 05 locks all 7 chb01 events in the Event Ledger via `validate_and_aggregate_fold_directories(..., require_full_patient=True)`."
+    ]
+  },
+  "verified_papers_18_field_matrix": [
+    {
+      "paper_id": "P05-F1",
+      "short_cite": "Bai, Kolter & Koltun (2018)",
+      "title": "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling",
+      "authors": [
+        "Shaojie Bai",
+        "J. Zico Kolter",
+        "Vladlen Koltun"
+      ],
+      "year": 2018,
+      "venue": "arXiv preprint (foundational TCN reference)",
+      "doi": "10.48550/arXiv.1803.01271",
+      "arxiv_id": "1803.01271",
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PREPRINT",
+      "retracted": false,
+      "locators": [
+        "arXiv:1803.01271 LaTeX source: Sec 2 (Temporal Convolutional Networks, Causal Convolutions, Dilated Convolutions, Residual Connections, Fig 1)"
+      ],
+      "fields_18": {
+        "1_task_type": "sequence_modeling_foundation",
+        "2_dataset": "Sequence modeling benchmark suite (adding problem, copy memory, sequential MNIST, polyphonic music, PTB/WikiText-103)",
+        "3_patient_paradigm": "domain_agnostic",
+        "4_sampling_rate_hz": "N/A (discrete sequence benchmarks)",
+        "5_channel_selection": "N/A",
+        "6_signal_preprocessing": "N/A",
+        "7_feature_representation": "Raw 1D sequential feature streams [B, C, T]",
+        "8_model_architecture": "Temporal Convolutional Network (TCN): 1D dilated causal convolutions (dilation d = 2^i, kernel size k), weight normalization, dropout, and 1x1 residual skip connections; receptive field grows exponentially RF = 1 + 2*(k-1)*sum(d_i).",
+        "9_loss_function": "Task-dependent MSE / Cross-Entropy",
+        "10_class_imbalance_handling": "N/A (balanced sequence modeling benchmarks)",
+        "11_sph_sop_definition": "N/A",
+        "12_data_splitting": "Standard benchmark train/val/test splits",
+        "13_evaluation_methodology": "Sequence accuracy, perplexity, effective memory length, and wall-clock training stability vs LSTM/GRU",
+        "14_parameter_count": "Matched parameter budgets vs LSTM/GRU baselines across tasks",
+        "15_computational_cost": "O(L * k * C^2) fully parallelizable across time L (no sequential recurrent bottleneck), stable gradients without BPTT explosion",
+        "16_data_leakage_risks": "Causal convolutions strictly enforce zero future-to-past leakage (Sec 2); non-causal symmetric convolutions permitted only in offline Branch A",
+        "17_applicability_to_chb01": "Direct mathematical backbone for Phase 05 Slot-2 Multi-scale CNN-TCN (`~60K-180K` params, dilations d=1,2,4,8 covering full 10s window cleanly) and seamlessly transfers to Branch B strict causal streaming in Phase 06.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-F2",
+      "short_cite": "Vaswani et al. (2017)",
+      "title": "Attention Is All You Need",
+      "authors": [
+        "Ashish Vaswani",
+        "Noam Shazeer",
+        "Niki Parmar",
+        "Jakob Uszkoreit",
+        "Llion Jones",
+        "Aidan N. Gomez",
+        "Lukasz Kaiser",
+        "Illia Polosukhin"
+      ],
+      "year": 2017,
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2017)",
+      "doi": "10.48550/arXiv.1706.03762",
+      "arxiv_id": "1706.03762",
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "arXiv:1706.03762 LaTeX source: Sec 3.2 (Scaled Dot-Product & Multi-Head Attention), Sec 4 Table 1 (Complexity per layer O(n^2 * d))"
+      ],
+      "fields_18": {
+        "1_task_type": "sequence_modeling_foundation",
+        "2_dataset": "WMT 2014 English-German & English-French machine translation",
+        "3_patient_paradigm": "domain_agnostic",
+        "4_sampling_rate_hz": "N/A (discrete token sequences)",
+        "5_channel_selection": "N/A",
+        "6_signal_preprocessing": "Subword tokenization + sinusoidal positional encodings",
+        "7_feature_representation": "Sequence of token embeddings [B, N, d_model]",
+        "8_model_architecture": "Encoder-Decoder Transformer with Scaled Dot-Product Multi-Head Self-Attention (softmax(QK^T / sqrt(d_k))V), residual LayerNorm, and position-wise FFN.",
+        "9_loss_function": "Label-smoothed cross-entropy",
+        "10_class_imbalance_handling": "N/A",
+        "11_sph_sop_definition": "N/A",
+        "12_data_splitting": "Standard WMT train/dev/test",
+        "13_evaluation_methodology": "BLEU score and training FLOPs / step latency",
+        "14_parameter_count": "65M (Base) / 213M (Big) — orders of magnitude larger than single-patient EEG budgets",
+        "15_computational_cost": "O(n^2 * d) self-attention complexity, O(1) sequential operations, O(1) maximum path length (Table 1)",
+        "16_data_leakage_risks": "Unmasked encoder self-attention is bidirectional across tokens inside a window (suitable for Branch A offline; requires causal upper-triangular mask for online streaming)",
+        "17_applicability_to_chb01": "Anchors Phase 05 Slot-3 CNN-Temporal Transformer (`d_model=64, 4 heads, 2 layers`): strided Conv stem compresses T=1280/2560 -> N=40-80 tokens first so O(N^2 * d) cost is negligible (<0.5 ms on T4) and parameter count stays <= 220K.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-F3",
+      "short_cite": "Dosovitskiy et al. (2020/2021)",
+      "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+      "authors": [
+        "Alexey Dosovitskiy",
+        "Lucas Beyer",
+        "Alexander Kolesnikov",
+        "Dirk Weissenborn",
+        "Xiaohua Zhai",
+        "Thomas Unterthiner",
+        "Mostafa Dehghani",
+        "Matthias Minderer",
+        "Georg Heigold",
+        "Sylvain Gelly",
+        "Jakob Uszkoreit",
+        "Neil Houlsby"
+      ],
+      "year": 2021,
+      "venue": "International Conference on Learning Representations (ICLR 2021; arXiv 2020)",
+      "doi": "10.48550/arXiv.2010.11929",
+      "arxiv_id": "2010.11929",
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "arXiv:2010.11929 LaTeX source: Sec 1 (Introduction — inductive bias deficit on small data), Sec 3.1 (Vision Transformer patch tokenization & [CLS] token), Sec 4.3 (Pre-training data requirements)"
+      ],
+      "fields_18": {
+        "1_task_type": "sequence_modeling_foundation",
+        "2_dataset": "ImageNet-1k (1.3M), ImageNet-21k (14M), JFT-300M (303M images)",
+        "3_patient_paradigm": "domain_agnostic",
+        "4_sampling_rate_hz": "N/A (2D images)",
+        "5_channel_selection": "N/A (3-channel RGB)",
+        "6_signal_preprocessing": "2D image resizing and non-overlapping P x P patch flattening",
+        "7_feature_representation": "Linear patch projection + 1D/2D learnable positional embeddings + [CLS] token",
+        "8_model_architecture": "Pure Vision Transformer (ViT): direct stride-P linear patchify stem + L Pre-LN Transformer encoder blocks + MLP classification head.",
+        "9_loss_function": "Cross-entropy",
+        "10_class_imbalance_handling": "N/A",
+        "11_sph_sop_definition": "N/A",
+        "12_data_splitting": "Standard ImageNet / JFT train-val-test splits",
+        "13_evaluation_methodology": "Top-1 accuracy vs dataset scale (1M -> 300M images)",
+        "14_parameter_count": "86M (ViT-Base) to 632M (ViT-Huge)",
+        "15_computational_cost": "O(N_patches^2 * d); data-hungry without massive pretraining",
+        "16_data_leakage_risks": "Explicitly proves in Sec 1 that pure patchify ViTs lack CNN translation equivariance and locality inductive biases and underperform CNNs on mid/small-sized datasets without huge pretraining",
+        "17_applicability_to_chb01": "CRITICAL WARNING FOR SLOT 4: Directly prohibits deploying a vanilla multi-million-param ImageNet-style RGB-resized ViT on chb01 (`3-5` training seizures per fold). Mandates compact 2D spectro-temporal tokenization (`6x10=60` patches) preceded by a convolutional stem (Xiao 2021).",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-F4",
+      "short_cite": "Xiao et al. (2021)",
+      "title": "Early Convolutions Help Transformers See Better",
+      "authors": [
+        "Tete Xiao",
+        "Mannat Singh",
+        "Eric Mintun",
+        "Trevor Darrell",
+        "Piotr Dollar",
+        "Ross Girshick"
+      ],
+      "year": 2021,
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2021)",
+      "doi": "10.48550/arXiv.2106.14881",
+      "arxiv_id": "2106.14881",
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "arXiv:2106.14881 LaTeX source: Sec 1 (Introduction — convolutional stem vs patchify stem), Sec 2 (ViT_C architecture), Sec 4 (Stability & Peak Performance)"
+      ],
+      "fields_18": {
+        "1_task_type": "sequence_modeling_foundation",
+        "2_dataset": "ImageNet-1k (trained from scratch without 300M-image pretraining)",
+        "3_patient_paradigm": "domain_agnostic",
+        "4_sampling_rate_hz": "N/A (2D images)",
+        "5_channel_selection": "N/A",
+        "6_signal_preprocessing": "Standard image normalization",
+        "7_feature_representation": "Stacked 3x3 convolutional feature maps tokenized into ViT embeddings",
+        "8_model_architecture": "ViT_C: Replaces Dosovitskiy's single large-stride linear patchify stem with a compact stack of 3x3 convolutions + BN + activation before Transformer encoder blocks.",
+        "9_loss_function": "Cross-entropy",
+        "10_class_imbalance_handling": "N/A",
+        "11_sph_sop_definition": "N/A",
+        "12_data_splitting": "ImageNet-1k standard split",
+        "13_evaluation_methodology": "Optimization stability across optimizers (AdamW/SGD), LR/WD sweeps, training length, and Top-1 accuracy (+1-2% at matched FLOPs)",
+        "14_parameter_count": "Matched to ViT-Tiny/Small/Base by swapping stem only",
+        "15_computational_cost": "Matches patchify ViT FLOPs and runtime while drastically reducing sensitivity to LR/weight decay and eliminating training divergence",
+        "16_data_leakage_risks": "N/A (foundational architecture stability study)",
+        "17_applicability_to_chb01": "Direct architectural justification for Phase 05 Slot-4 `LightweightEEGViTModel`: 2D Conv stem (`Conv2d(C, 32, k=3) -> Conv2d(32, 48, k=3)`) before `(6,8)` spectro-temporal patch embedding (`~145K-195K` params) injects spatial-spectral inductive bias and optimization stability for small-N single-patient EEG.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-F5",
+      "short_cite": "Gu & Dao (2023/2024)",
+      "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+      "authors": [
+        "Albert Gu",
+        "Tri Dao"
+      ],
+      "year": 2023,
+      "venue": "arXiv preprint (COLM 2024; selective SSM foundation)",
+      "doi": "10.48550/arXiv.2312.00752",
+      "arxiv_id": "2312.00752",
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PREPRINT",
+      "retracted": false,
+      "locators": [
+        "arXiv:2312.00752 LaTeX source: Sec 3 (Selective State Space Models, sec:method:scan hardware-aware parallel scan), Sec 4 (Speed & Memory Benchmarks)"
+      ],
+      "fields_18": {
+        "1_task_type": "sequence_modeling_foundation",
+        "2_dataset": "Language modeling (The Pile), DNA genomics, audio waveforms (very long sequences L = 2K to 1M)",
+        "3_patient_paradigm": "domain_agnostic",
+        "4_sampling_rate_hz": "N/A (long-context text/DNA/audio)",
+        "5_channel_selection": "N/A",
+        "6_signal_preprocessing": "N/A",
+        "7_feature_representation": "Input-dependent continuous-to-discrete selective state transitions (B(x_t), C(x_t), Delta(x_t))",
+        "8_model_architecture": "Mamba block: linear expansion -> 1D causal depthwise conv -> SiLU -> Selective SSM scan -> gated SiLU multiply -> output projection.",
+        "9_loss_function": "Autoregressive cross-entropy",
+        "10_class_imbalance_handling": "N/A",
+        "11_sph_sop_definition": "N/A",
+        "12_data_splitting": "Standard LM / genomic / audio benchmarks",
+        "13_evaluation_methodology": "Perplexity, throughput, memory scaling vs FlashAttention-2",
+        "14_parameter_count": "130M to 2.8B (LM scale); EEG adaptations range from 34K (NAS) to 3.5M (CLSP-REQA)",
+        "15_computational_cost": "O(L) time/memory ONLY via custom fused hardware-aware CUDA parallel scan (`mamba_ssm` / `causal_conv1d`); pure-PyTorch fallback loses speed advantage and scales poorly",
+        "16_data_leakage_risks": "Unidirectional Mamba is causal; Bi-Mamba (used in EEGMamba/CLSP-REQA) is non-causal within window. Custom CUDA kernels introduce ABI wheel drift and non-deterministic backward-pass risks under `torch.use_deterministic_algorithms(True)`.",
+        "17_applicability_to_chb01": "CRITICAL SLOT 3/4 CRITIQUE: At our short token lengths (`L = 32-80` after Conv/STFT stem), O(L^2) PyTorch SDPA is already sub-millisecond and 100% deterministic under `torch.use_deterministic_algorithms(True)` without custom `mamba_ssm` CUDA wheel breakage on Colab T4 (`sm_75`). Therefore keep deterministic `CNN-TCN`, `CNN-Transformer`, and `Conv-Stem EEG-ViT` over Mamba.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-C1",
+      "short_cite": "Gong et al. (2026)",
+      "title": "Enhanced Attention-Based Multi-Channel Feature Fusion Network for Accurate Epilepsy Prediction",
+      "authors": [
+        "Ziyang Gong",
+        "Junho Yoon",
+        "Xin Su",
+        "Chang Choi"
+      ],
+      "year": 2026,
+      "venue": "Mathematics (MDPI)",
+      "doi": "10.3390/math14111926",
+      "arxiv_id": null,
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "OpenAlex W7163014174 full abstract + DOI Handle API HTTP 200; internal tables/split protocol UNVERIFIED due to ABSTRACT_ONLY access"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG & Mayo Clinic intracranial EEG (iEEG)",
+        "3_patient_paradigm": "patient_specific (implied by channel selection per subject; exact split UNVERIFIED in full text)",
+        "4_sampling_rate_hz": "UNVERIFIED (CHB-MIT native 256 Hz; exact resampling not stated in abstract)",
+        "5_channel_selection": "Attention-based seizure-sensitive channel selection and reweighting across multi-channel EEG",
+        "6_signal_preprocessing": "UNVERIFIED (not detailed in abstract)",
+        "7_feature_representation": "Multi-channel spatiotemporal EEG feature fusion",
+        "8_model_architecture": "Hybrid TCN (temporal dynamics) + Vision Transformer (ViT spatial attention) + channel selection & attention-based reweighting.",
+        "9_loss_function": "UNVERIFIED (not stated in abstract)",
+        "10_class_imbalance_handling": "UNVERIFIED (not stated in abstract)",
+        "11_sph_sop_definition": "UNVERIFIED (abstract mentions identifying preictal segments prior to onset without numeric SPH/SOP)",
+        "12_data_splitting": "UNVERIFIED (abstract does not confirm LOSO vs k-fold)",
+        "13_evaluation_methodology": "Reports AUC 95.6% (CHB-MIT) and 90.8% (Mayo iEEG) with window/segment false-positive rates of 2.7% and 8.2% (NOT hourly clinical FAR/h!)",
+        "14_parameter_count": "UNVERIFIED (not reported in abstract)",
+        "15_computational_cost": "UNVERIFIED (not reported in abstract)",
+        "16_data_leakage_risks": "HIGH AUDIT CAUTION: Reports percentage FPR (2.7%) rather than event-level FAR/h, TIW, or Snyder p-value; split regime and overlapping-window leakage controls UNVERIFIED.",
+        "17_applicability_to_chb01": "Conceptually reinforces combining TCN temporal dynamics and ViT attention + channel weighting on CHB-MIT, but headline 95.6% AUC / 2.7% segment FPR cannot be compared directly to Phase 04/05 continuous alarm evaluation.",
+        "18_access_and_verification_tier": "ABSTRACT_ONLY"
+      }
+    },
+    {
+      "paper_id": "P05-C2",
+      "short_cite": "Wang et al. (2026)",
+      "title": "Enhancing seizure prediction using a DC-SA-EBiLSTM framework with self-attention mechanism",
+      "authors": [
+        "Shunyun Wang",
+        "Jie Zhang",
+        "Wenna Chen",
+        "Fei Xiang",
+        "Hongwei Jiang",
+        "Ganqin Du"
+      ],
+      "year": 2026,
+      "venue": "Frontiers in Neuroscience",
+      "doi": "10.3389/fnins.2026.1856135",
+      "arxiv_id": null,
+      "pmid": "42338796",
+      "pmcid": "PMC13285407",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC13285407 JATS XML: Sec 2.1-2.5, Sec 3.1-3.2, Table 1, Table 2, Table 6, Sec 5"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG (11 patients in Table 6 event-level LOSO; Chb-01 included with 6 of 7 seizures)",
+        "3_patient_paradigm": "patient_specific",
+        "4_sampling_rate_hz": "256 Hz native (Nyquist 128 Hz, Sec 2.1-2.2)",
+        "5_channel_selection": "18 fixed CHB-MIT bipolar channels (Sec 2.1, 2.4)",
+        "6_signal_preprocessing": "4th-order 0.5 Hz high-pass Butterworth + narrow 60 Hz notch + DWT into 6 sub-bands (A5, D1-D5); non-overlapping 1-s windows (Sec 2.2)",
+        "7_feature_representation": "Handcrafted 432-D channel-wise descriptor matrix (18 ch x 6 DWT sub-bands x 4 features: Higuchi FD, Fuzzy Entropy, RMS, STD; Sec 2.3-2.4)",
+        "8_model_architecture": "DC-SA-EBiLSTM: Channel embedding (d=64) -> Depthwise Separable Conv -> parallel Self-Attention + Enhanced BiLSTM -> FC head (Sec 2.4).",
+        "9_loss_function": "Class-weighted cross-entropy loss (Sec 2.5)",
+        "10_class_imbalance_handling": "1:2 majority-class undersampling in 10-fold training (validation/test kept un-undersampled); class-weighted CE in LOSO (Sec 2.5)",
+        "11_sph_sop_definition": "Preictal = 33 to 3 min before onset (SOP = 30 min, SPH = 3 min); interictal = >= 4 h away from seizures (Sec 2.2)",
+        "12_data_splitting": "Dual: (a) patient-specific 10-fold window CV (train-only scaler) and (b) leave-one-seizure-event-out (LOSO) on 11 patients (Sec 2.5, 3.2)",
+        "13_evaluation_methodology": "Window ACC/SEN/SPE/AUC (10-fold) + LOSO event-level with 30x1s sliding vote (>= 10/30): mean 95.96% event Sens, 0.316 FPR/h, 30.52 min warning (Chb-01: 6 events, 100% Sens, 0.000 FPR/h, 29.16 min; Table 6)",
+        "14_parameter_count": "Compact channel-embedded d=64 architecture (exact total scalar param count not tabulated in Table 2)",
+        "15_computational_cost": "Trained on single NVIDIA RTX 3080 GPU; handcrafted DWT+FuzzyEn features reduce sequence tensor footprint",
+        "16_data_leakage_risks": "Two concrete caveats: (1) 10-fold CV partitions 1-s windows across patient timeline (adjacent-window temporal correlation risk); (2) LOSO Table 6 evaluates only 6 of chb01's 7 seizures (omitting truncated/short-ISI seizure) and excludes 4-h peri-ictal interictal hours.",
+        "17_applicability_to_chb01": "Strong peer-reviewed 2026 validation of depthwise-separable Conv + Self-Attention + BiLSTM + entropy features at native 256 Hz; Phase 05 keeps all 7 chb01 seizures in the Event Ledger and avoids 10-fold window CV.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-C3",
+      "short_cite": "Yao & Chen (2026)",
+      "title": "Epilepsy seizure prediction based on ViT-2DCNN spatio-temporal fusion model",
+      "authors": [
+        "Deshui Yao",
+        "Dan Chen"
+      ],
+      "year": 2026,
+      "venue": "Biomedical Physics & Engineering Express",
+      "doi": "10.1088/2057-1976/ae744a",
+      "arxiv_id": null,
+      "pmid": "42208570",
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PubMed PMID:42208570 full abstract + OpenAlex W7162658518 (12(3):035065); full text paywalled"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG",
+        "3_patient_paradigm": "patient_specific",
+        "4_sampling_rate_hz": "UNVERIFIED (CHB-MIT native 256 Hz; exact resampling not stated in abstract)",
+        "5_channel_selection": "Multi-channel EEG mapped onto a 2D topological electrode-layout entropy map (exact channel count UNVERIFIED)",
+        "6_signal_preprocessing": "STFT time-frequency transform + spatial electrode-layout entropy map (filter details UNVERIFIED)",
+        "7_feature_representation": "Dual-modality: (1) STFT time-frequency spectrogram + (2) electrode-layout entropy distribution map",
+        "8_model_architecture": "ViT-2DCNN: Vision Transformer branch on STFT + multi-scale spatial-attention 2DCNN branch on entropy map + gated fusion module.",
+        "9_loss_function": "UNVERIFIED (not stated in abstract)",
+        "10_class_imbalance_handling": "UNVERIFIED (balanced Acc/Sen/Spe/F1 strongly suggests balanced segment evaluation)",
+        "11_sph_sop_definition": "UNVERIFIED (not stated in abstract)",
+        "12_data_splitting": "UNVERIFIED (no LOSO or chronological split documented in abstract)",
+        "13_evaluation_methodology": "Window-level Accuracy 97.95%, Sensitivity 98.36%, Specificity 97.55%, F1 97.98% (6 subjects 100%, min 92.37%) — NO event-level FAR/h, TIW, or Snyder chance test reported in abstract",
+        "14_parameter_count": "UNVERIFIED (paywalled)",
+        "15_computational_cost": "UNVERIFIED (paywalled)",
+        "16_data_leakage_risks": "HIGH PROTOCOL RISK: Near-100% balanced segment Accuracy/Sensitivity/Specificity (97.95%/98.36%/97.55%) without event-level FAR/h or LOSO alarm proof is a classic indicator of window-level / overlapping-segment inflation.",
+        "17_applicability_to_chb01": "Architecturally reinforces fusing STFT time-frequency ViT with entropy features (paralleling Phase 05 Slot-4 `LightweightEEGViTModel` + optional Entropy MLP), while headline 98% window metrics are strictly excluded as event-level baselines.",
+        "18_access_and_verification_tier": "ABSTRACT_ONLY"
+      }
+    },
+    {
+      "paper_id": "P05-C5",
+      "short_cite": "Yuan et al. (2024)",
+      "title": "EEG-Based Seizure Prediction Using Hybrid DenseNet-ViT Network with Attention Fusion",
+      "authors": [
+        "Shasha Yuan",
+        "Kuiting Yan",
+        "Shihan Wang",
+        "Jin-Xing Liu",
+        "Juan Wang"
+      ],
+      "year": 2024,
+      "venue": "Brain Sciences (MDPI)",
+      "doi": "10.3390/brainsci14080839",
+      "arxiv_id": null,
+      "pmid": "39199530",
+      "pmcid": "PMC11352294",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC11352294 HTML: Sec 2.1 (Table 1), Sec 2.3 (Eq. 1), Sec 2.4.1-2.4.3, Sec 2.5, Sec 3.1-3.2 (Table 2)"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG (24 cases; CHB01 40.6 h, 7 seizures included in Table 1 & Table 2)",
+        "3_patient_paradigm": "patient_specific",
+        "4_sampling_rate_hz": "256 Hz native (Sec 2.1)",
+        "5_channel_selection": "18 fixed bipolar channels (Sec 2.1)",
+        "6_signal_preprocessing": "Bandstop powerline removal 57-63 Hz & 117-123 Hz + DC 0 Hz removal + 30-s window STFT (Sec 2.3)",
+        "7_feature_representation": "2D STFT time-frequency matrices per channel (Sec 2.3)",
+        "8_model_architecture": "Hybrid parallel DenseNet (local hierarchical spatial features) + Vision Transformer (global self-attention) + Attention Fusion layer (Sec 2.4).",
+        "9_loss_function": "Cross-entropy loss (Sec 3.1)",
+        "10_class_imbalance_handling": "Preictal oversampling via sliding-window overlap (Sec 2.3)",
+        "11_sph_sop_definition": "SOP = 30 min, SPH = 3 min (Sec 2.5, citing Maiwald 2004)",
+        "12_data_splitting": "Patient-specific LOOCV dividing N seizures into N parts + Optuna hyperparameter optimization with early stopping (Sec 1, 3.1)",
+        "13_evaluation_methodology": "Table 2 reports Accuracy, Sensitivity, FPR/h, AUC, F1 (CHB01: Acc 99.51%, Sens 99.67%, FPR 0.002/h, AUC 0.99, F1 0.99)",
+        "14_parameter_count": "Not explicitly tabulated in PMC11352294 full text (dual DenseNet + ViT backbone)",
+        "15_computational_cost": "Moderate-to-high dual-branch 2D DenseNet + ViT with Optuna search",
+        "16_data_leakage_risks": "CRITICAL MATHEMATICAL AUDIT FINDING (DERIVED): On CHB01 (N=7 seizures), true event sensitivity can ONLY take multiples of 1/7 = 14.29% (85.71% or 100%); reporting 99.67% Sensitivity in Table 2 proves mathematically that Table 2 reports segment/window-level sensitivity (Eq. 6) inflated by overlapping-window oversampling and Optuna tuning, NOT event-level sensitivity!",
+        "17_applicability_to_chb01": "Confirms STFT + Conv/ViT hybrid synergy at native 256 Hz on CHB-MIT, while proving why Phase 05 must keep Slot-4 compact (`~150K-195K`) and evaluate strictly on locked event-level ledgers.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-C6",
+      "short_cite": "Basu et al. (2026)",
+      "title": "Temporal Modelling for EEG Seizure Prediction: Saturation and Cross-Patient Variability",
+      "authors": [
+        "Kashinath Basu",
+        "William Riddell",
+        "Tetiana Biloborodova",
+        "Inna Skarga-Bandurova"
+      ],
+      "year": 2026,
+      "venue": "Studies in Health Technology and Informatics",
+      "doi": "10.3233/SHTI260941",
+      "arxiv_id": null,
+      "pmid": "42394103",
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PubMed PMID:42394103 full abstract + OpenAlex W7167145875 (338:729-733); full text paywalled"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG",
+        "3_patient_paradigm": "cross_patient (leave-one-subject-out validation)",
+        "4_sampling_rate_hz": "UNVERIFIED (CHB-MIT native 256 Hz; exact resampling not stated in abstract)",
+        "5_channel_selection": "UNVERIFIED (not stated in abstract)",
+        "6_signal_preprocessing": "Controlled identical preprocessing across CNN vs CNN-LSTM comparison (details UNVERIFIED)",
+        "7_feature_representation": "Sequential multi-step EEG CNN embeddings (context lengths swept up to 5-10+ steps)",
+        "8_model_architecture": "Controlled ablation comparing 1D/2D CNN baseline vs CNN-LSTM under identical conditions.",
+        "9_loss_function": "UNVERIFIED (not stated in abstract)",
+        "10_class_imbalance_handling": "UNVERIFIED (reports Macro F1 & preictal recall)",
+        "11_sph_sop_definition": "UNVERIFIED (not stated in abstract)",
+        "12_data_splitting": "Leave-one-subject-out (LOSO) cross-patient validation",
+        "13_evaluation_methodology": "Macro F1 (0.66 -> 0.72, p < 0.05), preictal recall (+11%), context-length saturation curve, and computational overhead (~50%)",
+        "14_parameter_count": "UNVERIFIED (abstract notes ~50% computational overhead for CNN-LSTM vs CNN)",
+        "15_computational_cost": "CNN-LSTM adds ~50% compute over CNN, remaining real-time viable",
+        "16_data_leakage_risks": "Low cross-patient leakage risk due to leave-one-subject-out split; realistic Macro F1 (0.72) avoids inflated 99% claims; exact event FAR/h UNVERIFIED in full text.",
+        "17_applicability_to_chb01": "HIGHLY ACTIONABLE FOR PHASE 05: Empirically demonstrates that temporal context gains saturate at moderate lengths (`5-10` steps), directly justifying why compact `32-80` token temporal stems (`CNN-TCN`, `CNN-Transformer`, `60`-token `EEG-ViT`) outperform bloated deep long-context models on scarce scalp EEG.",
+        "18_access_and_verification_tier": "ABSTRACT_ONLY"
+      }
+    },
+    {
+      "paper_id": "P05-C7",
+      "short_cite": "Qu et al. (2026)",
+      "title": "A causal attention network with time frequency channel feature fusion for epileptic seizure prediction",
+      "authors": [
+        "Yimin Qu",
+        "Songhui Rao",
+        "Ting Li",
+        "Ying Li",
+        "Yan Niu",
+        "Ruiyun Chang",
+        "Xianchuan Chen",
+        "Bin Wang"
+      ],
+      "year": 2026,
+      "venue": "Journal of Neuroscience Methods",
+      "doi": "10.1016/j.jneumeth.2025.110665",
+      "arxiv_id": null,
+      "pmid": "41513149",
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PubMed PMID:41513149 full abstract + Crossref HTTP 200 + OpenAlex W7119141228 (428:110665); full text paywalled"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "Freiburg intracranial EEG & CHB-MIT scalp EEG",
+        "3_patient_paradigm": "patient_specific (implied by Freiburg/CHB-MIT per-patient evaluation; exact split UNVERIFIED)",
+        "4_sampling_rate_hz": "UNVERIFIED (CHB-MIT 256 Hz; exact preprocessing not stated in abstract)",
+        "5_channel_selection": "Multi-channel time-frequency channel feature fusion (exact count UNVERIFIED)",
+        "6_signal_preprocessing": "Time-frequency decomposition + double-layer dynamic windowing (details UNVERIFIED)",
+        "7_feature_representation": "Time-frequency-channel fused EEG representations",
+        "8_model_architecture": "CANet: Dilated Causal Convolution Network (local temporal extraction) + Causal Attention (global causal correlation).",
+        "9_loss_function": "UNVERIFIED (paywalled)",
+        "10_class_imbalance_handling": "UNVERIFIED (paywalled)",
+        "11_sph_sop_definition": "Long-horizon 1-h and 2-h preictal definitions (vs 1-h/2-h interictal; exact SPH UNVERIFIED)",
+        "12_data_splitting": "UNVERIFIED (paywalled)",
+        "13_evaluation_methodology": "Reports CHB-MIT Sensitivity 97.06% (1h) / 92.31% (2h), FAR 0.0251/h / 0.0666/h, APT 94.85 min (Freiburg: 100%/96.67%, 0.0077/0.0472/h)",
+        "14_parameter_count": "UNVERIFIED (paywalled)",
+        "15_computational_cost": "UNVERIFIED (paywalled)",
+        "16_data_leakage_risks": "Long 1-2 h preictal horizons dramatically increase chance hit probability (1-exp(-FAR*SOP_h)) and require scrutinizing whether short-ISI seizures (<2 h apart) were excluded or merged; split/post-processing details UNVERIFIED due to paywall.",
+        "17_applicability_to_chb01": "Strongly validates combining dilated causal convolutions + attention (Phase 05 Models 2 & 3, and Phase 06 Branch B causal streaming!). However, 1-2 h preictal windows collide with chb01's 34-47 min ISIs (`chb01_04`, `chb01_16`), affirming our 1800 s (30 min) SOP+SPH.",
+        "18_access_and_verification_tier": "ABSTRACT_ONLY"
+      }
+    },
+    {
+      "paper_id": "P05-C8",
+      "short_cite": "Peng et al. (2025/2026)",
+      "title": "KAN-MemViT: A memory cached vision transformer with Kolmogorov-Arnold network for seizure prediction",
+      "authors": [
+        "Hao Peng",
+        "Wenqian Feng",
+        "Chenxi Nie",
+        "Hailing Feng",
+        "Hongbin Lv",
+        "Shuai Wang",
+        "Yanna Zhao"
+      ],
+      "year": 2025,
+      "venue": "Biomedical Signal Processing and Control",
+      "doi": "10.1016/j.bspc.2025.108470",
+      "arxiv_id": null,
+      "pmid": null,
+      "pmcid": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "DOI Handle API HTTP 200 (S1746809425009814) + OpenAlex W4413414544 (Vol 112:108470); publisher paywall (abstract & body UNVERIFIED)"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "UNVERIFIED (paywalled; title confirms seizure prediction)",
+        "3_patient_paradigm": "UNVERIFIED (paywalled)",
+        "4_sampling_rate_hz": "UNVERIFIED (paywalled)",
+        "5_channel_selection": "UNVERIFIED (paywalled)",
+        "6_signal_preprocessing": "UNVERIFIED (paywalled)",
+        "7_feature_representation": "UNVERIFIED (paywalled)",
+        "8_model_architecture": "KAN-MemViT: Memory-cached Vision Transformer replacing/augmenting MLP layers with Kolmogorov-Arnold Network (KAN) blocks (internal dims UNVERIFIED).",
+        "9_loss_function": "UNVERIFIED (paywalled)",
+        "10_class_imbalance_handling": "UNVERIFIED (paywalled)",
+        "11_sph_sop_definition": "UNVERIFIED (paywalled)",
+        "12_data_splitting": "UNVERIFIED (paywalled)",
+        "13_evaluation_methodology": "UNVERIFIED (paywalled)",
+        "14_parameter_count": "UNVERIFIED (paywalled)",
+        "15_computational_cost": "UNVERIFIED (paywalled; B-spline KAN layers typically incur higher GPU kernel overhead than standard Linear/GELU on T4)",
+        "16_data_leakage_risks": "UNVERIFIED (paywalled full text not inspected)",
+        "17_applicability_to_chb01": "Demonstrates 2025-2026 research interest in augmenting EEG ViTs for long-context memory and nonlinear expressivity; however, spline KAN blocks add unnecessary complexity & overfitting risk vs our clean, deterministic `~150K-195K` Conv-Stem EEG-ViT on 7-seizure chb01.",
+        "18_access_and_verification_tier": "ABSTRACT_ONLY"
+      }
+    },
+    {
+      "paper_id": "P05-C9",
+      "short_cite": "Chen et al. (2026, Front. Neuroinform.)",
+      "title": "CLSP-REQA: a real-time quality-aware closed-loop seizure prediction framework with Mamba-BiLSTM and confidence-gated intervention",
+      "authors": [
+        "Mufeng Chen",
+        "Qi Wu",
+        "Bingchao Huang",
+        "Xiwen Lai",
+        "Zekai Chen",
+        "Xinge Ouyang",
+        "Quansheng Ren"
+      ],
+      "year": 2026,
+      "venue": "Frontiers in Neuroinformatics",
+      "doi": "10.3389/fninf.2026.1888743",
+      "arxiv_id": "2606.00074",
+      "pmid": "42876682",
+      "pmcid": "PMC13661927",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC13661927 JATS XML: Sec 3.1 (Table 1), Sec 3.4 (Table 2), Sec 3.7, Sec 3.8.4, Sec 3.10.2, Sec 3.11-3.12, Table 7, Table 10, Table 11"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT (23 subjects, 198 seizures, 940 h) + Siena Scalp EEG (14 subjects, 47 seizures, 128 h)",
+        "3_patient_paradigm": "cross_patient (5-fold patient-disjoint CV x 5 random seeds = 25 runs)",
+        "4_sampling_rate_hz": "200 Hz (resampled from 256 Hz CHB-MIT / 512 Hz Siena; Sec 3.1 Table 1)",
+        "5_channel_selection": "16 common scalp channels across CHB-MIT & Siena (Sec 3.1.1)",
+        "6_signal_preprocessing": "4th-order 0.5-40 Hz Butterworth bandpass + 60 Hz (CHB-MIT) / 50 Hz (Siena) notch + per-window z-score; 10-s non-overlapping windows (Sec 3.1.1)",
+        "7_feature_representation": "Raw 200 Hz segmented into 1-s patches [16, 10, 200] -> linear patch embedding [16, 10, d] (Sec 3.4.1)",
+        "8_model_architecture": "REQA 1D-CNN quality branch + 12 cascaded Bi-Mamba blocks (EEGMamba) + 2-layer BiLSTM(128) + MLP + ECLO tiered confidence gate (Sec 3.3-3.5).",
+        "9_loss_function": "Binary cross-entropy (AdamW, lr=1e-4, wd=1e-2, cosine annealing, 50 epochs; Sec 3.7)",
+        "10_class_imbalance_handling": "1:1 random undersampling (11,006 CHB-MIT samples) benchmarked against class-weighted BCE (retaining all interictal: AUC 0.7403 vs 0.7432, higher Spe 65.23% vs 64.88%) and SMOTE (Sec 3.11, 4.8)",
+        "11_sph_sop_definition": "30-min preictal immediately before onset; 5-min post-ictal excluded (Sec 3.1.1)",
+        "12_data_splitting": "Strict 5-fold patient-disjoint cross-validation x 5 seeds (Sec 3.8.1)",
+        "13_evaluation_methodology": "Window-level AUC, Sens (68.83% CHB-MIT), Spe, ECE, Brier, and window-level FPR/h (explicitly noted as upper bound on clinical episode FAR/h in Sec 3.8.4); ablation Table 7 shows standalone Mamba AUC = 0.6841!",
+        "14_parameter_count": "3.5M total parameters (Table 11) — ~18x to 48x larger than our Phase 05 72K-195K budget!",
+        "15_computational_cost": "Trained on NVIDIA A100; 7.48 ms mean / 9.10 ms p95 inference latency per 10-s window on A100 (Table 11)",
+        "16_data_leakage_risks": "Transparently flags 25 foldxseed non-independence (Sec 3.8.6), Bi-Mamba/BiLSTM non-causality within window, and retrospective-only validation; balanced undersampling alters natural prevalence.",
+        "17_applicability_to_chb01": "DECISIVE EVIDENCE AGAINST MAMBA REPLACEMENT ON CHB01: Requires 3.5M params & 198 seizures on an A100, and standalone EEGMamba scored only AUC=0.6841 (needing BiLSTM + REQA/ECLO); class-weighted BCE ablation supports avoiding aggressive majority-class discarding.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-P1",
+      "short_cite": "Yu et al. (2026)",
+      "title": "A Hybrid Convolutional, Mamba and Spiking Neural Network Architecture Search for Seizure Prediction",
+      "authors": [
+        "Bo Yu",
+        "Chang Li",
+        "Rencheng Song",
+        "Xiang Liu",
+        "Ruobing Qian",
+        "Xun Chen"
+      ],
+      "year": 2026,
+      "venue": "Cyborg and Bionic Systems",
+      "doi": "10.34133/cbsystems.0689",
+      "arxiv_id": null,
+      "pmid": "42819030",
+      "pmcid": "PMC13624727",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC13624727 JATS XML: Sec 2-5, Sec 13 (Table 1), Sec 14 (Table 2), Sec 15 (Table 3, Table 6)"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT (18 patients, 91 seizures, 340.2 h), AES canine iEEG (4 dogs, 532 h, 38 seizures), Private clinical scalp EEG (20 patients, 741 h, 257 seizures)",
+        "3_patient_paradigm": "patient_specific (LOSO) and patient_independent (Table 3)",
+        "4_sampling_rate_hz": "256 Hz native on CHB-MIT (400 Hz AES, 500 Hz private; Table 1)",
+        "5_channel_selection": "22 bipolar channels on CHB-MIT (Table 1 — matches our exact canonical C=22!)",
+        "6_signal_preprocessing": "5-s sliding window segmentation across continuous interictal & preictal recordings (Sec 13)",
+        "7_feature_representation": "Multi-channel 256 Hz temporal-spectral EEG segments fed into depthwise separable Conv / Mamba / SNN blocks",
+        "8_model_architecture": "CMS-NAS evolutionary search over ConvSpike (depthwise separable Conv + SNN) & MambaSpike blocks; directly benchmarks STS-HGCN, ViT (137K), HViT (137K), and SALT (7.54M) under identical protocol (Tables 3 & 6).",
+        "9_loss_function": "Focal loss (AdamW, lr=1e-3, wd=1e-4, cosine annealing, 30 epochs; Table 2)",
+        "10_class_imbalance_handling": "Focal loss + F1-driven multi-objective NAS scoring (Sec 13-14)",
+        "11_sph_sop_definition": "Preictal vs interictal event-based LOSO with k-of-n alarm post-processing & p < 0.05 chance test (Sec 15)",
+        "12_data_splitting": "Patient-specific chronological leave-one-seizure-out (LOSO) cross-validation (Sec 14-15)",
+        "13_evaluation_methodology": "Table 3 CHB-MIT LOSO: ViT (137K) AUC 0.852 / Sn 82.3% / FPR 0.211/h; HViT (137K) AUC 0.922 / Sn 87.5% / FPR 0.146/h (16/18 p<0.05); SALT (7.54M) AUC 0.844 / Sn 83.3% / FPR 0.173/h; CMS-NAS (34K) AUC 0.930 / Sn 88.5% / FPR 0.108/h (17/18 p<0.05).",
+        "14_parameter_count": "ViT=137K, HViT=137K, SALT=7.538M, STS-HGCN=341K, CMS-NAS=34K (Table 6)",
+        "15_computational_cost": "RTX 4090: HViT 5.10 ms / 0h search; CMS-NAS 1.31 ms BUT requires 11 h evolutionary NAS search (400 evaluations) + custom Mamba/SNN ops (Table 6)",
+        "16_data_leakage_risks": "Rigorous LOSO + k-of-n + chance test (p < 0.05); however, per-patient NAS architecture selection over 20 generations risks search-set overfitting if not strictly isolated from outer test.",
+        "17_applicability_to_chb01": "GOLD-STANDARD 2026 PROOF FOR OUR EXACT PARAMETER BUDGET & SLOT 4: Proves at IDENTICAL 137K params that Conv-Hybrid ViT (`HViT`, AUC 0.922, FPR 0.146/h) crushes vanilla ViT (+0.070 AUC, -31% FPR) AND crushes 7.5M SALT (+0.078 AUC), while matching 99% of NAS-Mamba's AUC without 11h NAS or Mamba CUDA wheel instability!",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-P2",
+      "short_cite": "Zhu et al. (2024)",
+      "title": "Epileptic seizure prediction via multidimensional transformer and recurrent neural network fusion",
+      "authors": [
+        "Rong Zhu",
+        "Wen-Xin Pan",
+        "Jin-Xing Liu",
+        "Junliang Shang"
+      ],
+      "year": 2024,
+      "venue": "Journal of Translational Medicine",
+      "doi": "10.1186/s12967-024-05678-7",
+      "arxiv_id": null,
+      "pmid": "39367475",
+      "pmcid": "PMC11451120",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC11451120 HTML: Methods (STFT, SPH/SOP), Results Table (Chb01 Sen 99.07 ± 1.52%, Spe 99.84 ± 1.24%)"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG & Bonn EEG (note Bonn is intracranial/surface clip classification)",
+        "3_patient_paradigm": "patient_specific",
+        "4_sampling_rate_hz": "256 Hz native CHB-MIT",
+        "5_channel_selection": "Multi-channel CHB-MIT bipolar EEG",
+        "6_signal_preprocessing": "STFT spectral extraction on preictal & interictal windows",
+        "7_feature_representation": "Multidimensional STFT time-frequency-channel spectra",
+        "8_model_architecture": "Multidimensional Transformer (temporal/channel/frequency attention) fused with Recurrent Neural Network (GRU/LSTM) vs GTN & Triple Transformer.",
+        "9_loss_function": "Cross-entropy classification loss",
+        "10_class_imbalance_handling": "Segment-level balanced/sampled cross-validation",
+        "11_sph_sop_definition": "Cites SPH and SOP conceptually in Methods, but evaluates primary Table at segment level",
+        "12_data_splitting": "Multi-fold segment cross-validation per patient (yields mean ± std segment metrics)",
+        "13_evaluation_methodology": "CHB-MIT mean segment Sensitivity 98.24%, Specificity 97.27% (Chb01: Sen 99.07 ± 1.52%, Spe 99.84 ± 1.24%)",
+        "14_parameter_count": "Not explicitly tabulated in compact budget form",
+        "15_computational_cost": "High multidimensional Transformer + RNN fusion overhead",
+        "16_data_leakage_risks": "FLAGGED SEGMENT-LEVEL INFLATION: Chb01 Sen 99.07 ± 1.52% is mathematically impossible for N=7 event-level LOSO (multiples of 14.29%) and reflects segment-level cross-validation without continuous interictal alarm FAR/h.",
+        "17_applicability_to_chb01": "Supports multi-axis spectral-temporal Transformer attention on STFT (Slot 3/4 inspiration), while serving as a concrete cautionary case against comparing segment CV metrics to Phase 04/05 locked event-level ledgers.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-P3",
+      "short_cite": "Zhang, Liu & Cai (2026)",
+      "title": "Deep Learning Method Using Temporal-Spectral-Spatial Feature Fusion for Epileptic Seizure Prediction",
+      "authors": [
+        "Shuo Zhang",
+        "Guangyu Liu",
+        "Jian Cai"
+      ],
+      "year": 2026,
+      "venue": "Brain Sciences (MDPI)",
+      "doi": "10.3390/brainsci16111237",
+      "arxiv_id": null,
+      "pmid": "43088353",
+      "pmcid": "PMC13801227",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC13801227 JATS XML (Phase 01 verified): Sec 3.1-3.2, Sec 4.1-4.2, Sec 5.1-5.2, Table 5"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT (18 patients, Case 1 = chb01) & Siena Scalp EEG",
+        "3_patient_paradigm": "patient_specific (LOSOCV) & cross_patient (LOPOCV)",
+        "4_sampling_rate_hz": "256 Hz native (Sec 4.1 — no 128 Hz decimation)",
+        "5_channel_selection": "Multi-channel bipolar CHB-MIT montage",
+        "6_signal_preprocessing": "60 Hz notch (CHB-MIT) / 50 Hz notch (Siena), 0.5-64 Hz bandpass; 5-s windows with 3-s overlap on preictal (Sec 4.1)",
+        "7_feature_representation": "Multi-scale temporal convolutions + hierarchical Wavelet Conv (WaveConv) + spatial graph representation",
+        "8_model_architecture": "DMAN-TS: 5 parallel multi-scale temporal conv branches + WaveConv + BiLSTM + dynamic spatial graph attention (Sec 3.2).",
+        "9_loss_function": "Classification cross-entropy (Sec 4.1)",
+        "10_class_imbalance_handling": "Overlapping sliding windows (3-s overlap) selectively on preictal segments (Sec 4.1)",
+        "11_sph_sop_definition": "SOP = 30 min, SPH = 5 min (Sec 4.1)",
+        "12_data_splitting": "Patient-specific LOSOCV & LOPOCV; post-processing moving average (5-45 s) tuned on validation set (Sec 4.1, 5.1)",
+        "13_evaluation_methodology": "Event-level Sn 96.09 ± 8.83% across 18 CHB-MIT patients, Poisson p < 0.005; Case 1 (chb01): 100% Sn / 0.000/h FPR (Table 5)",
+        "14_parameter_count": "Multi-branch Conv + WaveConv + BiLSTM + GNN (heavier than single-branch 72K baseline)",
+        "15_computational_cost": "Moderate-to-high multi-branch offline GPU workload",
+        "16_data_leakage_risks": "Preictal-only overlapping oversampling changes class geometry; BiLSTM is non-causal (offline Branch A only); requires verifying continuous interictal duration per case.",
+        "17_applicability_to_chb01": "Directly motivates Phase 05 Slot-2 Multi-scale CNN-TCN (ablation in Sec 4.2 confirms parallel multi-scale temporal kernels are vital for preictal rhythms) and native 256 Hz + 60 Hz US notch.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-P4",
+      "short_cite": "Kuang et al. (2026)",
+      "title": "Diffusion-Prior Guided Channel Gating for Interpretable Patient-Specific Seizure Prediction",
+      "authors": [
+        "Zihao Kuang",
+        "Jian Wu",
+        "Deng Sun",
+        "Jian Zhao",
+        "Yue Wang"
+      ],
+      "year": 2026,
+      "venue": "Brain Sciences (MDPI)",
+      "doi": "10.3390/brainsci16111155",
+      "arxiv_id": null,
+      "pmid": "43088271",
+      "pmcid": "PMC13801241",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC13801241 JATS XML (Phase 01 verified): Sec 2.2, Sec 2.6.3, Sec 2.7, Sec 2.9, Table 2"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG (19 patients including chb01)",
+        "3_patient_paradigm": "patient_specific",
+        "4_sampling_rate_hz": "256 Hz native (Sec 2.2)",
+        "5_channel_selection": "Montage-informed bipolar EEG channels with train-only diffusion-prior channel gating",
+        "6_signal_preprocessing": "1-70 Hz bandpass + 60 Hz notch ONLY; per-EDF independent filtering (explicitly forbids cross-EDF concatenation across gaps, Sec 2.2)",
+        "7_feature_representation": "256 Hz temporal waveforms -> 1D-CNN local encoder + bipolar GCN channel graph",
+        "8_model_architecture": "CGD-Net: 1D-CNN + montage-informed bipolar GCN + diffusion-prior channel gating + MIL bag aggregation.",
+        "9_loss_function": "Bag-level binary classification loss with prior regularization (Sec 2.6)",
+        "10_class_imbalance_handling": "Bag-level balanced/weighted MIL formulation",
+        "11_sph_sop_definition": "Preictal vs interictal bag classification (no continuous alarm SPH/SOP evaluation, disclosed honestly in Sec 2.7)",
+        "12_data_splitting": "Seizure-group-aware chronological splitting across 3 fixed seeds (42, 52, 62) with strictly train-only channel normalization & priors (Sec 2.9)",
+        "13_evaluation_methodology": "Bag-level AUC & F1 across 3 seeds (chb01: AUC 0.9423-0.9638, F1 0.649-0.694; Table 2)",
+        "14_parameter_count": "Compact 1D-CNN + GCN (~100K-300K scale)",
+        "15_computational_cost": "Lightweight single-GPU training across 3 seeds",
+        "16_data_leakage_risks": "Gold-standard anti-leakage hygiene (zero cross-EDF concatenation, train-only scalers, seizure-group splits, 3 seeds); limitation is bag-level evaluation rather than continuous clinical alarm FAR/h.",
+        "17_applicability_to_chb01": "Directly supports Phase 05 `R2` continuous 256 Hz per-EDF shard loading (`60 Hz` US notch, zero cross-gap concat), multi-seed reporting (`seeds 42, 123, 456`), and seizure-group `A1` splitting.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-P5",
+      "short_cite": "Meng et al. (2025)",
+      "title": "Robust epileptic seizure prediction: A 3D-SERESNet framework for patient-specific and multi-patient generalization",
+      "authors": [
+        "Lin Meng",
+        "Lei Zhou",
+        "Wei Zhang",
+        "Kai Xie"
+      ],
+      "year": 2025,
+      "venue": "iScience",
+      "doi": "10.1016/j.isci.2025.114171",
+      "arxiv_id": null,
+      "pmid": "41446734",
+      "pmcid": "PMC12723167",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC12723167 JATS XML (Phase 01 verified): Sec 2.1-2.4, Sec 3, Sec 8.3.1, Table 6"
+      ],
+      "fields_18": {
+        "1_task_type": "seizure_prediction",
+        "2_dataset": "CHB-MIT scalp EEG (13 patients, 64 seizures; chb01 7 seizures included)",
+        "3_patient_paradigm": "patient_specific (LOOCV) & cross_patient",
+        "4_sampling_rate_hz": "256 Hz native (no downsampling; Sec 2.2, 8.3.1)",
+        "5_channel_selection": "Standard CHB-MIT bipolar scalp channels",
+        "6_signal_preprocessing": "60 Hz notch + STFT (64-sample Hann window, 256-pt FFT) on 10-s non-overlapping windows at 256 Hz (Sec 2.2, 8.3.1)",
+        "7_feature_representation": "3D Channel x Frequency x Time STFT log-magnitude spectrograms (direct inspiration for Phase 05 `R3`!)",
+        "8_model_architecture": "3D-SERESNet: 3D residual convolutions with Squeeze-and-Excitation channel attention.",
+        "9_loss_function": "Focal Loss (outperformed standard Cross-Entropy: 87.82% Sens / 0.148/h FPR / 0.882 AUC vs 73.54% Sens for CE; Sec 2.4, Table 6)",
+        "10_class_imbalance_handling": "Trains directly on naturally imbalanced windows using Focal Loss instead of discarding >80% of interictal data via aggressive random undersampling!",
+        "11_sph_sop_definition": "SOP = 30 min, SPH = 5 min; 30-min refractory period; interictal > 4 h from seizures (Sec 2.1)",
+        "12_data_splitting": "Event-based leave-one-seizure-out CV (LOOCV; merges seizures < 30 min apart)",
+        "13_evaluation_methodology": "Event sensitivity 87.82%, FPR 0.148/h, AUC 0.882, k-of-n voting, Poisson chance probability P = 1 - exp(-FPR * SOP) (Sec 2.1, Table 6)",
+        "14_parameter_count": "Compact 3D ResNet+SE architecture",
+        "15_computational_cost": "Moderate 3D conv cost on 10-s STFT tensors",
+        "16_data_leakage_risks": "Solid event-level LOOCV + Poisson chance test; caveat is excluding 4-h peri-ictal buffer (easier interictal distribution than chb01's full continuous timeline).",
+        "17_applicability_to_chb01": "Directly grounds TWO Phase 05 improvements: (1) `R3` native 256 Hz STFT spectrograms (10-s windows, 2-72 Hz passband) for `LightweightEEGViTModel`; (2) `BinaryFocalWithLogitsLoss` & `SOPFocusedPairwiseRankHuberLoss` retaining full imbalanced interictal diversity instead of discarding interictal variance.",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    },
+    {
+      "paper_id": "P05-P6",
+      "short_cite": "Vafaei & Hosseini (2025)",
+      "title": "Transformers in EEG Analysis: A Review of Architectures and Applications in Motor Imagery, Seizure, and Emotion Classification",
+      "authors": [
+        "Elnaz Vafaei",
+        "Mohammad Hosseini"
+      ],
+      "year": 2025,
+      "venue": "Sensors (MDPI)",
+      "doi": "10.3390/s25051293",
+      "arxiv_id": null,
+      "pmid": "40096020",
+      "pmcid": "PMC11902326",
+      "peer_review_status": "PEER_REVIEWED",
+      "retracted": false,
+      "locators": [
+        "PMC11902326 JATS XML (Phase 01 verified): Sec 2, Sec 3.1-3.4, Table 2"
+      ],
+      "fields_18": {
+        "1_task_type": "sequence_modeling_foundation (EEG Transformer architecture taxonomy covering seizure prediction/detection)",
+        "2_dataset": "Multi-dataset survey (CHB-MIT, TUH, Bonn, Siena, Motor Imagery, DEAP/SEED)",
+        "3_patient_paradigm": "patient_specific & cross_patient",
+        "4_sampling_rate_hz": "Survey spans 128-512 Hz (CHB-MIT studies predominantly 256 Hz)",
+        "5_channel_selection": "18-23 scalp channels or 10-20 subsets",
+        "6_signal_preprocessing": "Bandpass + notch + STFT/CWT or raw temporal segmentation",
+        "7_feature_representation": "Four canonical families: raw 1D temporal tokens, 2D STFT spectrogram patches, spatial graph tokens, and CNN-extracted feature sequences (Sec 3.1-3.4)",
+        "8_model_architecture": "Taxonomizes (i) CNN-Temporal Transformers (Sec 3.1.1), (ii) 2D STFT EEG-ViTs (Sec 3.2), (iii) Graph Attention Transformers (Sec 3.3), and (iv) Hybrid CNN-Transformers (Sec 3.4).",
+        "9_loss_function": "Survey spans Cross-Entropy, Focal Loss, and Metric/Contrastive losses",
+        "10_class_imbalance_handling": "Notes class weighting, Focal Loss, and temporal augmentation across rare-seizure benchmarks",
+        "11_sph_sop_definition": "Notes heterogeneous 10-60 min preictal horizons across reviewed seizure prediction papers",
+        "12_data_splitting": "Flags inconsistent split rigor across surveyed papers (random k-fold vs LOSO/LOPO)",
+        "13_evaluation_methodology": "Synthesizes AUC, sensitivity, specificity, and FPR/h across EEG Transformer families",
+        "14_parameter_count": "Recommends low embedding dimensions (d_model <= 64-128) and hybrid CNN stems to prevent overfitting on small EEG cohorts",
+        "15_computational_cost": "Highlights O(N^2) attention cost reduction via convolutional downsampling before Transformer layers",
+        "16_data_leakage_risks": "Warns that pure high-capacity Transformers overfit small EEG datasets and that window-level benchmarks overstate clinical readiness",
+        "17_applicability_to_chb01": "Directly anchors our Phase 05 separation of Slot-3 (`CNN-Temporal Transformer`, 1D temporal attention after Conv stem) and Slot-4 (`Lightweight Spectro-Temporal Conv-Stem EEG-ViT`, 2D STFT patch attention with `d_model=64`, depth `3`).",
+        "18_access_and_verification_tier": "FULL_TEXT_VERIFIED"
+      }
+    }
+  ]
+}

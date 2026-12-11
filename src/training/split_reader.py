@@ -71,6 +71,13 @@ def _load_shard_meta_dict(shard_dir: Path, record_id: str) -> dict[str, Any]:
     return payload
 
 
+_CONTINUOUS_ARRAY_CANDIDATES: tuple[str, ...] = (
+    "filtered_eeg_uv",
+    "raw_eeg_uv",
+    "eeg",
+)
+
+
 def _read_shard_sample_bounds(shard_dir: Path, record_id: str) -> tuple[np.ndarray, np.ndarray]:
     meta = _load_shard_meta_dict(shard_dir, record_id)
     arrays = meta.get("arrays", {})
@@ -91,6 +98,70 @@ def _read_shard_sample_bounds(shard_dir: Path, record_id: str) -> tuple[np.ndarr
             f"Malformed start_samples/end_samples shapes for '{record_id}': {starts.shape} vs {ends.shape}"
         )
     return starts, ends
+
+
+def _inspect_shard_bounds_or_continuous(
+    shard_dir: Path,
+    record_id: str,
+) -> tuple[str, Any]:
+    """Inspect a COMPLETE shard as either windowed `(start_samples, end_samples)` or continuous 2D `[C, N]`.
+
+    Supports Layer-2 continuous `256 Hz` shards (`filtered_eeg_uv`, `raw_eeg_uv`) alongside
+    Layer-3/Layer-4 windowed shards without weakening fail-closed completeness or bounds checks.
+    """
+    meta = _load_shard_meta_dict(shard_dir, record_id)
+    arrays = meta.get("arrays", {})
+    if not isinstance(arrays, Mapping):
+        raise SplitIntegrityError(f"Shard '{record_id}' in '{shard_dir}' has malformed 'arrays' metadata.")
+
+    if "start_samples" in arrays and "end_samples" in arrays:
+        return "windowed", _read_shard_sample_bounds(shard_dir, record_id)
+
+    # Check for continuous 2D signal array ([C, N_samples]).
+    cont_name: str | None = None
+    for cand in _CONTINUOUS_ARRAY_CANDIDATES:
+        spec = arrays.get(cand)
+        if isinstance(spec, Mapping) and len(spec.get("shape", [])) == 2:
+            cont_name = cand
+            break
+    if cont_name is None:
+        two_d_keys = [
+            k for k, spec in arrays.items() if isinstance(spec, Mapping) and len(spec.get("shape", [])) == 2
+        ]
+        if len(two_d_keys) == 1:
+            cont_name = two_d_keys[0]
+
+    if cont_name is None:
+        raise SplitIntegrityError(
+            f"Shard '{record_id}' in '{shard_dir}' missing start_samples/end_samples arrays "
+            f"and has no recognizable continuous 2D signal array (available={sorted(arrays.keys())})."
+        )
+
+    spec = arrays[cont_name]
+    sig_path = shard_dir / str(spec["filename"])
+    if not sig_path.is_file():
+        raise SplitIntegrityError(
+            f"Missing continuous signal .npy file '{sig_path}' for '{record_id}' in '{shard_dir}'."
+        )
+    expected_shape = tuple(int(v) for v in spec["shape"])
+    mm = np.load(sig_path, mmap_mode="r", allow_pickle=False)
+    try:
+        actual_shape = tuple(int(v) for v in mm.shape)
+    finally:
+        handle = getattr(mm, "_mmap", None)
+        if handle is not None:
+            handle.close()
+    if len(actual_shape) != 2 or actual_shape != expected_shape or actual_shape[0] < 1 or actual_shape[1] < 1:
+        raise SplitIntegrityError(
+            f"Malformed continuous shard '{record_id}' array '{cont_name}' in '{shard_dir}': "
+            f"disk_shape={actual_shape} vs meta_shape={expected_shape}."
+        )
+    return "continuous", {
+        "array_name": cont_name,
+        "n_channels": int(actual_shape[0]),
+        "n_samples": int(actual_shape[1]),
+        "shard_dir": str(shard_dir),
+    }
 
 
 @dataclass(frozen=True)
@@ -440,26 +511,47 @@ class CanonicalSplitReader:
                     raise SplitIntegrityError(f"No indexed windows found for record '{rid}'.")
 
                 # Verify exact local shard alignment when shard_dirs_to_verify are provided.
+                # Supports both windowed shards (Layer 3 / Layer 4) and continuous 2D shards (Layer 2 `filtered_eeg_uv`).
                 shard_bounds: tuple[np.ndarray, np.ndarray] | None = None
+                continuous_specs: list[dict[str, Any]] = []
                 if verify_dirs and role_name in verify_role_set:
                     for sdir in verify_dirs:
-                        starts, ends = _read_shard_sample_bounds(sdir, rid)
-                        if shard_bounds is None:
-                            shard_bounds = (starts, ends)
+                        kind, payload = _inspect_shard_bounds_or_continuous(sdir, rid)
+                        if kind == "windowed":
+                            starts, ends = payload
+                            if shard_bounds is None:
+                                shard_bounds = (starts, ends)
+                            else:
+                                if not (
+                                    np.array_equal(shard_bounds[0], starts)
+                                    and np.array_equal(shard_bounds[1], ends)
+                                ):
+                                    raise SplitIntegrityError(
+                                        f"Layer start/end sample mismatch across shard dirs for '{rid}'."
+                                    )
                         else:
-                            if not (
-                                np.array_equal(shard_bounds[0], starts)
-                                and np.array_equal(shard_bounds[1], ends)
-                            ):
-                                raise SplitIntegrityError(
-                                    f"Layer start/end sample mismatch across shard dirs for '{rid}'."
-                                )
-                    assert shard_bounds is not None
-                    if len(shard_bounds[0]) != len(win_rows):
+                            continuous_specs.append(payload)
+
+                    if shard_bounds is not None and len(shard_bounds[0]) != len(win_rows):
                         raise SplitIntegrityError(
                             f"Window count mismatch for '{rid}': shard={len(shard_bounds[0])} "
                             f"vs timeline index={len(win_rows)}."
                         )
+
+                    if continuous_specs:
+                        idx_min_start = min(int(w.window_start_sample) for w in win_rows)
+                        idx_max_end = max(int(w.window_end_sample) for w in win_rows)
+                        if shard_bounds is not None and len(shard_bounds[1]) > 0:
+                            idx_min_start = min(idx_min_start, int(np.min(shard_bounds[0])))
+                            idx_max_end = max(idx_max_end, int(np.max(shard_bounds[1])))
+                        for cspec in continuous_specs:
+                            n_cont = int(cspec["n_samples"])
+                            if idx_min_start < 0 or idx_max_end > n_cont:
+                                raise SplitIntegrityError(
+                                    f"Continuous shard '{rid}' ({cspec['array_name']} in {cspec['shard_dir']}) "
+                                    f"sample span [0, {n_cont}] cannot cover indexed window bounds "
+                                    f"[{idx_min_start}, {idx_max_end}]."
+                                )
 
                 for local_idx, w in enumerate(win_rows):
                     if shard_bounds is not None:
