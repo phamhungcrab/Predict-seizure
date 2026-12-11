@@ -221,18 +221,39 @@ class DriveApiV3Backend:
     def _build_verified_drive_service(self) -> Any:
         try:
             import colab_cli.auth as ca
+            from google.auth.transport import requests as g_requests
+            from google.oauth2.credentials import Credentials
             from googleapiclient.discovery import build
+            import keyring
         except ImportError as exc:
             raise DriveAuthorizationRequiredError(
                 f"Required Google Drive API packages (`colab_cli`, `googleapiclient`) unavailable: {exc}"
             ) from exc
 
-        try:
-            sess = ca.get_credentials()
-        except Exception as exc:
-            raise DriveAuthorizationRequiredError(
-                f"OAuth2 keyring credentials unavailable via `colab_cli.auth.get_credentials()`: {exc}"
-            ) from exc
+        sess = None
+        drive_keyring_slot = os.environ.get("EEG_DRIVE_KEYRING_USERNAME", "oauth_token_drive_primary").strip()
+        if drive_keyring_slot:
+            try:
+                raw_primary = keyring.get_password(ca.KEYRING_SERVICE_NAME, drive_keyring_slot)
+                if raw_primary:
+                    p_creds = Credentials.from_authorized_user_info(
+                        json.loads(raw_primary), list(ca.PUBLIC_SCOPES)
+                    )
+                    if not p_creds.valid and p_creds.expired and p_creds.refresh_token:
+                        p_creds.refresh(g_requests.Request())
+                        keyring.set_password(ca.KEYRING_SERVICE_NAME, drive_keyring_slot, p_creds.to_json())
+                    if p_creds.valid:
+                        sess = g_requests.AuthorizedSession(p_creds)
+            except Exception:
+                sess = None
+
+        if sess is None:
+            try:
+                sess = ca.get_credentials()
+            except Exception as exc:
+                raise DriveAuthorizationRequiredError(
+                    f"OAuth2 keyring credentials unavailable via `colab_cli.auth.get_credentials()`: {exc}"
+                ) from exc
 
         base_creds = sess.credentials
         scopes = set(base_creds.scopes or [])
