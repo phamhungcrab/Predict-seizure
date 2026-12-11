@@ -1,0 +1,428 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_state": "COLAB_GPU_EXECUTED",
+  "status": "PASS",
+  "source_commit": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+  "worktree_dirty": false,
+  "completed_at_utc": "2026-12-11T06:27:51.781609+00:00",
+  "wall_seconds": 451.6822,
+  "pilot_training_scope": {
+    "fold_id": 0,
+    "protocol_id": "A1",
+    "roles_accessed": [
+      "fit_train",
+      "inner_validation"
+    ],
+    "outer_test_accessed_during_training_or_selection": false,
+    "epochs": 4,
+    "total_global_steps": 132,
+    "run1_command": "/usr/bin/python3 /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/scripts/run_training.py --config /content/Predict-seizure/configs/phase03_cnn_bilstm.yaml --fold 0 --seed 42 --cache-root /content/cache_ssd --output-dir /content/phase03_work/run1_seed42_cont --epochs 4 --batch-size 64 --precision fp32 --num-workers 2 --prefetch-factor 2 --persistent-workers",
+    "run2_command": "/usr/bin/python3 /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/scripts/run_training.py --config /content/Predict-seizure/configs/phase03_cnn_bilstm.yaml --fold 0 --seed 42 --cache-root /content/cache_ssd --output-dir /content/phase03_work/run2_seed42_cont --epochs 4 --batch-size 64 --precision fp32 --num-workers 2 --prefetch-factor 2 --persistent-workers",
+    "run1_history": [
+      {
+        "bad_epochs": 0,
+        "best_epoch": 0,
+        "best_inner_val_loss": 0.024822410441889483,
+        "early_stopped": false,
+        "elapsed_s": 19.8676,
+        "epoch": 0,
+        "epoch_schedule_sha256": "0188e78f7b771fc8d4dcee13fe682a704ca112e09a15a3d6d09a782c66361e0e",
+        "global_step": 33,
+        "improved_best_inner_val": true,
+        "inner_val_loss": 0.024822410441889483,
+        "inner_val_mae": 0.30283023734051445,
+        "inner_val_mse": 0.13138984049017555,
+        "inner_val_samples": 3351,
+        "lr_end": 0.0004282411613907041,
+        "train_batches": 33,
+        "train_loss": 0.03189945414279454,
+        "train_opt_steps": 33,
+        "train_samples": 2082,
+        "train_skipped_amp_steps": 0
+      },
+      {
+        "bad_epochs": 0,
+        "best_epoch": 1,
+        "best_inner_val_loss": 0.014432862197138489,
+        "early_stopped": false,
+        "elapsed_s": 15.727,
+        "epoch": 1,
+        "epoch_schedule_sha256": "4c77e9d0ea84e382ef9d09c59da47ca8eed488bed3811dcb7a5136016c662886",
+        "global_step": 66,
+        "improved_best_inner_val": true,
+        "inner_val_loss": 0.014432862197138489,
+        "inner_val_mae": 0.23853141775560963,
+        "inner_val_mse": 0.08746208086881094,
+        "inner_val_samples": 3351,
+        "lr_end": 0.000255,
+        "train_batches": 33,
+        "train_loss": 0.018424023065347437,
+        "train_opt_steps": 33,
+        "train_samples": 2082,
+        "train_skipped_amp_steps": 0
+      },
+      {
+        "bad_epochs": 0,
+        "best_epoch": 2,
+        "best_inner_val_loss": 0.010924999979708217,
+        "early_stopped": false,
+        "elapsed_s": 14.2703,
+        "epoch": 2,
+        "epoch_schedule_sha256": "c0e6fbd4b800bdc231d287fb1f1d1f6f93f0f8d92492c60ca4b78538886ca6d7",
+        "global_step": 99,
+        "improved_best_inner_val": true,
+        "inner_val_loss": 0.010924999979708217,
+        "inner_val_mae": 0.21104766870035907,
+        "inner_val_mse": 0.07073762657588292,
+        "inner_val_samples": 3351,
+        "lr_end": 8.175883860929587e-05,
+        "train_batches": 33,
+        "train_loss": 0.012941682987688082,
+        "train_opt_steps": 33,
+        "train_samples": 2082,
+        "train_skipped_amp_steps": 0
+      },
+      {
+        "bad_epochs": 0,
+        "best_epoch": 3,
+        "best_inner_val_loss": 0.010340676310495631,
+        "early_stopped": false,
+        "elapsed_s": 14.365,
+        "epoch": 3,
+        "epoch_schedule_sha256": "fde6b3db966cf85e7fd5adaf2418ee528218d8129cf0f0228db8d40eabb4b26e",
+        "global_step": 132,
+        "improved_best_inner_val": true,
+        "inner_val_loss": 0.010340676310495631,
+        "inner_val_mae": 0.21054612875198186,
+        "inner_val_mse": 0.0690808378735858,
+        "inner_val_samples": 3351,
+        "lr_end": 1e-05,
+        "train_batches": 33,
+        "train_loss": 0.012711072669835989,
+        "train_opt_steps": 33,
+        "train_samples": 2082,
+        "train_skipped_amp_steps": 0
+      }
+    ]
+  },
+  "stage6_independent_multiepoch_reproducibility_14_checkpoints": {
+    "all_14_checkpoints_bit_exact": true,
+    "checkpoints": {
+      "01_fingerprints_exact_match": true,
+      "02_fit_train_normalizer_window_ids_sha256_match": true,
+      "03_epoch_sampler_schedule_sha256_match": true,
+      "04_all_step_window_id_sequences_match": true,
+      "05_all_step_augmented_temporal_sha256_match": true,
+      "06_step1_post_update_param_l2_norm": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 1,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "07_stepwise_train_losses": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 132,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "08_stepwise_grad_norms": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 132,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "09_stepwise_learning_rates": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 132,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "10_epochwise_train_losses": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 4,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "11_epochwise_inner_val_loss_mae_mse": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 12,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "12_final_generation_model_parameters_and_buffers": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 72195,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "13_final_optimizer_moment_tensors": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 144002,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "14_best_inner_val_parameters_and_early_stopping": {
+        "early_stopping_exact_match": true,
+        "best_weights_parity": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 72195,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true,
+          "first_divergence_index": null
+        }
+      }
+    },
+    "seed42_vs_seed43_rng_divergence_verified": true
+  },
+  "stage7_real_process_interruption_and_mid_epoch_exact_resume": {
+    "interrupted_at_global_step": 49,
+    "total_global_steps": 132,
+    "dataloader_settings": {
+      "num_workers": 2,
+      "persistent_workers": true,
+      "prefetch_factor": 2
+    },
+    "part1_command": "/usr/bin/python3 /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/scripts/run_training.py --config /content/Predict-seizure/configs/phase03_cnn_bilstm.yaml --fold 0 --seed 42 --cache-root /content/cache_ssd --output-dir /content/phase03_work/runB_seed42_interrupted_resumed --epochs 4 --batch-size 64 --precision fp32 --num-workers 2 --prefetch-factor 2 --persistent-workers --stop-after-global-step 49",
+    "part2_resume_command": "/usr/bin/python3 /content/Predict-seizure/scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- /content/Predict-seizure/scripts/run_training.py --config /content/Predict-seizure/configs/phase03_cnn_bilstm.yaml --fold 0 --seed 42 --cache-root /content/cache_ssd --output-dir /content/phase03_work/runB_seed42_interrupted_resumed --epochs 4 --batch-size 64 --precision fp32 --num-workers 2 --prefetch-factor 2 --persistent-workers --resume --resume-mode exact_deterministic_resume",
+    "part2_resume_report": {
+      "checkpoint_path": "/content/phase03_work/runB_seed42_interrupted_resumed/checkpoints/gen_000002.pt",
+      "corrupt_candidates": [],
+      "fell_back_from_corrupt": false,
+      "hardware_transition": {
+        "changed": false,
+        "changed_fields": [],
+        "from": {
+          "cuda_version": "13.0",
+          "cudnn_version": "92900",
+          "device_kind": "cuda",
+          "gpu_arch_sm": "sm_75",
+          "gpu_name": "Tesla T4",
+          "precision_mode": "fp32",
+          "torch_version": "2.14.1+cu130"
+        },
+        "to": {
+          "cuda_version": "13.0",
+          "cudnn_version": "92900",
+          "device_kind": "cuda",
+          "gpu_arch_sm": "sm_75",
+          "gpu_name": "Tesla T4",
+          "precision_mode": "fp32",
+          "torch_version": "2.14.1+cu130"
+        }
+      },
+      "mode": "exact_deterministic_resume",
+      "resolved_generation_id": 2,
+      "resumed": true,
+      "resumed_global_step": 49,
+      "resumed_start_batch_offset": 16,
+      "resumed_start_epoch": 1,
+      "rng_restored": true
+    },
+    "all_11_resume_invariants_bit_exact": true,
+    "invariants": {
+      "01_window_ids_all_steps_exact": true,
+      "02_batch_order_and_epoch_schedules_exact": true,
+      "03_augmented_temporal_sha256_including_post_prefetch_steps_50_to_55": {
+        "all_steps_exact": true,
+        "first_resumed_step_50_window_id_first": "chb01_rec_022_win_000612",
+        "continuous_step_50_window_id_first": "chb01_rec_022_win_000612"
+      },
+      "04_initial_step1_param_norm_parity": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 1,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "05_every_batch_loss_step_1_to_end": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 132,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "06_learning_rates_step_1_to_end": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 132,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "07_grad_scaler_scale_trajectory_fp32_and_amp_fp16": {
+        "fp32_scales_exact": true,
+        "amp_fp16_scales_exact": true,
+        "amp_fp16_losses_parity": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 66,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true,
+          "first_divergence_index": null
+        }
+      },
+      "08_final_optimizer_state_tensors": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 144002,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "09_final_model_parameters_and_bn_buffers": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 72195,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "10_inner_validation_outputs_all_epochs": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 12,
+        "atol": 0.0,
+        "rtol": 0.0,
+        "passed_tolerance": true,
+        "first_divergence_index": null
+      },
+      "11_early_stopping_state_and_best_weights": {
+        "early_stopping_exact": true,
+        "best_weights_parity": {
+          "exact_equality": true,
+          "max_abs_err": 0.0,
+          "max_rel_err": 0.0,
+          "rmse": 0.0,
+          "mismatched_elements": 0,
+          "total_elements": 72195,
+          "atol": 0.0,
+          "rtol": 0.0,
+          "passed_tolerance": true,
+          "first_divergence_index": null
+        }
+      }
+    },
+    "cross_gpu_t4_to_l4_provenance_guard": {
+      "exact_deterministic_resume_rejected": true,
+      "rejection_message": "exact_deterministic_resume forbids cross-GPU / hardware / precision transitions (changed_fields=['gpu_name', 'gpu_arch_sm'], from={'device_kind': 'cuda', 'gpu_name': 'Tesla T4', 'gpu_arch_sm': 'sm_75', 'cuda_version': '13.0', 'cudnn_version': '92900', 'torch_version': '2.14.1+cu130', 'precision_mode': 'fp32'}, to={'device_kind': 'cuda', 'gpu_name': 'NVIDIA L4', 'gpu_arch_sm': 'sm_89', 'cuda_version': '13.0', 'cudnn_version': '92900', 'torch_version': '2.14.1+cu130', 'precision_mode': 'fp32'}). Use ordinary_resume to continue training across GPU/CUDA/precision boundaries.",
+      "ordinary_resume_accepted_with_transition_log": {
+        "changed": true,
+        "changed_fields": [
+          "gpu_name",
+          "gpu_arch_sm"
+        ],
+        "from": {
+          "device_kind": "cuda",
+          "gpu_name": "Tesla T4",
+          "gpu_arch_sm": "sm_75",
+          "cuda_version": "13.0",
+          "cudnn_version": "92900",
+          "torch_version": "2.14.1+cu130",
+          "precision_mode": "fp32"
+        },
+        "to": {
+          "device_kind": "cuda",
+          "gpu_name": "NVIDIA L4",
+          "gpu_arch_sm": "sm_89",
+          "cuda_version": "13.0",
+          "cudnn_version": "92900",
+          "torch_version": "2.14.1+cu130",
+          "precision_mode": "fp32"
+        }
+      }
+    }
+  },
+  "stage8_drive_durable_checkpoint_sync_and_clean_restore": {
+    "remote_logical_dir": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42",
+    "uploaded_files_count": 8,
+    "manifests_committed_last": [
+      "best_manifest.json",
+      "latest_manifest.json"
+    ],
+    "resolved_latest_generation_after_pull": 4,
+    "restored_best_inner_val_sha256": "9e587f42729e31096428cb9489b81e73f1013625e32e9610e96a2d009338397e",
+    "restored_best_weights_bit_exact": true
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "task_id": "P03.01",
-  "evidence_state": "LOCAL_EXECUTED",
+  "evidence_state": "COLAB_GPU_EXECUTED",
   "wave1_prerequisite_status": "VERIFIED_READY_FOR_WAVE2_COLAB_GPU",
   "audited_at_utc": "2026-12-11T05:00:18+00:00",
   "local_repository_baseline": {
@@ -57,5 +57,59 @@
     "full_mirror_100pct_complete_and_verified": true,
     "redundant_reupload_required": false
   },
-  "wave2_live_colab_gpu_fresh_commit_and_checkpoint_v21_audit": null
+  "wave2_live_colab_gpu_fresh_commit_and_checkpoint_v21_audit": {
+    "audited_at_utc": "2026-12-11T06:12:59.800024+00:00",
+    "wall_seconds": 6.397,
+    "git_branch": "HEAD",
+    "git_head_sha": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+    "expected_commit_sha_matched": true,
+    "git_status_porcelain": "",
+    "worktree_dirty": false,
+    "checkpoint_schema_version": "2.1.0",
+    "cuda_v21_roundtrip_and_guards": {
+      "gen1_saved": "gen_000001.pt",
+      "gen2_saved": "gen_000002.pt",
+      "best_inner_val_saved": "best_inner_val.pt",
+      "anti_mixing_best_with_optimizer_blocked": true,
+      "resume_from_best_weights_only_blocked": true,
+      "single_byte_tamper_pre_load_sha256_blocked": true,
+      "corrupt_latest_fell_back_to_previous_gen1": true,
+      "resolved_fallback_generation_id": 1
+    },
+    "colab_gpu_runtime": {
+      "os_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+      "cpu_physical_cores": 1,
+      "cpu_logical_cores": 2,
+      "ram_total_gib": 12.671,
+      "ram_available_gib": 11.092,
+      "content_ssd_total_gib": 112.637,
+      "content_ssd_free_gib": 112.485,
+      "dev_shm": {
+        "total_mib": 5752.0,
+        "used_mib": 0.0,
+        "free_mib": 5752.0
+      },
+      "cuda_available": true,
+      "gpu_name": "Tesla T4",
+      "gpu_sm_arch": "sm_75",
+      "gpu_compute_capability": "7.5",
+      "gpu_total_vram_mib": 14912.69,
+      "torch_cuda_version": "13.0",
+      "cudnn_version": 92900,
+      "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB, 14910 MiB, 7.5, 0 %",
+      "package_versions": {
+        "torch": "2.14.1+cu130",
+        "numpy": "2.4.6",
+        "scipy": "1.16.3",
+        "mne": "1.13.2",
+        "antropy": "0.2.3",
+        "numba": "0.64.0",
+        "h5py": "3.14.0",
+        "PyYAML": "6.0.4",
+        "psutil": "5.9.5"
+      }
+    }
+  }
 }

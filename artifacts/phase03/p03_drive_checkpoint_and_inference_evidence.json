@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.0.0",
+  "evidence_state": "COLAB_GPU_EXECUTED",
+  "status": "PASS",
+  "source_commit": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+  "worktree_dirty": false,
+  "completed_at_utc": "2026-12-11T06:32:03.835510+00:00",
+  "wall_seconds": 249.5042,
+  "drive_checkpoint_uploads": [
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/best_inner_val.pt",
+      "size_bytes": 1066257,
+      "sha256": "9e587f42729e31096428cb9489b81e73f1013625e32e9610e96a2d009338397e",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.3026
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/best_inner_val.pt.sha256.json",
+      "size_bytes": 1133,
+      "sha256": "843d0839dc0ce7727bf27faac33d61fedf06f295534e45d067052cbd67e9e0fa",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.319
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/gen_000003.pt",
+      "size_bytes": 1367503,
+      "sha256": "2b702d5f81ce3a7cb2953034f3f7455abd60fed8dcaa7d90d57825411a44f946",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.4133
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/gen_000003.pt.sha256.json",
+      "size_bytes": 1126,
+      "sha256": "f95efe80e89d6df6f1cfaa9bda36b2d350d787c780297b186e271b512629859c",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.2317
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/gen_000004.pt",
+      "size_bytes": 1367759,
+      "sha256": "b237eee7843581363f7c719d6abf47735db0bc2a6abc35675584cb664a0aacc3",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.3184
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/gen_000004.pt.sha256.json",
+      "size_bytes": 1127,
+      "sha256": "b9bf5555b2520efc34369c62e7ab09026b17f062babb3e8233193406c1dd2e96",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.3487
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/best_manifest.json",
+      "size_bytes": 443,
+      "sha256": "bc0ac60daa23893fc2d5dfeb5e3a2e1f31b34bf4d856a3c84b6157a7f6baafca",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.286
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/latest_manifest.json",
+      "size_bytes": 1122,
+      "sha256": "6b39b60d98e7616b12ea477184867a5b5bf482ba1b6f2ce5b77050a9483ea49d",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 1.89
+    }
+  ],
+  "streaming_inference_verification": {
+    "pass1_interrupted_chunk_drill": {
+      "interrupted_early": true,
+      "computed_records": 2
+    },
+    "pass2_resumed_completion": {
+      "completed": true,
+      "reused_records": 2,
+      "computed_records": 21,
+      "total_records": 23,
+      "elapsed_s": 53.8555
+    },
+    "schema_23_columns_verified": true,
+    "strict_chronological_order_verified": true,
+    "all_logits_and_predictions_finite": true,
+    "all_predictions_within_0_1": true,
+    "clinical_alarm_metrics_computed_in_phase03": false,
+    "outer_test_inspected_for_tuning_or_selection": false,
+    "predictions_manifest": {
+      "checkpoint_file": "best_inner_val.pt",
+      "checkpoint_fingerprint": "9e587f42729e31096428cb9489b81e73f1013625e32e9610e96a2d009338397e",
+      "columns": [
+        "patient_id",
+        "branch",
+        "model_id",
+        "experiment_id",
+        "fold_id",
+        "split_role",
+        "seed",
+        "dataset_fingerprint",
+        "split_fingerprint",
+        "checkpoint_fingerprint",
+        "window_id",
+        "record_id",
+        "segment_id",
+        "event_id",
+        "window_start_sample",
+        "window_end_sample",
+        "patient_start_time",
+        "window_end_decision_time",
+        "continuous_target",
+        "label_class",
+        "tts",
+        "raw_logit",
+        "raw_prediction"
+      ],
+      "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+      "files": {
+        "predictions.csv": {
+          "byte_size": 6118405,
+          "sha256": "f6be0081da20acc4a0072c1e869c81010d384966a15ea68c5b26e02a23dc3117"
+        },
+        "predictions.jsonl": {
+          "byte_size": 13084208,
+          "sha256": "94f2a9973853feb88cc0e1661e0b6183fdf2cc77261193953cbd3ed713d02936"
+        },
+        "predictions.npz": {
+          "byte_size": 303249,
+          "sha256": "6cef27b2c1da9e374c4c7a08c4b40d4a410dfa120e4c61a18dbcc6f2c6589c12"
+        }
+      },
+      "fold_id": 0,
+      "generated_utc": "2026-12-11T06:29:18.218273+00:00",
+      "model_id": "cnn_bilstm",
+      "n_columns": 23,
+      "n_rows_total": 15570,
+      "normalizer_fitted_window_ids_sha256": "3528927079ba367ac6ef1c6b4b10c4a23ac2edd78a4fd59a1cab5833f2fd3dfd",
+      "patient_id": "chb01",
+      "rows_by_split_role": {
+        "calibration": 6401,
+        "inner_validation": 3363,
+        "outer_test": 5806
+      },
+      "schema_version": "1.0.0",
+      "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a"
+    }
+  },
+  "drive_prediction_uploads": [
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/experiments/phase03_cnn_bilstm_fold0_seed42/predictions/predictions.csv",
+      "size_bytes": 6118405,
+      "sha256": "f6be0081da20acc4a0072c1e869c81010d384966a15ea68c5b26e02a23dc3117",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.5808
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/experiments/phase03_cnn_bilstm_fold0_seed42/predictions/predictions.jsonl",
+      "size_bytes": 13084208,
+      "sha256": "94f2a9973853feb88cc0e1661e0b6183fdf2cc77261193953cbd3ed713d02936",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.6377
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/experiments/phase03_cnn_bilstm_fold0_seed42/predictions/predictions.npz",
+      "size_bytes": 303249,
+      "sha256": "6cef27b2c1da9e374c4c7a08c4b40d4a410dfa120e4c61a18dbcc6f2c6589c12",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 2.5735
+    },
+    {
+      "logical_remote_uri": "gdrive://EEG_Research/experiments/phase03_cnn_bilstm_fold0_seed42/predictions/predictions_manifest.sha256.json",
+      "size_bytes": 1675,
+      "sha256": "1884882c1d3363eea1d5dfed1a0ae0f9f48fcee68b6bf0e2a51a39a5088b2a85",
+      "remote_md5_matched": true,
+      "readback_sha256_matched": true,
+      "upload_seconds": 1.8537
+    }
+  ],
+  "colab_notebooks_live_gpu_execution": {
+    "colab/03_train.ipynb": {
+      "n_cells_executed": 8,
+      "wall_seconds": 62.7648,
+      "execution_verdict": "PASS",
+      "final_summary": {
+        "notebook": "colab/03_train.ipynb",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase03_cnn_bilstm_chb01_a1",
+        "patient": "chb01",
+        "branch": "branch_a",
+        "model": "cnn_bilstm",
+        "seed": 42,
+        "precision_mode": "fp32",
+        "git_commit": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+        "cuda_available": true,
+        "gpu_name": "Tesla T4",
+        "selected_folds": [
+          0
+        ],
+        "completed_folds": [
+          0
+        ],
+        "deferred_folds": [],
+        "all_best_checkpoints_sha256_verified": true,
+        "all_best_inner_val_losses_finite": true,
+        "outer_test_or_calibration_touched_during_training": false,
+        "fold_summaries": [
+          {
+            "fold_id": 0,
+            "action": "trained_via_deterministic_subprocess",
+            "completed_epochs": 2,
+            "best_inner_val_loss": 0.0167578,
+            "best_checkpoint_verified": true,
+            "drive_synced_files": 0
+          }
+        ]
+      }
+    },
+    "colab/04_inference.ipynb": {
+      "n_cells_executed": 8,
+      "wall_seconds": 78.0734,
+      "execution_verdict": "PASS",
+      "final_summary": {
+        "notebook": "colab/04_inference.ipynb",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase03_cnn_bilstm_chb01_a1",
+        "patient": "chb01",
+        "branch": "branch_a",
+        "model": "cnn_bilstm",
+        "seed": 42,
+        "inference_roles": [
+          "inner_validation",
+          "calibration",
+          "outer_test"
+        ],
+        "git_commit": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+        "cuda_available": true,
+        "gpu_name": "Tesla T4",
+        "selected_folds": [
+          0
+        ],
+        "completed_folds": [
+          0
+        ],
+        "deferred_folds": [],
+        "clinical_alarm_metrics_computed_in_phase03": false,
+        "outer_test_inspected_for_tuning_or_selection": false,
+        "fold_predictions": [
+          {
+            "fold_id": 0,
+            "wall_seconds": 62.1604,
+            "completed": true,
+            "total_records": 23,
+            "computed_records": 23,
+            "reused_records": 0,
+            "n_rows_total": 15570,
+            "manifest_rows_matched": true,
+            "schema_23_columns_ok": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "all_values_finite": true,
+            "probabilities_in_0_1": true,
+            "drive_synced_files": 0
+          }
+        ]
+      }
+    }
+  }
+}
