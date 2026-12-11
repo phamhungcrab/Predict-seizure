@@ -70,7 +70,9 @@ ALARM_EPISODE_LEDGER_COLUMNS: tuple[str, ...] = (
     "start_idx",
     "end_idx",
     "onset_decision_time",
+    "last_active_decision_time",
     "deactivation_decision_time",
+    "termination_reason",
     "duration_s",
     "n_active_windows",
     "onset_record_id",
@@ -79,6 +81,7 @@ ALARM_EPISODE_LEDGER_COLUMNS: tuple[str, ...] = (
     "onset_label_class",
     "matched_tp_event_ids",
     "matched_late_event_ids",
+    "overlapping_horizon_event_ids",
     "deactivated_by_gap",
     "dragged_across_preictal_boundary",
 )
@@ -276,6 +279,7 @@ def write_alarm_sequence_npz(
         firing_power=np.asarray(policy_output.firing_power, dtype=np.float64),
         alarm=np.asarray(policy_output.alarm, dtype=np.int8),
         suppressed=np.asarray(policy_output.suppressed, dtype=bool),
+        onset_eligible=np.asarray(policy_output.onset_eligible, dtype=bool),
         segment_breaks=np.asarray(policy_output.segment_breaks, dtype=bool),
     )
     return write_verified_bytes_artifact(
@@ -471,7 +475,8 @@ def render_evaluation_figures(
     ax_pr.set_xlim(-0.02, 1.02)
     ax_pr.set_ylim(-0.02, 1.02)
     ax_pr.grid(True, alpha=0.25)
-    ax_pr.legend(loc="upper right", fontsize=8.5)
+    if ax_pr.get_legend_handles_labels()[0]:
+        ax_pr.legend(loc="upper right", fontsize=8.5)
 
     # Panel C: Reliability Diagram (Raw Urgency vs Calibrated Score)
     ax_rel = axes1[2]
@@ -790,7 +795,9 @@ def format_evaluation_summary_markdown(
             if lbl == "APT":
                 st = str(thr_sel.get("status", "SELECTED"))
                 return f"`APT_{st}_HEURISTIC_NO_FORMAL_RISK_BOUND`"
-            return f"`{thr_sel.get('guarantee_status', 'UNKNOWN')}`"
+            gs = str(thr_sel.get("guarantee_status", "UNKNOWN"))
+            dv = str(thr_sel.get("deployment_validity", ""))
+            return f"`{gs}` ({dv})" if dv else f"`{gs}`"
         return "N/A"
 
     aux_fields = [

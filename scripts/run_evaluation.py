@@ -34,7 +34,7 @@ from src.data.manifest import read_seizure_events_csv
 from src.evaluation.apt import APTConfig
 from src.evaluation.evaluator import Phase04EvaluationConfig, Phase04Evaluator
 from src.evaluation.ltt import LTTConfig, run_ltt_statistical_stress_suite
-from src.evaluation.metrics import aggregate_fold_evaluations
+from src.evaluation.metrics import validate_and_aggregate_fold_directories
 from src.evaluation.validator import (
     EVALUATION_SCHEMA_VERSION,
     PredictionBundleValidator,
@@ -80,6 +80,7 @@ def _build_eval_config_from_yaml(
             args.apt_fa_pct if args.apt_fa_pct is not None else apt_d.get("interictal_fa_pct", 3.0)
         ),
         min_interictal_samples=int(apt_d.get("min_interictal_samples", 30)),
+        tie_policy=str(apt_d.get("tie_policy", "abstain_on_upper_ceiling_collapse")),
         fp_thr_on=float(pol.get("fp_thr_on", 0.50)),
         fp_thr_off=float(pol.get("fp_thr_off", 0.25)),
         fp_window_s=float(pol.get("fp_window_s", 60.0)),
@@ -89,6 +90,20 @@ def _build_eval_config_from_yaml(
         gap_factor=float(pol.get("gap_factor", 1.5)),
         fp_warmup_policy=str(pol.get("fp_warmup_policy", "fixed_denominator")),
         reset_on_record_boundary=reset_on_rec,
+    )
+
+    allow_heur_ltt = (
+        bool(args.ltt_allow_heuristic_fallback)
+        if args.ltt_allow_heuristic_fallback is not None
+        else bool(ltt_d.get("allow_heuristic_fallback", False))
+    )
+    assume_exch_ltt = (
+        bool(args.ltt_assume_verified_exchangeable)
+        if args.ltt_assume_verified_exchangeable is not None
+        else bool(ltt_d.get("assume_verified_exchangeable_sampling", False))
+    )
+    partial_blk_policy = str(
+        args.ltt_partial_block_policy or ltt_d.get("partial_block_policy", "drop_under_min_fraction")
     )
 
     ltt_cfg = LTTConfig(
@@ -105,7 +120,10 @@ def _build_eval_config_from_yaml(
         gap_factor=float(pol.get("gap_factor", 1.5)),
         autocorr_warning_threshold=float(ltt_d.get("autocorr_warning_threshold", 0.10)),
         ljung_box_alpha=float(ltt_d.get("ljung_box_alpha", 0.05)),
-        allow_heuristic_fallback=bool(ltt_d.get("allow_heuristic_fallback", False)),
+        allow_heuristic_fallback=allow_heur_ltt,
+        assume_verified_exchangeable_sampling=assume_exch_ltt,
+        partial_block_policy=partial_blk_policy,
+        min_block_duration_fraction=float(ltt_d.get("min_block_duration_fraction", 0.5)),
         fp_thr_on=float(pol.get("fp_thr_on", 0.50)),
         fp_thr_off=float(pol.get("fp_thr_off", 0.25)),
         fp_window_s=float(pol.get("fp_window_s", 60.0)),
@@ -122,6 +140,9 @@ def _build_eval_config_from_yaml(
         window_s=window_s,
         step_s=step_s,
         window_ranking_sph_mode=str(proto.get("window_ranking_sph_mode", "exclude")),
+        multi_seizure_horizon_policy=str(
+            proto.get("multi_seizure_horizon_policy", "consume_earliest_unpredicted")
+        ),
         calibration_method=str(args.calibration_method or cal.get("method", "temperature_scaling")),
         calibration_fit_role=str(args.calibration_fit_role or cal.get("fit_role", "inner_validation")),
         calibration_sph_mode=str(cal.get("sph_mode", "exclude")),
@@ -195,6 +216,27 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Override LTT p-value formula.",
     )
     parser.add_argument(
+        "--ltt-allow-heuristic-fallback",
+        dest="ltt_allow_heuristic_fallback",
+        action="store_true",
+        default=None,
+        help="Allow uncertified heuristic LTT candidate selection when statistical assumptions are violated.",
+    )
+    parser.add_argument(
+        "--ltt-assume-verified-exchangeable",
+        dest="ltt_assume_verified_exchangeable",
+        action="store_true",
+        default=None,
+        help="Explicitly declare verified exchangeable sampling (ONLY for synthetic/randomized benchmarks).",
+    )
+    parser.add_argument(
+        "--ltt-partial-block-policy",
+        type=str,
+        choices=["drop_under_min_fraction", "retain_all_with_warning"],
+        default=None,
+        help="Policy for partial trailing contiguous LTT blocks.",
+    )
+    parser.add_argument(
         "--no-legacy-comparator",
         action="store_true",
         help="Disable legacy pipeline_3e_v17 comparator diff.",
@@ -250,6 +292,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
         default=None,
         help="List of completed per-fold evaluation output directories to pool across folds.",
     )
+    parser.add_argument(
+        "--require-full-patient",
+        action="store_true",
+        default=False,
+        help="Fail closed during --aggregate-eval-dirs if any canonical fold or seizure event is missing.",
+    )
+    parser.add_argument(
+        "--expected-experiment-family",
+        type=str,
+        default=None,
+        help="Optional experiment_id prefix family allowed across folds during multi-fold aggregation.",
+    )
+    parser.add_argument(
+        "--compute-pooled-oof-ranking",
+        action="store_true",
+        default=False,
+        help="Also compute diagnostic out-of-fold pooled ROC/AP/PR-AUC (with scale-heterogeneity warning).",
+    )
 
     # Stage-4 LTT Monte Carlo stress-suite mode
     parser.add_argument(
@@ -272,27 +332,35 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _run_aggregate_mode(eval_dirs: list[Path], output_dir: Path) -> dict[str, Any]:
-    apt_folds: list[dict[str, Any]] = []
-    ltt_folds: list[dict[str, Any]] = []
-    for d in eval_dirs:
-        ev_root = d / "evaluation" if (d / "evaluation").is_dir() else d
-        apt_path = ev_root / "apt" / "apt_result.json"
-        ltt_path = ev_root / "ltt" / "ltt_result.json"
-        if not apt_path.is_file() or not ltt_path.is_file():
-            raise FileNotFoundError(
-                f"Incomplete fold evaluation directory '{ev_root}': missing apt_result.json or ltt_result.json."
-            )
-        apt_folds.append(json.loads(apt_path.read_text(encoding="utf-8"))["outer_test_evaluation"])
-        ltt_folds.append(json.loads(ltt_path.read_text(encoding="utf-8"))["outer_test_evaluation"])
+def _run_aggregate_mode(
+    eval_dirs: list[Path],
+    output_dir: Path,
+    *,
+    methods: tuple[str, ...],
+    split_reader: CanonicalSplitReader | None,
+    require_full_patient: bool,
+    expected_experiment_family: str | None,
+    compute_pooled_oof_ranking: bool,
+) -> dict[str, Any]:
+    results_by_method: dict[str, Any] = {}
+    for m in methods:
+        results_by_method[f"{m}_pooled"] = validate_and_aggregate_fold_directories(
+            eval_dirs,
+            split_reader=split_reader,
+            method=m,
+            allow_partial=not require_full_patient,
+            require_full_patient=require_full_patient,
+            expected_experiment_family=expected_experiment_family,
+            compute_pooled_oof_ranking=compute_pooled_oof_ranking,
+        )
 
     payload = sanitize_json_value(
         {
             "schema_version": EVALUATION_SCHEMA_VERSION,
             "mode": "multi_fold_pooled_aggregation",
+            "methods": list(methods),
             "source_eval_dirs": [str(d) for d in eval_dirs],
-            "apt_pooled": aggregate_fold_evaluations(apt_folds),
-            "ltt_pooled": aggregate_fold_evaluations(ltt_folds),
+            **results_by_method,
         }
     )
     receipt = write_verified_json_artifact(output_dir / "pooled_evaluation_summary.json", payload)
@@ -325,7 +393,34 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.aggregate_eval_dirs:
-        agg_out = _run_aggregate_mode(list(args.aggregate_eval_dirs), args.output_dir)
+        paths_cfg = dict(raw_cfg.get("paths", {}))
+        proto_cfg = dict(raw_cfg.get("protocol", {}))
+        agg_reader: CanonicalSplitReader | None = None
+        sm_raw = args.split_manifest or paths_cfg.get("split_manifest")
+        rj_raw = args.records_json or paths_cfg.get("records_json")
+        ec_raw = args.events_csv or paths_cfg.get("events_csv")
+        if sm_raw and rj_raw and ec_raw:
+            sm_p = _resolve_path(sm_raw, base=REPO_ROOT)
+            rj_p = _resolve_path(rj_raw, base=REPO_ROOT)
+            ec_p = _resolve_path(ec_raw, base=REPO_ROOT)
+            if sm_p.is_file() and rj_p.is_file() and ec_p.is_file():
+                agg_reader = CanonicalSplitReader(
+                    split_manifest_path=sm_p,
+                    records_manifest_path=rj_p,
+                    seizure_events_path=ec_p,
+                    window_s=float(proto_cfg.get("window_s", 10.0)),
+                    step_s=float(proto_cfg.get("step_s", 5.0)),
+                )
+        active_methods = Phase04Evaluator._normalize_methods(args.methods)
+        agg_out = _run_aggregate_mode(
+            list(args.aggregate_eval_dirs),
+            args.output_dir,
+            methods=active_methods,
+            split_reader=agg_reader,
+            require_full_patient=bool(args.require_full_patient),
+            expected_experiment_family=args.expected_experiment_family,
+            compute_pooled_oof_ranking=bool(args.compute_pooled_oof_ranking),
+        )
         print(json.dumps(agg_out, indent=2, sort_keys=True))
         return 0
 

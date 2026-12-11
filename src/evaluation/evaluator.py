@@ -69,6 +69,8 @@ from src.evaluation.validator import (
 )
 from src.training.cloud_sync import DurableCloudSyncManager
 
+EVALUATION_IMPLEMENTATION_VERSION: str = "4.1.0"
+
 
 @dataclass(frozen=True)
 class Phase04EvaluationConfig:
@@ -80,6 +82,7 @@ class Phase04EvaluationConfig:
     window_s: float = 10.0
     step_s: float = 5.0
     window_ranking_sph_mode: str = "exclude"
+    multi_seizure_horizon_policy: str = "consume_earliest_unpredicted"
 
     # Calibration config (default fit on disjoint `inner_validation` to prevent AUD-25!)
     calibration_method: str = "temperature_scaling"  # "raw_urgency" | "monotonic_platt" | "temperature_scaling"
@@ -123,6 +126,7 @@ class Phase04EvaluationConfig:
             "window_s": float(self.window_s),
             "step_s": float(self.step_s),
             "window_ranking_sph_mode": str(self.window_ranking_sph_mode),
+            "multi_seizure_horizon_policy": str(self.multi_seizure_horizon_policy),
         }
 
     def to_dict(self) -> dict[str, Any]:
@@ -197,6 +201,7 @@ def _build_layered_identities(
         "threshold_selection_role": config.threshold_selection_role,
         "interictal_fa_pct": float(config.apt.interictal_fa_pct),
         "min_interictal_samples": int(config.apt.min_interictal_samples),
+        "tie_policy": config.apt.tie_policy,
     }
     apt_pol_spec = {
         "fp_thr_on": float(config.apt.fp_thr_on),
@@ -222,6 +227,10 @@ def _build_layered_identities(
         "block_loss_aggregation": config.ltt.resolved_block_loss_aggregation,
         "grid_mode": config.ltt.grid_mode,
         "grid_size": int(config.ltt.grid_size),
+        "allow_heuristic_fallback": bool(config.ltt.allow_heuristic_fallback),
+        "assume_verified_exchangeable_sampling": bool(config.ltt.assume_verified_exchangeable_sampling),
+        "partial_block_policy": config.ltt.partial_block_policy,
+        "min_block_duration_fraction": float(config.ltt.min_block_duration_fraction),
     }
     ltt_pol_spec = {
         "fp_thr_on": float(config.ltt.fp_thr_on),
@@ -465,6 +474,7 @@ class Phase04Evaluator:
                     preictal_horizon_s=self.config.preictal_horizon_s,
                     sph_s=self.config.sph_s,
                     window_ranking_sph_mode=self.config.window_ranking_sph_mode,
+                    multi_seizure_horizon_policy=self.config.multi_seizure_horizon_policy,
                 )
                 apt_calib_diag = evaluate_clinical_predictions(
                     thresh_rows,
@@ -475,6 +485,7 @@ class Phase04Evaluator:
                     preictal_horizon_s=self.config.preictal_horizon_s,
                     sph_s=self.config.sph_s,
                     window_ranking_sph_mode=self.config.window_ranking_sph_mode,
+                    multi_seizure_horizon_policy=self.config.multi_seizure_horizon_policy,
                 )
                 apt_payload = sanitize_json_value(
                     {
@@ -582,6 +593,7 @@ class Phase04Evaluator:
                     preictal_horizon_s=self.config.preictal_horizon_s,
                     sph_s=self.config.sph_s,
                     window_ranking_sph_mode=self.config.window_ranking_sph_mode,
+                    multi_seizure_horizon_policy=self.config.multi_seizure_horizon_policy,
                 )
                 ltt_calib_diag = evaluate_clinical_predictions(
                     thresh_rows,
@@ -592,6 +604,7 @@ class Phase04Evaluator:
                     preictal_horizon_s=self.config.preictal_horizon_s,
                     sph_s=self.config.sph_s,
                     window_ranking_sph_mode=self.config.window_ranking_sph_mode,
+                    multi_seizure_horizon_policy=self.config.multi_seizure_horizon_policy,
                 )
                 ltt_payload = sanitize_json_value(
                     {
@@ -725,7 +738,15 @@ class Phase04Evaluator:
         )
         ltt_summary_out = (
             {
+                "status": ltt_payload["threshold_selection"].get("status"),
                 "guarantee_status": ltt_payload["threshold_selection"]["guarantee_status"],
+                "deployment_validity": ltt_payload["threshold_selection"].get("deployment_validity"),
+                "statistical_assumptions_met": ltt_payload["threshold_selection"].get(
+                    "statistical_assumptions_met"
+                ),
+                "fst_candidate_threshold": ltt_payload["threshold_selection"].get(
+                    "fst_candidate_threshold"
+                ),
                 "abstained": ltt_payload["threshold_selection"]["abstained"],
                 **{k: ltt_payload["outer_test_evaluation"].get(k) for k in summary_keys},
             }
@@ -798,14 +819,21 @@ class Phase04Evaluator:
         if ltt_payload is not None and ltt_art_path.is_file():
             subartifacts_map["ltt"] = ltt_art_path.relative_to(self.eval_root).as_posix()
 
+        pred_art_id = (
+            dict(bundle.manifest.get("artifact_identity") or {})
+            if isinstance(bundle.manifest, Mapping)
+            else {}
+        )
         manifest_payload = sanitize_json_value(
             {
                 "schema_version": EVALUATION_SCHEMA_VERSION,
+                "evaluation_implementation_version": EVALUATION_IMPLEMENTATION_VERSION,
                 "completed": True,
                 "status": "COMPLETE",
                 "patient_id": bundle.patient_id,
                 "fold_id": int(bundle.fold_id),
                 "model_id": bundle.model_id,
+                "model_fingerprint": pred_art_id.get("model_fingerprint"),
                 "branch": bundle.branch,
                 "experiment_id": bundle.experiment_id,
                 "seed": int(bundle.seed),
@@ -813,6 +841,7 @@ class Phase04Evaluator:
                 "active_methods": list(active_methods),
                 "dataset_fingerprint": bundle.dataset_fingerprint,
                 "split_fingerprint": bundle.split_fingerprint,
+                "preprocessing_fingerprint": pred_art_id.get("preprocessing_fingerprint"),
                 "checkpoint_fingerprint": bundle.checkpoint_fingerprint,
                 "prediction_bundle_fingerprint": bundle.prediction_bundle_fingerprint,
                 "identities": {

@@ -7,6 +7,7 @@ from src.evaluation.alarm_policy import (
     DecoupledAlarmPolicy,
 )
 from src.evaluation.apt import (
+    APT_TIE_POLICIES,
     APTConfig,
     APTResult,
     AdaptivePercentileThresholdSelector,
@@ -24,10 +25,12 @@ from src.evaluation.calibration import (
     split_calibration_rows_contiguous,
 )
 from src.evaluation.evaluator import (
+    EVALUATION_IMPLEMENTATION_VERSION,
     Phase04EvaluationConfig,
     Phase04Evaluator,
 )
 from src.evaluation.ltt import (
+    LTT_PARTIAL_BLOCK_POLICIES,
     LTTConfig,
     LTTResult,
     LearnThenTestThresholdSelector,
@@ -40,8 +43,10 @@ from src.evaluation.ltt import (
     run_ltt_statistical_stress_suite,
 )
 from src.evaluation.metrics import (
+    AggregationValidationError,
     AlarmEpisodeLedgerEntry,
     EventLedgerEntry,
+    MULTI_SEIZURE_HORIZON_POLICIES,
     aggregate_fold_evaluations,
     binomial_upper_tail_inclusive,
     clopper_pearson_ci,
@@ -49,6 +54,7 @@ from src.evaluation.metrics import (
     compute_window_ranking_metrics,
     evaluate_clinical_predictions,
     evaluate_legacy_v17_reference,
+    validate_and_aggregate_fold_directories,
 )
 from src.evaluation.reporting import (
     ALARM_EPISODE_LEDGER_COLUMNS,
@@ -85,9 +91,11 @@ from src.evaluation.validator import (
 
 __all__ = [
     "ALARM_EPISODE_LEDGER_COLUMNS",
+    "APT_TIE_POLICIES",
     "APTConfig",
     "APTResult",
     "AdaptivePercentileThresholdSelector",
+    "AggregationValidationError",
     "AlarmEpisode",
     "AlarmEpisodeLedgerEntry",
     "AlarmPolicyConfig",
@@ -96,14 +104,17 @@ __all__ = [
     "CalibrationScopeOverlapError",
     "DOCX_HISTORICAL_29EDF_REFERENCE",
     "DecoupledAlarmPolicy",
+    "EVALUATION_IMPLEMENTATION_VERSION",
     "EVALUATION_SCHEMA_VERSION",
     "EVENT_LEDGER_COLUMNS",
     "EvaluationIdentityContract",
     "EventLedgerEntry",
     "IdentityCalibrator",
+    "LTT_PARTIAL_BLOCK_POLICIES",
     "LTTConfig",
     "LTTResult",
     "LearnThenTestThresholdSelector",
+    "MULTI_SEIZURE_HORIZON_POLICIES",
     "MonotonicPlattCalibrator",
     "OuterTestLeakageError",
     "PARAMETRIC_CALIBRATION_METHODS",
@@ -144,6 +155,7 @@ __all__ = [
     "sanitize_json_value",
     "split_calibration_rows_contiguous",
     "sync_evaluation_tree_durable",
+    "validate_and_aggregate_fold_directories",
     "write_alarm_episode_ledger_csv",
     "write_alarm_sequence_npz",
     "write_effective_evaluation_config_yaml",

@@ -110,7 +110,9 @@ class AlarmEpisode:
     start_idx: int
     end_idx: int
     onset_decision_time: float
+    last_active_decision_time: float
     deactivation_decision_time: float
+    termination_reason: str  # "hysteresis_drop" | "recording_gap" | "stream_end"
     duration_s: float
     n_active_windows: int
     onset_record_id: str
@@ -128,7 +130,9 @@ class AlarmEpisode:
             "start_idx": int(self.start_idx),
             "end_idx": int(self.end_idx),
             "onset_decision_time": float(self.onset_decision_time),
+            "last_active_decision_time": float(self.last_active_decision_time),
             "deactivation_decision_time": float(self.deactivation_decision_time),
+            "termination_reason": self.termination_reason,
             "duration_s": float(self.duration_s),
             "n_active_windows": int(self.n_active_windows),
             "onset_record_id": self.onset_record_id,
@@ -151,6 +155,7 @@ class AlarmPolicyOutput:
     firing_power: np.ndarray
     alarm: np.ndarray
     suppressed: np.ndarray
+    onset_eligible: np.ndarray
     segment_breaks: np.ndarray
     episodes: tuple[AlarmEpisode, ...]
 
@@ -270,20 +275,28 @@ class DecoupledAlarmPolicy:
         n = len(pos)
         alarm = np.zeros(n, dtype=np.int32)
         suppressed = np.zeros(n, dtype=bool)
+        onset_eligible = np.zeros(n, dtype=bool)
 
         fp_on = float(self.config.fp_thr_on)
         fp_off = float(self.config.fp_thr_off)
         supp_steps = self.config.suppression_steps
         post_onset_mode = self.config.suppression_anchor == "post_onset"
+        fixed_denom = self.config.fp_warmup_policy == "fixed_denominator"
+        min_warmup_steps = (
+            max(1, int(math.ceil(fp_on * float(self.config.fp_steps) - 1e-12)))
+            if fixed_denom
+            else 1
+        )
 
         state = 0
         suppress_until = -1
         active_onset_idx = -1
+        seg_start = 0
 
         episodes: list[AlarmEpisode] = []
         ep_start_idx: int | None = None
 
-        def _close_episode(end_exclusive: int, *, by_gap: bool) -> None:
+        def _close_episode(end_exclusive: int, *, termination_reason: str) -> None:
             nonlocal ep_start_idx
             if ep_start_idx is None:
                 return
@@ -291,6 +304,12 @@ class DecoupledAlarmPolicy:
             e_idx = end_exclusive
             last_active = e_idx - 1
             n_active = e_idx - s_idx
+            by_gap = termination_reason == "recording_gap"
+            last_active_t = float(times[last_active])
+            if termination_reason == "hysteresis_drop" and e_idx < n:
+                deact_t = float(times[e_idx])
+            else:
+                deact_t = last_active_t + float(self.config.step_s)
             ep_records = (
                 tuple(dict.fromkeys(str(record_ids[k]) for k in range(s_idx, e_idx)))
                 if record_ids is not None
@@ -307,7 +326,9 @@ class DecoupledAlarmPolicy:
                     start_idx=s_idx,
                     end_idx=e_idx,
                     onset_decision_time=float(times[s_idx]),
-                    deactivation_decision_time=float(times[last_active]),
+                    last_active_decision_time=last_active_t,
+                    deactivation_decision_time=deact_t,
+                    termination_reason=termination_reason,
                     duration_s=float(n_active) * float(self.config.step_s),
                     n_active_windows=n_active,
                     onset_record_id=str(record_ids[s_idx]) if record_ids is not None else "",
@@ -323,12 +344,17 @@ class DecoupledAlarmPolicy:
             ep_start_idx = None
 
         for i in range(n):
+            if breaks[i]:
+                seg_start = i
             if i > 0 and breaks[i]:
                 if state == 1:
-                    _close_episode(i, by_gap=True)
+                    _close_episode(i, termination_reason="recording_gap")
                 state = 0
                 suppress_until = -1
                 active_onset_idx = -1
+
+            warmup_ready = (i - seg_start + 1) >= min_warmup_steps
+            onset_eligible[i] = (state == 0) and (i > suppress_until) and warmup_ready
 
             if state == 0:
                 if i <= suppress_until:
@@ -339,7 +365,7 @@ class DecoupledAlarmPolicy:
                     ep_start_idx = i
             else:
                 if fp[i] < fp_off:
-                    _close_episode(i, by_gap=False)
+                    _close_episode(i, termination_reason="hysteresis_drop")
                     state = 0
                     if supp_steps > 0:
                         if post_onset_mode and active_onset_idx >= 0:
@@ -353,7 +379,7 @@ class DecoupledAlarmPolicy:
             alarm[i] = state
 
         if state == 1:
-            _close_episode(n, by_gap=False)
+            _close_episode(n, termination_reason="stream_end")
 
         return AlarmPolicyOutput(
             config=self.config,
@@ -361,6 +387,7 @@ class DecoupledAlarmPolicy:
             firing_power=fp,
             alarm=alarm,
             suppressed=suppressed,
+            onset_eligible=onset_eligible,
             segment_breaks=breaks,
             episodes=tuple(episodes),
         )

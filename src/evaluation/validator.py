@@ -624,6 +624,7 @@ class PredictionBundleValidator:
         split_fold: CanonicalSplitFold | None = None,
         expected_roles: Sequence[str] = ("inner_validation", "calibration", "outer_test"),
         sph_mode: str = "countdown",
+        expected_representation_mode: str | None = None,
         verify_checksums: bool = True,
         strict: bool = True,
     ) -> PredictionBundle:
@@ -755,6 +756,7 @@ class PredictionBundleValidator:
             split_fold=split_fold,
             expected_roles=expected_roles,
             sph_mode=sph_mode,
+            expected_representation_mode=expected_representation_mode,
             manifest=manifest,
             source_dir=str(root),
             prior_status=status,
@@ -772,6 +774,7 @@ class PredictionBundleValidator:
         split_fold: CanonicalSplitFold | None = None,
         expected_roles: Sequence[str] | None = None,
         sph_mode: str = "countdown",
+        expected_representation_mode: str | None = None,
         manifest: Mapping[str, Any] | None = None,
         source_dir: str | None = None,
         prior_status: str = "COMPLETE",
@@ -831,7 +834,26 @@ class PredictionBundleValidator:
                     status = "PARTIAL"
                 errors.append(f"Missing required split roles in predictions: {missing_roles}")
 
-        # Reconcile exact (split_role, record_id, window_id, continuous_target, label_class) vs CanonicalSplitFold!
+        # Manifest-level artifact_identity reconciliation (sph_mode & representation_mode when present).
+        if isinstance(manifest, Mapping):
+            art_id = manifest.get("artifact_identity")
+            if isinstance(art_id, Mapping):
+                man_sph = str(art_id.get("sph_mode", "")).strip()
+                if man_sph and man_sph != str(sph_mode).strip():
+                    status = "FAILED"
+                    errors.append(
+                        f"Manifest artifact_identity sph_mode mismatch: manifest={man_sph!r} != expected={sph_mode!r}."
+                    )
+                if expected_representation_mode is not None:
+                    man_rep = str(art_id.get("representation_mode", "")).strip()
+                    if man_rep and man_rep != str(expected_representation_mode).strip():
+                        status = "FAILED"
+                        errors.append(
+                            f"Manifest artifact_identity representation_mode mismatch: "
+                            f"manifest={man_rep!r} != expected={expected_representation_mode!r}."
+                        )
+
+        # Reconcile ALL 11 canonical window metadata attributes against CanonicalSplitFold!
         if split_fold is not None:
             first = coerced[0]
             if first.patient_id != split_fold.patient_id:
@@ -886,6 +908,7 @@ class PredictionBundleValidator:
                     exp_s = exp_map.get(wid)
                     if exp_s is None:
                         continue
+                    # (1)-(2) window_id (matched) & record_id
                     if act_row.record_id != exp_s.record_id:
                         status = "FAILED"
                         errors.append(
@@ -893,6 +916,97 @@ class PredictionBundleValidator:
                             f"pred={act_row.record_id!r} != fold={exp_s.record_id!r}."
                         )
                         break
+                    # (3) segment_id
+                    if act_row.segment_id != str(exp_s.segment_id):
+                        status = "FAILED"
+                        errors.append(
+                            f"segment_id mismatch for window '{wid}' in role='{role}': "
+                            f"pred={act_row.segment_id!r} != fold={str(exp_s.segment_id)!r}."
+                        )
+                        break
+                    # (4) event_id
+                    act_ev = act_row.event_id if (act_row.event_id is not None and str(act_row.event_id) != "") else None
+                    exp_ev = exp_s.event_id if (exp_s.event_id is not None and str(exp_s.event_id) != "") else None
+                    if act_ev != exp_ev:
+                        status = "FAILED"
+                        errors.append(
+                            f"event_id mismatch for window '{wid}' in role='{role}': "
+                            f"pred={act_ev!r} != fold={exp_ev!r}."
+                        )
+                        break
+                    # (5)-(6) window_start_sample & window_end_sample
+                    if int(act_row.window_start_sample) != int(exp_s.start_sample):
+                        status = "FAILED"
+                        errors.append(
+                            f"window_start_sample mismatch for window '{wid}' in role='{role}': "
+                            f"pred={act_row.window_start_sample} != fold={exp_s.start_sample}."
+                        )
+                        break
+                    if int(act_row.window_end_sample) != int(exp_s.end_sample):
+                        status = "FAILED"
+                        errors.append(
+                            f"window_end_sample mismatch for window '{wid}' in role='{role}': "
+                            f"pred={act_row.window_end_sample} != fold={exp_s.end_sample}."
+                        )
+                        break
+                    # (7) sampling_rate & sample-span-to-timestamp consistency
+                    sfreq = float(exp_s.sampling_rate)
+                    if not (math.isfinite(sfreq) and sfreq > 0.0):
+                        status = "FAILED"
+                        errors.append(
+                            f"Invalid canonical sampling_rate ({sfreq!r}) for window '{wid}' in role='{role}'."
+                        )
+                        break
+                    time_tol_s = min(1e-3, 0.25 / sfreq)
+                    expected_span_s = float(act_row.window_end_sample - act_row.window_start_sample) / sfreq
+                    actual_span_s = float(act_row.window_end_decision_time - act_row.patient_start_time)
+                    if abs(expected_span_s - actual_span_s) > time_tol_s:
+                        status = "FAILED"
+                        errors.append(
+                            f"Sample-span-to-timestamp mismatch for window '{wid}' in role='{role}': "
+                            f"sample_span={expected_span_s:.6f}s != time_span={actual_span_s:.6f}s "
+                            f"(tol={time_tol_s:.6f}s)."
+                        )
+                        break
+                    # (8) patient_start_time
+                    if abs(float(act_row.patient_start_time) - float(exp_s.patient_start_time)) > time_tol_s:
+                        status = "FAILED"
+                        errors.append(
+                            f"patient_start_time mismatch for window '{wid}' in role='{role}': "
+                            f"pred={act_row.patient_start_time:.6f} != fold={float(exp_s.patient_start_time):.6f} "
+                            f"(tol={time_tol_s:.6f}s)."
+                        )
+                        break
+                    # (9) window_end_decision_time
+                    if abs(float(act_row.window_end_decision_time) - float(exp_s.patient_end_time)) > time_tol_s:
+                        status = "FAILED"
+                        errors.append(
+                            f"window_end_decision_time mismatch for window '{wid}' in role='{role}': "
+                            f"pred={act_row.window_end_decision_time:.6f} != fold={float(exp_s.patient_end_time):.6f} "
+                            f"(tol={time_tol_s:.6f}s)."
+                        )
+                        break
+                    # (10) tts (both NaN or both finite within max(time_tol_s, 1e-3))
+                    exp_tts = float(exp_s.tts)
+                    act_tts = float(act_row.tts)
+                    tts_tol_s = max(time_tol_s, 1e-3)
+                    if math.isnan(exp_tts):
+                        if not math.isnan(act_tts):
+                            status = "FAILED"
+                            errors.append(
+                                f"tts mismatch for window '{wid}' in role='{role}': "
+                                f"pred={act_tts} != fold=NaN."
+                            )
+                            break
+                    else:
+                        if math.isnan(act_tts) or abs(act_tts - exp_tts) > tts_tol_s:
+                            status = "FAILED"
+                            errors.append(
+                                f"tts mismatch for window '{wid}' in role='{role}': "
+                                f"pred={act_tts} != fold={exp_tts} (tol={tts_tol_s:.6f}s)."
+                            )
+                            break
+                    # (11) label_class & continuous_target
                     if act_row.label_class != exp_s.label_class:
                         status = "FAILED"
                         errors.append(

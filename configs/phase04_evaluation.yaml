@@ -24,6 +24,7 @@ protocol:
   step_s: 5.0
   inference_sph_mode: "countdown"    # Expected canonical prediction stream mode
   window_ranking_sph_mode: "exclude" # Exclude SPH windows from window-level ROC-AUC / AP / PR-AUC
+  multi_seizure_horizon_policy: "consume_earliest_unpredicted" # "consume_earliest_unpredicted" | "credit_all_overlapping"
 
 # ── Score Calibration (AUD-24 Monotonicity & AUD-25 Scope Disjointness) ───────
 calibration:
@@ -55,20 +56,39 @@ alarm_policy:
 apt:
   interictal_fa_pct: 3.0             # Target 97th percentile of interictal development scores
   min_interictal_samples: 30
+  tie_policy: "abstain_on_upper_ceiling_collapse" # "abstain_on_upper_ceiling_collapse" | "allow_ties_with_warning"
 
 # ── Standalone LTT (Learn-Then-Test with Fixed-Sequence Testing, Fixes AUD-26) ─
 ltt:
-  alpha: 0.03                        # Target interictal exceedance risk level
-  delta: 0.10                        # FWER error budget
+  alpha: 0.03                        # Frozen target interictal exceedance risk level
+  delta: 0.10                        # Frozen FWER error budget
   pvalue_mode: "exact_binomial_tail" # "exact_binomial_tail" | "hoeffding_bentkus"
   observation_unit: "contiguous_block" # "contiguous_block" | "window_naive_iid"
   block_duration_s: 900.0            # 15-minute non-overlapping interictal blocks
   block_loss_aggregation: "auto"     # "any" for exact_binomial_tail, "mean" for hoeffding_bentkus
+  partial_block_policy: "drop_under_min_fraction" # "drop_under_min_fraction" | "retain_all_with_warning"
+  min_block_duration_fraction: 0.5   # Drop short trailing slivers (< 450s for 900s blocks) to avoid risk bias
   grid_mode: "fixed_uniform"         # A-priori descending grid [1.0 .. 0.0]; NEVER from test order stats
   grid_size: 201
   autocorr_warning_threshold: 0.10
   ljung_box_alpha: 0.05
-  allow_heuristic_fallback: false    # Default fail-closed abstention -> inf threshold, 0 alarms
+  assume_verified_exchangeable_sampling: false # MUST remain false for longitudinal single-patient EEG (CHB-MIT)
+  allow_heuristic_fallback: false    # Strict LTT default: abstain (inf, 0 alarms) when assumptions violated
+
+# ── Phase 05 Frozen Evaluation Protocol Metadata (Pre-Registered Before Multi-Fold) ─
+phase05_frozen_protocol:
+  evaluation_implementation_version: "4.1.0"
+  primary_benchmark_protocol: "A1"
+  secondary_reference_protocol: "A0"
+  primary_calibration_method: "temperature_scaling"
+  primary_calibration_fit_role: "inner_validation"
+  primary_threshold_selection_role: "calibration"
+  primary_reporting_methods: ["apt", "ltt"]
+  strict_ltt_default_abstain_on_assumption_violation: true
+  primary_event_metric_aggregation: "pooled_tp_over_pooled_events_and_pooled_fa_over_pooled_interictal_hours"
+  primary_ranking_metric_aggregation: "per_fold_mean_and_std"
+  exposure_duration_basis: "decision_step_intervals"
+  require_full_patient_for_headline_claims: true
 
 # ── Legacy pipeline_3e_v17 Audit Comparator ───────────────────────────────────
 legacy_comparator:

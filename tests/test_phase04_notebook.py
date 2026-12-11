@@ -113,9 +113,9 @@ def _build_synthetic_phase04_workspace(tmp_path: Path) -> dict[str, Any]:
     rec_json = tmp_path / "nb04_records.json"
     ev_csv = tmp_path / "nb04_events.csv"
     write_records_json(rec_json, records)
-    write_seizure_events_csv(ev_csv, events)
 
     timeline = build_patient_timeline(records, events, gap_tolerance_s=30.0)
+    write_seizure_events_csv(ev_csv, timeline.seizure_events)
     windows = index_windows(
         timeline,
         channel_mapping_id="nb04_4ch_256hz",
@@ -615,6 +615,11 @@ def test_04_nbclient_end_to_end_cold_warm_resume_and_fail_closed_conflict(
     cold_report = _exec_eval_nb()
     assert cold_report["execution_verdict"] == "PASS"
     assert cold_report["completed_folds"] == [0]
+    assert cold_report["aggregation_status"] == "PARTIAL"
+    assert cold_report["scientific_scope_notice"] == "PARTIAL_PROGRESS_ONLY_NOT_FULL_PATIENT_PERFORMANCE"
+    assert cold_report["fold_evaluations"][0]["ltt_deployment_validity"] == "STRICT_ABSTAINED"
+    assert float(cold_report["fold_evaluations"][0]["physical_recording_union_hours"]) > 0.0
+    assert float(cold_report["fold_evaluations"][0]["apt_alarm_eligible_interictal_hours"]) >= 0.0
     assert cold_report["fold_evaluations"][0]["resumed_subartifacts"] == {
         "calibration": False,
         "apt": False,

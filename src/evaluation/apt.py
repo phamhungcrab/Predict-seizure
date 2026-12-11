@@ -30,12 +30,18 @@ from src.evaluation.validator import (
 )
 
 
+APT_TIE_POLICIES: frozenset[str] = frozenset(
+    {"abstain_on_upper_ceiling_collapse", "allow_ties_with_warning"}
+)
+
+
 @dataclass(frozen=True)
 class APTConfig:
     """Configuration for standalone Adaptive Percentile Thresholding (`APT`)."""
 
     interictal_fa_pct: float = 3.0
     min_interictal_samples: int = 30
+    tie_policy: str = "abstain_on_upper_ceiling_collapse"
     fp_thr_on: float = 0.50
     fp_thr_off: float = 0.25
     fp_window_s: float = 60.0
@@ -53,6 +59,10 @@ class APTConfig:
             )
         if int(self.min_interictal_samples) < 1:
             raise ValueError(f"min_interictal_samples must be >= 1, got {self.min_interictal_samples}")
+        if self.tie_policy not in APT_TIE_POLICIES:
+            raise ValueError(
+                f"Unsupported tie_policy={self.tie_policy!r}; expected one of {sorted(APT_TIE_POLICIES)}."
+            )
         # Validate decoupled alarm policy invariants upfront.
         AlarmPolicyConfig(
             score_threshold=0.5,
@@ -73,6 +83,7 @@ class APTConfig:
             "interictal_fa_pct": float(self.interictal_fa_pct),
             "target_percentile": float(100.0 - float(self.interictal_fa_pct)),
             "min_interictal_samples": int(self.min_interictal_samples),
+            "tie_policy": self.tie_policy,
             "fp_thr_on": float(self.fp_thr_on),
             "fp_thr_off": float(self.fp_thr_off),
             "fp_window_s": float(self.fp_window_s),
@@ -97,6 +108,11 @@ class APTResult:
     target_percentile: float
     interictal_fa_pct: float
     empirical_interictal_exceedance_rate: float | None
+    strict_gt_exceedance_rate: float | None
+    weak_ge_exceedance_rate: float | None
+    tie_count_at_threshold: int
+    tie_fraction_at_threshold: float
+    tie_policy: str
     n_total_samples: int
     n_interictal_samples: int
     interictal_quantiles: dict[str, float | None]
@@ -118,6 +134,11 @@ class APTResult:
             "target_percentile": float(self.target_percentile),
             "interictal_fa_pct": float(self.interictal_fa_pct),
             "empirical_interictal_exceedance_rate": self.empirical_interictal_exceedance_rate,
+            "strict_gt_exceedance_rate": self.strict_gt_exceedance_rate,
+            "weak_ge_exceedance_rate": self.weak_ge_exceedance_rate,
+            "tie_count_at_threshold": int(self.tie_count_at_threshold),
+            "tie_fraction_at_threshold": float(self.tie_fraction_at_threshold),
+            "tie_policy": self.tie_policy,
             "n_total_samples": int(self.n_total_samples),
             "n_interictal_samples": int(self.n_interictal_samples),
             "interictal_quantiles": dict(self.interictal_quantiles),
@@ -207,6 +228,11 @@ class AdaptivePercentileThresholdSelector:
                 target_percentile=target_pct,
                 interictal_fa_pct=float(self.config.interictal_fa_pct),
                 empirical_interictal_exceedance_rate=0.0 if len(inter_scores) > 0 else None,
+                strict_gt_exceedance_rate=0.0 if len(inter_scores) > 0 else None,
+                weak_ge_exceedance_rate=0.0 if len(inter_scores) > 0 else None,
+                tie_count_at_threshold=0,
+                tie_fraction_at_threshold=0.0,
+                tie_policy=self.config.tie_policy,
                 n_total_samples=len(rows),
                 n_interictal_samples=len(inter_scores),
                 interictal_quantiles=quantiles,
@@ -226,6 +252,11 @@ class AdaptivePercentileThresholdSelector:
                 target_percentile=target_pct,
                 interictal_fa_pct=float(self.config.interictal_fa_pct),
                 empirical_interictal_exceedance_rate=0.0,
+                strict_gt_exceedance_rate=0.0,
+                weak_ge_exceedance_rate=1.0,
+                tie_count_at_threshold=len(inter_scores),
+                tie_fraction_at_threshold=1.0,
+                tie_policy=self.config.tie_policy,
                 n_total_samples=len(rows),
                 n_interictal_samples=len(inter_scores),
                 interictal_quantiles=quantiles,
@@ -235,7 +266,49 @@ class AdaptivePercentileThresholdSelector:
             )
 
         selected_tau = float(np.percentile(inter_scores, target_pct))
-        emp_exceed = float(np.mean(inter_scores >= selected_tau))
+        tie_mask = np.isclose(inter_scores, selected_tau, rtol=0.0, atol=1e-12)
+        tie_count = int(np.sum(tie_mask))
+        tie_fraction = float(tie_count) / float(len(inter_scores))
+        strict_gt_exceed = float(np.mean(inter_scores > selected_tau))
+        weak_ge_exceed = float(np.mean(inter_scores >= selected_tau))
+
+        # Severe upper-ceiling tie collapse audit: if tau == max(inter_scores) and weak >= fires on
+        # > max(0.25, 3 * target_fa_rate) while strict > fires on 0%, abstain cleanly under strict tie policy!
+        max_inter = float(np.max(inter_scores))
+        collapse_floor = max(0.25, 3.0 * float(self.config.interictal_fa_pct) / 100.0)
+        is_upper_ceiling_collapse = (
+            math.isclose(selected_tau, max_inter, rel_tol=0.0, abs_tol=1e-12)
+            and weak_ge_exceed > collapse_floor
+        )
+        if (
+            is_upper_ceiling_collapse
+            and self.config.tie_policy == "abstain_on_upper_ceiling_collapse"
+        ):
+            reason = (
+                f"upper_ceiling_tie_collapse(tau={selected_tau:.6g},weak_ge={weak_ge_exceed:.4f},"
+                f"strict_gt={strict_gt_exceed:.4f},tie_fraction={tie_fraction:.4f})"
+            )
+            return APTResult(
+                method="apt",
+                status="ABSTAINED",
+                abstained=True,
+                abstention_reason=reason,
+                selected_score_threshold=float("inf"),
+                target_percentile=target_pct,
+                interictal_fa_pct=float(self.config.interictal_fa_pct),
+                empirical_interictal_exceedance_rate=0.0,
+                strict_gt_exceedance_rate=strict_gt_exceed,
+                weak_ge_exceedance_rate=weak_ge_exceed,
+                tie_count_at_threshold=tie_count,
+                tie_fraction_at_threshold=tie_fraction,
+                tie_policy=self.config.tie_policy,
+                n_total_samples=len(rows),
+                n_interictal_samples=len(inter_scores),
+                interictal_quantiles=quantiles,
+                selection_role=role_name,
+                selection_window_ids_sha256=wids_sha,
+                alarm_policy_config=self._build_alarm_policy_config(float("inf")),
+            )
 
         return APTResult(
             method="apt",
@@ -245,7 +318,12 @@ class AdaptivePercentileThresholdSelector:
             selected_score_threshold=selected_tau,
             target_percentile=target_pct,
             interictal_fa_pct=float(self.config.interictal_fa_pct),
-            empirical_interictal_exceedance_rate=emp_exceed,
+            empirical_interictal_exceedance_rate=weak_ge_exceed,
+            strict_gt_exceedance_rate=strict_gt_exceed,
+            weak_ge_exceedance_rate=weak_ge_exceed,
+            tie_count_at_threshold=tie_count,
+            tie_fraction_at_threshold=tie_fraction,
+            tie_policy=self.config.tie_policy,
             n_total_samples=len(rows),
             n_interictal_samples=len(inter_scores),
             interictal_quantiles=quantiles,

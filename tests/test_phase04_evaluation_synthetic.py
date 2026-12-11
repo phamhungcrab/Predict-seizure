@@ -798,7 +798,7 @@ def test_14_15_16_refractory_hysteresis_and_warmup() -> None:
     assert out_ref.alarm[9] == 1  # re-triggers immediately after 3-step refractory expires!
     assert len(out_ref.episodes) == 2
 
-    # Check alarm_eligible_interictal_hours excludes both active alarm AND suppressed windows!
+    # Check alarm_eligible_interictal_hours matches onset_eligible (excludes active hold, suppressed & impossible warm-up, includes onset step)!
     rows_ref = [_make_row(i, t_end=float(t_ref[i]), score=float(s_ref[i])) for i in range(len(s_ref))]
     m_ref = evaluate_clinical_predictions(
         rows_ref,
@@ -806,7 +806,7 @@ def test_14_15_16_refractory_hysteresis_and_warmup() -> None:
         events=[],
         alarm_policy_config=_simple_policy(fp_window_s=20.0, fp_thr_on=0.50, fp_thr_off=0.25, suppression_s=15.0),
     )
-    n_elig_expected = int(np.sum((out_ref.alarm == 0) & (~out_ref.suppressed)))
+    n_elig_expected = int(np.sum(out_ref.onset_eligible))
     assert math.isclose(m_ref["alarm_eligible_interictal_hours"], n_elig_expected * 5.0 / 3600.0, abs_tol=1e-12)
     assert m_ref["alarm_eligible_interictal_hours"] < m_ref["interictal_exposure_hours"]
 

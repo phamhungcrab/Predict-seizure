@@ -45,6 +45,9 @@ LTT_PVALUE_MODES: frozenset[str] = frozenset({"exact_binomial_tail", "hoeffding_
 LTT_OBSERVATION_UNITS: frozenset[str] = frozenset({"contiguous_block", "window_naive_iid"})
 LTT_GRID_MODES: frozenset[str] = frozenset({"fixed_uniform", "disjoint_reference_quantiles"})
 LTT_BLOCK_AGGREGATIONS: frozenset[str] = frozenset({"auto", "mean", "any"})
+LTT_PARTIAL_BLOCK_POLICIES: frozenset[str] = frozenset(
+    {"drop_under_min_fraction", "retain_all_with_warning"}
+)
 
 
 def exact_binomial_tail_pvalue(k: int, n: int, alpha: float) -> float:
@@ -123,11 +126,14 @@ def compute_dependence_diagnostics(
     values: np.ndarray,
     *,
     max_lag: int = 10,
+    ljung_box_alpha: float = 0.05,
 ) -> dict[str, Any]:
     """Compute lag-1 autocorrelation, Ljung-Box Q p-value, and diagnostic-only AR(1) n_eff.
 
-    IMPORTANT: `diagnostic_ar1_n_eff` is strictly an audit diagnostic illustrating dependence loss;
-    it is NEVER substituted into Hoeffding-Bentkus or Binomial p-values to claim formal risk control.
+    IMPORTANT:
+      - `diagnostic_ar1_n_eff` is strictly an audit diagnostic illustrating dependence loss;
+        it is NEVER substituted into Hoeffding-Bentkus or Binomial p-values to claim formal risk control.
+      - Ljung-Box non-rejection (`p >= ljung_box_alpha`) is NEVER proof of independence or exchangeability!
     """
     x = np.asarray(values, dtype=np.float64).reshape(-1)
     n = len(x)
@@ -138,6 +144,8 @@ def compute_dependence_diagnostics(
             "ljung_box_q": None,
             "ljung_box_lags": 0,
             "ljung_box_p_value": None,
+            "ljung_box_rejected_iid": False,
+            "ljung_box_non_rejection_is_not_proof_of_independence_or_exchangeability": True,
             "diagnostic_ar1_n_eff": float(n),
             "diagnostic_only_never_substituted_into_hb": True,
         }
@@ -151,6 +159,8 @@ def compute_dependence_diagnostics(
             "ljung_box_q": 0.0,
             "ljung_box_lags": 0,
             "ljung_box_p_value": 1.0,
+            "ljung_box_rejected_iid": False,
+            "ljung_box_non_rejection_is_not_proof_of_independence_or_exchangeability": True,
             "diagnostic_ar1_n_eff": float(n),
             "diagnostic_only_never_substituted_into_hb": True,
         }
@@ -168,6 +178,7 @@ def compute_dependence_diagnostics(
     rho1 = float(acf[0])
     rho_clamped = max(-0.999, min(0.999, rho1))
     n_eff = max(1.0, float(n) * (1.0 - rho_clamped) / (1.0 + rho_clamped))
+    rejected_iid = bool(lb_p < float(ljung_box_alpha))
 
     return {
         "n_units": n,
@@ -175,6 +186,8 @@ def compute_dependence_diagnostics(
         "ljung_box_q": float(q_stat),
         "ljung_box_lags": h,
         "ljung_box_p_value": lb_p,
+        "ljung_box_rejected_iid": rejected_iid,
+        "ljung_box_non_rejection_is_not_proof_of_independence_or_exchangeability": not rejected_iid,
         "diagnostic_ar1_n_eff": float(n_eff),
         "diagnostic_only_never_substituted_into_hb": True,
     }
@@ -198,6 +211,9 @@ class LTTConfig:
     autocorr_warning_threshold: float = 0.10
     ljung_box_alpha: float = 0.05
     allow_heuristic_fallback: bool = False
+    assume_verified_exchangeable_sampling: bool = False
+    partial_block_policy: str = "drop_under_min_fraction"
+    min_block_duration_fraction: float = 0.5
     fp_thr_on: float = 0.50
     fp_thr_off: float = 0.25
     fp_window_s: float = 60.0
@@ -219,6 +235,12 @@ class LTTConfig:
             raise ValueError(f"Unsupported grid_mode={self.grid_mode!r}")
         if self.block_loss_aggregation not in LTT_BLOCK_AGGREGATIONS:
             raise ValueError(f"Unsupported block_loss_aggregation={self.block_loss_aggregation!r}")
+        if self.partial_block_policy not in LTT_PARTIAL_BLOCK_POLICIES:
+            raise ValueError(f"Unsupported partial_block_policy={self.partial_block_policy!r}")
+        if not (0.0 < float(self.min_block_duration_fraction) <= 1.0):
+            raise ValueError(
+                f"min_block_duration_fraction must lie in (0, 1], got {self.min_block_duration_fraction}"
+            )
         if (
             self.observation_unit == "contiguous_block"
             and self.pvalue_mode == "exact_binomial_tail"
@@ -266,6 +288,9 @@ class LTTConfig:
             "autocorr_warning_threshold": float(self.autocorr_warning_threshold),
             "ljung_box_alpha": float(self.ljung_box_alpha),
             "allow_heuristic_fallback": bool(self.allow_heuristic_fallback),
+            "assume_verified_exchangeable_sampling": bool(self.assume_verified_exchangeable_sampling),
+            "partial_block_policy": self.partial_block_policy,
+            "min_block_duration_fraction": float(self.min_block_duration_fraction),
             "fp_thr_on": float(self.fp_thr_on),
             "fp_thr_off": float(self.fp_thr_off),
             "fp_window_s": float(self.fp_window_s),
@@ -281,12 +306,22 @@ class LTTResult:
     """Full provenance and statistical guarantee audit result from `LearnThenTestThresholdSelector`."""
 
     method: str
-    status: str  # "CERTIFIED_CANDIDATE_FOUND" | "ABSTAINED"
+    status: str  # "CERTIFIED_CANDIDATE_FOUND" | "HEURISTIC_CANDIDATE_SELECTED_UNCERTIFIED" | "ABSTAINED"
     guarantee_status: str
+    deployment_validity: str  # "STRICT_ABSTAINED" | "HEURISTIC_UNCERTIFIED" | "FORMALLY_CERTIFIED_UNDER_VERIFIED_SAMPLING"
+    statistical_assumptions_met: bool
     guarantee_failure_reasons: tuple[str, ...]
     abstained: bool
     abstention_reason: str | None
     selected_score_threshold: float
+    fst_candidate_threshold: float | None
+    fst_candidate_empirical_risk: float | None
+    fst_candidate_pvalue: float | None
+    allow_heuristic_fallback: bool
+    assume_verified_exchangeable_sampling: bool
+    partial_block_policy: str
+    n_partial_blocks_dropped: int
+    block_duration_stats: dict[str, Any]
     alpha: float
     delta: float
     pvalue_mode: str
@@ -314,6 +349,8 @@ class LTTResult:
             "method": self.method,
             "status": self.status,
             "guarantee_status": self.guarantee_status,
+            "deployment_validity": self.deployment_validity,
+            "statistical_assumptions_met": bool(self.statistical_assumptions_met),
             "guarantee_failure_reasons": list(self.guarantee_failure_reasons),
             "abstained": bool(self.abstained),
             "abstention_reason": self.abstention_reason,
@@ -322,6 +359,14 @@ class LTTResult:
                 if math.isinf(self.selected_score_threshold) and self.selected_score_threshold > 0
                 else float(self.selected_score_threshold)
             ),
+            "fst_candidate_threshold": self.fst_candidate_threshold,
+            "fst_candidate_empirical_risk": self.fst_candidate_empirical_risk,
+            "fst_candidate_pvalue": self.fst_candidate_pvalue,
+            "allow_heuristic_fallback": bool(self.allow_heuristic_fallback),
+            "assume_verified_exchangeable_sampling": bool(self.assume_verified_exchangeable_sampling),
+            "partial_block_policy": self.partial_block_policy,
+            "n_partial_blocks_dropped": int(self.n_partial_blocks_dropped),
+            "block_duration_stats": dict(self.block_duration_stats),
             "alpha": float(self.alpha),
             "delta": float(self.delta),
             "pvalue_mode": self.pvalue_mode,
@@ -386,13 +431,32 @@ def _group_interictal_contiguous_blocks(
     block_duration_s: float,
     step_s: float,
     gap_factor: float,
-) -> list[np.ndarray]:
-    """Group chronologically ordered interictal rows into non-overlapping contiguous blocks."""
+    partial_block_policy: str = "drop_under_min_fraction",
+    min_block_duration_fraction: float = 0.5,
+) -> tuple[list[np.ndarray], dict[str, Any]]:
+    """Group chronologically ordered interictal rows into non-overlapping contiguous blocks with duration audit."""
+    if partial_block_policy not in LTT_PARTIAL_BLOCK_POLICIES:
+        raise ValueError(f"Unsupported partial_block_policy={partial_block_policy!r}")
     if len(inter_rows) == 0:
-        return []
+        return [], {
+            "partial_block_policy": partial_block_policy,
+            "min_block_duration_fraction": float(min_block_duration_fraction),
+            "target_block_duration_s": float(block_duration_s),
+            "n_raw_blocks": 0,
+            "n_retained_blocks": 0,
+            "n_partial_blocks_dropped": 0,
+            "has_unequal_partial_blocks": False,
+            "block_durations_s": [],
+            "block_window_counts": [],
+            "dropped_block_durations_s": [],
+            "min_retained_duration_s": None,
+            "max_retained_duration_s": None,
+            "mean_retained_duration_s": None,
+            "median_retained_duration_s": None,
+        }
 
     gap_limit = float(gap_factor) * float(step_s)
-    blocks: list[list[float]] = []
+    raw_blocks: list[list[float]] = []
     cur_scores: list[float] = [float(inter_scores[0])]
     cur_block_start_t = float(inter_rows[0].window_end_decision_time)
     prev_t = cur_block_start_t
@@ -414,7 +478,7 @@ def _group_interictal_contiguous_blocks(
             and (t_cur - cur_block_start_t) >= float(block_duration_s)
         )
         if new_contiguity or duration_reached:
-            blocks.append(cur_scores)
+            raw_blocks.append(cur_scores)
             cur_scores = [float(inter_scores[idx])]
             cur_block_start_t = t_cur
         else:
@@ -424,9 +488,57 @@ def _group_interictal_contiguous_blocks(
         prev_seg = r.segment_id
 
     if cur_scores:
-        blocks.append(cur_scores)
+        raw_blocks.append(cur_scores)
 
-    return [np.asarray(b, dtype=np.float64) for b in blocks]
+    raw_counts = [len(b) for b in raw_blocks]
+    raw_durations = [float(cnt) * float(step_s) for cnt in raw_counts]
+
+    min_req_dur = (
+        float(block_duration_s) * float(min_block_duration_fraction)
+        if float(block_duration_s) > 0.0
+        else 0.0
+    )
+
+    retained_blocks: list[np.ndarray] = []
+    retained_durations: list[float] = []
+    retained_counts: list[int] = []
+    dropped_durations: list[float] = []
+
+    for blk, cnt, dur in zip(raw_blocks, raw_counts, raw_durations):
+        is_short_sliver = (float(block_duration_s) > 0.0) and (dur < min_req_dur - 1e-9)
+        if is_short_sliver and partial_block_policy == "drop_under_min_fraction":
+            dropped_durations.append(dur)
+            continue
+        retained_blocks.append(np.asarray(blk, dtype=np.float64))
+        retained_durations.append(dur)
+        retained_counts.append(cnt)
+
+    has_unequal_partial = False
+    if retained_durations:
+        min_d = min(retained_durations)
+        max_d = max(retained_durations)
+        if float(block_duration_s) > 0.0 and any(d < min_req_dur - 1e-9 for d in retained_durations):
+            has_unequal_partial = True
+        elif len(retained_durations) >= 2 and max_d > 0.0 and (min_d / max_d) < float(min_block_duration_fraction):
+            has_unequal_partial = True
+
+    stats: dict[str, Any] = {
+        "partial_block_policy": partial_block_policy,
+        "min_block_duration_fraction": float(min_block_duration_fraction),
+        "target_block_duration_s": float(block_duration_s),
+        "n_raw_blocks": len(raw_blocks),
+        "n_retained_blocks": len(retained_blocks),
+        "n_partial_blocks_dropped": len(dropped_durations),
+        "has_unequal_partial_blocks": bool(has_unequal_partial),
+        "block_durations_s": retained_durations,
+        "block_window_counts": retained_counts,
+        "dropped_block_durations_s": dropped_durations,
+        "min_retained_duration_s": float(min(retained_durations)) if retained_durations else None,
+        "max_retained_duration_s": float(max(retained_durations)) if retained_durations else None,
+        "mean_retained_duration_s": float(np.mean(retained_durations)) if retained_durations else None,
+        "median_retained_duration_s": float(np.median(retained_durations)) if retained_durations else None,
+    }
+    return retained_blocks, stats
 
 
 def run_fst_on_units(
@@ -600,13 +712,16 @@ class LearnThenTestThresholdSelector:
         )
 
         block_agg = self.config.resolved_block_loss_aggregation
+        block_stats: dict[str, Any]
         if self.config.observation_unit == "contiguous_block":
-            blocks = _group_interictal_contiguous_blocks(
+            blocks, block_stats = _group_interictal_contiguous_blocks(
                 inter_rows,
                 inter_scores,
                 block_duration_s=self.config.block_duration_s,
                 step_s=self.config.step_s,
                 gap_factor=self.config.gap_factor,
+                partial_block_policy=self.config.partial_block_policy,
+                min_block_duration_fraction=self.config.min_block_duration_fraction,
             )
             n_units = len(blocks)
             unit_series = (
@@ -614,7 +729,9 @@ class LearnThenTestThresholdSelector:
                 if n_units > 0
                 else np.zeros(0, dtype=np.float64)
             )
-            dep_diag = compute_dependence_diagnostics(unit_series)
+            dep_diag = compute_dependence_diagnostics(
+                unit_series, ljung_box_alpha=self.config.ljung_box_alpha
+            )
             fst_out = run_fst_on_units(
                 blocks,
                 candidates,
@@ -626,7 +743,25 @@ class LearnThenTestThresholdSelector:
             )
         else:
             n_units = len(inter_scores)
-            dep_diag = compute_dependence_diagnostics(inter_scores)
+            block_stats = {
+                "partial_block_policy": self.config.partial_block_policy,
+                "min_block_duration_fraction": float(self.config.min_block_duration_fraction),
+                "target_block_duration_s": float(self.config.block_duration_s),
+                "n_raw_blocks": 0,
+                "n_retained_blocks": 0,
+                "n_partial_blocks_dropped": 0,
+                "has_unequal_partial_blocks": False,
+                "block_durations_s": [],
+                "block_window_counts": [],
+                "dropped_block_durations_s": [],
+                "min_retained_duration_s": None,
+                "max_retained_duration_s": None,
+                "mean_retained_duration_s": None,
+                "median_retained_duration_s": None,
+            }
+            dep_diag = compute_dependence_diagnostics(
+                inter_scores, ljung_box_alpha=self.config.ljung_box_alpha
+            )
             fst_out = run_fst_on_units(
                 inter_scores,
                 candidates,
@@ -637,8 +772,10 @@ class LearnThenTestThresholdSelector:
                 is_block_units=False,
             )
 
-        # Mandatory Statistical Guarantee Audit Gate!
+        # Mandatory Conservative Statistical Guarantee Audit Gate!
         failure_reasons: list[str] = []
+        if not bool(self.config.assume_verified_exchangeable_sampling):
+            failure_reasons.append("unverified_longitudinal_sampling_not_proven_exchangeable")
         if n_units < min_units_info["min_units_active"]:
             failure_reasons.append(
                 f"insufficient_independent_units(n_units={n_units} < N_min={min_units_info['min_units_active']})"
@@ -657,39 +794,94 @@ class LearnThenTestThresholdSelector:
             failure_reasons.append(
                 f"ljung_box_serial_dependence_rejected_iid(p={float(lb_p):.4e} < {self.config.ljung_box_alpha})"
             )
+        if (
+            self.config.observation_unit == "contiguous_block"
+            and self.config.partial_block_policy == "retain_all_with_warning"
+            and bool(block_stats.get("has_unequal_partial_blocks", False))
+        ):
+            failure_reasons.append("unequal_partial_block_durations_bias_unweighted_risk")
 
-        abstained = bool(fst_out["abstained"])
-        selected_thr = float(fst_out["selected_score_threshold"])
+        fst_abstained = bool(fst_out["abstained"])
+        fst_cand_thr = (
+            None if fst_abstained else float(fst_out["selected_score_threshold"])
+        )
+        fst_cand_risk = None if fst_abstained else fst_out["selected_empirical_risk"]
+        fst_cand_p = None if fst_abstained else fst_out["selected_pvalue"]
+        statistical_assumptions_met = (len(failure_reasons) == 0) and bool(
+            self.config.assume_verified_exchangeable_sampling
+        )
+
         abstention_reason: str | None = None
-
-        if n_units == 0:
+        if n_units == 0 or fst_abstained:
             abstained = True
             selected_thr = float("inf")
-            abstention_reason = "no_interictal_risk_units_available"
-            guarantee_status = "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD"
             status = "ABSTAINED"
-        elif abstained:
-            abstention_reason = (
-                f"no_candidate_certified_at_alpha={self.config.alpha}_delta={self.config.delta}"
-                f"(n_units={n_units},min_units_required={min_units_info['min_units_active']})"
-            )
             guarantee_status = "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD"
-            status = "ABSTAINED"
-        elif failure_reasons:
-            guarantee_status = "LTT_HEURISTIC_NO_FORMAL_RISK_GUARANTEE"
-            status = "CERTIFIED_CANDIDATE_FOUND"
+            deployment_validity = "STRICT_ABSTAINED"
+            selected_emp_risk = None
+            selected_pval = None
+            if n_units == 0:
+                abstention_reason = "no_interictal_risk_units_available"
+            else:
+                abstention_reason = (
+                    f"no_candidate_certified_at_alpha={self.config.alpha}_delta={self.config.delta}"
+                    f"(n_units={n_units},min_units_required={min_units_info['min_units_active']})"
+                )
+        elif not statistical_assumptions_met:
+            if not bool(self.config.allow_heuristic_fallback):
+                # Strict LTT default: MUST abstain when statistical assumptions are not met!
+                abstained = True
+                selected_thr = float("inf")
+                status = "ABSTAINED"
+                guarantee_status = "LTT_STRICT_ABSTAINED_ASSUMPTIONS_VIOLATED"
+                deployment_validity = "STRICT_ABSTAINED"
+                abstention_reason = (
+                    "statistical_assumptions_violated_under_strict_ltt("
+                    + ";".join(failure_reasons)
+                    + ")"
+                )
+                selected_emp_risk = None
+                selected_pval = None
+            else:
+                # Optional Heuristic LTT fallback: NEVER claims CERTIFIED_CANDIDATE_FOUND!
+                abstained = False
+                assert fst_cand_thr is not None
+                selected_thr = float(fst_cand_thr)
+                status = "HEURISTIC_CANDIDATE_SELECTED_UNCERTIFIED"
+                guarantee_status = "LTT_HEURISTIC_NO_FORMAL_RISK_GUARANTEE"
+                deployment_validity = "HEURISTIC_UNCERTIFIED"
+                abstention_reason = None
+                selected_emp_risk = fst_cand_risk
+                selected_pval = fst_cand_p
         else:
-            guarantee_status = "LTT_FORMAL_ASSUMPTIONS_MET_PENDING_EXCHANGEABILITY"
+            abstained = False
+            assert fst_cand_thr is not None
+            selected_thr = float(fst_cand_thr)
             status = "CERTIFIED_CANDIDATE_FOUND"
+            guarantee_status = "LTT_FORMAL_RISK_GUARANTEE_VERIFIED_SAMPLING"
+            deployment_validity = "FORMALLY_CERTIFIED_UNDER_VERIFIED_SAMPLING"
+            abstention_reason = None
+            selected_emp_risk = fst_cand_risk
+            selected_pval = fst_cand_p
 
         return LTTResult(
             method="ltt",
             status=status,
             guarantee_status=guarantee_status,
+            deployment_validity=deployment_validity,
+            statistical_assumptions_met=statistical_assumptions_met,
             guarantee_failure_reasons=tuple(failure_reasons),
             abstained=abstained,
             abstention_reason=abstention_reason,
             selected_score_threshold=selected_thr,
+            fst_candidate_threshold=fst_cand_thr,
+            fst_candidate_empirical_risk=fst_cand_risk,
+            fst_candidate_pvalue=fst_cand_p,
+            allow_heuristic_fallback=bool(self.config.allow_heuristic_fallback),
+            assume_verified_exchangeable_sampling=bool(self.config.assume_verified_exchangeable_sampling),
+            partial_block_policy=self.config.partial_block_policy,
+            n_partial_blocks_dropped=int(block_stats.get("n_partial_blocks_dropped", 0)),
+            block_duration_stats=block_stats,
             alpha=float(self.config.alpha),
             delta=float(self.config.delta),
             pvalue_mode=self.config.pvalue_mode,
@@ -703,8 +895,8 @@ class LearnThenTestThresholdSelector:
             n_risk_units=n_units,
             min_independent_units_info=min_units_info,
             dependence_diagnostics=dep_diag,
-            selected_empirical_risk=fst_out["selected_empirical_risk"],
-            selected_pvalue=fst_out["selected_pvalue"],
+            selected_empirical_risk=selected_emp_risk,
+            selected_pvalue=selected_pval,
             first_rejected_threshold=fst_out["first_rejected_threshold"],
             first_rejected_pvalue=fst_out["first_rejected_pvalue"],
             selection_role=role_name,
