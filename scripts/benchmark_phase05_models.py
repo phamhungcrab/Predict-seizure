@@ -72,7 +72,7 @@ from src.evaluation.validator import PredictionBundleValidator, assert_no_outer_
 from src.models import build_model_from_config
 from src.preprocessing.drive_sync import DriveApiV3Backend, assert_zero_secrets_in_payload
 from src.repro.runtime import RuntimeConfig, configure_deterministic_runtime, verify_prelaunch_env
-from src.repro.seed import SeedConfig, SeedManager
+from src.repro.seed import RNGDomain, SeedConfig, SeedManager
 from src.training.checkpoints import (
     CheckpointMode,
     HardwareProvenance,
@@ -402,7 +402,6 @@ def _run_step_microbenchmark(
     measure_steps: int,
 ) -> dict[str, Any]:
     seed_mgr = SeedManager(SeedConfig(master_seed=seed, split_seed=seed, train_seed=seed))
-    seed_mgr.seed_everything()
     tr_cfg = raw_cfg.get("training", {})
 
     sampler = EpochAwareDeterministicSampler(
@@ -431,7 +430,25 @@ def _run_step_microbenchmark(
         persistent_workers=False,
     )
 
-    model = build_model_from_config(model_cfg).to(device)
+    with seed_mgr.model_init_scope(patient_id=fold.patient_id, fold_id=fold.fold_id):
+        model = build_model_from_config(model_cfg).to(device)
+    torch.manual_seed(
+        seed_mgr.seed_int63(
+            RNGDomain.DROPOUT,
+            patient_id=fold.patient_id,
+            fold_id=fold.fold_id,
+            component_id="torch_cpu",
+        )
+    )
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(
+            seed_mgr.seed_int63(
+                RNGDomain.DROPOUT,
+                patient_id=fold.patient_id,
+                fold_id=fold.fold_id,
+                component_id="torch_cuda",
+            )
+        )
     model.train()
     criterion = build_loss_from_config(
         {
@@ -593,6 +610,7 @@ def _run_step_microbenchmark(
 def _measure_pure_val_pass(
     *,
     checkpoint_path: Path,
+    model_cfg: Mapping[str, Any],
     val_dataset: EEGWindowDataset,
     fold: CanonicalSplitFold,
     seed: int,
@@ -601,10 +619,14 @@ def _measure_pure_val_pass(
     device: torch.device,
     num_workers: int,
 ) -> dict[str, Any]:
-    ckpt_payload = load_checkpoint_with_mode(checkpoint_path, mode=CheckpointMode.MODEL_LOAD)
-    extra = ckpt_payload.get("extra_metadata", {})
-    model = build_model_from_config(extra["model_cfg"]).to(device)
-    model.load_state_dict(ckpt_payload["model_state_dict"], strict=True)
+    model = build_model_from_config(model_cfg).to(device)
+    load_checkpoint_with_mode(
+        checkpoint_path,
+        mode=CheckpointMode.MODEL_LOAD,
+        model=model,
+        map_location=device,
+        use_best_model_state=True,
+    )
     model.eval()
 
     seed_mgr = SeedManager(SeedConfig(master_seed=seed, split_seed=seed, train_seed=seed))
@@ -646,11 +668,29 @@ def _measure_pure_val_pass(
     }
 
 
-def _compare_two_checkpoints_bitwise(ckpt_a: Path, ckpt_b: Path) -> dict[str, Any]:
-    pa = load_checkpoint_with_mode(ckpt_a, mode=CheckpointMode.MODEL_LOAD)
-    pb = load_checkpoint_with_mode(ckpt_b, mode=CheckpointMode.MODEL_LOAD)
-    sd_a: Mapping[str, torch.Tensor] = pa["model_state_dict"]
-    sd_b: Mapping[str, torch.Tensor] = pb["model_state_dict"]
+def _compare_two_checkpoints_bitwise(
+    ckpt_a: Path,
+    ckpt_b: Path,
+    model_cfg: Mapping[str, Any],
+) -> dict[str, Any]:
+    model_a = build_model_from_config(model_cfg)
+    model_b = build_model_from_config(model_cfg)
+    load_checkpoint_with_mode(
+        ckpt_a,
+        mode=CheckpointMode.MODEL_LOAD,
+        model=model_a,
+        map_location="cpu",
+        use_best_model_state=True,
+    )
+    load_checkpoint_with_mode(
+        ckpt_b,
+        mode=CheckpointMode.MODEL_LOAD,
+        model=model_b,
+        map_location="cpu",
+        use_best_model_state=True,
+    )
+    sd_a: Mapping[str, torch.Tensor] = model_a.state_dict()
+    sd_b: Mapping[str, torch.Tensor] = model_b.state_dict()
     if set(sd_a.keys()) != set(sd_b.keys()):
         raise RuntimeError("State dict key mismatch between Run A and Run B.")
 
@@ -742,7 +782,6 @@ def _run_1epoch_determinism_and_io_probe(
         torch.cuda.reset_peak_memory_stats(device)
 
     seed_a = SeedManager(SeedConfig(master_seed=seed, split_seed=seed, train_seed=seed))
-    seed_a.seed_everything()
     engine_a = TrainingEngine(
         config=eng_cfg,
         fold=fold,
@@ -753,7 +792,7 @@ def _run_1epoch_determinism_and_io_probe(
         device=device,
         normalizer=normalizer,
     )
-    sum_a = engine_a.fit()
+    sum_a = engine_a.run()
     peak_vram_epoch_mib = (
         round(float(torch.cuda.max_memory_allocated(device)) / float(1024**2), 2)
         if device.type == "cuda"
@@ -761,7 +800,6 @@ def _run_1epoch_determinism_and_io_probe(
     )
 
     seed_b = SeedManager(SeedConfig(master_seed=seed, split_seed=seed, train_seed=seed))
-    seed_b.seed_everything()
     engine_b = TrainingEngine(
         config=eng_cfg,
         fold=fold,
@@ -772,16 +810,17 @@ def _run_1epoch_determinism_and_io_probe(
         device=device,
         normalizer=normalizer,
     )
-    sum_b = engine_b.fit()
+    sum_b = engine_b.run()
 
     hist_a = sum_a["training_history"][0]
     hist_b = sum_b["training_history"][0]
     best_a = dir_a / "checkpoints" / "best_inner_val.pt"
     best_b = dir_b / "checkpoints" / "best_inner_val.pt"
-    cmp_res = _compare_two_checkpoints_bitwise(best_a, best_b)
+    cmp_res = _compare_two_checkpoints_bitwise(best_a, best_b, model_cfg)
 
     val_perf = _measure_pure_val_pass(
         checkpoint_path=best_a,
+        model_cfg=model_cfg,
         val_dataset=val_dataset,
         fold=fold,
         seed=seed,
