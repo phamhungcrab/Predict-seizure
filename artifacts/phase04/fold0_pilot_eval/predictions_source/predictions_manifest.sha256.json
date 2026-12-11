@@ -1,0 +1,83 @@
+{
+  "artifact_identity": {
+    "branch": "branch_a",
+    "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+    "exact_window_ids_sha256": "40e7edb2f7a23b8409f3d4eea31469f955cdfddd9edb98bbd98998ad177f7fef",
+    "experiment_config_fingerprint": "33b8252cd6275df8a6618a7f8cd1900646da01a015bfe1c5415f79f2ec8f818d",
+    "experiment_id": "phase03_cnn_bilstm_chb01_a1",
+    "fold_id": 0,
+    "identity_sha256": "42485e67074c63af93c2f1eb5cdb7ccd3e82478ef2622296729d5c477cc8757c",
+    "inference_policy_fingerprint": "e1ac91b15d3c18cd2455377d83a83e838205c082a34f7c811aac51b2f239b685",
+    "loss_fingerprint": "a309d2ac3e7ee7c2afba8ecc996eadbb21b424533d0f6b73e1a7f1c0ae422b63",
+    "model_fingerprint": "466a313c60a4b7197e814d61606218b821b0431f6c5705ef458ef782375cb13d",
+    "model_id": "cnn_bilstm",
+    "patient_id": "chb01",
+    "preprocessing_fingerprint": "d96e92cb5d3a804c1b08f300bb5659946bb35ec78a84f65c2b1264778efb89c5",
+    "protocol_id": "A1",
+    "representation_mode": "multiband_128hz",
+    "schema_version": "1.0.0",
+    "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+    "sph_mode": "countdown",
+    "split_fingerprint": "c27242f4f99c628ca959135073400453a9c1f1c2908c97ef8146e11f2be7ac40",
+    "split_seed": 42,
+    "train_seed": 42
+  },
+  "checkpoint_file": "best_inner_val.pt",
+  "checkpoint_fingerprint": "d6765a85d0c325d08843de409ad6927c3b34293360f5d7e869dedb00730e1463",
+  "columns": [
+    "patient_id",
+    "branch",
+    "model_id",
+    "experiment_id",
+    "fold_id",
+    "split_role",
+    "seed",
+    "dataset_fingerprint",
+    "split_fingerprint",
+    "checkpoint_fingerprint",
+    "window_id",
+    "record_id",
+    "segment_id",
+    "event_id",
+    "window_start_sample",
+    "window_end_sample",
+    "patient_start_time",
+    "window_end_decision_time",
+    "continuous_target",
+    "label_class",
+    "tts",
+    "raw_logit",
+    "raw_prediction"
+  ],
+  "completed": true,
+  "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+  "files": {
+    "predictions.csv": {
+      "byte_size": 6118004,
+      "sha256": "a86f218d00df0e9af127d4ac1b30fe6fa114265ca40e88c83336d2d06ce01260"
+    },
+    "predictions.jsonl": {
+      "byte_size": 13083151,
+      "sha256": "9289658dc0af82ddeee983ed2fd913ccb2d2643a7f9e12040c45ba90248f1f74"
+    },
+    "predictions.npz": {
+      "byte_size": 303342,
+      "sha256": "12ed79d09e6d9bcf1c02a890eafb267a35a628a5714df49e07466c2ec6e9b7c2"
+    }
+  },
+  "fold_id": 0,
+  "generated_utc": "2026-12-11T08:11:57.192562+00:00",
+  "model_id": "cnn_bilstm",
+  "n_columns": 23,
+  "n_rows_total": 15570,
+  "normalizer_fitted_window_ids_sha256": "3528927079ba367ac6ef1c6b4b10c4a23ac2edd78a4fd59a1cab5833f2fd3dfd",
+  "patient_id": "chb01",
+  "rows_by_split_role": {
+    "calibration": 6401,
+    "inner_validation": 3363,
+    "outer_test": 5806
+  },
+  "schema_version": "1.0.0",
+  "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+  "status": "COMPLETE"
+}

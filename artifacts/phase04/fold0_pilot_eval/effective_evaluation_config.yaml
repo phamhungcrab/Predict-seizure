@@ -1,0 +1,66 @@
+schema_version: 1.0.0
+protocol:
+  protocol_id: A1
+  preictal_horizon_s: 1800.0
+  sph_s: 60.0
+  window_s: 10.0
+  step_s: 5.0
+  window_ranking_sph_mode: exclude
+calibration:
+  calibration_method: temperature_scaling
+  calibration_fit_role: inner_validation
+  calibration_sph_mode: exclude
+  calibration_min_class_n: 30
+  calibration_min_range: 0.05
+  calibration_t_min: 0.05
+  calibration_t_max: 20.0
+  calibration_contiguous_fit_fraction: 0.5
+threshold_selection:
+  role: calibration
+apt:
+  method: apt
+  interictal_fa_pct: 3.0
+  target_percentile: 97.0
+  min_interictal_samples: 30
+  fp_thr_on: 0.5
+  fp_thr_off: 0.25
+  fp_window_s: 60.0
+  step_s: 5.0
+  suppression_s: 900.0
+  suppression_anchor: post_deactivation
+  gap_factor: 1.5
+  fp_warmup_policy: fixed_denominator
+  reset_on_record_boundary: false
+ltt:
+  method: ltt
+  alpha: 0.03
+  delta: 0.1
+  pvalue_mode: exact_binomial_tail
+  observation_unit: contiguous_block
+  block_duration_s: 900.0
+  block_loss_aggregation: any
+  grid_mode: fixed_uniform
+  grid_size: 201
+  window_s: 10.0
+  step_s: 5.0
+  gap_factor: 1.5
+  autocorr_warning_threshold: 0.1
+  ljung_box_alpha: 0.05
+  allow_heuristic_fallback: false
+  fp_thr_on: 0.5
+  fp_thr_off: 0.25
+  fp_window_s: 60.0
+  suppression_s: 900.0
+  suppression_anchor: post_deactivation
+  fp_warmup_policy: fixed_denominator
+  reset_on_record_boundary: false
+legacy_comparator:
+  enabled: true
+  relative_pct_margin: 2.0
+  thr_off_min: 0.05
+active_methods:
+- apt
+- ltt
+patient_id: chb01
+fold_id: 0
+experiment_id: phase03_cnn_bilstm_chb01_a1

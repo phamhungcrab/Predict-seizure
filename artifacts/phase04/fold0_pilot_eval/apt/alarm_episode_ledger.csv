@@ -1,0 +1,6 @@
+episode_id,classification,start_idx,end_idx,onset_decision_time,deactivation_decision_time,duration_s,n_active_windows,onset_record_id,onset_segment_id,onset_window_id,onset_label_class,matched_tp_event_ids,matched_late_event_ids,deactivated_by_gap,dragged_across_preictal_boundary
+1,FA,33,43,7385.0,7430.0,50.0,10,chb01_rec_003,chb01_seg_001,chb01_rec_003_win_000033,interictal,,,False,False
+2,TP,256,280,8500.0,8615.0,120.0,24,chb01_rec_003,chb01_seg_001,chb01_rec_003_win_000256,preictal,chb01_evt_01,,False,False
+3,LATE_SPH,592,598,10180.0,10205.0,30.0,6,chb01_rec_003,chb01_seg_001,chb01_rec_003_win_000592,sph,,chb01_evt_01,True,False
+4,TP,868,890,11743.0,11848.0,110.0,22,chb01_rec_004,chb01_seg_001,chb01_rec_004_win_000183,preictal,chb01_evt_02,,False,False
+5,FA,2097,2176,91862.0,92252.0,395.0,79,chb01_rec_027,chb01_seg_002,chb01_rec_027_win_000005,interictal,,,False,False

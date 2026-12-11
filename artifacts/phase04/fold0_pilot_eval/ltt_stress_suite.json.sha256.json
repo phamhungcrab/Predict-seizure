@@ -1,0 +1,10 @@
+{
+  "artifact_file": "ltt_stress_suite.json",
+  "byte_size": 6795,
+  "identity_fingerprints": {
+    "suite": "phase04_stage4_ltt_monte_carlo_2000x1000_dual_mode_seed42"
+  },
+  "saved_utc": "2026-12-11T10:22:08.621669+00:00",
+  "schema_version": "1.0.0",
+  "sha256": "15c8901f8ccada76a21bc0c91a0b0f9909b445ee0d7507da621c08f502c6c1ae"
+}

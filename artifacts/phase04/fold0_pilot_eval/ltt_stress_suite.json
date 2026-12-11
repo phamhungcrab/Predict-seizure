@@ -1,0 +1,205 @@
+{
+  "alpha": 0.05,
+  "delta": 0.1,
+  "grid_size": 101,
+  "modes": {
+    "exact_binomial_tail": {
+      "alpha": 0.05,
+      "delta": 0.1,
+      "grid_size": 101,
+      "min_independent_units_info": {
+        "min_units_active": 45,
+        "min_units_bentkus": 65,
+        "min_units_exact_binomial": 45,
+        "min_units_hoeffding_kl": 45
+      },
+      "n_samples": 1000,
+      "n_trials": 2000,
+      "pvalue_mode": "exact_binomial_tail",
+      "regimes": {
+        "ar1_positively_autocorrelated_markov": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.2195,
+          "exceeds_nominal_delta": true,
+          "fwer_violations": 439,
+          "mean_lag1_autocorr": 0.9087893273398422,
+          "mean_selected_true_risk": 0.04066000000000002,
+          "n_trials": 2000,
+          "pvalue_mode": "exact_binomial_tail",
+          "regime": "ar1_positively_autocorrelated_markov"
+        },
+        "block_correlated": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.269,
+          "exceeds_nominal_delta": true,
+          "fwer_violations": 538,
+          "mean_lag1_autocorr": 0.7955660198598552,
+          "mean_selected_true_risk": 0.04303000000000003,
+          "n_trials": 2000,
+          "pvalue_mode": "exact_binomial_tail",
+          "regime": "block_correlated"
+        },
+        "iid_bernoulli": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.0045,
+          "exceeds_nominal_delta": false,
+          "fwer_violations": 9,
+          "mean_lag1_autocorr": 0.00025268003984180095,
+          "mean_selected_true_risk": 0.03598000000000003,
+          "n_trials": 2000,
+          "pvalue_mode": "exact_binomial_tail",
+          "regime": "iid_bernoulli"
+        },
+        "no_valid_threshold_high_base_rate": {
+          "abstention_rate": 1.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.0,
+          "exceeds_nominal_delta": false,
+          "fwer_violations": 0,
+          "mean_lag1_autocorr": -0.0010726696593571432,
+          "mean_selected_true_risk": 0.0,
+          "n_trials": 2000,
+          "pvalue_mode": "exact_binomial_tail",
+          "regime": "no_valid_threshold_high_base_rate"
+        },
+        "overlapping_sliding_windows": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.16,
+          "exceeds_nominal_delta": true,
+          "fwer_violations": 320,
+          "mean_lag1_autocorr": 0.9063045943386011,
+          "mean_selected_true_risk": 0.039145000000000034,
+          "n_trials": 2000,
+          "pvalue_mode": "exact_binomial_tail",
+          "regime": "overlapping_sliding_windows"
+        },
+        "small_calibration_sample_size": {
+          "abstention_rate": 1.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.0,
+          "exceeds_nominal_delta": false,
+          "fwer_violations": 0,
+          "mean_lag1_autocorr": -0.06256260140365479,
+          "mean_selected_true_risk": 0.0,
+          "n_trials": 2000,
+          "pvalue_mode": "exact_binomial_tail",
+          "regime": "small_calibration_sample_size"
+        }
+      },
+      "seed": 42,
+      "small_sample_n": 15
+    },
+    "hoeffding_bentkus": {
+      "alpha": 0.05,
+      "delta": 0.1,
+      "grid_size": 101,
+      "min_independent_units_info": {
+        "min_units_active": 45,
+        "min_units_bentkus": 65,
+        "min_units_exact_binomial": 45,
+        "min_units_hoeffding_kl": 45
+      },
+      "n_samples": 1000,
+      "n_trials": 2000,
+      "pvalue_mode": "hoeffding_bentkus",
+      "regimes": {
+        "ar1_positively_autocorrelated_markov": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.18,
+          "exceeds_nominal_delta": true,
+          "fwer_violations": 360,
+          "mean_lag1_autocorr": 0.9087893273398422,
+          "mean_selected_true_risk": 0.03767500000000003,
+          "n_trials": 2000,
+          "pvalue_mode": "hoeffding_bentkus",
+          "regime": "ar1_positively_autocorrelated_markov"
+        },
+        "block_correlated": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.224,
+          "exceeds_nominal_delta": true,
+          "fwer_violations": 448,
+          "mean_lag1_autocorr": 0.7955660198598552,
+          "mean_selected_true_risk": 0.04004000000000003,
+          "n_trials": 2000,
+          "pvalue_mode": "hoeffding_bentkus",
+          "regime": "block_correlated"
+        },
+        "iid_bernoulli": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.0005,
+          "exceeds_nominal_delta": false,
+          "fwer_violations": 1,
+          "mean_lag1_autocorr": 0.00025268003984180095,
+          "mean_selected_true_risk": 0.03294500000000003,
+          "n_trials": 2000,
+          "pvalue_mode": "hoeffding_bentkus",
+          "regime": "iid_bernoulli"
+        },
+        "no_valid_threshold_high_base_rate": {
+          "abstention_rate": 1.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.0,
+          "exceeds_nominal_delta": false,
+          "fwer_violations": 0,
+          "mean_lag1_autocorr": -0.0010726696593571432,
+          "mean_selected_true_risk": 0.0,
+          "n_trials": 2000,
+          "pvalue_mode": "hoeffding_bentkus",
+          "regime": "no_valid_threshold_high_base_rate"
+        },
+        "overlapping_sliding_windows": {
+          "abstention_rate": 0.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.1115,
+          "exceeds_nominal_delta": true,
+          "fwer_violations": 223,
+          "mean_lag1_autocorr": 0.9063045943386011,
+          "mean_selected_true_risk": 0.036010000000000035,
+          "n_trials": 2000,
+          "pvalue_mode": "hoeffding_bentkus",
+          "regime": "overlapping_sliding_windows"
+        },
+        "small_calibration_sample_size": {
+          "abstention_rate": 1.0,
+          "alpha": 0.05,
+          "delta": 0.1,
+          "empirical_fwer": 0.0,
+          "exceeds_nominal_delta": false,
+          "fwer_violations": 0,
+          "mean_lag1_autocorr": -0.06256260140365479,
+          "mean_selected_true_risk": 0.0,
+          "n_trials": 2000,
+          "pvalue_mode": "hoeffding_bentkus",
+          "regime": "small_calibration_sample_size"
+        }
+      },
+      "seed": 42,
+      "small_sample_n": 15
+    }
+  },
+  "n_samples": 1000,
+  "n_trials_per_regime": 2000,
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "status": "PASS",
+  "wall_seconds": 21.4611
+}

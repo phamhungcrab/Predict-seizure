@@ -1,0 +1,154 @@
+{
+  "active_methods": [
+    "apt",
+    "ltt"
+  ],
+  "apt_outer_test_summary": {
+    "actual_monitored_hours": 8.063888888888888,
+    "alarm_eligible_interictal_hours": 6.645833333333333,
+    "average_precision": 0.40800455609521913,
+    "clopper_pearson_95_ci": [
+      0.15811388300841897,
+      1.0
+    ],
+    "fa_episodes": 2,
+    "far_eligible_per_h": 0.30094043887147337,
+    "far_per_h": 0.2830188679245283,
+    "fn_late": 0,
+    "fn_miss": 0,
+    "interictal_exposure_hours": 7.066666666666666,
+    "median_warning_time_s": 1124.0,
+    "n_events": 2,
+    "pr_auc_trapezoidal": 0.4072193396068015,
+    "roc_auc": 0.9058453070342377,
+    "sensitivity": 1.0,
+    "snyder_chance_tests": {
+      "beats_chance_poisson_0_05": true,
+      "beats_chance_tiw_0_05": true,
+      "snyder_poisson_p_sz": 0.12784878013357814,
+      "snyder_poisson_p_value": 0.016345310581644006,
+      "snyder_tiw_p_sz": 0.017492138364779874,
+      "snyder_tiw_p_value": 0.0003059749045726039,
+      "sop_h": 0.48333333333333334,
+      "sop_s": 1740.0
+    },
+    "tiw_interictal": 0.017492138364779874,
+    "tiw_overall": 0.02428522218394764,
+    "tp": 2
+  },
+  "calibration_summary": {
+    "abstention_reason": null,
+    "calibrated_fit_metrics": {
+      "brier_score": 0.095935262770103,
+      "ece": 0.08111253841723659,
+      "log_loss": 0.3056912606303324,
+      "n_neg": 3053,
+      "n_pos": 298,
+      "n_samples": 3351,
+      "score_max": 0.9272026904255346,
+      "score_min": 0.00012767986468979701,
+      "score_range": 0.9270750105608448
+    },
+    "calibrated_probability_claim_valid": true,
+    "fit_role": "inner_validation",
+    "fitted_window_ids_sha256": "aa8bea8193a3b04f3b0bcbf11190a5ee8ecfe32009e84bcda61efaa9c407c67c",
+    "is_parametric": true,
+    "method": "temperature_scaling",
+    "n_fitted_windows": 3351,
+    "params": {
+      "min_class_n": 30,
+      "optimizer_success": true,
+      "t_max": 20.0,
+      "t_min": 0.05,
+      "temperature": 0.534222879506772
+    },
+    "raw_fit_metrics": {
+      "brier_score": 0.10474317752107054,
+      "ece": 0.15763423010546818,
+      "log_loss": 0.35043939324039364,
+      "n_neg": 3053,
+      "n_pos": 298,
+      "n_samples": 3351,
+      "score_max": 0.7956502437591553,
+      "score_min": 0.008245844393968582,
+      "score_range": 0.7874043993651867
+    },
+    "sph_mode": "exclude",
+    "status": "FITTED"
+  },
+  "fold_id": 0,
+  "legacy_v17_comparator": {
+    "comparator": "legacy_v17_module_8_9_reference",
+    "diff_phase04_minus_v17": {
+      "fa_episodes": 0,
+      "far_per_h": 4.004983567007514e-10,
+      "fn_late": 0,
+      "fn_miss": -2,
+      "n_events": -1,
+      "sensitivity": 0.6666666666666667,
+      "tp": 1
+    },
+    "fa_episodes": 2,
+    "far_per_h": 0.28301886752402994,
+    "fn_late": 0,
+    "fn_miss": 2,
+    "inter_h": 7.0666666666666655,
+    "known_v17_defects_reproduced": [
+      "coupled_thr_on_binarization_and_fp",
+      "growing_window_warmup_spike",
+      "compressed_alarm_inter_mask_merges_discontiguous_fas",
+      "too_early_bleed_in_counted_as_tp",
+      "1e-8_denominator_hack_on_zero_interictal_hours",
+      "per_file_loop_splits_cross_file_a1_events"
+    ],
+    "mean_warn": 1691.0,
+    "median_warn": 1691.0,
+    "n_events": 3,
+    "n_files": 9,
+    "sensitivity": 0.3333333333333333,
+    "thr_off_coupled": 0.6845547017151187,
+    "thr_on_coupled": 0.7447092975556397,
+    "tp": 1,
+    "warn_times": [
+      1691.0
+    ]
+  },
+  "ltt_outer_test_summary": {
+    "abstained": true,
+    "actual_monitored_hours": 8.063888888888888,
+    "alarm_eligible_interictal_hours": 7.066666666666666,
+    "average_precision": 0.40800455609521913,
+    "clopper_pearson_95_ci": [
+      0.0,
+      0.841886116991581
+    ],
+    "fa_episodes": 0,
+    "far_eligible_per_h": 0.0,
+    "far_per_h": 0.0,
+    "fn_late": 0,
+    "fn_miss": 2,
+    "guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+    "interictal_exposure_hours": 7.066666666666666,
+    "median_warning_time_s": null,
+    "n_events": 2,
+    "pr_auc_trapezoidal": 0.4072193396068015,
+    "roc_auc": 0.9058453070342377,
+    "sensitivity": 0.0,
+    "snyder_chance_tests": {
+      "beats_chance_poisson_0_05": false,
+      "beats_chance_tiw_0_05": false,
+      "snyder_poisson_p_sz": 0.0,
+      "snyder_poisson_p_value": 1.0,
+      "snyder_tiw_p_sz": 0.0,
+      "snyder_tiw_p_value": 1.0,
+      "sop_h": 0.48333333333333334,
+      "sop_s": 1740.0
+    },
+    "tiw_interictal": 0.0,
+    "tiw_overall": 0.0,
+    "tp": 0
+  },
+  "patient_id": "chb01",
+  "protocol_id": "A1",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,12 @@
+{
+  "artifact_file": "comparison_report.json",
+  "byte_size": 4540,
+  "identity_fingerprints": {
+    "apt_evaluation_protocol_fingerprint": "285ff726c985126adf1b09aea2ac1f45033cc010e682e9c00726ca91100fa1b8",
+    "ltt_evaluation_protocol_fingerprint": "82c1dd66ef43dbec2b1eccedc24767dced9336c4d96f80282903bcfa3953ba7e",
+    "run_legacy_v17_comparator": "True"
+  },
+  "saved_utc": "2026-12-11T10:22:09.410980+00:00",
+  "schema_version": "1.0.0",
+  "sha256": "0ffdd8e453ae099388da735adeea99fda753c6c29f15185ae88d40b85865d13e"
+}

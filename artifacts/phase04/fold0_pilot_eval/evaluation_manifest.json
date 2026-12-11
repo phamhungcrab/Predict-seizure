@@ -1,0 +1,171 @@
+{
+  "active_methods": [
+    "apt",
+    "ltt"
+  ],
+  "branch": "branch_a",
+  "checkpoint_fingerprint": "d6765a85d0c325d08843de409ad6927c3b34293360f5d7e869dedb00730e1463",
+  "comparison_sha256": "0ffdd8e453ae099388da735adeea99fda753c6c29f15185ae88d40b85865d13e",
+  "completed": true,
+  "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+  "experiment_id": "phase03_cnn_bilstm_chb01_a1",
+  "files": {
+    "apt/alarm_episode_ledger.csv": {
+      "byte_size": 885,
+      "sha256": "3460678fd74e58c64124f40f668f160a85cf2a791721932d817fd3372e736dca"
+    },
+    "apt/alarm_episode_ledger.csv.sha256.json": {
+      "byte_size": 809,
+      "sha256": "e6f75eec5cba6af246557a041278744f0f02b5f6bfcd271e10f66afa56f34957"
+    },
+    "apt/alarm_sequence.npz": {
+      "byte_size": 137607,
+      "sha256": "c62ae6ea3bb02b3eed860f6ebdaabb6fd5cdcadd9152a8acb2040110983b5137"
+    },
+    "apt/alarm_sequence.npz.sha256.json": {
+      "byte_size": 806,
+      "sha256": "c28182eb28b6b5282fd168f805b96ccfc22a1cb8dc285d58c2f0b41a02383830"
+    },
+    "apt/apt_result.json": {
+      "byte_size": 13816,
+      "sha256": "fe46843e36268419d7847af9bd19b2fdd646390b690e80b7f71ff82467fc6911"
+    },
+    "apt/apt_result.json.sha256.json": {
+      "byte_size": 802,
+      "sha256": "bd83100355e67d95458638b270939db9090067cb34f4733ec0a7557034986800"
+    },
+    "apt/event_ledger.csv": {
+      "byte_size": 515,
+      "sha256": "a363b459c653cec808ab042a75c82771a104be2bc0f69264bd8dc6fb083a68ce"
+    },
+    "apt/event_ledger.csv.sha256.json": {
+      "byte_size": 801,
+      "sha256": "40e01c43fdec41e70dd2b2b8f7356a776e8dfb022ad404d7ce4e0203cb3a44ff"
+    },
+    "apt/metrics.json": {
+      "byte_size": 6157,
+      "sha256": "c728f34d2a10ac9233495c2f009549f977f3f09075af289b689d9c8a2ea5e11b"
+    },
+    "apt/metrics.json.sha256.json": {
+      "byte_size": 798,
+      "sha256": "599b4523594b643a46bced5c806d09e1654c4712bb6f1c9c1c2ffa47a79e54fe"
+    },
+    "calibration/calibration_result.json": {
+      "byte_size": 1782,
+      "sha256": "148b1bbe9ef71d17972332d27133627d1aa000dd15f1a0300787de86aa7df45f"
+    },
+    "calibration/calibration_result.json.sha256.json": {
+      "byte_size": 467,
+      "sha256": "c8abe8c88ad19dfba0c32690297a94203c3dfcabafd57486a52b6740f5222ea6"
+    },
+    "comparison/comparison_report.json": {
+      "byte_size": 4540,
+      "sha256": "0ffdd8e453ae099388da735adeea99fda753c6c29f15185ae88d40b85865d13e"
+    },
+    "comparison/comparison_report.json.sha256.json": {
+      "byte_size": 525,
+      "sha256": "72860559d67b5d0795d6356912ff7b47f92ccd8c6e1aaf1e841d58a3af616e19"
+    },
+    "effective_evaluation_config.yaml": {
+      "byte_size": 1537,
+      "sha256": "df43029348f2d3db1c3ef3a46d6ff9314daec79474fa75881d750494f4bc88f8"
+    },
+    "evaluation.log": {
+      "byte_size": 771,
+      "sha256": "fa67271a3352fa65e3b25f4a4aaffa29381eb16843d297d9394d286a769f5e20"
+    },
+    "figures/alarm_timeline_apt_vs_ltt.png": {
+      "byte_size": 168450,
+      "sha256": "5db3ac60d9cbee6ee2a06b4a5aae12d7c536e2c8612b6e0060474a61252881ab"
+    },
+    "figures/roc_pr_calibration.png": {
+      "byte_size": 151759,
+      "sha256": "ed502a5e663bc1c60566e1228f680571729ab0763a4d796d974e0e272ad2cc01"
+    },
+    "ltt/alarm_episode_ledger.csv": {
+      "byte_size": 282,
+      "sha256": "fab48d5fcf12fdc100b33736c6975d033230cdbc94f0f6eb432678b5a0493dfc"
+    },
+    "ltt/alarm_episode_ledger.csv.sha256.json": {
+      "byte_size": 809,
+      "sha256": "41deb90ae46baf1e686e1ec74a6dcdcc9a1e32434a5f9ec1119ca2acddf0569a"
+    },
+    "ltt/alarm_sequence.npz": {
+      "byte_size": 136837,
+      "sha256": "23d3235956cdada24fda2747140cae3b34c15cc67d3f68d336a1b91d0b1d181a"
+    },
+    "ltt/alarm_sequence.npz.sha256.json": {
+      "byte_size": 806,
+      "sha256": "bf3afe7fabe2ac648203c243cbdaee833a50c5361d83151efcdd0c5e56442e47"
+    },
+    "ltt/event_ledger.csv": {
+      "byte_size": 472,
+      "sha256": "94451fbed01955fc6e44f7af5bf8fdda043e9e84d40e78904caed27e106e6d8a"
+    },
+    "ltt/event_ledger.csv.sha256.json": {
+      "byte_size": 801,
+      "sha256": "2e7ca13a73a447a7d05b1b8a8fca224a1e09bcdba36fa81d4d871ed8d6d1688c"
+    },
+    "ltt/ltt_result.json": {
+      "byte_size": 9525,
+      "sha256": "7872430ec530825b51e26fa6675be6af68374206faf730233f5c5e53b4c4d200"
+    },
+    "ltt/ltt_result.json.sha256.json": {
+      "byte_size": 801,
+      "sha256": "9a9cc552f1218024703401f05edd4b7eb9c53e73060aaa82e17febc1992d9435"
+    },
+    "ltt/metrics.json": {
+      "byte_size": 6960,
+      "sha256": "f31a2540065d0224e921df1ba3ffa2a2f0021d5178ee8e0a9b61b3b89e569dc9"
+    },
+    "ltt/metrics.json.sha256.json": {
+      "byte_size": 798,
+      "sha256": "4258a19bb088c5f7505a5013b839c1d7c78907f1df5f8411914070c09267d323"
+    }
+  },
+  "fold_id": 0,
+  "generated_utc": "2026-12-11T10:22:11.124468+00:00",
+  "identities": {
+    "apt": {
+      "alarm_policy_fingerprint": "ba434337b51ba6c934e70d40065b90e1b651bed28b2b79aa210eb0ea999cd534",
+      "calibration_fingerprint": "edde83c05c95eb09dffae883b6e7d254d64e3d6fb77e05afdcf836dd7170c269",
+      "evaluation_protocol_fingerprint": "285ff726c985126adf1b09aea2ac1f45033cc010e682e9c00726ca91100fa1b8",
+      "prediction_bundle_fingerprint": "0067b10ee2281538ef886418b22a16d48253f32ab419512c4632d87c1fdb7715",
+      "schema_version": "1.0.0",
+      "threshold_method_fingerprint": "b5722bcf9f9ce6107beeb28dbebbaf4703ccc7955671b357db58b025a27ba033"
+    },
+    "ltt": {
+      "alarm_policy_fingerprint": "d74a33b63fe3aa74deeb59fe9ace8c65e54abb8ebecbf7b380de63ee02d639d0",
+      "calibration_fingerprint": "edde83c05c95eb09dffae883b6e7d254d64e3d6fb77e05afdcf836dd7170c269",
+      "evaluation_protocol_fingerprint": "82c1dd66ef43dbec2b1eccedc24767dced9336c4d96f80282903bcfa3953ba7e",
+      "prediction_bundle_fingerprint": "0067b10ee2281538ef886418b22a16d48253f32ab419512c4632d87c1fdb7715",
+      "schema_version": "1.0.0",
+      "threshold_method_fingerprint": "4b1d2095ce4e716827f8be10fc87f80d901f5fc04cb2028606a5bb993e4a214f"
+    }
+  },
+  "model_id": "cnn_bilstm",
+  "patient_id": "chb01",
+  "prediction_bundle_fingerprint": "0067b10ee2281538ef886418b22a16d48253f32ab419512c4632d87c1fdb7715",
+  "protocol_id": "A1",
+  "resumed_subartifacts": {
+    "apt": false,
+    "calibration": false,
+    "ltt": false
+  },
+  "schema_version": "1.0.0",
+  "seed": 42,
+  "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+  "status": "COMPLETE",
+  "subartifacts": {
+    "apt": "apt/apt_result.json",
+    "calibration": "calibration/calibration_result.json",
+    "comparison": "comparison/comparison_report.json",
+    "effective_config": "effective_evaluation_config.yaml",
+    "evaluation_log": "evaluation.log",
+    "figures": [
+      "figures/alarm_timeline_apt_vs_ltt.png",
+      "figures/roc_pr_calibration.png"
+    ],
+    "ltt": "ltt/ltt_result.json"
+  }
+}

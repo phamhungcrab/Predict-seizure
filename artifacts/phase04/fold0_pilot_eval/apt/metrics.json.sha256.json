@@ -1,0 +1,15 @@
+{
+  "artifact_file": "metrics.json",
+  "byte_size": 6157,
+  "identity_fingerprints": {
+    "alarm_policy_fingerprint": "ba434337b51ba6c934e70d40065b90e1b651bed28b2b79aa210eb0ea999cd534",
+    "calibration_fingerprint": "edde83c05c95eb09dffae883b6e7d254d64e3d6fb77e05afdcf836dd7170c269",
+    "evaluation_protocol_fingerprint": "285ff726c985126adf1b09aea2ac1f45033cc010e682e9c00726ca91100fa1b8",
+    "prediction_bundle_fingerprint": "0067b10ee2281538ef886418b22a16d48253f32ab419512c4632d87c1fdb7715",
+    "schema_version": "1.0.0",
+    "threshold_method_fingerprint": "b5722bcf9f9ce6107beeb28dbebbaf4703ccc7955671b357db58b025a27ba033"
+  },
+  "saved_utc": "2026-12-11T10:22:08.816648+00:00",
+  "schema_version": "1.0.0",
+  "sha256": "c728f34d2a10ac9233495c2f009549f977f3f09075af289b689d9c8a2ea5e11b"
+}
