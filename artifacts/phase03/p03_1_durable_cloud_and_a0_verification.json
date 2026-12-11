@@ -1,0 +1,356 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "phase03_1_durable_cloud_identity_and_a0_verification",
+  "evidence_state": "COLAB_GPU_EXECUTED",
+  "status": "PASS",
+  "source_commit": "fe68448a822519c089c84540350570045f104b4a",
+  "worktree_dirty": false,
+  "completed_at_utc": "2026-12-11T08:16:58.288755+00:00",
+  "suite_wall_seconds": 1265.1662,
+  "colab_gpu_runtime": {
+    "os_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.18",
+    "cpu_logical_cores": 2,
+    "ram_total_gib": 12.671,
+    "ram_available_gib": 11.087,
+    "content_ssd_free_gib": 112.485,
+    "gpu_name": "Tesla T4",
+    "gpu_sm_arch": "sm_75",
+    "gpu_total_vram_mib": 14912.69,
+    "torch_cuda_version": "13.0",
+    "cudnn_version": 92900,
+    "nvidia_smi": "Tesla T4, 580.82.07, 15360 MiB, 14910 MiB, 7.5",
+    "package_versions": {
+      "torch": "2.14.1+cu130",
+      "numpy": "2.4.6",
+      "scipy": "1.16.3",
+      "mne": "1.13.2",
+      "antropy": "0.2.3",
+      "numba": "0.64.0",
+      "h5py": "3.14.0",
+      "PyYAML": "6.0.4",
+      "psutil": "5.9.5"
+    }
+  },
+  "local_ssd_shard_staging": {
+    "cache_ssd_root": "/content/cache_ssd",
+    "downloaded_file_count": 506,
+    "reused_local_file_count": 0,
+    "total_bytes": 16431132758,
+    "total_gib": 15.3027,
+    "staging_wall_seconds": 257.3814,
+    "staging_throughput_mb_per_s": 63.84
+  },
+  "test_a_in_loop_drive_checkpoint_sync_wipe_and_bit_exact_resume": {
+    "status": "PASS",
+    "interruption_class_tested": "controlled_process_stop_with_full_local_cache_wipe",
+    "part1_stop_step": 49,
+    "total_steps": 99,
+    "part1_durable_backend_mode": "filesystem_atomic_mirror+google_drive_api_v3_drive_file_scope",
+    "part1_in_loop_sync_events": 6,
+    "live_drive_inventory_at_interruption": {
+      "logical_remote_dir": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/checkpoints",
+      "remote_files": [
+        "best_inner_val.pt",
+        "best_inner_val.pt.sha256.json",
+        "best_manifest.json",
+        "gen_000004.pt",
+        "gen_000004.pt.sha256.json",
+        "gen_000005.pt",
+        "gen_000005.pt.sha256.json",
+        "latest_manifest.json"
+      ],
+      "verified_remote_generations_count": 2,
+      "remote_generations": [
+        "gen_000004.pt",
+        "gen_000005.pt"
+      ],
+      "remote_sidecars": [
+        "best_inner_val.pt.sha256.json",
+        "gen_000004.pt.sha256.json",
+        "gen_000005.pt.sha256.json"
+      ],
+      "manifest_committed_last_verified": true,
+      "latest_manifest_sha256": "fcef5445969787b1b300b6b6873c29d5ed7edfa5f1c163ce064ec2ded6496933",
+      "latest_manifest_generation_ids": [
+        5,
+        4
+      ]
+    },
+    "local_directories_completely_wiped_before_resume": true,
+    "part2_drive_only_restore_report": {
+      "checkpoint_path": "/content/phase03_1_work/testA_part2_drive_restored/checkpoints/gen_000005.pt",
+      "corrupt_candidates": [],
+      "durable_restore_report": {
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_inner_val_restored": true,
+        "corrupt_remote_generations": [],
+        "fell_back_to_previous_remote": false,
+        "restored": true,
+        "valid_generations_restored": [
+          5,
+          4
+        ],
+        "warnings": []
+      },
+      "fell_back_from_corrupt": false,
+      "hardware_transition": {
+        "changed": false,
+        "changed_fields": [],
+        "from": {
+          "cuda_version": "13.0",
+          "cudnn_version": "92900",
+          "device_kind": "cuda",
+          "gpu_arch_sm": "sm_75",
+          "gpu_name": "Tesla T4",
+          "precision_mode": "fp32",
+          "torch_version": "2.14.1+cu130"
+        },
+        "to": {
+          "cuda_version": "13.0",
+          "cudnn_version": "92900",
+          "device_kind": "cuda",
+          "gpu_arch_sm": "sm_75",
+          "gpu_name": "Tesla T4",
+          "precision_mode": "fp32",
+          "torch_version": "2.14.1+cu130"
+        }
+      },
+      "mode": "exact_deterministic_resume",
+      "resolved_generation_id": 5,
+      "resumed": true,
+      "resumed_global_step": 49,
+      "resumed_start_batch_offset": 16,
+      "resumed_start_epoch": 1,
+      "rng_restored": true
+    },
+    "part2_final_status": "COMPLETE",
+    "bit_exact_parity_vs_uninterrupted_gpu_run": {
+      "all_99_step_losses": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 99,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "passed_tolerance": true
+      },
+      "final_model_parameters_and_bn_buffers": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 72195,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "passed_tolerance": true
+      },
+      "final_optimizer_adam_moments": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 144002,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "passed_tolerance": true
+      },
+      "best_inner_val_weights": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 72195,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "passed_tolerance": true
+      },
+      "all_epoch_inner_val_losses": {
+        "exact_equality": true,
+        "max_abs_err": 0.0,
+        "max_rel_err": 0.0,
+        "rmse": 0.0,
+        "mismatched_elements": 0,
+        "total_elements": 3,
+        "atol": 1e-05,
+        "rtol": 0.0001,
+        "passed_tolerance": true
+      }
+    }
+  },
+  "test_b_runtime_budget_stop_drive_chunk_restore_and_sph_invalidation": {
+    "status": "PASS",
+    "training_runtime_budget_stop_and_resume": {
+      "partial_stop_status": "PARTIAL_BUDGET_STOP",
+      "partial_stop_completed": false,
+      "partial_interruption_class": "runtime_budget_deadline",
+      "partial_stop_global_step": 1,
+      "can_reuse_completed_fold_on_partial": false,
+      "partial_reuse_rejection_reason": "fold_not_complete",
+      "resumed_final_status": "COMPLETE",
+      "resumed_completed": true,
+      "can_reuse_completed_fold_after_resume": true
+    },
+    "inference_budget_stop_drive_chunk_restore_and_sph_invalidation": {
+      "budget_stop_status": "PARTIAL_BUDGET_STOP",
+      "budget_stop_interruption_class": "runtime_budget_deadline",
+      "budget_stop_computed_records": 1,
+      "drive_part1_synced_chunks_on_drive": [
+        "inner_validation__chb01_rec_001.jsonl",
+        "inner_validation__chb01_rec_002.jsonl",
+        "inner_validation__chb01_rec_020.jsonl"
+      ],
+      "drive_part1_synced_sidecars_on_drive": [
+        "inner_validation__chb01_rec_001.jsonl.sha256.json",
+        "inner_validation__chb01_rec_002.jsonl.sha256.json",
+        "inner_validation__chb01_rec_020.jsonl.sha256.json"
+      ],
+      "local_dir_wiped_before_resume": true,
+      "drive_part2_reused_records": 3,
+      "drive_part2_computed_records": 20,
+      "drive_part2_total_records": 23,
+      "drive_part2_total_23col_rows": 15570,
+      "drive_merged_files_verified": [
+        "predictions.csv",
+        "predictions.jsonl",
+        "predictions.npz",
+        "predictions_manifest.sha256.json"
+      ],
+      "sph_countdown_to_plateau_invalidation": {
+        "countdown_rows": 15570,
+        "plateau_rows": 15570,
+        "reused_records_under_plateau": 0,
+        "recomputed_records_under_plateau": 23,
+        "inference_policy_fingerprint_changed": true,
+        "exact_window_targets_sha256_changed": true
+      }
+    }
+  },
+  "test_c_branch_a_a0_7fold_reference_config_gpu_validation": {
+    "status": "PASS",
+    "config_file": "configs/phase03_cnn_bilstm_a0_reference.yaml",
+    "architecture_slot": 1,
+    "reference_framing": "upstream_aligned_pytorch_reference_not_exact_legacy_reproduction",
+    "all_7_a0_folds_loaded_fail_closed": true,
+    "a0_folds_summary": [
+      {
+        "fold_id": 0,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      },
+      {
+        "fold_id": 1,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      },
+      {
+        "fold_id": 2,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      },
+      {
+        "fold_id": 3,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      },
+      {
+        "fold_id": 4,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      },
+      {
+        "fold_id": 5,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      },
+      {
+        "fold_id": 6,
+        "protocol_id": "A0",
+        "fit_train_records": 25,
+        "inner_val_records": 5,
+        "calibration_records": 6,
+        "outer_test_records": 6
+      }
+    ],
+    "gpu_4step_training_smoke": {
+      "global_step": 4,
+      "protocol_id": "A0",
+      "augmentation_version": "aug_v0_v17_reference_128hz",
+      "imbalance_policy": "static_v17_2to1",
+      "sph_mode": "countdown",
+      "final_param_l2_norm": 31.571380528634766
+    },
+    "gpu_2record_streaming_inference_smoke": {
+      "computed_records": 2,
+      "status": "PARTIAL_INTERRUPTED"
+    },
+    "a0_vs_a1_9axis_rejection_verified": {
+      "a1_completed_fold_reused_under_a0": false,
+      "mismatched_axes": [
+        "exact_window_ids_sha256",
+        "experiment_config_fingerprint",
+        "preprocessing_fingerprint",
+        "protocol_id",
+        "split_fingerprint"
+      ]
+    }
+  },
+  "test_d_live_gpu_notebooks_partial_wipe_and_pass_execution": {
+    "status": "PASS",
+    "nb03_train_tight_budget_partial": {
+      "wall_seconds": 30.6586,
+      "execution_verdict": "PARTIAL",
+      "partial_folds": [
+        0
+      ],
+      "completed_folds": []
+    },
+    "nb03_train_post_wipe_durable_resume_pass": {
+      "wall_seconds": 54.1786,
+      "execution_verdict": "PASS",
+      "completed_folds": [
+        0
+      ],
+      "partial_folds": []
+    },
+    "nb04_inference_tight_budget_partial": {
+      "wall_seconds": 28.8826,
+      "execution_verdict": "PARTIAL",
+      "partial_folds": [
+        0
+      ],
+      "completed_folds": []
+    },
+    "nb04_inference_post_wipe_durable_resume_pass": {
+      "wall_seconds": 67.7302,
+      "execution_verdict": "PASS",
+      "completed_folds": [
+        0
+      ],
+      "n_rows_total": 15570
+    }
+  }
+}

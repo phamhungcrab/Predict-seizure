@@ -1,16 +1,17 @@
 {
-  "schema_version": "3.0.0",
-  "phase": "phase03",
+  "schema_version": "3.1.0",
+  "phase": "phase03.1",
   "verifier_role": "lead-verifier",
-  "generated_at_utc": "2026-12-11T06:40:54.139543+00:00",
+  "generated_at_utc": "2026-12-11T08:26:42.090620+00:00",
   "git_branch": "research/chb01",
   "provenance": {
-    "wave1_code_commit_sha": "09d825fe43d4ecd7d6d917c281aa141752c3c340",
-    "wave1_1_colab_executed_commit_sha": "0d5945965824ec67832265bb64fe5b23e48dac8d",
-    "colab_worktree_dirty": false,
-    "colab_git_status_porcelain": "",
     "phase02_1_baseline_sha": "7ec65f79bc3fa6e6f8188fab446b3911617c886b",
-    "phase03_config_sha256": "5455a2184f44330fe212cc4eca77852487c2d99aa68220cecf03ba5a5de06025"
+    "phase03_colab_executed_code_sha": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+    "phase03_main_head_sha": "86c192aabc55c798ccedf775f6c0bfbac4f52977",
+    "phase03_1_colab_executed_code_sha": "fe68448a822519c089c84540350570045f104b4a",
+    "colab_worktree_dirty": false,
+    "phase03_a1_config_sha256": "01befa4ffec0e3f568e95a21b07749ce9ccdefb08ce434f15cb417d046a3ad1a",
+    "phase03_1_a0_reference_config_sha256": "b5ef148f02c414584c572c03cac8429d2f43d9b3399fef2ea7252c3733924b9c"
   },
   "runtime_environment": {
     "local_os": "Windows-10-10.0.19045-SP0",
@@ -25,80 +26,95 @@
   },
   "execution_records": [
     {
-      "check_id": "FULL_FRESH_REGRESSION_PYTEST_71_OF_71",
+      "check_id": "FULL_FRESH_REGRESSION_PYTEST_80_OF_80",
       "evidence_states": [
         "SYNTHETIC_TESTED",
         "REAL_DATA_TESTED",
         "LOCAL_EXECUTED"
       ],
       "command": "python -m pytest tests -v",
-      "elapsed_s": 266.48,
+      "elapsed_s": 375.87,
       "exit_code": 0,
       "actual_measured_values": {
-        "tests_collected": 71,
-        "tests_passed": 71,
+        "tests_collected": 80,
+        "tests_passed": 80,
         "tests_failed": 0,
         "tests_skipped": 0,
         "phase01_tests": 24,
         "phase02_and_02_1_tests": 25,
-        "phase03_new_tests": 22
+        "phase03_tests": 22,
+        "phase03_1_new_tests": 9
       },
       "test_status": "PASS"
     },
     {
-      "check_id": "INDEPENDENT_LIVE_GOOGLE_DRIVE_PHASE03_ARTIFACTS_AUDIT",
+      "check_id": "INDEPENDENT_LIVE_GOOGLE_DRIVE_PHASE03_1_DURABLE_AUDIT",
       "evidence_states": [
         "REAL_DATA_TESTED",
         "LOCAL_EXECUTED"
       ],
-      "command": "DriveApiV3Backend.list_folder_inventory on Phase 03 checkpoints & Fold-0 predictions",
+      "command": "DriveApiV3Backend.list_folder_inventory on Phase 03.1 durable checkpoints, merged predictions & chunks",
       "exit_code": 0,
       "actual_measured_values": {
-        "checkpoints_dir": "gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42",
-        "checkpoints_remote_files": 8,
-        "checkpoints_all_size_and_md5_verified": true,
-        "checkpoint_files": [
-          "best_inner_val.pt (1066257 B)",
-          "best_inner_val.pt.sha256.json (1133 B)",
-          "best_manifest.json (443 B)",
-          "gen_000003.pt (1367503 B)",
-          "gen_000003.pt.sha256.json (1126 B)",
-          "gen_000004.pt (1367759 B)",
-          "gen_000004.pt.sha256.json (1127 B)",
-          "latest_manifest.json (1122 B)"
+        "phase03_1_checkpoints_dir": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/checkpoints",
+        "phase03_1_checkpoints_count": 8,
+        "phase03_1_retained_generations": [
+          "gen_000006.pt",
+          "gen_000007.pt"
         ],
-        "predictions_dir": "gdrive://EEG_Research/experiments/phase03_cnn_bilstm_fold0_seed42/predictions",
-        "predictions_remote_files": 4,
-        "predictions_all_size_and_md5_verified": true,
-        "prediction_files": [
-          "predictions.csv (6118405 B)",
-          "predictions.jsonl (13084208 B)",
-          "predictions.npz (303249 B)",
-          "predictions_manifest.sha256.json (1675 B)"
-        ]
+        "phase03_1_all_checkpoints_md5_present": true,
+        "phase03_1_predictions_dir": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/predictions",
+        "phase03_1_predictions_count": 5,
+        "phase03_1_predictions_files": [
+          "inference_status.json (2244 B)",
+          "predictions.csv (6118004 B)",
+          "predictions.jsonl (13083151 B)",
+          "predictions.npz (303342 B)",
+          "predictions_manifest.sha256.json (3042 B)"
+        ],
+        "phase03_1_chunks_dir": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/predictions/chunks",
+        "phase03_1_chunks_and_sidecars_count": 46,
+        "phase03_1_all_chunks_md5_present": true,
+        "phase03_checkpoints_also_verified": 8,
+        "phase03_predictions_also_verified": 4
       },
       "test_status": "PASS"
     },
     {
-      "check_id": "COLAB_GPU_EVIDENCE_INDEPENDENT_JSON_AUDIT",
+      "check_id": "ADVERSARIAL_NOTEBOOK_PRE_IMPORT_CHECKOUT_AND_PHASE03_1_AUDIT",
+      "evidence_states": [
+        "STATIC_VERIFIED",
+        "LOCAL_EXECUTED"
+      ],
+      "actual_measured_values": {
+        "nb02_checkout_before_syspath_and_src_import": true,
+        "nb03_checkout_before_syspath_and_src_import": true,
+        "nb04_checkout_before_syspath_and_src_import": true,
+        "nb03_04_durable_sync_and_runtime_budget_wired": true,
+        "nb03_04_config_resolver_and_9axis_identity_wired": true,
+        "nb03_04_safe_colab_drive_mount_helper_wired": true,
+        "nb03_04_partial_folds_tracking_wired": true
+      },
+      "test_status": "PASS"
+    },
+    {
+      "check_id": "COLAB_GPU_PHASE03_AND_03_1_EVIDENCE_INDEPENDENT_AUDIT",
       "evidence_states": [
         "REAL_DATA_TESTED",
         "COLAB_GPU_EXECUTED"
       ],
       "actual_measured_values": {
-        "all_4_receipts_source_commit_exact": "0d5945965824ec67832265bb64fe5b23e48dac8d",
-        "all_4_receipts_worktree_dirty_false": true,
-        "cudnn_rnn_kernel_dispatched": true,
-        "stage6_all_14_multiepoch_checkpoints_bit_exact": true,
-        "stage7_all_11_mid_epoch_resume_invariants_bit_exact": true,
-        "stage7_amp_fp16_grad_scaler_mid_epoch_resume_bit_exact": true,
-        "cross_gpu_t4_to_l4_exact_rejected_ordinary_logged": true,
-        "streaming_inference_rows_23_columns": 15570,
-        "outer_test_inspected_during_training_or_selection": false,
-        "clinical_alarm_metrics_computed_in_phase03": false,
-        "colab_03_train_nbclient_verdict": "PASS",
-        "colab_04_inference_nbclient_verdict": "PASS",
-        "hygiene_secrets_emails_os_paths_hits": 0
+        "phase03_source_commit": "0d5945965824ec67832265bb64fe5b23e48dac8d",
+        "phase03_1_source_commit": "fe68448a822519c089c84540350570045f104b4a",
+        "all_receipts_worktree_dirty_false": true,
+        "test_a_drive_wipe_restore_bit_exact_99_steps": true,
+        "test_a_interruption_class_honest": "controlled_process_stop_with_full_local_cache_wipe",
+        "test_b_training_budget_stop_partial_and_resume_complete": true,
+        "test_b_inference_drive_chunk_restore_3_reused_20_computed": true,
+        "test_b_sph_countdown_to_plateau_same_rowcount_invalidated": true,
+        "test_c_a0_7fold_fail_closed_and_a0_vs_a1_5axes_rejected": true,
+        "test_d_nb03_nb04_live_gpu_partial_wipe_resume_pass": true,
+        "hygiene_secrets_emails_os_paths_legacy_hits": 0
       },
       "test_status": "PASS"
     },
@@ -111,17 +127,22 @@
       "exit_code": 0,
       "actual_measured_values": {
         "src": {
-          "scanned_files": 31,
+          "scanned_files": 33,
           "error_count": 0,
           "warning_count": 0
         },
         "scripts": {
-          "scanned_files": 13,
+          "scanned_files": 14,
           "error_count": 0,
           "warning_count": 0
         },
         "colab": {
           "scanned_files": 4,
+          "error_count": 0,
+          "warning_count": 0
+        },
+        "tests": {
+          "scanned_files": 14,
           "error_count": 0,
           "warning_count": 0
         }
@@ -136,7 +157,7 @@
       ],
       "exit_code": 0,
       "actual_measured_values": {
-        "scanned_files": 17,
+        "scanned_files": 18,
         "unique_doi_count": 42,
         "placeholder_issues": []
       },
@@ -161,33 +182,42 @@
     {
       "note_id": "P03-AUD-01",
       "target": "artifacts/phase03/p03_dataloader_and_gpu_benchmark.json (L387, L399)",
-      "finding": "Static justification strings in the benchmark JSON mention '~1.5s/epoch' / 'sub-2s epochs' / '~2 GiB host tree RSS' (left over from an earlier small estimate), whereas the exact measured numbers in the same JSON at B=64 are train_epoch_wall_s=4.3887s, inner_val_wall_s=4.3110s, end_to_end_epoch_wall_s=8.6997s (13.33-15.73s full TrainingEngine with checkpointing/telemetry), peak_vram_allocated_mib=170.52 MiB, host_process_tree_peak_rss_mib=6126.90 MiB (5.98 GiB across the benchmark sweep), mean_data_load_ms=85.20 ms vs GPU compute 34.58 ms (nvidia-smi 11%-24% GPU util).",
-      "scientific_implication": "Because this compact 72,001-parameter cuDNN-fused CNN-BiLSTM is ~68% CPU/DataLoader-bound on Colab's 2-vCPU Xeon even from local SSD, amp_fp16 yields 0.973x wall speedup vs fp32 (13.71s vs 13.33s/epoch). All reports quote the exact measured JSON numbers rather than the static justification strings.",
+      "finding": "Static prose strings mention '~1.5s/sub-2s' and '~2 GiB RSS', whereas exact measured B=64 JSON table rows are train_epoch=4.39s, E2E=8.70s (13.33-15.73s full TrainingEngine), peak VRAM=170.52 MiB, sweep peak tree RSS=5.98 GiB, mean_data_load_ms=85.20 ms (~68%) vs GPU 34.58 ms (explaining amp_fp16 0.973x). All reports quote the exact measured JSON numbers.",
       "severity": "documentation_precision_note_non_blocking"
     },
     {
       "note_id": "P03-AUD-02",
-      "target": "src/training/datasets.py (P03.06)",
-      "finding": "Resolved two real PyTorch DataLoader determinism hazards verified live on Tesla T4: (1) EpochAwareDeterministicSampler passes explicit SampleRequest(epoch, batch_idx, sample_idx, draw_idx) so persistent_workers=True never reads stale epoch=0 state and mid-epoch resume never skips prefetched batches; (2) create_eeg_dataloader always supplies an isolated torch.Generator so _BaseDataLoaderIter never mutates global CPU RNG on iter(loader).",
+      "target": "src/training/datasets.py",
+      "finding": "Solved PyTorch persistent_workers stale-epoch/prefetch cursor traps and _BaseDataLoaderIter global CPU RNG mutation via SampleRequest tuples and explicit isolated torch.Generator.",
+      "severity": "verified_engineering_fix"
+    },
+    {
+      "note_id": "P03.1-AUD-01",
+      "target": "colab/{02_preprocessing,03_train,04_inference}.ipynb + src/training/{cloud_sync,identity}.py",
+      "finding": "Independently verified pre-import stdlib git checkout before sys.path/src imports across all 3 notebooks, live Google Drive retention of >=2 generations (gen_000006/07) + 46 chunk/sidecar files + 5 merged prediction files, honest interruption taxonomy ('controlled_process_stop_with_full_local_cache_wipe' vs unexpected hypervisor crash), and 9-axis ArtifactIdentityContract blocking same-rowcount SPH countdown->plateau reuse.",
       "severity": "verified_engineering_fix"
     }
   ],
   "cross_referenced_worker_artifacts": {
     "p03_01_prerequisite_and_fresh_commit_audit.json": {
-      "bytes": 5183,
-      "sha256": "14f024ee80b725486628a6996e7fe7bed7a18a8ab5e0d2031a0e01eadad5146c"
+      "bytes": 5298,
+      "sha256": "8689c8f5cdbf1ee88fd8ebbc713f6aa118cc4ec7193e29fbf16ef8221d0082a6"
     },
     "p03_dataloader_and_gpu_benchmark.json": {
-      "bytes": 13587,
-      "sha256": "6c65cec7192f691f58dfc897cd0bd28dc6c9fe5191678f62c793dca37c1ef7ae"
+      "bytes": 13988,
+      "sha256": "61f395e7a9f4ba7ac5f692aa0b590cab73c44b96fee840893edfe51adc004242"
     },
     "p03_multiepoch_repro_and_exact_resume.json": {
-      "bytes": 15894,
-      "sha256": "0dbc4d8561e5b414341fdbf0cf5fe205b5bbeb0fda45be9a52b961ada4437c83"
+      "bytes": 16322,
+      "sha256": "4b69aed6f948c65a015e82f01508a4316e318b23eddc374d54ae27f87d5b9c66"
     },
     "p03_drive_checkpoint_and_inference_evidence.json": {
-      "bytes": 9838,
-      "sha256": "4a95fed32d2571b2c1713f0ddc979072e7a67970c14264b4b6dd969c3b083936"
+      "bytes": 10113,
+      "sha256": "25bc9ad3be9676ac475efc1bd8cad6c77e6e7423b9ff561e8aeac6cdcb032f37"
+    },
+    "p03_1_durable_cloud_and_a0_verification.json": {
+      "bytes": 11120,
+      "sha256": "9b0306deaca421d15a9f4774d308802a7f9fd3ff42afd20092eff1867cfeea6a"
     }
   },
   "overall_verification_status": "PASS"
