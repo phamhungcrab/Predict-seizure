@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "P03.01",
+  "evidence_state": "LOCAL_EXECUTED",
+  "wave1_prerequisite_status": "VERIFIED_READY_FOR_WAVE2_COLAB_GPU",
+  "audited_at_utc": "2026-12-11T05:00:18+00:00",
+  "local_repository_baseline": {
+    "verified_git_head": "7ec65f79bc3fa6e6f8188fab446b3911617c886b",
+    "phase021_code_commit": "191937e81974a68e096340f913874c351c150f15",
+    "immutable_v17_blob_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
+    "immutable_v17_verified": true,
+    "active_colab_sessions_at_start": 0
+  },
+  "phase021_overlay_forensic_reconciliation": {
+    "historical_artifact_inspected": "artifacts/phase02/colab_fresh_notebook_verification.json",
+    "historical_artifact_modified": false,
+    "why_phase021_cloned_d75954c_with_overlay": "During Phase 02.1 verification, the remote branch origin/research/chb01 was still at Phase 02 HEAD d75954c407c6859ea81adb7f3c957018dd080771 because lead-verifier commits only AFTER worker verification finishes. Consequently, phase021-cpu-verify cloned d75954c407c6859ea81adb7f3c957018dd080771 to prove commit-SHA pinning and overlaid the uncommitted Phase 02.1 colab_runner.py / 02_preprocessing.ipynb files before they were committed as 191937e81974a68e096340f913874c351c150f15 and fast-forward merged to main/research/chb01 as 7ec65f79bc3fa6e6f8188fab446b3911617c886b.",
+    "phase03_two_wave_clean_provenance_resolution": "Phase 03 eliminates all overlay/dirty-worktree ambiguity via a strict Two-Wave Commit Protocol: Wave 1 commits and pushes all Phase 03 models, training/inference engines, notebooks, and scripts/run_phase03_colab_suite.py to origin/research/chb01 first (<CODE_COMMIT_SHA>), and Wave 2 clones that exact published GitHub commit SHA onto a fresh Colab GPU VM with git status --porcelain == '' (worktree_dirty: false) and zero overlaid files."
+  },
+  "google_drive_full_mirror_prerequisite_audit": {
+    "command": "python scripts/sync_drive.py --audit-remote-mirror",
+    "backend_mode": "google_drive_api_v3_drive_file_scope",
+    "logical_root": "gdrive://EEG_Research",
+    "patient_id": "chb01",
+    "expected_records": 42,
+    "raw_edf_remote_count": 42,
+    "raw_seizure_annotations_remote_count": 7,
+    "raw_patient_total_remote_bytes": 1719509503,
+    "manifests_remote_file_count": 16,
+    "layer_shard_counts": {
+      "layer1_shared_raw": {
+        "total_remote_files": 85,
+        "paired_complete_shards": 42,
+        "total_remote_bytes": 3288922538
+      },
+      "layer2_filtered": {
+        "total_remote_files": 85,
+        "paired_complete_shards": 42,
+        "total_remote_bytes": 3288908844
+      },
+      "layer3_window_features": {
+        "total_remote_files": 337,
+        "paired_complete_shards": 42,
+        "total_remote_bytes": 10434199
+      },
+      "layer4_model_ready": {
+        "total_remote_files": 169,
+        "paired_complete_shards": 42,
+        "total_remote_bytes": 16420698559
+      }
+    },
+    "total_complete_shards_4_layers": 168,
+    "expected_total_shards_4_layers": 168,
+    "total_remote_mirror_bytes": 24729106958,
+    "total_remote_mirror_gb_decimal": 24.7291,
+    "total_remote_mirror_gib_binary": 23.0308,
+    "full_mirror_100pct_complete_and_verified": true,
+    "redundant_reupload_required": false
+  },
+  "wave2_live_colab_gpu_fresh_commit_and_checkpoint_v21_audit": null
+}

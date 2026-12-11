@@ -1050,3 +1050,247 @@ def test_exact_deterministic_resume_strict_completeness_and_cross_device_gates(
             grad_scaler=_DummyGradScaler(),
             **fp_kwargs,
         )
+
+
+def test_v21_generation_manager_corrupt_fallback_and_cross_gpu_rule(tmp_path: Path) -> None:
+    """Verify Task P03.11: 2-gen retention, corrupt-latest fallback, best isolation, and T4->L4 rule."""
+    from src.training.checkpoints import (
+        CHECKPOINT_SCHEMA_VERSION,
+        GenerationCheckpointManager,
+        HardwareProvenance,
+    )
+
+    assert CHECKPOINT_SCHEMA_VERSION == "2.1.0"
+    mgr = GenerationCheckpointManager(tmp_path / "ckpts", keep_generations=2)
+
+    fp_kwargs = {
+        "config_fingerprint": "cfg_v21",
+        "dataset_fingerprint": "ds_v21",
+        "split_fingerprint": "sp_v21",
+        "fold_id": 0,
+    }
+    model = _TinyEEGNet(8)
+    opt = torch.optim.Adam(model.parameters(), lr=5e-4, eps=1e-7)
+    sched = torch.optim.lr_scheduler.StepLR(opt, step_size=1)
+
+    t4_prov = HardwareProvenance(
+        device_kind="cpu",
+        gpu_name="Tesla T4",
+        gpu_arch_sm="sm_75",
+        cuda_version="12.6",
+        cudnn_version="90501",
+        torch_version=str(torch.__version__),
+        precision_mode="fp32",
+    )
+    l4_prov = HardwareProvenance(
+        device_kind="cpu",
+        gpu_name="NVIDIA L4",
+        gpu_arch_sm="sm_89",
+        cuda_version="12.6",
+        cudnn_version="90501",
+        torch_version=str(torch.__version__),
+        precision_mode="fp32",
+    )
+
+    # Save 3 generations -> gen_000001 pruned ONLY AFTER gen_000003 & latest_manifest committed.
+    saved = []
+    for ep in range(3):
+        ckpt = TrainingCheckpointContract.capture(
+            model=model,
+            optimizer=opt,
+            scheduler=sched,
+            grad_scaler=None,
+            epoch=ep,
+            global_step=(ep + 1) * 10,
+            last_completed_batch_idx=-1,
+            sampler_state=SamplerState(epoch=ep + 1, batch_index=0, order_indices=[0, 1, 2]),
+            early_stopping_state=EarlyStoppingState(best_metric=0.5 - 0.05 * ep, best_epoch=ep),
+            hardware_provenance=t4_prov,
+            **fp_kwargs,
+        )
+        saved.append(mgr.save_generation(ckpt, reason="epoch_end"))
+
+    assert saved[-1]["kept_generation_ids"] == [3, 2]
+    assert not (tmp_path / "ckpts" / "gen_000001.pt").exists()
+    assert (tmp_path / "ckpts" / "gen_000002.pt").is_file()
+    assert (tmp_path / "ckpts" / "gen_000003.pt").is_file()
+
+    # Cross-GPU T4 -> L4 rule: EXACT_DETERMINISTIC_RESUME MUST reject; ORDINARY_RESUME MUST succeed & log!
+    m2 = _TinyEEGNet(8)
+    o2 = torch.optim.Adam(m2.parameters(), lr=5e-4, eps=1e-7)
+    s2 = torch.optim.lr_scheduler.StepLR(o2, step_size=1)
+    with pytest.raises(CheckpointContractError, match="cross-GPU"):
+        load_checkpoint_with_mode(
+            tmp_path / "ckpts" / "gen_000003.pt",
+            mode=CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+            model=m2,
+            optimizer=o2,
+            scheduler=s2,
+            expected_config_fingerprint="cfg_v21",
+            expected_dataset_fingerprint="ds_v21",
+            expected_split_fingerprint="sp_v21",
+            expected_fold_id=0,
+            current_hardware_provenance=l4_prov,
+        )
+
+    ord_meta = load_checkpoint_with_mode(
+        tmp_path / "ckpts" / "gen_000003.pt",
+        mode=CheckpointMode.ORDINARY_RESUME,
+        model=m2,
+        optimizer=o2,
+        scheduler=s2,
+        expected_config_fingerprint="cfg_v21",
+        expected_dataset_fingerprint="ds_v21",
+        expected_split_fingerprint="sp_v21",
+        expected_fold_id=0,
+        current_hardware_provenance=l4_prov,
+    )
+    assert ord_meta["hardware_transition"]["changed"] is True
+    assert set(ord_meta["hardware_transition"]["changed_fields"]) == {"gpu_name", "gpu_arch_sm"}
+    assert ord_meta["epoch"] == 2
+
+    # Corrupt latest generation (gen_000003.pt) -> resolve_latest_valid_checkpoint falls back to gen_000002.pt!
+    (tmp_path / "ckpts" / "gen_000003.pt").write_bytes(b"corrupted_truncated_bytes")
+    resolved = mgr.resolve_latest_valid_checkpoint()
+    assert resolved is not None
+    assert resolved["generation_id"] == 2
+    assert resolved["fell_back_from_corrupt"] is True
+    assert len(resolved["corrupt_candidates"]) == 1
+
+    # Save optimizer-free best_inner_val.pt -> MODEL_LOAD succeeds, RESUME strictly rejected!
+    best_info = mgr.save_best_inner_val(
+        model=model,
+        epoch=1,
+        global_step=20,
+        inner_val_loss=0.41,
+        hardware_provenance=t4_prov,
+        normalizer_state={"medians": [0.0], "iqrs": [1.0], "eps": 1e-6, "fold_id": 0, "n_windows_fitted": 4, "fitted_window_ids": ["w0"], "fitted_window_ids_sha256": "abc"},
+        **fp_kwargs,
+    )
+    assert best_info["path"].name == "best_inner_val.pt"
+    loaded_best = load_checkpoint_with_mode(
+        best_info["path"],
+        mode=CheckpointMode.MODEL_LOAD,
+        model=_TinyEEGNet(8),
+        use_best_model_state=True,
+    )
+    assert loaded_best["is_best_weights_only"] is True
+    assert loaded_best["normalizer_state"] is not None
+
+    with pytest.raises(CheckpointContractError, match="best-weights-only"):
+        load_checkpoint_with_mode(
+            best_info["path"],
+            mode=CheckpointMode.ORDINARY_RESUME,
+            model=m2,
+            optimizer=o2,
+            expected_config_fingerprint="cfg_v21",
+            expected_dataset_fingerprint="ds_v21",
+            expected_split_fingerprint="sp_v21",
+            expected_fold_id=0,
+        )
+
+
+def test_epoch_aware_sampler_persistent_workers_and_aug_v1(tmp_path: Path) -> None:
+    """Verify persistent_workers=True varies batches & aug_v1 across epochs, and num_workers=0 == 2."""
+    from src.training.datasets import (
+        AUGMENTATION_VERSION_V1_XDS,
+        EpochAwareDeterministicSampler,
+        resolve_augmentation_fn,
+    )
+
+    t_dir, e_dir, samples = _build_sharded_fixture(
+        tmp_path,
+        patient_id="syn_ep",
+        n_records=2,
+        n_windows_per_record=12,
+        n_bands=5,
+        n_channels=4,
+        time_steps=64,
+        causality_tag="OFFLINE_NON_CAUSAL_REFERENCE",
+        layer_name="branch_a_layer4",
+    )
+    # Give first 6 windows positive urgency (>0) and remaining 18 interictal (0.0) so 2:1 resamples cleanly.
+    labeled_samples: list[WindowSampleRef] = []
+    for idx, s in enumerate(samples):
+        is_pos = idx < 6
+        labeled_samples.append(
+            WindowSampleRef(
+                patient_id=s.patient_id,
+                record_id=s.record_id,
+                window_id=s.window_id,
+                local_window_idx=s.local_window_idx,
+                start_sample=s.start_sample,
+                end_sample=s.end_sample,
+                label=0.75 if is_pos else 0.0,
+                label_class="preictal" if is_pos else "interictal",
+                tts=300.0 if is_pos else float("nan"),
+                sampling_rate=s.sampling_rate,
+            )
+        )
+
+    mgr = SeedManager.from_master_seed(42)
+    aug_fn = resolve_augmentation_fn(AUGMENTATION_VERSION_V1_XDS)
+    assert aug_fn is not None
+
+    def _run_two_epochs(num_workers: int, persistent: bool) -> dict[int, list[tuple[list[str], np.ndarray]]]:
+        ds = EEGWindowDataset(
+            labeled_samples,
+            temporal_layer_dir=t_dir,
+            branch_mode=BranchMode.BRANCH_A_OFFLINE,
+            representation_mode=RepresentationMode.MULTIBAND_128HZ,
+            temporal_array_name="multiband",
+            entropy_layer_dir=e_dir,
+            seed_manager=mgr,
+            fold_id=0,
+            epoch=0,
+            augment_fn=aug_fn,
+            augment_positive_only=True,
+            split_role="fit_train",
+        )
+        sampler = EpochAwareDeterministicSampler(
+            labeled_samples,
+            batch_size=6,
+            seed_manager=mgr,
+            patient_id="syn_ep",
+            fold_id=0,
+            imbalance_policy="epoch_resampled_2to1",
+            neg_to_pos_ratio=2.0,
+        )
+        loader = create_eeg_dataloader(
+            ds,
+            batch_sampler=sampler,
+            num_workers=num_workers,
+            prefetch_factor=2 if num_workers > 0 else None,
+            persistent_workers=persistent and num_workers > 0,
+            seed_manager=mgr,
+            patient_id="syn_ep",
+            fold_id=0,
+            epoch=0,
+        )
+        out: dict[int, list[tuple[list[str], np.ndarray]]] = {}
+        try:
+            for ep in (0, 1):
+                sampler.set_epoch(ep, start_batch_offset=0)
+                ep_batches: list[tuple[list[str], np.ndarray]] = []
+                for batch in loader:
+                    assert int(batch["sampler_epoch"][0].item()) == ep
+                    ep_batches.append((list(batch["window_id"]), batch["inputs"]["temporal"].numpy()))
+                out[ep] = ep_batches
+        finally:
+            ds.close()
+        return out
+
+    res_w0 = _run_two_epochs(num_workers=0, persistent=False)
+    res_w2_persist = _run_two_epochs(num_workers=2, persistent=True)
+
+    # Epoch 0 and Epoch 1 MUST differ even under persistent_workers=True (no stale worker epoch!).
+    wids_e0 = [w for b, _ in res_w2_persist[0] for w in b]
+    wids_e1 = [w for b, _ in res_w2_persist[1] for w in b]
+    assert wids_e0 != wids_e1
+
+    # num_workers=0 and num_workers=2 (persistent_workers=True) MUST be bit-exact on BOTH epochs!
+    for ep in (0, 1):
+        assert len(res_w0[ep]) == len(res_w2_persist[ep])
+        for (ids_a, arr_a), (ids_b, arr_b) in zip(res_w0[ep], res_w2_persist[ep]):
+            assert ids_a == ids_b
+            assert np.array_equal(arr_a, arr_b)

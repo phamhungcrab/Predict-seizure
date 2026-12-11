@@ -1,15 +1,18 @@
-"""RAM-bounded PyTorch dataset, DataLoader, streaming iterator, and Branch Provenance Guard.
+"""RAM-bounded PyTorch dataset, EpochAwareDeterministicSampler, normalizer, and provenance guard.
 
-Task P02.17:
+Tasks P02.17, P03.02, P03.05, P03.06:
   - Interfaces cleanly with the 4-layer sharded memory-mapped store in
     `src/preprocessing/storage.py` without ever preloading full X or Xds into RAM.
-  - Enforces strict Branch Provenance Guard: raises BranchProvenanceError whenever a
-    Branch B causal consumer attempts to load an OFFLINE_NON_CAUSAL_REFERENCE cache.
-  - Provides fold-specific fit_train-only RobustEntropyNormalizer (Median/IQR with zero-IQR
-    explosion guard, rejecting non-fit_train roles).
-  - Provides stateless per-(epoch, sample_id) worker-count-invariant augmentation hooks.
-  - Supports both 128 Hz reference and 256 Hz full-rate representations and model adapters.
-  - Enforces target/oracle exclusion from model input dictionaries on every sample/batch.
+  - Enforces strict Branch Provenance Guard (`BranchProvenanceError`).
+  - `RobustEntropyNormalizer`: fit_train-only Median/IQR with zero-IQR guard (`AUD-15`),
+    mandatory `CanonicalSplitFold` window_id leakage rejection (`DataLeakageError`), and
+    persisted sorted `fitted_window_ids` + SHA-256 digest.
+  - `aug_v1_xds_post_decimate`: explicitly versioned post-decimation 128 Hz augmentation
+    applied ONLY on `fit_train` (refused on validation/calibration/outer_test).
+  - `EpochAwareDeterministicSampler`: solves `persistent_workers=True` epoch staleness and
+    DataLoader prefetch mid-epoch resume by yielding structured `SampleRequest` tuples
+    `(epoch, batch_idx, sample_idx, draw_idx)` and supporting exact
+    `start_batch_offset = last_completed_batch_idx + 1`.
 """
 
 from __future__ import annotations
@@ -17,13 +20,14 @@ from __future__ import annotations
 from collections import OrderedDict
 from dataclasses import dataclass
 from enum import Enum
+import hashlib
 import json
 from pathlib import Path
-from typing import Any, Callable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterator, Mapping, NamedTuple, Sequence
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, Dataset
+from torch.utils.data import DataLoader, Dataset, Sampler
 
 from src.data.schema import (
     BranchMode,
@@ -36,7 +40,17 @@ from src.preprocessing.storage import (
     shard_meta_path,
 )
 from src.repro.seed import SeedManager
+from src.training.split_reader import CanonicalSplitFold, DataLeakageError
 
+
+AUGMENTATION_VERSION_V1_XDS: str = "aug_v1_xds_post_decimate"
+IMBALANCE_POLICIES: frozenset[str] = frozenset(
+    {
+        "epoch_resampled_2to1",
+        "static_v17_2to1",
+        "full_unbalanced",
+    }
+)
 
 BRANCH_B_ALLOWED_CAUSALITY_TAGS: frozenset[str] = frozenset(
     {
@@ -68,6 +82,19 @@ class RepresentationMode(str, Enum):
     MULTIBAND_256HZ = "multiband_256hz"
 
 
+class SampleRequest(NamedTuple):
+    """Structured per-sample index emitted by EpochAwareDeterministicSampler.
+
+    Passing `epoch` and `draw_idx` through the sampler into `Dataset.__getitem__` guarantees
+    that `persistent_workers=True` DataLoader worker copies NEVER suffer stale epoch state.
+    """
+
+    epoch: int
+    batch_idx: int
+    sample_idx: int
+    draw_idx: int = 0
+
+
 def _close_mmap_handle(arr: np.ndarray) -> None:
     mm = getattr(arr, "_mmap", None)
     if mm is not None:
@@ -75,6 +102,15 @@ def _close_mmap_handle(arr: np.ndarray) -> None:
             mm.close()
         except Exception:
             pass
+
+
+def _sha256_window_ids(sorted_window_ids: Sequence[str]) -> str:
+    payload = json.dumps(
+        {"count": len(sorted_window_ids), "window_ids": list(sorted_window_ids)},
+        separators=(",", ":"),
+        ensure_ascii=True,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def load_shard_metadata(layer_dir: Path | str, record_id: str) -> ShardMetadata:
@@ -129,6 +165,8 @@ class RobustEntropyNormalizer:
         self.zero_iqr_mask_: np.ndarray | None = None
         self.fitted_n_samples_: int = 0
         self.fitted_fold_id_: str = ""
+        self.fitted_window_ids_: tuple[str, ...] = ()
+        self.fitted_window_ids_sha256_: str = ""
 
     @property
     def is_fitted(self) -> bool:
@@ -140,11 +178,13 @@ class RobustEntropyNormalizer:
         *,
         split_role: SplitRole | str = SplitRole.FIT_TRAIN,
         fold_id: int | str = "",
+        window_ids: Sequence[str] | None = None,
+        split_fold: CanonicalSplitFold | None = None,
     ) -> RobustEntropyNormalizer:
-        """Fit Median and IQR strictly on fit_train samples (rejects val/calib/test)."""
+        """Fit Median and IQR strictly on fit_train samples, rejecting any non-fit_train leakage."""
         role_val = split_role.value if isinstance(split_role, SplitRole) else str(split_role).strip()
         if role_val != SplitRole.FIT_TRAIN.value:
-            raise ValueError(
+            raise DataLeakageError(
                 f"LK-02 leakage guard: RobustEntropyNormalizer.fit() MUST only be called "
                 f"with split_role='fit_train', got {role_val!r}."
             )
@@ -153,6 +193,42 @@ class RobustEntropyNormalizer:
             raise ValueError(f"Expected non-empty >=2D entropy array, got shape {arr.shape}.")
         if not np.all(np.isfinite(arr)):
             raise ValueError("Non-finite values detected in fit_train entropy array.")
+
+        sorted_ids: tuple[str, ...] = ()
+        ids_sha = ""
+        if split_fold is not None:
+            if window_ids is None:
+                raise DataLeakageError(
+                    "When split_fold is provided, window_ids MUST be supplied for LK-02 verification."
+                )
+            if len(window_ids) != arr.shape[0]:
+                raise ValueError(
+                    f"window_ids length ({len(window_ids)}) != entropy rows ({arr.shape[0]})."
+                )
+            w_set = {str(w) for w in window_ids}
+            forbidden = sorted(w_set & split_fold.non_fit_train_window_ids())
+            if forbidden:
+                raise DataLeakageError(
+                    f"LK-02 leakage detected in RobustEntropyNormalizer.fit(): {len(forbidden)} "
+                    f"non-fit_train window_id(s) supplied (e.g., {forbidden[:5]})."
+                )
+            unknown = sorted(w_set - split_fold.fit_train_window_ids)
+            if unknown:
+                raise DataLeakageError(
+                    f"LK-02 provenance error: {len(unknown)} window_id(s) do not belong to "
+                    f"fold {split_fold.fold_id} fit_train (e.g., {unknown[:5]})."
+                )
+            sorted_ids = tuple(sorted(str(w) for w in window_ids))
+            ids_sha = _sha256_window_ids(sorted_ids)
+            if not str(fold_id):
+                fold_id = split_fold.fold_id
+        elif window_ids is not None:
+            if len(window_ids) != arr.shape[0]:
+                raise ValueError(
+                    f"window_ids length ({len(window_ids)}) != entropy rows ({arr.shape[0]})."
+                )
+            sorted_ids = tuple(sorted(str(w) for w in window_ids))
+            ids_sha = _sha256_window_ids(sorted_ids)
 
         med = np.median(arr, axis=0)
         q75 = np.percentile(arr, 75.0, axis=0)
@@ -168,6 +244,8 @@ class RobustEntropyNormalizer:
         self.zero_iqr_mask_ = zero_mask.astype(bool)
         self.fitted_n_samples_ = int(arr.shape[0])
         self.fitted_fold_id_ = str(fold_id)
+        self.fitted_window_ids_ = sorted_ids
+        self.fitted_window_ids_sha256_ = ids_sha
         return self
 
     def transform(self, entropy: np.ndarray) -> np.ndarray:
@@ -176,7 +254,6 @@ class RobustEntropyNormalizer:
         assert self.median_ is not None and self.safe_iqr_ is not None and self.zero_iqr_mask_ is not None
         arr = np.asarray(entropy, dtype=np.float32)
         out = (arr - self.median_) / self.safe_iqr_
-        # Constant channels remain finite & bounded rather than amplifying numerical noise.
         if np.any(self.zero_iqr_mask_):
             out = np.where(self.zero_iqr_mask_, 0.0, out)
         return np.asarray(out, dtype=np.float32)
@@ -189,6 +266,8 @@ class RobustEntropyNormalizer:
             "iqr_floor": self.iqr_floor,
             "fitted_n_samples": self.fitted_n_samples_,
             "fitted_fold_id": self.fitted_fold_id_,
+            "fitted_window_ids": list(self.fitted_window_ids_),
+            "fitted_window_ids_sha256": self.fitted_window_ids_sha256_,
             "median": self.median_.tolist(),
             "iqr": self.iqr_.tolist(),
             "zero_iqr_mask": self.zero_iqr_mask_.tolist(),
@@ -203,6 +282,9 @@ class RobustEntropyNormalizer:
         norm.safe_iqr_ = np.where(norm.zero_iqr_mask_, 1.0, norm.iqr_).astype(np.float32)
         norm.fitted_n_samples_ = int(payload["fitted_n_samples"])
         norm.fitted_fold_id_ = str(payload.get("fitted_fold_id", ""))
+        raw_ids = payload.get("fitted_window_ids") or []
+        norm.fitted_window_ids_ = tuple(str(w) for w in raw_ids)
+        norm.fitted_window_ids_sha256_ = str(payload.get("fitted_window_ids_sha256", ""))
         return norm
 
 
@@ -221,6 +303,9 @@ class WindowSampleRef:
     tts: float = float("nan")
     event_id: str | None = None
     sampling_rate: float = 256.0
+    segment_id: str = ""
+    patient_start_time: float = float("nan")
+    patient_end_time: float = float("nan")
 
 
 StatelessAugmentationFn = Callable[[np.ndarray, np.random.Generator], np.ndarray]
@@ -240,6 +325,230 @@ def gaussian_jitter_and_gain_augment(
     scale = float(np.std(x)) + 1e-6
     noise = rng.normal(0.0, noise_std_rel * scale, size=x.shape).astype(np.float32)
     return (x * gain + noise).astype(np.float32)
+
+
+def aug_v1_xds_post_decimate(
+    temporal: np.ndarray,
+    rng: np.random.Generator,
+    *,
+    noise_std_rel: float = 0.01,
+    gain_low: float = 0.85,
+    gain_high: float = 1.15,
+    max_shift_samples: int = 5,
+) -> np.ndarray:
+    """Versioned post-decimation 128 Hz Xds augmentation (`aug_v1_xds_post_decimate`).
+
+    Applied strictly on `fit_train` post-decimation multiband tensors (`[F, C, T]` or `[F*C, T]`).
+    Explicitly distinct from `pipeline_3e_v17`'s pre-decimation 256 Hz `_augment_window` and
+    avoids circular `np.roll` discontinuity and polarity inversion by using edge-replicated shift.
+    """
+    x = np.array(temporal, dtype=np.float32, copy=True)
+    op = int(rng.integers(0, 4))
+    if op == 0:
+        scale = float(np.std(x)) + 1e-6
+        x += rng.normal(0.0, noise_std_rel * scale, size=x.shape).astype(np.float32)
+    elif op == 1:
+        x *= np.float32(rng.uniform(gain_low, gain_high))
+    elif op == 2 and max_shift_samples > 0 and x.shape[-1] > 2 * max_shift_samples:
+        shift = int(rng.integers(-max_shift_samples, max_shift_samples + 1))
+        if shift > 0:
+            pad_edge = np.repeat(x[..., :1], shift, axis=-1)
+            x = np.concatenate([pad_edge, x[..., :-shift]], axis=-1)
+        elif shift < 0:
+            k = -shift
+            pad_edge = np.repeat(x[..., -1:], k, axis=-1)
+            x = np.concatenate([x[..., k:], pad_edge], axis=-1)
+    else:
+        scale = float(np.std(x)) + 1e-6
+        gain = np.float32(rng.uniform(0.95, 1.05))
+        x = (x * gain + rng.normal(0.0, 0.5 * noise_std_rel * scale, size=x.shape)).astype(np.float32)
+    return np.ascontiguousarray(x, dtype=np.float32)
+
+
+def resolve_augmentation_fn(version: str | None) -> StatelessAugmentationFn | None:
+    """Map an explicit versioned augmentation identifier to its stateless function."""
+    if version is None or str(version).strip().lower() in ("", "none", "off"):
+        return None
+    ver = str(version).strip()
+    if ver == AUGMENTATION_VERSION_V1_XDS:
+        return aug_v1_xds_post_decimate
+    if ver == "gaussian_jitter_and_gain":
+        return gaussian_jitter_and_gain_augment
+    raise ValueError(
+        f"Unknown augmentation version {version!r}; supported: "
+        f"None, {AUGMENTATION_VERSION_V1_XDS!r}, 'gaussian_jitter_and_gain'."
+    )
+
+
+class EpochAwareDeterministicSampler(Sampler[list[SampleRequest]]):
+    """Epoch-aware deterministic batch sampler resilient to persistent_workers & prefetch resume.
+
+    Solves two subtle PyTorch DataLoader pitfalls:
+      1. With `persistent_workers=True`, calling `dataset.set_epoch(e)` in the parent process
+         does NOT mutate spawned/forked worker copies. This sampler encodes `epoch` and
+         `draw_idx` directly inside each yielded `SampleRequest` tuple so every worker
+         always derives the true epoch's stateless augmentation RNG.
+      2. When training crashes or stops mid-epoch while workers have prefetched future batches,
+         resuming with `start_batch_offset = last_completed_batch_idx + 1` reconstructs the
+         exact deterministic epoch batch schedule and slices from the exact next uncompleted
+         optimizer step — never skipping prefetched batches!
+    """
+
+    def __init__(
+        self,
+        samples: Sequence[WindowSampleRef],
+        *,
+        batch_size: int,
+        seed_manager: SeedManager,
+        patient_id: str,
+        fold_id: int | str,
+        imbalance_policy: str = "epoch_resampled_2to1",
+        neg_to_pos_ratio: float = 2.0,
+        drop_last: bool = False,
+        shuffle: bool = True,
+        epoch: int = 0,
+        start_batch_offset: int = 0,
+    ) -> None:
+        if batch_size < 1:
+            raise ValueError(f"batch_size must be >= 1, got {batch_size}")
+        if imbalance_policy not in IMBALANCE_POLICIES:
+            raise ValueError(
+                f"Unknown imbalance_policy={imbalance_policy!r}; expected one of {sorted(IMBALANCE_POLICIES)}."
+            )
+        if start_batch_offset < 0:
+            raise ValueError(f"start_batch_offset must be >= 0, got {start_batch_offset}")
+
+        self.samples = tuple(samples)
+        self.batch_size = int(batch_size)
+        self.seed_manager = seed_manager
+        self.patient_id = str(patient_id)
+        self.fold_id = fold_id
+        self.imbalance_policy = imbalance_policy
+        self.neg_to_pos_ratio = float(neg_to_pos_ratio)
+        self.drop_last = bool(drop_last)
+        self.shuffle = bool(shuffle)
+        self.epoch = int(epoch)
+        self.start_batch_offset = int(start_batch_offset)
+
+        self._pos_indices = np.asarray(
+            [i for i, s in enumerate(self.samples) if s.label > 0.0], dtype=np.int64
+        )
+        self._neg_indices = np.asarray(
+            [i for i, s in enumerate(self.samples) if s.label <= 0.0], dtype=np.int64
+        )
+        self._cached_epoch: int | None = None
+        self._cached_batches: list[list[SampleRequest]] = []
+
+    def set_epoch(self, epoch: int, *, start_batch_offset: int = 0) -> None:
+        self.epoch = int(epoch)
+        self.start_batch_offset = int(start_batch_offset)
+        self._cached_epoch = None
+        self._cached_batches = []
+
+    def _build_epoch_batches(self, epoch: int) -> list[list[SampleRequest]]:
+        if self._cached_epoch == epoch and self._cached_batches:
+            return self._cached_batches
+
+        if self.imbalance_policy == "full_unbalanced":
+            selected = np.arange(len(self.samples), dtype=np.int64)
+        else:
+            if len(self._pos_indices) == 0:
+                selected = np.arange(len(self.samples), dtype=np.int64)
+            else:
+                samp_epoch = 0 if self.imbalance_policy == "static_v17_2to1" else epoch
+                samp_rng = self.seed_manager.sampling_generator(
+                    patient_id=self.patient_id,
+                    fold_id=self.fold_id,
+                    epoch=samp_epoch,
+                    component_id=f"imbalance_{self.imbalance_policy}",
+                )
+                n_neg = min(
+                    len(self._neg_indices),
+                    int(round(len(self._pos_indices) * self.neg_to_pos_ratio)),
+                )
+                chosen_neg = (
+                    samp_rng.choice(self._neg_indices, size=n_neg, replace=False)
+                    if n_neg > 0
+                    else np.empty((0,), dtype=np.int64)
+                )
+                selected = np.concatenate([self._pos_indices, chosen_neg], axis=0)
+
+        if self.shuffle and len(selected) > 1:
+            shuf_rng = self.seed_manager.sampling_generator(
+                patient_id=self.patient_id,
+                fold_id=self.fold_id,
+                epoch=epoch,
+                component_id="epoch_batch_order",
+            )
+            order = shuf_rng.permutation(len(selected))
+            selected = selected[order]
+
+        batches: list[list[SampleRequest]] = []
+        n_total = len(selected)
+        batch_idx = 0
+        for start in range(0, n_total, self.batch_size):
+            chunk = selected[start : start + self.batch_size]
+            if self.drop_last and len(chunk) < self.batch_size:
+                break
+            batches.append(
+                [
+                    SampleRequest(epoch=epoch, batch_idx=batch_idx, sample_idx=int(sidx), draw_idx=0)
+                    for sidx in chunk
+                ]
+            )
+            batch_idx += 1
+
+        self._cached_epoch = epoch
+        self._cached_batches = batches
+        return batches
+
+    def total_batches_in_epoch(self, epoch: int | None = None) -> int:
+        ep = self.epoch if epoch is None else int(epoch)
+        return len(self._build_epoch_batches(ep))
+
+    def schedule_sha256(self, epoch: int | None = None) -> str:
+        ep = self.epoch if epoch is None else int(epoch)
+        batches = self._build_epoch_batches(ep)
+        flat = [[r.sample_idx for r in b] for b in batches]
+        encoded = json.dumps({"epoch": ep, "batches": flat}, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    def state_dict(self, *, last_completed_batch_idx: int = -1) -> dict[str, Any]:
+        return {
+            "epoch": int(self.epoch),
+            "last_completed_batch_idx": int(last_completed_batch_idx),
+            "start_batch_offset": int(last_completed_batch_idx + 1),
+            "batch_size": int(self.batch_size),
+            "drop_last": bool(self.drop_last),
+            "shuffle": bool(self.shuffle),
+            "imbalance_policy": self.imbalance_policy,
+            "neg_to_pos_ratio": float(self.neg_to_pos_ratio),
+            "n_total_batches": self.total_batches_in_epoch(self.epoch),
+            "schedule_sha256": self.schedule_sha256(self.epoch),
+        }
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> None:
+        ep = int(state.get("epoch", 0))
+        if "last_completed_batch_idx" in state:
+            offset = int(state["last_completed_batch_idx"]) + 1
+        else:
+            offset = int(state.get("start_batch_offset", 0))
+        self.set_epoch(ep, start_batch_offset=max(0, offset))
+        expected_sha = state.get("schedule_sha256")
+        if expected_sha and self.schedule_sha256(ep) != str(expected_sha):
+            raise RuntimeError(
+                f"Sampler schedule_sha256 mismatch on resume for epoch {ep}: "
+                f"reconstructed={self.schedule_sha256(ep)} != saved={expected_sha}"
+            )
+
+    def __iter__(self) -> Iterator[list[SampleRequest]]:
+        batches = self._build_epoch_batches(self.epoch)
+        for batch in batches[self.start_batch_offset :]:
+            yield batch
+
+    def __len__(self) -> int:
+        total = self.total_batches_in_epoch(self.epoch)
+        return max(0, total - self.start_batch_offset)
 
 
 class _BoundedMemmapPool:
@@ -289,21 +598,17 @@ class EEGModelInputAdapter:
     def adapt_sample(self, temporal: np.ndarray) -> np.ndarray:
         arr = np.asarray(temporal, dtype=np.float32)
         if self.representation_mode == RepresentationMode.RAW_256HZ:
-            # Canonical continuous slice is [C, T]
             if arr.ndim != 2:
                 raise ValueError(f"RAW_256HZ expects 2D [C, T] window, got shape {arr.shape}")
             return np.ascontiguousarray(arr.T if self.time_first else arr, dtype=np.float32)
 
-        # Multiband window can be [F, C, T] or pre-flattened [T, F*C] (legacy Xds layout)
         if arr.ndim == 3:
-            # [F, C, T]
             if self.flatten_bands_channels:
                 f_dim, c_dim, t_dim = arr.shape
                 flat = arr.reshape(f_dim * c_dim, t_dim)
                 return np.ascontiguousarray(flat.T if self.time_first else flat, dtype=np.float32)
             return np.ascontiguousarray(arr, dtype=np.float32)
         if arr.ndim == 2:
-            # Already 2D [T, F*C] or [F*C, T]
             return np.ascontiguousarray(arr, dtype=np.float32)
         raise ValueError(f"Unsupported temporal tensor rank {arr.ndim} with shape {arr.shape}")
 
@@ -311,8 +616,9 @@ class EEGModelInputAdapter:
 class EEGWindowDataset(Dataset):
     """RAM-bounded PyTorch Dataset reading single windows lazily from sharded .npy memmaps.
 
-    Never preloads full X or Xds arrays into memory; enforces BranchProvenanceGuard at
-    initialization and target/oracle exclusion on every returned `inputs` dictionary.
+    Supports both legacy integer indexing (`dataset[i]`) and `EpochAwareDeterministicSampler`
+    `SampleRequest(epoch, batch_idx, sample_idx, draw_idx)` indexing so `persistent_workers=True`
+    always receives the exact current epoch for stateless augmentation.
     """
 
     def __init__(
@@ -330,10 +636,17 @@ class EEGWindowDataset(Dataset):
         seed_manager: SeedManager | None = None,
         augment_fn: StatelessAugmentationFn | None = None,
         augment_positive_only: bool = False,
+        split_role: SplitRole | str = SplitRole.FIT_TRAIN,
         fold_id: int | str = 0,
         epoch: int = 0,
         max_open_memmaps: int = 8,
     ) -> None:
+        role_val = split_role.value if isinstance(split_role, SplitRole) else str(split_role).strip()
+        if augment_fn is not None and role_val != SplitRole.FIT_TRAIN.value:
+            raise DataLeakageError(
+                f"Augmentation is strictly forbidden on split_role={role_val!r}; only 'fit_train' may augment."
+            )
+
         self.samples: tuple[WindowSampleRef, ...] = tuple(samples)
         self.temporal_layer_dir = Path(temporal_layer_dir)
         self.branch_mode = branch_mode
@@ -346,12 +659,12 @@ class EEGWindowDataset(Dataset):
         self.seed_manager = seed_manager
         self.augment_fn = augment_fn
         self.augment_positive_only = bool(augment_positive_only)
+        self.split_role = role_val
         self.fold_id = fold_id
         self._epoch = int(epoch)
         self._max_open_memmaps = int(max_open_memmaps)
         self._memmap_pool: _BoundedMemmapPool | None = None
 
-        # Validate every referenced shard's COMPLETE status and Branch Provenance up front.
         self._temporal_paths: dict[str, Path] = {}
         self._temporal_is_continuous: dict[str, bool] = {}
         self._entropy_paths: dict[str, tuple[Path, ...]] = {}
@@ -405,7 +718,6 @@ class EEGWindowDataset(Dataset):
             pass
 
     def __getstate__(self) -> dict[str, Any]:
-        # Strip open memmap handles before Windows spawn worker pickling.
         state = self.__dict__.copy()
         state["_memmap_pool"] = None
         return state
@@ -431,8 +743,19 @@ class EEGWindowDataset(Dataset):
             vec = self.entropy_normalizer.transform(vec[None, :])[0]
         return vec
 
-    def __getitem__(self, index: int) -> dict[str, Any]:
-        ref = self.samples[index]
+    def __getitem__(self, index: int | SampleRequest) -> dict[str, Any]:
+        if isinstance(index, SampleRequest):
+            req_epoch = int(index.epoch)
+            req_batch_idx = int(index.batch_idx)
+            sample_idx = int(index.sample_idx)
+            draw_idx = int(index.draw_idx)
+        else:
+            req_epoch = self._epoch
+            req_batch_idx = -1
+            sample_idx = int(index)
+            draw_idx = 0
+
+        ref = self.samples[sample_idx]
         temporal = self._read_temporal_window(ref)
         temporal = self.adapter.adapt_sample(temporal)
 
@@ -446,9 +769,9 @@ class EEGWindowDataset(Dataset):
                 aug_rng = self.seed_manager.augmentation_generator(
                     patient_id=ref.patient_id,
                     fold_id=self.fold_id,
-                    epoch=self._epoch,
+                    epoch=req_epoch,
                     sample_id=ref.window_id,
-                    draw_idx=0,
+                    draw_idx=draw_idx,
                 )
                 temporal = np.asarray(self.augment_fn(temporal, aug_rng), dtype=np.float32)
 
@@ -467,6 +790,9 @@ class EEGWindowDataset(Dataset):
             "window_id": ref.window_id,
             "record_id": ref.record_id,
             "label_class": ref.label_class,
+            "split_role": self.split_role,
+            "sampler_epoch": req_epoch,
+            "sampler_batch_idx": req_batch_idx,
         }
 
 
@@ -482,33 +808,51 @@ def create_eeg_dataloader(
     num_workers: int = 0,
     pin_memory: bool = False,
     drop_last: bool = False,
+    batch_sampler: EpochAwareDeterministicSampler | None = None,
+    prefetch_factor: int | None = None,
+    persistent_workers: bool = False,
 ) -> DataLoader:
-    """Create a deterministic PyTorch DataLoader wired to centralized SeedManager streams."""
+    """Create a deterministic PyTorch DataLoader supporting EpochAwareDeterministicSampler."""
     dataset.set_epoch(epoch)
-    generator = None
     worker_init_fn = None
+    if seed_manager is not None and num_workers > 0:
+        worker_init_fn = seed_manager.make_worker_init_fn(
+            patient_id=patient_id,
+            fold_id=fold_id,
+            epoch=epoch,
+        )
+
+    dl_kwargs: dict[str, Any] = {
+        "num_workers": int(num_workers),
+        "pin_memory": bool(pin_memory),
+        "worker_init_fn": worker_init_fn,
+    }
+    if num_workers > 0:
+        dl_kwargs["persistent_workers"] = bool(persistent_workers)
+        if prefetch_factor is not None:
+            dl_kwargs["prefetch_factor"] = int(prefetch_factor)
+
+    generator = None
     if seed_manager is not None:
-        if shuffle:
-            generator = seed_manager.batch_shuffle_generator(
-                patient_id=patient_id,
-                fold_id=fold_id,
-                epoch=epoch,
-            )
-        if num_workers > 0:
-            worker_init_fn = seed_manager.make_worker_init_fn(
-                patient_id=patient_id,
-                fold_id=fold_id,
-                epoch=epoch,
-            )
+        # Always supply an isolated torch.Generator to DataLoader (even when batch_sampler is used
+        # or shuffle=False) so PyTorch's _BaseDataLoaderIter NEVER mutates the global torch CPU RNG
+        # on iter(loader) — guaranteeing bit-exact num_workers=0 vs >0 and mid-epoch resume parity!
+        generator = seed_manager.batch_shuffle_generator(
+            patient_id=patient_id,
+            fold_id=fold_id,
+            epoch=epoch,
+        )
+
+    if batch_sampler is not None:
+        return DataLoader(dataset, batch_sampler=batch_sampler, generator=generator, **dl_kwargs)
+
     return DataLoader(
         dataset,
         batch_size=int(batch_size),
         shuffle=bool(shuffle),
-        num_workers=int(num_workers),
-        pin_memory=bool(pin_memory),
         drop_last=bool(drop_last),
         generator=generator,
-        worker_init_fn=worker_init_fn,
+        **dl_kwargs,
     )
 
 
@@ -532,7 +876,6 @@ def iter_streaming_record_windows(
     e_dir = None if entropy_layer_dir is None else Path(entropy_layer_dir)
     adp = adapter if adapter is not None else EEGModelInputAdapter(representation_mode)
 
-    # Preserve deterministic record order and chronological sample order within each record.
     grouped: OrderedDict[str, list[WindowSampleRef]] = OrderedDict()
     for ref in samples:
         grouped.setdefault(ref.record_id, []).append(ref)
@@ -570,7 +913,10 @@ def iter_streaming_record_windows(
                     t_list.append(adp.adapt_sample(np.array(raw_slice, dtype=np.float32, copy=True)))
                     if e_mms:
                         vec = np.concatenate(
-                            [np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1) for m in e_mms],
+                            [
+                                np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
+                                for m in e_mms
+                            ],
                             axis=0,
                         )
                         if entropy_normalizer is not None:
@@ -588,6 +934,7 @@ def iter_streaming_record_windows(
                 yield {
                     "record_id": rec_id,
                     "window_ids": w_ids,
+                    "sample_refs": chunk,
                     "inputs": inputs,
                     "targets": torch.tensor(y_list, dtype=torch.float32),
                 }

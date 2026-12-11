@@ -1,0 +1,232 @@
+#!/usr/bin/env python
+"""Canonical decoupled CLI runner for Phase 03–06 chronological StreamingInferenceEngine.
+
+Emits standardized 23-column predictions (`.csv`, `.jsonl`, `.npz`, `predictions_manifest.sha256.json`)
+from an audited checkpoint (`best_inner_val.pt`) with per-record resumable chunk persistence.
+
+Example invocation:
+    python scripts/run_deterministic.py --seed 42 -- scripts/run_inference.py \\
+        --config configs/phase03_cnn_bilstm.yaml --fold 0 \\
+        --checkpoint artifacts/phase03/runs/fold_0_seed_42/checkpoints/best_inner_val.pt \\
+        --cache-root cache --output-dir artifacts/phase03/predictions/fold_0_seed_42
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+from typing import Any
+
+import torch
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from src.repro.runtime import RuntimeConfig, configure_deterministic_runtime, verify_prelaunch_env
+from src.training.inference import StreamingInferenceConfig, StreamingInferenceEngine
+from src.training.split_reader import CanonicalSplitReader
+
+
+def _resolve_path(raw: str | Path, *, base: Path) -> Path:
+    p = Path(raw)
+    return p if p.is_absolute() else (base / p)
+
+
+def _resolve_device(device_arg: str) -> torch.device:
+    if device_arg.strip().lower() == "auto":
+        return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    return torch.device(device_arg)
+
+
+def _load_yaml_config(path: Path) -> dict[str, Any]:
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"Config YAML '{path}' must decode to a top-level mapping.")
+    return raw
+
+
+def _parse_roles(raw_roles: str | None, default_roles: list[str]) -> tuple[str, ...]:
+    if raw_roles is None or not raw_roles.strip():
+        return tuple(default_roles)
+    return tuple(r.strip() for r in raw_roles.split(",") if r.strip())
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Decoupled Chronological Streaming Inference CLI (23-Column Prediction Schema)"
+    )
+    parser.add_argument("--checkpoint", type=Path, required=True, help="Audited checkpoint (.pt) path.")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=REPO_ROOT / "configs" / "phase03_cnn_bilstm.yaml",
+        help="Path to experiment YAML config.",
+    )
+    parser.add_argument("--fold", type=int, default=0, help="Canonical fold ID (0..4 for A1).")
+    parser.add_argument(
+        "--roles",
+        type=str,
+        default=None,
+        help="Comma-separated split roles (default: inner_validation,calibration,outer_test).",
+    )
+    parser.add_argument("--cache-root", type=Path, default=None, help="Override 4-layer cache root.")
+    parser.add_argument("--split-manifest", type=Path, default=None, help="Override split manifest JSON.")
+    parser.add_argument("--records-json", type=Path, default=None, help="Override records JSON.")
+    parser.add_argument("--events-csv", type=Path, default=None, help="Override seizure events CSV.")
+    parser.add_argument("--output-dir", type=Path, required=True, help="Output directory for predictions.")
+    parser.add_argument("--batch-size", type=int, default=None, help="Override streaming chunk batch size.")
+    parser.add_argument(
+        "--sph-mode",
+        type=str,
+        default=None,
+        choices=["exclude", "countdown", "plateau"],
+        help="SPH mode for inference timeline (default: countdown, keeping all SPH windows chronologically).",
+    )
+    parser.add_argument("--seed", type=int, default=None, help="Seed provenance override.")
+    parser.add_argument("--device", type=str, default="auto", help="Execution device ('auto', 'cpu', 'cuda:0').")
+    parser.add_argument(
+        "--resume",
+        dest="resume",
+        action="store_true",
+        default=True,
+        help="Resume from verified per-record chunks (default).",
+    )
+    parser.add_argument(
+        "--no-resume",
+        dest="resume",
+        action="store_false",
+        help="Recompute all records even if valid chunks exist.",
+    )
+    parser.add_argument(
+        "--stop-after-records",
+        type=int,
+        default=None,
+        help="Interrupt after computing N records (for resumable inference verification).",
+    )
+    parser.add_argument(
+        "--strict-env",
+        dest="strict_env",
+        action="store_true",
+        default=False,
+        help="Enforce PYTHONHASHSEED and CUBLAS_WORKSPACE_CONFIG pre-launch invariants.",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_arg_parser()
+    args = parser.parse_args(argv)
+
+    cfg = _load_yaml_config(args.config)
+    paths_cfg = cfg.get("paths", {})
+    ds_cfg = cfg.get("dataset", {})
+    repro_cfg = cfg.get("reproducibility", {})
+    model_cfg = dict(cfg.get("model", {}))
+    inf_cfg = cfg.get("inference", {})
+
+    seed = int(args.seed if args.seed is not None else repro_cfg.get("train_seed", 42))
+    device = _resolve_device(args.device)
+
+    if args.strict_env:
+        env_check = verify_prelaunch_env(
+            expected_hash_seed=seed,
+            require_cublas_workspace=(device.type == "cuda"),
+        )
+        if not env_check.ok:
+            raise RuntimeError(f"Pre-launch determinism check failed: {env_check.issues}")
+
+    configure_deterministic_runtime(
+        RuntimeConfig(
+            master_seed=seed,
+            split_seed=int(repro_cfg.get("split_seed", seed)),
+            train_seed=seed,
+            cublas_workspace_config=str(repro_cfg.get("cublas_workspace_config", ":4096:8")),
+        ),
+        strict_env=args.strict_env,
+    )
+
+    cache_root = (
+        args.cache_root
+        if args.cache_root is not None
+        else _resolve_path(paths_cfg.get("cache_dir", "cache"), base=REPO_ROOT)
+    )
+    temporal_dir = cache_root / str(
+        paths_cfg.get(
+            "temporal_layer_rel",
+            f"branch_a/model_ready/xds_128hz_bands_channels_time/{ds_cfg.get('patient_id', 'chb01')}",
+        )
+    )
+    entropy_dir = cache_root / str(
+        paths_cfg.get("entropy_layer_rel", f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}")
+    )
+    split_manifest = (
+        args.split_manifest
+        if args.split_manifest is not None
+        else _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
+    )
+    records_json = (
+        args.records_json
+        if args.records_json is not None
+        else _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
+    )
+    events_csv = (
+        args.events_csv
+        if args.events_csv is not None
+        else _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
+    )
+
+    roles = _parse_roles(
+        args.roles,
+        list(inf_cfg.get("roles", ["inner_validation", "calibration", "outer_test"])),
+    )
+
+    reader = CanonicalSplitReader(
+        split_manifest_path=split_manifest,
+        records_manifest_path=records_json,
+        seizure_events_path=events_csv,
+        window_s=float(ds_cfg.get("window_s", 10.0)),
+        step_s=float(ds_cfg.get("step_s", 5.0)),
+        label_smooth=float(ds_cfg.get("label_smooth", 0.03)),
+    )
+    fold = reader.load_fold(
+        args.fold,
+        shard_dirs_to_verify=(temporal_dir, entropy_dir),
+        roles_to_verify_on_disk=roles,
+    )
+    stream_cfg = StreamingInferenceConfig(
+        experiment_id=str(cfg.get("experiment_id", "phase03_cnn_bilstm")),
+        branch=str(cfg.get("branch", "branch_a")),
+        model_cfg=model_cfg if model_cfg else None,
+        roles=roles,
+        batch_size=int(args.batch_size if args.batch_size is not None else inf_cfg.get("batch_size", 128)),
+        sph_mode=str(args.sph_mode if args.sph_mode is not None else inf_cfg.get("sph_mode", "countdown")),
+        use_best_model_state=bool(inf_cfg.get("use_best_model_state", True)),
+        temporal_array_name=str(ds_cfg.get("temporal_array_name", "X_multiband")),
+        representation_mode=str(ds_cfg.get("representation_mode", "multiband_128hz")),
+        branch_mode=str(ds_cfg.get("branch_mode", "branch_a_offline")),
+        seed=seed,
+    )
+
+    engine = StreamingInferenceEngine(
+        config=stream_cfg,
+        fold=fold,
+        checkpoint_path=args.checkpoint,
+        temporal_layer_dir=temporal_dir,
+        entropy_layer_dir=entropy_dir,
+        output_dir=args.output_dir,
+        device=device,
+    )
+    result = engine.run(
+        resume=bool(args.resume),
+        stop_after_records=args.stop_after_records,
+    )
+    print(json.dumps(result, indent=2, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

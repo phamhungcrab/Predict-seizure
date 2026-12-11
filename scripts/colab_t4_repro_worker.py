@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Deterministic Tesla T4 GPU reproducibility, checkpoint exact-resume & synchronized timing worker (Test 11).
+"""Historical Phase 02 CUDA determinism smoke worker (Test 11 — NOT the Phase 03 scientific pipeline).
+
+IMPORTANT PROVENANCE NOTICE:
+  This script's `SmokeCNNBiLSTMEntropyNet` + `BCEWithLogitsLoss` + `AdamW` loop was strictly an
+  isolated Phase 02 CUDA kernel determinism & synchronized timing smoke test (Test 11). It is
+  NOT the Phase 03 scientific training pipeline (which lives in `src/models/cnn_bilstm.py`,
+  `src/training/losses.py`, `src/training/engine.py`, and `scripts/run_training.py`).
+  In Phase 03 (Task P03.02), its split loader was upgraded to `CanonicalSplitReader` (fail-closed)
+  to eliminate all legacy key fallbacks and hardcoded record assumptions.
 
 Reproduction CLI (must be launched via `scripts/run_deterministic.py` so `PYTHONHASHSEED` and
 `CUBLAS_WORKSPACE_CONFIG=:4096:8` are set prior to Python interpreter startup):
 
   python scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- \\
       scripts/colab_t4_repro_worker.py --run-id 1 --cache-root /content/drive_pull/cache \\
-      --out-dir /content/t4_repro_runs --seed 42
-
-  python scripts/run_deterministic.py --seed 42 --cublas-config :4096:8 -- \\
-      scripts/colab_t4_repro_worker.py --run-id 2 --cache-root /content/drive_pull/cache \\
       --out-dir /content/t4_repro_runs --seed 42
 """
 
@@ -34,9 +38,7 @@ REPO_ROOT = Path(os.environ.get("EEG_COLAB_REPO_ROOT", str(Path(__file__).resolv
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.data import build_patient_timeline, read_records_json, read_seizure_events_csv
-from src.data.schema import BranchMode, LabelClass, ProtocolId, SplitRole
-from src.data.timeline import LabelingConfig, index_windows
+from src.data.schema import BranchMode, LabelClass, SplitRole
 from src.preprocessing.dsp_parity import compute_numerical_parity_metrics
 from src.preprocessing.fingerprints import compute_training_fingerprint
 from src.repro import (
@@ -59,6 +61,11 @@ from src.training import (
     save_checkpoint_atomic,
 )
 from src.training.datasets import load_shard_metadata
+from src.training.split_reader import (
+    CanonicalSplitFold,
+    CanonicalSplitReader,
+    fit_fold_entropy_normalizer,
+)
 
 
 class SmokeCNNBiLSTMEntropyNet(nn.Module):
@@ -113,124 +120,69 @@ def _flatten_grads(model: nn.Module) -> np.ndarray:
     return np.concatenate(parts, axis=0)
 
 
-def _load_fit_train_normalizer(
+def _load_canonical_fold_and_smoke_batch(
     l3_dir: Path,
+    l4_dir: Path,
     split_manifest_path: Path,
-) -> tuple[RobustEntropyNormalizer, list[str]]:
-    split_payload = json.loads(split_manifest_path.read_text(encoding="utf-8"))
-    folds = split_payload.get("folds", [])
-    fit_train_filenames: set[str] = set()
-    if folds:
-        f0 = folds[0]
-        for key in ("fit_train_records", "fit_train_files", "fit_train"):
-            val = f0.get(key)
-            if isinstance(val, list) and val:
-                for item in val:
-                    if isinstance(item, dict):
-                        fit_train_filenames.add(str(item.get("filename") or item.get("record_id") or ""))
-                    else:
-                        fit_train_filenames.add(str(item))
-                break
-
-    meta_files = sorted(l3_dir.glob("chb01_rec_*.meta.json"))
-    used_record_ids: list[str] = []
-    ent_chunks: list[np.ndarray] = []
-    for mf in meta_files:
-        rec_id = mf.name.replace(".meta.json", "")
-        if rec_id == "chb01_rec_003":
-            continue
-        meta = load_shard_metadata(l3_dir, rec_id)
-        if fit_train_filenames and (
-            meta.filename not in fit_train_filenames and rec_id not in fit_train_filenames
-        ):
-            continue
-        se = np.array(np.load(l3_dir / meta.arrays["SE"].filename, mmap_mode="r"), copy=True)
-        spe = np.array(np.load(l3_dir / meta.arrays["SPE"].filename, mmap_mode="r"), copy=True)
-        pe = np.array(np.load(l3_dir / meta.arrays["PE"].filename, mmap_mode="r"), copy=True)
-        ent_chunks.append(np.concatenate([se, spe, pe], axis=1))
-        used_record_ids.append(rec_id)
-
-    if not ent_chunks:
-        for mf in meta_files:
-            rec_id = mf.name.replace(".meta.json", "")
-            if rec_id == "chb01_rec_003":
-                continue
-            meta = load_shard_metadata(l3_dir, rec_id)
-            se = np.array(np.load(l3_dir / meta.arrays["SE"].filename, mmap_mode="r"), copy=True)
-            spe = np.array(np.load(l3_dir / meta.arrays["SPE"].filename, mmap_mode="r"), copy=True)
-            pe = np.array(np.load(l3_dir / meta.arrays["PE"].filename, mmap_mode="r"), copy=True)
-            ent_chunks.append(np.concatenate([se, spe, pe], axis=1))
-            used_record_ids.append(rec_id)
-            if len(used_record_ids) >= 8:
-                break
-
-    fit_matrix = np.concatenate(ent_chunks, axis=0)
-    norm = RobustEntropyNormalizer().fit(fit_matrix, split_role=SplitRole.FIT_TRAIN, fold_id=0)
-    return norm, used_record_ids
-
-
-def _build_real_chb01_rec003_refs(
-    l3_dir: Path,
+    *,
+    fold_id: int = 0,
     batch_size: int = 64,
-) -> tuple[list[WindowSampleRef], dict[str, int]]:
-    records = read_records_json(REPO_ROOT / "data_manifests" / "chb01_records.json")
-    events = read_seizure_events_csv(REPO_ROOT / "data_manifests" / "chb01_seizure_events.csv")
-    timeline = build_patient_timeline(records, events, gap_tolerance_s=30.0)
-    win_records = index_windows(
-        timeline,
-        channel_mapping_id="chb01_22ch_256hz_ed54ec80",
-        config=LabelingConfig(
-            protocol=ProtocolId.A1_TIMELINE_CROSS_FILE,
-            sph_s=60.0,
-            preictal_horizon_s=1800.0,
-            post_ictal_s=300.0,
-        ),
+) -> tuple[CanonicalSplitFold, RobustEntropyNormalizer, list[str], list[WindowSampleRef], dict[str, int]]:
+    """Fail-closed canonical split loading (P03.02): zero key fallbacks or hardcoded records."""
+    reader = CanonicalSplitReader(
+        split_manifest_path=split_manifest_path,
+        records_manifest_path=REPO_ROOT / "data_manifests" / "chb01_records.json",
+        seizure_events_path=REPO_ROOT / "data_manifests" / "chb01_seizure_events.csv",
     )
-    if isinstance(win_records, tuple):
-        win_records = win_records[0]
-    rec3_wins = [w for w in win_records if w.record_id == "chb01_rec_003"]
-    preictal = [w for w in rec3_wins if w.label_class == LabelClass.PREICTAL.value]
-    interictal = [w for w in rec3_wins if w.label_class == LabelClass.INTERICTAL.value]
-
-    l3_meta = load_shard_metadata(l3_dir, "chb01_rec_003")
-    starts = np.array(np.load(l3_dir / l3_meta.arrays["start_samples"].filename, mmap_mode="r"), copy=True)
-    ends = np.array(np.load(l3_dir / l3_meta.arrays["end_samples"].filename, mmap_mode="r"), copy=True)
-    start_to_idx = {int(s): idx for idx, s in enumerate(starts)}
-
+    fold = reader.load_fold(
+        fold_id,
+        shard_dirs_to_verify=(l3_dir, l4_dir),
+        roles_to_verify_on_disk=(SplitRole.FIT_TRAIN,),
+    )
+    normalizer = fit_fold_entropy_normalizer(fold, l3_dir, sph_mode="exclude")
+    fit_samples = fold.samples_for_role(SplitRole.FIT_TRAIN, sph_mode="exclude")
+    preictal = [s for s in fit_samples if s.label_class == LabelClass.PREICTAL.value]
+    interictal = [s for s in fit_samples if s.label_class == LabelClass.INTERICTAL.value]
     half = batch_size // 2
     chosen = preictal[:half] + interictal[: (batch_size - len(preictal[:half]))]
-    refs: list[WindowSampleRef] = []
-    n_pos = 0
-    n_neg = 0
-    for w in chosen:
-        local_idx = start_to_idx[int(w.window_start_sample)]
-        is_pos = w.label_class == LabelClass.PREICTAL.value
-        if is_pos:
-            n_pos += 1
-        else:
-            n_neg += 1
-        refs.append(
-            WindowSampleRef(
-                patient_id="chb01",
-                record_id="chb01_rec_003",
-                window_id=w.window_id,
-                local_window_idx=local_idx,
-                start_sample=int(starts[local_idx]),
-                end_sample=int(ends[local_idx]),
-                label=1.0 if is_pos else 0.0,
-                label_class=str(w.label_class),
-            )
+    refs: list[WindowSampleRef] = [
+        WindowSampleRef(
+            patient_id=s.patient_id,
+            record_id=s.record_id,
+            window_id=s.window_id,
+            local_window_idx=s.local_window_idx,
+            start_sample=s.start_sample,
+            end_sample=s.end_sample,
+            label=1.0 if s.label_class == LabelClass.PREICTAL.value else 0.0,
+            label_class=s.label_class,
+            tts=s.tts,
+            event_id=s.event_id,
+            sampling_rate=s.sampling_rate,
+            segment_id=s.segment_id,
+            patient_start_time=s.patient_start_time,
+            patient_end_time=s.patient_end_time,
         )
-    return refs, {"n_preictal": n_pos, "n_interictal": n_neg, "total_selected": len(refs)}
+        for s in chosen
+    ]
+    n_pos = sum(1 for r in refs if r.label > 0.0)
+    n_neg = len(refs) - n_pos
+    return (
+        fold,
+        normalizer,
+        list(fold.fit_train_record_ids),
+        refs,
+        {"n_preictal": n_pos, "n_interictal": n_neg, "total_selected": len(refs)},
+    )
 
 
 def _benchmark_cpu_vs_gpu_batched_fft_filter(
     l1_dir: Path,
+    record_id: str,
     device: torch.device,
     batch_size: int = 64,
 ) -> dict[str, Any]:
-    """Benchmark batched 5-band FFT filtering on 64 real [22, 2560] chb01_rec_003 windows (CPU vs Tesla T4)."""
-    l1_meta = load_shard_metadata(l1_dir, "chb01_rec_003")
+    """Benchmark batched 5-band FFT filtering on 64 real [22, 2560] fit_train windows (CPU vs CUDA)."""
+    l1_meta = load_shard_metadata(l1_dir, record_id)
     mm = np.load(l1_dir / l1_meta.arrays["raw_eeg_uv"].filename, mmap_mode="r", allow_pickle=False)
     win_len = 2560
     step = 512
@@ -337,11 +289,13 @@ def main(argv: list[str] | None = None) -> int:
     l3_dir = args.cache_root / "branch_a" / "window_features" / "chb01"
     l4_dir = args.cache_root / "branch_a" / "model_ready" / "xds_128hz_bands_channels_time" / "chb01"
 
-    normalizer, fit_train_records_used = _load_fit_train_normalizer(
+    fold, normalizer, fit_train_records_used, refs, class_counts = _load_canonical_fold_and_smoke_batch(
         l3_dir,
+        l4_dir,
         REPO_ROOT / "artifacts" / "phase01" / "chb01_split_manifest_A1.json",
+        fold_id=0,
+        batch_size=64,
     )
-    refs, class_counts = _build_real_chb01_rec003_refs(l3_dir, batch_size=64)
 
     ds = EEGWindowDataset(
         refs,
@@ -434,11 +388,11 @@ def main(argv: list[str] | None = None) -> int:
 
     extra_benchmarks: dict[str, Any] = {}
     if args.run_id == 1:
-        dataset_fp = "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957"
-        split_fp = "A1_5fold"
+        dataset_fp = fold.dataset_fingerprint
+        split_fp = fold.split_fingerprint
         cfg_fp = compute_training_fingerprint(
             feature_representation_fingerprint="smoke_t4_xds_128hz_ent66",
-            labeling_protocol_fingerprint="A1_sph60_sop1800_post300",
+            labeling_protocol_fingerprint=f"{fold.protocol_id}_sph{int(fold.sph_s)}_sop{int(fold.preictal_horizon_s)}_post{int(fold.post_ictal_s)}",
             split_fingerprint=split_fp,
             model_name="SmokeCNNBiLSTMEntropyNet",
             train_seed=args.seed,
@@ -512,7 +466,12 @@ def main(argv: list[str] | None = None) -> int:
             torch.cuda.synchronize(device)
             warm_step_ms.append((time.perf_counter() - tw0) * 1000.0)
 
-        fft_bench = _benchmark_cpu_vs_gpu_batched_fft_filter(l1_dir, device=device, batch_size=64)
+        fft_bench = _benchmark_cpu_vs_gpu_batched_fft_filter(
+            l1_dir,
+            record_id=fold.fit_train_record_ids[0],
+            device=device,
+            batch_size=64,
+        )
         peak_vram_alloc_mib = torch.cuda.max_memory_allocated(device) / (1024**2)
         peak_vram_res_mib = torch.cuda.max_memory_reserved(device) / (1024**2)
         peak_rss_mib = psutil.Process(os.getpid()).memory_info().rss / (1024**2)

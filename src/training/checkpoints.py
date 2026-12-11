@@ -1,24 +1,26 @@
-"""Hardened four-mode PyTorch TrainingCheckpointContract with SHA-256 & weights_only=True.
+"""Hardened four-mode PyTorch TrainingCheckpointContract v2.1.0 & GenerationCheckpointManager.
 
-Phase 02.1 Task 5 invariants:
+Phase 02.1 + Phase 03 (Task P03.11) invariants:
   1. Four explicit restore modes:
      - `model_load`: model weights only (supports `use_best_model_state=True`, CPU<->CUDA).
      - `warm_start`: model weights into fresh optimizer/scheduler at epoch=0 (supports
        `use_best_model_state=True` ONLY when `optimizer is None`, CPU<->CUDA).
      - `ordinary_resume`: model_state_dict paired with optimizer/scheduler/grad_scaler/
-       epoch/global_step/sampler_state/early_stopping_state/best_model_state; requires &
-       verifies config_fingerprint, dataset_fingerprint, split_fingerprint, and fold_id;
-       supports CPU<->CUDA via `map_location`.
+       epoch/global_step/last_completed_batch_idx/sampler_state/early_stopping_state/
+       training_history/normalizer_state; requires & verifies config_fingerprint,
+       dataset_fingerprint, split_fingerprint, and fold_id; allows cross-GPU (e.g. T4->L4)
+       or CPU<->CUDA transitions and returns a structured `hardware_transition` audit log.
      - `exact_deterministic_resume`: strict completeness gate rejecting (`CheckpointContractError`)
        any missing optimizer/cpu_rng/python_rng/numpy_rng/sampler/scheduler/grad_scaler/
-       cuda_rng state OR any CPU<->CUDA cross-device mismatch. Never silently downgrades.
+       cuda_rng state OR any hardware/precision mismatch (`device_kind`, `gpu_name`,
+       `gpu_arch_sm`, `cuda_version`, `cudnn_version`, `precision_mode`). Never silently downgrades.
   2. Structural anti-mixing guard: forbids combining `use_best_model_state=True` with any
-     `optimizer` or resume mode so `best_model_state` can NEVER be mixed with latest
-     `optimizer_state_dict`.
-  3. Cryptographic pre-load integrity & trusted deserialization: `save_checkpoint_atomic`
-     writes an atomic `.sha256.json` sidecar; `load_checkpoint_with_mode` verifies disk
-     byte size and SHA-256 BEFORE invoking `torch.load(..., weights_only=True)` on pure
-     primitive + `torch.Tensor` payloads (zero arbitrary pickle execution).
+     `optimizer` or resume mode, and persists `best_inner_val.pt` with weights+metric+normalizer
+     ONLY (zero optimizer/scheduler/scaler state) so `best` and `latest` can NEVER be mixed.
+  3. Durable GenerationCheckpointManager: keeps >= 2 valid generations (`latest` + `previous`),
+     commits `latest_manifest.json` LAST only after atomic `.pt` + `.sha256.json` verification,
+     prunes older generations only AFTER new generation + manifest are verified, and falls back
+     automatically to `previous` if `latest` is corrupted/truncated.
 """
 
 from __future__ import annotations
@@ -32,12 +34,13 @@ import json
 import os
 from pathlib import Path
 import random
-from typing import Any, Mapping
+import re
+from typing import Any, Mapping, Sequence
 
 import numpy as np
 import torch
 
-CHECKPOINT_SCHEMA_VERSION: str = "2.0.0"
+CHECKPOINT_SCHEMA_VERSION: str = "2.1.0"
 
 
 class CheckpointMode(str, Enum):
@@ -117,6 +120,115 @@ class EarlyStoppingState:
             stopped=bool(payload.get("stopped", False)),
             mode=str(payload.get("mode", "min")),
         )
+
+
+@dataclass(frozen=True)
+class HardwareProvenance:
+    """Explicit hardware & precision provenance enforcing the cross-GPU deterministic resume rule."""
+
+    device_kind: str = "cpu"
+    gpu_name: str = ""
+    gpu_arch_sm: str = ""
+    cuda_version: str = ""
+    cudnn_version: str = ""
+    torch_version: str = ""
+    precision_mode: str = "fp32"
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "device_kind": str(self.device_kind),
+            "gpu_name": str(self.gpu_name),
+            "gpu_arch_sm": str(self.gpu_arch_sm),
+            "cuda_version": str(self.cuda_version),
+            "cudnn_version": str(self.cudnn_version),
+            "torch_version": str(self.torch_version),
+            "precision_mode": str(self.precision_mode),
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, Any] | None) -> HardwareProvenance:
+        if not payload:
+            return cls()
+        return cls(
+            device_kind=str(payload.get("device_kind", "cpu")),
+            gpu_name=str(payload.get("gpu_name", "")),
+            gpu_arch_sm=str(payload.get("gpu_arch_sm", "")),
+            cuda_version=str(payload.get("cuda_version", "")),
+            cudnn_version=str(payload.get("cudnn_version", "")),
+            torch_version=str(payload.get("torch_version", "")),
+            precision_mode=str(payload.get("precision_mode", "fp32")),
+        )
+
+    @classmethod
+    def capture_current(
+        cls,
+        device: str | torch.device = "cpu",
+        *,
+        precision_mode: str = "fp32",
+    ) -> HardwareProvenance:
+        dev_str = str(device).strip().lower()
+        kind = "cuda" if dev_str.startswith("cuda") else ("cpu" if dev_str.startswith("cpu") else dev_str.split(":", 1)[0])
+        gpu_name = ""
+        gpu_arch_sm = ""
+        cuda_ver = ""
+        cudnn_ver = ""
+        if kind == "cuda" and torch.cuda.is_available():
+            try:
+                dev_obj = torch.device(device)
+                idx = dev_obj.index if dev_obj.index is not None else torch.cuda.current_device()
+                props = torch.cuda.get_device_properties(idx)
+                gpu_name = str(props.name)
+                gpu_arch_sm = f"sm_{props.major}{props.minor}"
+            except Exception:
+                gpu_name = "unknown_cuda"
+                gpu_arch_sm = "unknown_sm"
+            cuda_ver = str(torch.version.cuda or "")
+            cudnn_raw = torch.backends.cudnn.version()
+            cudnn_ver = str(cudnn_raw) if cudnn_raw is not None else ""
+        return cls(
+            device_kind=kind,
+            gpu_name=gpu_name,
+            gpu_arch_sm=gpu_arch_sm,
+            cuda_version=cuda_ver,
+            cudnn_version=cudnn_ver,
+            torch_version=str(torch.__version__),
+            precision_mode=str(precision_mode),
+        )
+
+
+def compare_hardware_provenance(
+    source: Mapping[str, Any] | HardwareProvenance | None,
+    target: Mapping[str, Any] | HardwareProvenance | None,
+) -> dict[str, Any]:
+    """Compare hardware/precision provenance between checkpoint source and current runtime."""
+    src_d = (
+        source.to_dict()
+        if isinstance(source, HardwareProvenance)
+        else (HardwareProvenance.from_dict(source).to_dict() if source else {})
+    )
+    dst_d = (
+        target.to_dict()
+        if isinstance(target, HardwareProvenance)
+        else (HardwareProvenance.from_dict(target).to_dict() if target else {})
+    )
+    if not src_d or not dst_d:
+        return {"changed": False, "changed_fields": [], "from": src_d, "to": dst_d}
+
+    keys_to_check = (
+        "device_kind",
+        "gpu_name",
+        "gpu_arch_sm",
+        "cuda_version",
+        "cudnn_version",
+        "precision_mode",
+    )
+    changed_fields = [k for k in keys_to_check if str(src_d.get(k, "")) != str(dst_d.get(k, ""))]
+    return {
+        "changed": bool(changed_fields),
+        "changed_fields": changed_fields,
+        "from": src_d,
+        "to": dst_d,
+    }
 
 
 def _serialize_python_rng_state(state: Any) -> dict[str, Any] | None:
@@ -316,6 +428,11 @@ class TrainingCheckpointContract:
     has_cuda_rng: bool = False
     python_rng_state: dict[str, Any] | None = None
     numpy_rng_state: dict[str, Any] | None = None
+    last_completed_batch_idx: int = -1
+    training_history: list[dict[str, Any]] = field(default_factory=list)
+    hardware_provenance: dict[str, Any] = field(default_factory=dict)
+    normalizer_state: dict[str, Any] | None = None
+    is_best_weights_only: bool = False
     schema_version: str = CHECKPOINT_SCHEMA_VERSION
     saved_utc: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     extra_metadata: dict[str, Any] = field(default_factory=dict)
@@ -337,6 +454,12 @@ class TrainingCheckpointContract:
         sampler_state: SamplerState | Mapping[str, Any] | None = None,
         early_stopping_state: EarlyStoppingState | Mapping[str, Any] | None = None,
         best_model_state: Mapping[str, Any] | None = None,
+        last_completed_batch_idx: int = -1,
+        training_history: Sequence[Mapping[str, Any]] | None = None,
+        hardware_provenance: HardwareProvenance | Mapping[str, Any] | None = None,
+        precision_mode: str = "fp32",
+        normalizer_state: Mapping[str, Any] | None = None,
+        is_best_weights_only: bool = False,
         extra_metadata: Mapping[str, Any] | None = None,
     ) -> TrainingCheckpointContract:
         for fname, fval in (
@@ -347,8 +470,24 @@ class TrainingCheckpointContract:
             if not isinstance(fval, str) or not fval.strip():
                 raise CheckpointContractError(f"{fname} must be a non-empty string at capture.")
 
+        if is_best_weights_only and (
+            optimizer is not None or scheduler is not None or grad_scaler is not None
+        ):
+            raise CheckpointContractError(
+                "is_best_weights_only=True forbids attaching optimizer, scheduler, or grad_scaler states."
+            )
+
         rng_states = capture_rng_states()
         src_device = _infer_model_device(model)
+        hw_prov = (
+            hardware_provenance.to_dict()
+            if isinstance(hardware_provenance, HardwareProvenance)
+            else (
+                HardwareProvenance.from_dict(hardware_provenance).to_dict()
+                if hardware_provenance is not None
+                else HardwareProvenance.capture_current(src_device, precision_mode=precision_mode).to_dict()
+            )
+        )
         samp = (
             sampler_state.to_dict()
             if isinstance(sampler_state, SamplerState)
@@ -365,6 +504,10 @@ class TrainingCheckpointContract:
             _sanitize_to_cpu_primitives(grad_scaler.state_dict()) if grad_scaler is not None else None
         )
         has_cuda = bool(rng_states["cuda_rng_states"]) and _device_kind(src_device) == "cuda"
+        hist_clean = [_sanitize_to_cpu_primitives(dict(item)) for item in (training_history or ())]
+        norm_clean = (
+            _sanitize_to_cpu_primitives(dict(normalizer_state)) if normalizer_state is not None else None
+        )
 
         return cls(
             model_state_dict=_clone_state_dict_to_cpu(model.state_dict()) or {},
@@ -390,6 +533,11 @@ class TrainingCheckpointContract:
             has_cuda_rng=has_cuda,
             python_rng_state=rng_states["python_rng_state"],
             numpy_rng_state=rng_states["numpy_rng_state"],
+            last_completed_batch_idx=int(last_completed_batch_idx),
+            training_history=hist_clean,
+            hardware_provenance=_sanitize_to_cpu_primitives(hw_prov),
+            normalizer_state=norm_clean,
+            is_best_weights_only=bool(is_best_weights_only),
             extra_metadata=_sanitize_to_cpu_primitives(dict(extra_metadata or {})),
         )
 
@@ -403,6 +551,7 @@ class TrainingCheckpointContract:
             "grad_scaler_state_dict": self.grad_scaler_state_dict,
             "epoch": int(self.epoch),
             "global_step": int(self.global_step),
+            "last_completed_batch_idx": int(self.last_completed_batch_idx),
             "cpu_rng_state": self.cpu_rng_state,
             "cuda_rng_states": self.cuda_rng_states,
             "python_rng_state": _serialize_python_rng_state(self.python_rng_state),
@@ -410,6 +559,10 @@ class TrainingCheckpointContract:
             "sampler_state": dict(self.sampler_state),
             "early_stopping_state": dict(self.early_stopping_state),
             "best_model_state": self.best_model_state,
+            "training_history": list(self.training_history),
+            "hardware_provenance": dict(self.hardware_provenance),
+            "normalizer_state": self.normalizer_state,
+            "is_best_weights_only": bool(self.is_best_weights_only),
             "config_fingerprint": str(self.config_fingerprint),
             "dataset_fingerprint": str(self.dataset_fingerprint),
             "split_fingerprint": str(self.split_fingerprint),
@@ -444,6 +597,12 @@ class TrainingCheckpointContract:
         samp_raw = payload.get("sampler_state")
         samp = dict(samp_raw) if isinstance(samp_raw, Mapping) else {}
         cuda_rng = payload.get("cuda_rng_states")
+        hw_raw = payload.get("hardware_provenance")
+        hw = dict(hw_raw) if isinstance(hw_raw, Mapping) else {}
+        hist_raw = payload.get("training_history")
+        hist = [dict(item) for item in hist_raw] if isinstance(hist_raw, list) else []
+        norm_raw = payload.get("normalizer_state")
+        norm = dict(norm_raw) if isinstance(norm_raw, Mapping) else None
 
         return cls(
             model_state_dict=dict(payload["model_state_dict"]),
@@ -469,6 +628,11 @@ class TrainingCheckpointContract:
             has_cuda_rng=bool(payload.get("has_cuda_rng", bool(cuda_rng))),
             python_rng_state=_serialize_python_rng_state(payload.get("python_rng_state")),
             numpy_rng_state=_serialize_numpy_rng_state(payload.get("numpy_rng_state")),
+            last_completed_batch_idx=int(payload.get("last_completed_batch_idx", -1)),
+            training_history=hist,
+            hardware_provenance=hw,
+            normalizer_state=norm,
+            is_best_weights_only=bool(payload.get("is_best_weights_only", False)),
             schema_version=str(payload.get("schema_version", CHECKPOINT_SCHEMA_VERSION)),
             saved_utc=str(payload.get("saved_utc", "")),
             extra_metadata=dict(payload.get("extra_metadata") or {}),
@@ -509,11 +673,14 @@ def save_checkpoint_atomic(
             "saved_utc": checkpoint.saved_utc,
             "epoch": int(checkpoint.epoch),
             "global_step": int(checkpoint.global_step),
+            "last_completed_batch_idx": int(checkpoint.last_completed_batch_idx),
             "config_fingerprint": checkpoint.config_fingerprint,
             "dataset_fingerprint": checkpoint.dataset_fingerprint,
             "split_fingerprint": checkpoint.split_fingerprint,
             "fold_id": checkpoint.fold_id,
             "source_device": checkpoint.source_device,
+            "hardware_provenance": dict(checkpoint.hardware_provenance),
+            "is_best_weights_only": bool(checkpoint.is_best_weights_only),
             "has_rng_states": checkpoint.cpu_rng_state is not None,
             "has_optimizer": checkpoint.has_optimizer,
             "has_scheduler": checkpoint.has_scheduler,
@@ -647,13 +814,14 @@ def _validate_exact_deterministic_completeness(
     ckpt: TrainingCheckpointContract,
     *,
     target_device: str,
+    target_hardware_provenance: Mapping[str, Any],
     optimizer: torch.optim.Optimizer | None,
     scheduler: Any | None,
     grad_scaler: Any | None,
     sampler: Any | None,
     require_sampler_state: bool,
 ) -> None:
-    """Enforce zero-compromise state completeness and device parity for exact resume."""
+    """Enforce zero-compromise state completeness and exact hardware/precision parity."""
     src_kind = _device_kind(ckpt.source_device)
     dst_kind = _device_kind(target_device)
     if src_kind != dst_kind:
@@ -662,6 +830,16 @@ def _validate_exact_deterministic_completeness(
             f"(checkpoint source_device={ckpt.source_device!r} vs target_device={target_device!r}); "
             "use ordinary_resume or warm_start for CPU<->CUDA transfers."
         )
+
+    if ckpt.hardware_provenance:
+        hw_diff = compare_hardware_provenance(ckpt.hardware_provenance, target_hardware_provenance)
+        if hw_diff["changed"]:
+            raise CheckpointContractError(
+                "exact_deterministic_resume forbids cross-GPU / hardware / precision transitions "
+                f"(changed_fields={hw_diff['changed_fields']}, "
+                f"from={hw_diff['from']}, to={hw_diff['to']}). "
+                "Use ordinary_resume to continue training across GPU/CUDA/precision boundaries."
+            )
 
     if optimizer is None or ckpt.optimizer_state_dict is None:
         raise CheckpointContractError(
@@ -729,6 +907,8 @@ def load_checkpoint_with_mode(
     use_best_model_state: bool = False,
     use_best_weights: bool = False,
     require_sampler_state: bool = False,
+    current_hardware_provenance: HardwareProvenance | Mapping[str, Any] | None = None,
+    precision_mode: str | None = None,
 ) -> dict[str, Any]:
     """Verify SHA-256, load safely via weights_only=True, and restore strictly per CheckpointMode."""
     ckpt_mode = mode if isinstance(mode, CheckpointMode) else CheckpointMode(str(mode))
@@ -770,6 +950,15 @@ def load_checkpoint_with_mode(
         raise CheckpointIntegrityError(f"Checkpoint payload in '{path.name}' is not a mapping.")
     ckpt = TrainingCheckpointContract.from_payload(raw_payload)
 
+    if ckpt.is_best_weights_only and ckpt_mode in (
+        CheckpointMode.ORDINARY_RESUME,
+        CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+    ):
+        raise CheckpointContractError(
+            f"Cannot perform {ckpt_mode.value} from best-weights-only checkpoint '{path.name}'. "
+            "Use a generation checkpoint (gen_XXXXXX.pt) to resume training."
+        )
+
     # Step 3: Resume fingerprint & fold verification.
     if ckpt_mode in (CheckpointMode.ORDINARY_RESUME, CheckpointMode.EXACT_DETERMINISTIC_RESUME):
         _validate_resume_fingerprints(
@@ -781,12 +970,28 @@ def load_checkpoint_with_mode(
             expected_fold_id=expected_fold_id,
         )
 
-    # Step 4: Exact deterministic completeness & device parity gate (before mutating model/RNG!).
+    # Step 4: Resolve target hardware provenance & run exact completeness/hardware gate.
     target_device = _infer_model_device(model)
+    ckpt_prec = str(ckpt.hardware_provenance.get("precision_mode", "fp32"))
+    if current_hardware_provenance is not None:
+        target_hw = (
+            current_hardware_provenance.to_dict()
+            if isinstance(current_hardware_provenance, HardwareProvenance)
+            else HardwareProvenance.from_dict(current_hardware_provenance).to_dict()
+        )
+    else:
+        target_hw = HardwareProvenance.capture_current(
+            target_device,
+            precision_mode=precision_mode if precision_mode is not None else ckpt_prec,
+        ).to_dict()
+
+    hw_transition = compare_hardware_provenance(ckpt.hardware_provenance, target_hw)
+
     if ckpt_mode == CheckpointMode.EXACT_DETERMINISTIC_RESUME:
         _validate_exact_deterministic_completeness(
             ckpt,
             target_device=target_device,
+            target_hardware_provenance=target_hw,
             optimizer=optimizer,
             scheduler=scheduler,
             grad_scaler=grad_scaler,
@@ -809,14 +1014,19 @@ def load_checkpoint_with_mode(
         return {
             "mode": ckpt_mode.value,
             "loaded_best_weights": effective_use_best,
+            "is_best_weights_only": ckpt.is_best_weights_only,
             "source_epoch": ckpt.epoch,
             "source_global_step": ckpt.global_step,
             "source_device": ckpt.source_device,
             "target_device": target_device,
+            "hardware_provenance": dict(ckpt.hardware_provenance),
+            "hardware_transition": hw_transition,
+            "normalizer_state": ckpt.normalizer_state,
             "config_fingerprint": ckpt.config_fingerprint,
             "dataset_fingerprint": ckpt.dataset_fingerprint,
             "split_fingerprint": ckpt.split_fingerprint,
             "fold_id": ckpt.fold_id,
+            "extra_metadata": dict(ckpt.extra_metadata),
             "payload_sha256": integrity["payload_sha256"],
         }
 
@@ -826,15 +1036,21 @@ def load_checkpoint_with_mode(
             "loaded_best_weights": effective_use_best,
             "epoch": 0,
             "global_step": 0,
+            "last_completed_batch_idx": -1,
             "source_device": ckpt.source_device,
             "target_device": target_device,
+            "hardware_provenance": dict(ckpt.hardware_provenance),
+            "hardware_transition": hw_transition,
+            "normalizer_state": ckpt.normalizer_state,
             "sampler_state": SamplerState().to_dict(),
             "early_stopping_state": EarlyStoppingState().to_dict(),
             "best_model_state": None,
+            "training_history": [],
             "source_config_fingerprint": ckpt.config_fingerprint,
             "source_dataset_fingerprint": ckpt.dataset_fingerprint,
             "source_split_fingerprint": ckpt.split_fingerprint,
             "source_fold_id": ckpt.fold_id,
+            "extra_metadata": dict(ckpt.extra_metadata),
             "payload_sha256": integrity["payload_sha256"],
         }
 
@@ -861,8 +1077,13 @@ def load_checkpoint_with_mode(
         "mode": ckpt_mode.value,
         "epoch": ckpt.epoch,
         "global_step": ckpt.global_step,
+        "last_completed_batch_idx": ckpt.last_completed_batch_idx,
         "source_device": ckpt.source_device,
         "target_device": target_device,
+        "hardware_provenance": dict(ckpt.hardware_provenance),
+        "hardware_transition": hw_transition,
+        "normalizer_state": ckpt.normalizer_state,
+        "training_history": list(ckpt.training_history),
         "sampler_state": dict(ckpt.sampler_state),
         "early_stopping_state": dict(ckpt.early_stopping_state),
         "best_model_state": ckpt.best_model_state,
@@ -871,5 +1092,305 @@ def load_checkpoint_with_mode(
         "split_fingerprint": ckpt.split_fingerprint,
         "fold_id": ckpt.fold_id,
         "rng_restored": ckpt_mode == CheckpointMode.EXACT_DETERMINISTIC_RESUME,
+        "extra_metadata": dict(ckpt.extra_metadata),
         "payload_sha256": integrity["payload_sha256"],
     }
+
+
+def _write_json_atomic(path: Path, payload: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.tmp.{os.getpid()}")
+    try:
+        with tmp.open("wb") as fh:
+            fh.write((json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+_GEN_FILE_RE = re.compile(r"^gen_(\d+)\.pt$")
+
+
+class GenerationCheckpointManager:
+    """Durable multi-generation checkpoint manager with atomic manifest commit and best isolation.
+
+    Invariants (Task P03.11):
+      1. Retains at least `keep_generations >= 2` valid generations (`latest` + `previous`).
+      2. Writes `gen_XXXXXX.pt` + `.sha256.json` atomically -> verifies integrity -> atomically
+         commits `latest_manifest.json` LAST -> only then prunes older generations.
+      3. `resolve_latest_valid_checkpoint()` falls back cleanly to `previous` if `latest` is
+         missing, truncated, or fails SHA-256 / `weights_only=True` verification.
+      4. `save_best_inner_val()` persists `best_inner_val.pt` strictly with weights + validation
+         metric + normalizer_state + fingerprints ONLY (zero optimizer/scheduler/scaler state),
+         structurally preventing `best` weights from ever being mixed with `latest` optimizer.
+    """
+
+    def __init__(self, checkpoint_dir: Path | str, *, keep_generations: int = 2) -> None:
+        if int(keep_generations) < 2:
+            raise ValueError(f"keep_generations must be >= 2 (latest + previous), got {keep_generations}.")
+        self.checkpoint_dir = Path(checkpoint_dir)
+        self.keep_generations = int(keep_generations)
+        self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
+
+    @property
+    def latest_manifest_path(self) -> Path:
+        return self.checkpoint_dir / "latest_manifest.json"
+
+    @property
+    def best_checkpoint_path(self) -> Path:
+        return self.checkpoint_dir / "best_inner_val.pt"
+
+    @property
+    def best_manifest_path(self) -> Path:
+        return self.checkpoint_dir / "best_manifest.json"
+
+    def _generation_path(self, gen_id: int) -> Path:
+        return self.checkpoint_dir / f"gen_{int(gen_id):06d}.pt"
+
+    def _read_latest_manifest_raw(self) -> dict[str, Any] | None:
+        if not self.latest_manifest_path.is_file():
+            return None
+        try:
+            data = json.loads(self.latest_manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _scan_generation_ids_desc(self) -> list[int]:
+        ids: list[int] = []
+        if not self.checkpoint_dir.is_dir():
+            return ids
+        for entry in self.checkpoint_dir.iterdir():
+            m = _GEN_FILE_RE.match(entry.name)
+            if m:
+                ids.append(int(m.group(1)))
+        return sorted(set(ids), reverse=True)
+
+    def _next_generation_id(self) -> int:
+        max_id = 0
+        manifest = self._read_latest_manifest_raw()
+        if manifest is not None:
+            raw_latest = manifest.get("latest_generation_id")
+            if isinstance(raw_latest, int):
+                max_id = max(max_id, raw_latest)
+            for item in manifest.get("generations", []):
+                if isinstance(item, Mapping) and isinstance(item.get("generation_id"), int):
+                    max_id = max(max_id, int(item["generation_id"]))
+        scanned = self._scan_generation_ids_desc()
+        if scanned:
+            max_id = max(max_id, scanned[0])
+        return max_id + 1
+
+    def save_generation(
+        self,
+        checkpoint: TrainingCheckpointContract,
+        *,
+        reason: str = "epoch_end",
+    ) -> dict[str, Any]:
+        """Atomically save a new generation, commit latest_manifest.json LAST, then prune old ones."""
+        if checkpoint.is_best_weights_only:
+            raise CheckpointContractError(
+                "save_generation requires a resumable training checkpoint, not best_weights_only."
+            )
+
+        gen_id = self._next_generation_id()
+        gen_path = self._generation_path(gen_id)
+        sidecar = save_checkpoint_atomic(checkpoint, gen_path)
+
+        # Verify on-disk artifact before updating manifest pointer.
+        verify_checkpoint_integrity(gen_path, expected_sha256=sidecar["payload_sha256"])
+
+        existing = self._read_latest_manifest_raw()
+        prev_entries: list[dict[str, Any]] = []
+        if existing is not None and isinstance(existing.get("generations"), list):
+            for entry in existing["generations"]:
+                if isinstance(entry, Mapping) and int(entry.get("generation_id", -1)) != gen_id:
+                    prev_entries.append(dict(entry))
+
+        new_entry = {
+            "generation_id": gen_id,
+            "checkpoint_file": gen_path.name,
+            "sidecar_file": checkpoint_sha256_sidecar_path(gen_path).name,
+            "payload_sha256": sidecar["payload_sha256"],
+            "byte_size": sidecar["byte_size"],
+            "epoch": int(checkpoint.epoch),
+            "global_step": int(checkpoint.global_step),
+            "last_completed_batch_idx": int(checkpoint.last_completed_batch_idx),
+            "reason": str(reason),
+            "saved_utc": checkpoint.saved_utc,
+        }
+        all_entries = [new_entry] + sorted(
+            prev_entries,
+            key=lambda e: int(e.get("generation_id", 0)),
+            reverse=True,
+        )
+        kept_entries = all_entries[: self.keep_generations]
+        prune_entries = all_entries[self.keep_generations :]
+
+        manifest_payload = {
+            "schema_version": CHECKPOINT_SCHEMA_VERSION,
+            "latest_generation_id": gen_id,
+            "latest_checkpoint": gen_path.name,
+            "latest_sha256": sidecar["payload_sha256"],
+            "keep_generations": self.keep_generations,
+            "updated_utc": datetime.now(timezone.utc).isoformat(),
+            "generations": kept_entries,
+        }
+        # Commit latest_manifest.json LAST after new generation is verified.
+        _write_json_atomic(self.latest_manifest_path, manifest_payload)
+
+        # Prune older generations ONLY AFTER new generation & manifest are committed.
+        kept_ids = {int(e["generation_id"]) for e in kept_entries}
+        pruned_files: list[str] = []
+        for old in prune_entries:
+            old_id = int(old.get("generation_id", -1))
+            if old_id in kept_ids or old_id < 1:
+                continue
+            old_path = self._generation_path(old_id)
+            old_sidecar = checkpoint_sha256_sidecar_path(old_path)
+            if old_path.exists():
+                old_path.unlink(missing_ok=True)
+                pruned_files.append(old_path.name)
+            if old_sidecar.exists():
+                old_sidecar.unlink(missing_ok=True)
+
+        # Also clean any stray older gen_*.pt outside kept_ids (leaving >= keep_generations intact).
+        for gid in self._scan_generation_ids_desc():
+            if gid not in kept_ids and gid < min(kept_ids):
+                p = self._generation_path(gid)
+                p.unlink(missing_ok=True)
+                checkpoint_sha256_sidecar_path(p).unlink(missing_ok=True)
+
+        return {
+            "generation_id": gen_id,
+            "path": gen_path,
+            "sidecar": sidecar,
+            "manifest_path": self.latest_manifest_path,
+            "kept_generation_ids": sorted(kept_ids, reverse=True),
+            "pruned_files": pruned_files,
+        }
+
+    def resolve_latest_valid_checkpoint(self) -> dict[str, Any] | None:
+        """Resolve newest cryptographically valid generation, falling back to previous if corrupt."""
+        candidates: list[tuple[int, Path, str | None]] = []
+        seen_ids: set[int] = set()
+
+        manifest = self._read_latest_manifest_raw()
+        if manifest is not None and isinstance(manifest.get("generations"), list):
+            for entry in sorted(
+                manifest["generations"],
+                key=lambda e: int(e.get("generation_id", 0)) if isinstance(e, Mapping) else 0,
+                reverse=True,
+            ):
+                if not isinstance(entry, Mapping):
+                    continue
+                gid = int(entry.get("generation_id", 0))
+                fname = str(entry.get("checkpoint_file", ""))
+                exp_sha = entry.get("payload_sha256")
+                if gid > 0 and fname and gid not in seen_ids:
+                    seen_ids.add(gid)
+                    candidates.append(
+                        (gid, self.checkpoint_dir / fname, str(exp_sha) if isinstance(exp_sha, str) else None)
+                    )
+
+        for gid in self._scan_generation_ids_desc():
+            if gid not in seen_ids:
+                seen_ids.add(gid)
+                candidates.append((gid, self._generation_path(gid), None))
+
+        if not candidates:
+            return None
+
+        corrupt_candidates: list[dict[str, Any]] = []
+        for idx, (gid, path, exp_sha) in enumerate(candidates):
+            try:
+                integrity = verify_checkpoint_integrity(path, expected_sha256=exp_sha)
+                raw = torch.load(path, map_location="cpu", weights_only=True)
+                if not isinstance(raw, Mapping):
+                    raise CheckpointIntegrityError("Payload is not a mapping.")
+                TrainingCheckpointContract.from_payload(raw)
+                return {
+                    "generation_id": gid,
+                    "path": path,
+                    "integrity": integrity,
+                    "fell_back_from_corrupt": idx > 0 and len(corrupt_candidates) > 0,
+                    "corrupt_candidates": corrupt_candidates,
+                }
+            except (FileNotFoundError, CheckpointContractError, RuntimeError, ValueError, OSError) as exc:
+                corrupt_candidates.append(
+                    {"generation_id": gid, "path": str(path), "error": f"{type(exc).__name__}: {exc}"}
+                )
+
+        raise CheckpointIntegrityError(
+            f"All {len(candidates)} candidate generation checkpoints in '{self.checkpoint_dir}' "
+            f"failed integrity verification: {corrupt_candidates}"
+        )
+
+    def save_best_inner_val(
+        self,
+        *,
+        model: torch.nn.Module,
+        epoch: int,
+        global_step: int,
+        inner_val_loss: float,
+        config_fingerprint: str,
+        dataset_fingerprint: str,
+        split_fingerprint: str,
+        fold_id: int | str,
+        precision_mode: str = "fp32",
+        hardware_provenance: HardwareProvenance | Mapping[str, Any] | None = None,
+        normalizer_state: Mapping[str, Any] | None = None,
+        extra_metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Save strictly optimizer-free `best_inner_val.pt` selected ONLY on inner_validation."""
+        meta = dict(extra_metadata or {})
+        meta["best_selection_role"] = "inner_validation"
+        meta["inner_val_loss"] = float(inner_val_loss)
+        model_sd = _clone_state_dict_to_cpu(model.state_dict()) or {}
+        ckpt = TrainingCheckpointContract.capture(
+            model=model,
+            optimizer=None,
+            scheduler=None,
+            grad_scaler=None,
+            epoch=int(epoch),
+            global_step=int(global_step),
+            config_fingerprint=config_fingerprint,
+            dataset_fingerprint=dataset_fingerprint,
+            split_fingerprint=split_fingerprint,
+            fold_id=fold_id,
+            best_model_state=model_sd,
+            last_completed_batch_idx=-1,
+            hardware_provenance=hardware_provenance,
+            precision_mode=precision_mode,
+            normalizer_state=normalizer_state,
+            is_best_weights_only=True,
+            extra_metadata=meta,
+        )
+        sidecar = save_checkpoint_atomic(ckpt, self.best_checkpoint_path)
+        verify_checkpoint_integrity(
+            self.best_checkpoint_path,
+            expected_sha256=sidecar["payload_sha256"],
+        )
+        best_manifest = {
+            "schema_version": CHECKPOINT_SCHEMA_VERSION,
+            "checkpoint_file": self.best_checkpoint_path.name,
+            "sidecar_file": checkpoint_sha256_sidecar_path(self.best_checkpoint_path).name,
+            "payload_sha256": sidecar["payload_sha256"],
+            "byte_size": sidecar["byte_size"],
+            "epoch": int(epoch),
+            "global_step": int(global_step),
+            "inner_val_loss": float(inner_val_loss),
+            "best_selection_role": "inner_validation",
+            "is_best_weights_only": True,
+            "saved_utc": ckpt.saved_utc,
+        }
+        _write_json_atomic(self.best_manifest_path, best_manifest)
+        return {
+            "path": self.best_checkpoint_path,
+            "sidecar": sidecar,
+            "manifest_path": self.best_manifest_path,
+            "inner_val_loss": float(inner_val_loss),
+        }
