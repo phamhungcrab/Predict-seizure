@@ -1544,11 +1544,11 @@ def _run_stages5_to_8_repro_resume_and_drive_checkpoints(
     guard_model = build_model_from_config(sum_r1["config"]["model_cfg"]).to(device)
     guard_opt = torch.optim.Adam(guard_model.parameters(), lr=5e-4, eps=1e-7)
     simulated_l4_hw = HardwareProvenance(
-        device_type="cuda",
+        device_kind="cuda",
         gpu_name="NVIDIA L4",
         gpu_arch_sm="sm_89",
         cuda_version=str(torch.version.cuda or "13.0"),
-        cudnn_version=int(torch.backends.cudnn.version() or 92900),
+        cudnn_version=str(torch.backends.cudnn.version() or 92900),
         torch_version=str(torch.__version__),
         precision_mode="fp32",
     )
