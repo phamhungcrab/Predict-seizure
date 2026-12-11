@@ -1036,8 +1036,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     reader = CanonicalSplitReader(
         split_manifest_path=REPO_ROOT / "artifacts" / "phase01" / "chb01_split_manifest_A1.json",
-        records_json_path=REPO_ROOT / "data_manifests" / "chb01_records.json",
-        seizure_events_csv_path=REPO_ROOT / "data_manifests" / "chb01_seizure_events.csv",
+        records_manifest_path=REPO_ROOT / "data_manifests" / "chb01_records.json",
+        seizure_events_path=REPO_ROOT / "data_manifests" / "chb01_seizure_events.csv",
     )
     fold = reader.load_fold(int(args.fold))
 
