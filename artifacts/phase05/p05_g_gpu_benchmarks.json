@@ -1,0 +1,2665 @@
+{
+  "batch_sizes_swept": [
+    32,
+    64,
+    128
+  ],
+  "benchmarks": [
+    {
+      "architecture_summary": {
+        "bn_float_running_buffers": 192,
+        "cudnn_dual_bias_extra_params": 256,
+        "input_shapes": {
+          "entropy_2d": [
+            "B",
+            66
+          ],
+          "temporal_3d_channels_first": [
+            "B",
+            110,
+            1280
+          ],
+          "temporal_3d_v17": [
+            "B",
+            1280,
+            110
+          ],
+          "temporal_4d_cache": [
+            "B",
+            5,
+            22,
+            1280
+          ]
+        },
+        "keras_v17_total_equivalent": 71937,
+        "keras_v17_trainable_equivalent": 71745,
+        "model_id": "cnn_bilstm",
+        "parity_notes": {
+          "batch_norm": "eps=0.001, momentum=0.01 (matches Keras eps=1e-3, momentum=0.99)",
+          "conv1d_padding": "Exact TF/Keras asymmetric SAME 1D padding via SamePadConv1d",
+          "cudnn_eligible": true,
+          "layer_norm": "eps=0.001 (matches Keras default epsilon=1e-3)",
+          "lstm_dropout": "Explicit TemporalInputDropout(p=0.1, timestep_locked=True) before cuDNN-eligible nn.LSTM(dropout=0.0)",
+          "lstm_init": "weight_ih=xavier_uniform, weight_hh=orthogonal, unit_forget_bias=True (bias_ih[H:2H]=1.0)"
+        },
+        "receptive_field": {
+          "aggregation_type": "bidirectional_lstm_full_window",
+          "cnn_frontend_samples": 27,
+          "cnn_frontend_seconds": 0.2109,
+          "cnn_frontend_stride_samples": 16,
+          "global_window_samples": 1280,
+          "global_window_seconds": 10.0
+        },
+        "shape_flow": {
+          "bilstm_concat_out": [
+            "B",
+            64
+          ],
+          "bilstm_in": [
+            "B",
+            80,
+            64
+          ],
+          "c1_out": [
+            "B",
+            32,
+            640
+          ],
+          "c2_out": [
+            "B",
+            64,
+            320
+          ],
+          "e2_out": [
+            "B",
+            32
+          ],
+          "fusion_out": [
+            "B",
+            64
+          ],
+          "h1_out": [
+            "B",
+            48
+          ],
+          "logits_and_urgency": [
+            "B"
+          ],
+          "pool_out": [
+            "B",
+            64,
+            80
+          ],
+          "t_proj_out": [
+            "B",
+            32
+          ]
+        },
+        "total_float_params_and_buffers_pytorch": 72193,
+        "trainable_params_by_layer": {
+          "bilstm": 25088,
+          "bn1": 64,
+          "bn2": 128,
+          "c1": 24672,
+          "c2": 10304,
+          "e1": 4288,
+          "e2": 2080,
+          "h1": 3120,
+          "ln_lstm": 128,
+          "t_proj": 2080,
+          "urgency_head": 49
+        },
+        "trainable_params_pytorch": 72001,
+        "use_entropy": true
+      },
+      "augmentation_version": "aug_v1_xds_post_decimate",
+      "model_id": "cnn_bilstm",
+      "n_bands": 5,
+      "n_channels": 22,
+      "non_trainable_params": 0,
+      "one_epoch_and_determinism_by_precision": {
+        "amp_fp16": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.192199,
+          "epoch_1_inner_val_loss": 0.02399392,
+          "epoch_1_inner_val_roc_auc": 0.750052,
+          "epoch_1_train_loss": 0.03316479,
+          "epoch_total_train_plus_val_wall_s": 13.0692,
+          "epoch_train_only_wall_s": 9.8864,
+          "inner_val_throughput_windows_per_s": 1052.86,
+          "inner_val_wall_s": 3.1828,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 197.46,
+          "precision_mode": "amp_fp16",
+          "streaming_inference_23col": {
+            "batch_size": 128,
+            "calibration_rows": 0,
+            "latency_ms_per_window": 1.461,
+            "outer_test_rows": 0,
+            "roles_evaluated": [
+              "inner_validation"
+            ],
+            "status": "COMPLETE",
+            "throughput_windows_per_s": 684.47,
+            "total_windows": 3363,
+            "wall_s": 4.9133
+          },
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 210.59,
+          "two_phase_durable_checkpoint_sync": {
+            "active_best_ckpt_bytes": 1067793,
+            "backend_mode": "google_drive_api_v3_drive_file_scope",
+            "best_alias_ckpt_bytes": 1067793,
+            "generation_ckpt_bytes": 1368463,
+            "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_bilstm_r1_128hz",
+            "primary_payload_bytes_total": 3504049,
+            "two_phase_upload_and_sha256_verify_wall_s": 41.9423,
+            "verified_sha256": true
+          },
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 34,
+            "train_loss_abs_diff": 0.0
+          }
+        },
+        "fp32": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.200921,
+          "epoch_1_inner_val_loss": 0.0271667,
+          "epoch_1_inner_val_roc_auc": 0.755084,
+          "epoch_1_train_loss": 0.0347063,
+          "epoch_total_train_plus_val_wall_s": 18.401,
+          "epoch_train_only_wall_s": 15.2794,
+          "inner_val_throughput_windows_per_s": 1073.48,
+          "inner_val_wall_s": 3.1216,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 203.73,
+          "precision_mode": "fp32",
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 136.26,
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 34,
+            "train_loss_abs_diff": 0.0
+          }
+        }
+      },
+      "representation_mode": "multiband_128hz",
+      "representation_tag": "R1_multiband_128hz_layer4",
+      "seq_len": 1280,
+      "spec_elapsed_wall_s": 153.936,
+      "spec_id": "cnn_bilstm_r1_128hz",
+      "step_microbenchmark_grid": [
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 149.4467,
+          "dataloader_plus_h2d_ms_per_batch_p95": 331.2392,
+          "forward_backward_step_ms_per_batch_mean": 27.4057,
+          "forward_backward_step_ms_per_batch_p95": 39.3733,
+          "forward_ms_per_batch_mean": 6.4664,
+          "forward_ms_per_batch_p95": 8.545,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 2.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 339.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 27.14,
+            "gpu_sm_utilization_pct": 10.0,
+            "gpu_temperature_c": 45.0
+          },
+          "peak_gpu_vram_allocated_mib": 143.75,
+          "peak_gpu_vram_reserved_mib": 148.0,
+          "peak_host_ram_mib": 2310.18,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 180.94,
+          "step_total_ms_per_batch_mean": 176.8524,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 187.5753,
+          "dataloader_plus_h2d_ms_per_batch_p95": 581.4043,
+          "forward_backward_step_ms_per_batch_mean": 38.9661,
+          "forward_backward_step_ms_per_batch_p95": 77.1579,
+          "forward_ms_per_batch_mean": 9.3057,
+          "forward_ms_per_batch_p95": 18.7536,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 0.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 397.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 26.86,
+            "gpu_sm_utilization_pct": 0.0,
+            "gpu_temperature_c": 46.0
+          },
+          "peak_gpu_vram_allocated_mib": 204.1,
+          "peak_gpu_vram_reserved_mib": 206.0,
+          "peak_host_ram_mib": 2526.58,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 282.51,
+          "step_total_ms_per_batch_mean": 226.5414,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 353.3373,
+          "dataloader_plus_h2d_ms_per_batch_p95": 715.4643,
+          "forward_backward_step_ms_per_batch_mean": 41.2892,
+          "forward_backward_step_ms_per_batch_p95": 70.7999,
+          "forward_ms_per_batch_mean": 9.1957,
+          "forward_ms_per_batch_p95": 13.7743,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 4.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 561.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 27.43,
+            "gpu_sm_utilization_pct": 13.0,
+            "gpu_temperature_c": 47.0
+          },
+          "peak_gpu_vram_allocated_mib": 327.07,
+          "peak_gpu_vram_reserved_mib": 372.0,
+          "peak_host_ram_mib": 2863.42,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 324.36,
+          "step_total_ms_per_batch_mean": 394.6265,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 14.4545,
+          "dataloader_plus_h2d_ms_per_batch_p95": 45.4131,
+          "forward_backward_step_ms_per_batch_mean": 62.6421,
+          "forward_backward_step_ms_per_batch_p95": 79.0993,
+          "forward_ms_per_batch_mean": 17.6798,
+          "forward_ms_per_batch_p95": 24.8417,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 3.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 355.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 27.34,
+            "gpu_sm_utilization_pct": 11.0,
+            "gpu_temperature_c": 47.0
+          },
+          "peak_gpu_vram_allocated_mib": 123.36,
+          "peak_gpu_vram_reserved_mib": 158.0,
+          "peak_host_ram_mib": 3143.94,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 415.06,
+          "step_total_ms_per_batch_mean": 77.0966,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 133.4344,
+          "dataloader_plus_h2d_ms_per_batch_p95": 354.7192,
+          "forward_backward_step_ms_per_batch_mean": 66.7914,
+          "forward_backward_step_ms_per_batch_p95": 104.8155,
+          "forward_ms_per_batch_mean": 20.7637,
+          "forward_ms_per_batch_p95": 29.3745,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 1.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 403.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 27.14,
+            "gpu_sm_utilization_pct": 3.0,
+            "gpu_temperature_c": 48.0
+          },
+          "peak_gpu_vram_allocated_mib": 180.29,
+          "peak_gpu_vram_reserved_mib": 206.0,
+          "peak_host_ram_mib": 3150.3,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 319.64,
+          "step_total_ms_per_batch_mean": 200.2258,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 286.5141,
+          "dataloader_plus_h2d_ms_per_batch_p95": 945.6644,
+          "forward_backward_step_ms_per_batch_mean": 53.7201,
+          "forward_backward_step_ms_per_batch_p95": 109.2394,
+          "forward_ms_per_batch_mean": 14.64,
+          "forward_ms_per_batch_p95": 26.8605,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 0.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 511.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 27.04,
+            "gpu_sm_utilization_pct": 0.0,
+            "gpu_temperature_c": 48.0
+          },
+          "peak_gpu_vram_allocated_mib": 293.37,
+          "peak_gpu_vram_reserved_mib": 316.0,
+          "peak_host_ram_mib": 3134.28,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 376.21,
+          "step_total_ms_per_batch_mean": 340.2342,
+          "warmup_steps": 4
+        }
+      ],
+      "streaming_inference_23col": {
+        "batch_size": 128,
+        "calibration_rows": 0,
+        "latency_ms_per_window": 1.461,
+        "outer_test_rows": 0,
+        "roles_evaluated": [
+          "inner_validation"
+        ],
+        "status": "COMPLETE",
+        "throughput_windows_per_s": 684.47,
+        "total_windows": 3363,
+        "wall_s": 4.9133
+      },
+      "temporal_array_name": "X_multiband",
+      "temporal_layer_rel": "branch_a/model_ready/xds_128hz_bands_channels_time/chb01",
+      "temporal_sfreq_hz": 128.0,
+      "total_buffer_elements": 194,
+      "trainable_params": 72001,
+      "two_phase_durable_checkpoint_sync": {
+        "active_best_ckpt_bytes": 1067793,
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_alias_ckpt_bytes": 1067793,
+        "generation_ckpt_bytes": 1368463,
+        "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_bilstm_r1_128hz",
+        "primary_payload_bytes_total": 3504049,
+        "two_phase_upload_and_sha256_verify_wall_s": 41.9423,
+        "verified_sha256": true
+      }
+    },
+    {
+      "architecture_summary": {
+        "causal_padding": false,
+        "complexity": {
+          "asymptotic_temporal_cost": "O(L * K * C) with L=320, K=5, C=64",
+          "dilations": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            24
+          ],
+          "n_tcn_blocks": 6,
+          "temporal_sequence_len_tcn": 320
+        },
+        "input_shapes": {
+          "entropy_2d": [
+            "B",
+            66
+          ],
+          "temporal_3d_channels_first": [
+            "B",
+            110,
+            1280
+          ],
+          "temporal_4d": [
+            "B",
+            5,
+            22,
+            1280
+          ]
+        },
+        "model_id": "cnn_tcn",
+        "receptive_field": {
+          "causal_padding": false,
+          "output_stride_samples": 4,
+          "per_block_receptive_field": [
+            {
+              "block_index": 0,
+              "dilation": 1,
+              "receptive_field_samples": 55,
+              "receptive_field_seconds": 0.4297
+            },
+            {
+              "block_index": 1,
+              "dilation": 2,
+              "receptive_field_samples": 119,
+              "receptive_field_seconds": 0.9297
+            },
+            {
+              "block_index": 2,
+              "dilation": 4,
+              "receptive_field_samples": 247,
+              "receptive_field_seconds": 1.9297
+            },
+            {
+              "block_index": 3,
+              "dilation": 8,
+              "receptive_field_samples": 503,
+              "receptive_field_seconds": 3.9297
+            },
+            {
+              "block_index": 4,
+              "dilation": 16,
+              "receptive_field_samples": 1015,
+              "receptive_field_seconds": 7.9297
+            },
+            {
+              "block_index": 5,
+              "dilation": 24,
+              "receptive_field_samples": 1783,
+              "receptive_field_seconds": 13.9297
+            }
+          ],
+          "receptive_field_samples": 1783,
+          "receptive_field_seconds": 13.9297,
+          "sfreq_hz": 128.0,
+          "stage2_receptive_field_samples": 23,
+          "stem_receptive_field_samples": 15
+        },
+        "shape_flow": {
+          "dual_pool_out": [
+            "B",
+            128
+          ],
+          "fusion_out": [
+            "B",
+            64
+          ],
+          "logits_and_urgency": [
+            "B"
+          ],
+          "stage2_out": [
+            "B",
+            64,
+            320
+          ],
+          "stem_out": [
+            "B",
+            64,
+            640
+          ],
+          "t_proj_out": [
+            "B",
+            32
+          ],
+          "tcn_out": [
+            "B",
+            64,
+            320
+          ]
+        },
+        "trainable_params_by_layer": {
+          "entropy_mlp": 6368,
+          "fusion_head": 3169,
+          "stage2_conv_bn": 20608,
+          "stem_branches": 44000,
+          "stem_proj_bn": 3200,
+          "t_proj": 4128,
+          "tcn_blocks": 54528
+        },
+        "trainable_params_pytorch": 136001,
+        "use_entropy": true
+      },
+      "augmentation_version": "aug_v1_xds_post_decimate",
+      "model_id": "cnn_tcn",
+      "n_bands": 5,
+      "n_channels": 22,
+      "non_trainable_params": 0,
+      "one_epoch_and_determinism_by_precision": {
+        "amp_fp16": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.155649,
+          "epoch_1_inner_val_loss": 0.01513408,
+          "epoch_1_inner_val_roc_auc": 0.716451,
+          "epoch_1_train_loss": 0.07599531,
+          "epoch_total_train_plus_val_wall_s": 14.2137,
+          "epoch_train_only_wall_s": 10.869,
+          "inner_val_throughput_windows_per_s": 1001.88,
+          "inner_val_wall_s": 3.3447,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 332.22,
+          "precision_mode": "amp_fp16",
+          "streaming_inference_23col": {
+            "batch_size": 128,
+            "calibration_rows": 0,
+            "latency_ms_per_window": 1.6241,
+            "outer_test_rows": 0,
+            "roles_evaluated": [
+              "inner_validation"
+            ],
+            "status": "COMPLETE",
+            "throughput_windows_per_s": 615.74,
+            "total_windows": 3363,
+            "wall_s": 5.4617
+          },
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 191.55,
+          "two_phase_durable_checkpoint_sync": {
+            "active_best_ckpt_bytes": 1637703,
+            "backend_mode": "google_drive_api_v3_drive_file_scope",
+            "best_alias_ckpt_bytes": 1637703,
+            "generation_ckpt_bytes": 2197071,
+            "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_tcn_r1_128hz",
+            "primary_payload_bytes_total": 5472477,
+            "two_phase_upload_and_sha256_verify_wall_s": 34.6354,
+            "verified_sha256": true
+          },
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 109,
+            "train_loss_abs_diff": 0.0
+          }
+        },
+        "fp32": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.152095,
+          "epoch_1_inner_val_loss": 0.01824976,
+          "epoch_1_inner_val_roc_auc": 0.69471,
+          "epoch_1_train_loss": 0.07920286,
+          "epoch_total_train_plus_val_wall_s": 13.8626,
+          "epoch_train_only_wall_s": 10.3952,
+          "inner_val_throughput_windows_per_s": 966.43,
+          "inner_val_wall_s": 3.4674,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 543.35,
+          "precision_mode": "fp32",
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 200.28,
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 109,
+            "train_loss_abs_diff": 0.0
+          }
+        }
+      },
+      "representation_mode": "multiband_128hz",
+      "representation_tag": "R1_multiband_128hz_layer4",
+      "seq_len": 1280,
+      "spec_elapsed_wall_s": 141.448,
+      "spec_id": "cnn_tcn_r1_128hz",
+      "step_microbenchmark_grid": [
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 3.3909,
+          "dataloader_plus_h2d_ms_per_batch_p95": 5.3746,
+          "forward_backward_step_ms_per_batch_mean": 83.4281,
+          "forward_backward_step_ms_per_batch_p95": 123.7662,
+          "forward_ms_per_batch_mean": 21.6105,
+          "forward_ms_per_batch_p95": 32.776,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 14.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 529.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 38.74,
+            "gpu_sm_utilization_pct": 37.0,
+            "gpu_temperature_c": 55.0
+          },
+          "peak_gpu_vram_allocated_mib": 305.6,
+          "peak_gpu_vram_reserved_mib": 330.0,
+          "peak_host_ram_mib": 3337.01,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 368.58,
+          "step_total_ms_per_batch_mean": 86.8189,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 91.7804,
+          "dataloader_plus_h2d_ms_per_batch_p95": 257.9096,
+          "forward_backward_step_ms_per_batch_mean": 120.3671,
+          "forward_backward_step_ms_per_batch_p95": 138.9104,
+          "forward_ms_per_batch_mean": 30.4067,
+          "forward_ms_per_batch_p95": 43.1094,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 11.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 793.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 28.23,
+            "gpu_sm_utilization_pct": 21.0,
+            "gpu_temperature_c": 56.0
+          },
+          "peak_gpu_vram_allocated_mib": 542.57,
+          "peak_gpu_vram_reserved_mib": 594.0,
+          "peak_host_ram_mib": 3323.32,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 301.68,
+          "step_total_ms_per_batch_mean": 212.1475,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 195.7492,
+          "dataloader_plus_h2d_ms_per_batch_p95": 474.0777,
+          "forward_backward_step_ms_per_batch_mean": 93.4191,
+          "forward_backward_step_ms_per_batch_p95": 157.8258,
+          "forward_ms_per_batch_mean": 27.5882,
+          "forward_ms_per_batch_p95": 44.336,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 20.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 1281.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 36.07,
+            "gpu_sm_utilization_pct": 29.0,
+            "gpu_temperature_c": 57.0
+          },
+          "peak_gpu_vram_allocated_mib": 1020.06,
+          "peak_gpu_vram_reserved_mib": 1090.0,
+          "peak_host_ram_mib": 3341.82,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 442.65,
+          "step_total_ms_per_batch_mean": 289.1683,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 3.4037,
+          "dataloader_plus_h2d_ms_per_batch_p95": 6.0685,
+          "forward_backward_step_ms_per_batch_mean": 121.2908,
+          "forward_backward_step_ms_per_batch_p95": 155.7361,
+          "forward_ms_per_batch_mean": 28.8056,
+          "forward_ms_per_batch_p95": 42.1972,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 3.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 411.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.38,
+            "gpu_sm_utilization_pct": 17.0,
+            "gpu_temperature_c": 57.0
+          },
+          "peak_gpu_vram_allocated_mib": 200.47,
+          "peak_gpu_vram_reserved_mib": 212.0,
+          "peak_host_ram_mib": 3410.55,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 256.63,
+          "step_total_ms_per_batch_mean": 124.6946,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 32.243,
+          "dataloader_plus_h2d_ms_per_batch_p95": 115.3275,
+          "forward_backward_step_ms_per_batch_mean": 112.5377,
+          "forward_backward_step_ms_per_batch_p95": 147.9468,
+          "forward_ms_per_batch_mean": 28.8368,
+          "forward_ms_per_batch_p95": 43.7902,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 7.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 549.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 29.02,
+            "gpu_sm_utilization_pct": 21.0,
+            "gpu_temperature_c": 57.0
+          },
+          "peak_gpu_vram_allocated_mib": 333.1,
+          "peak_gpu_vram_reserved_mib": 350.0,
+          "peak_host_ram_mib": 3442.45,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 442.05,
+          "step_total_ms_per_batch_mean": 144.7807,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 199.9589,
+          "dataloader_plus_h2d_ms_per_batch_p95": 508.4593,
+          "forward_backward_step_ms_per_batch_mean": 144.5756,
+          "forward_backward_step_ms_per_batch_p95": 288.4691,
+          "forward_ms_per_batch_mean": 49.4791,
+          "forward_ms_per_batch_p95": 121.8805,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 15.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 837.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 55.44,
+            "gpu_sm_utilization_pct": 24.0,
+            "gpu_temperature_c": 58.0
+          },
+          "peak_gpu_vram_allocated_mib": 593.36,
+          "peak_gpu_vram_reserved_mib": 648.0,
+          "peak_host_ram_mib": 3467.45,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 371.52,
+          "step_total_ms_per_batch_mean": 344.5344,
+          "warmup_steps": 4
+        }
+      ],
+      "streaming_inference_23col": {
+        "batch_size": 128,
+        "calibration_rows": 0,
+        "latency_ms_per_window": 1.6241,
+        "outer_test_rows": 0,
+        "roles_evaluated": [
+          "inner_validation"
+        ],
+        "status": "COMPLETE",
+        "throughput_windows_per_s": 615.74,
+        "total_windows": 3363,
+        "wall_s": 5.4617
+      },
+      "temporal_array_name": "X_multiband",
+      "temporal_layer_rel": "branch_a/model_ready/xds_128hz_bands_channels_time/chb01",
+      "temporal_sfreq_hz": 128.0,
+      "total_buffer_elements": 1806,
+      "trainable_params": 136001,
+      "two_phase_durable_checkpoint_sync": {
+        "active_best_ckpt_bytes": 1637703,
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_alias_ckpt_bytes": 1637703,
+        "generation_ckpt_bytes": 2197071,
+        "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_tcn_r1_128hz",
+        "primary_payload_bytes_total": 5472477,
+        "two_phase_upload_and_sha256_verify_wall_s": 34.6354,
+        "verified_sha256": true
+      }
+    },
+    {
+      "architecture_summary": {
+        "causal_padding": false,
+        "complexity": {
+          "asymptotic_temporal_cost": "O(L * K * C) with L=640, K=5, C=64",
+          "dilations": [
+            1,
+            2,
+            4,
+            8,
+            16,
+            24
+          ],
+          "n_tcn_blocks": 6,
+          "temporal_sequence_len_tcn": 640
+        },
+        "input_shapes": {
+          "entropy_2d": [
+            "B",
+            66
+          ],
+          "temporal_3d_channels_first": [
+            "B",
+            22,
+            2560
+          ],
+          "temporal_4d": [
+            "B",
+            1,
+            22,
+            2560
+          ]
+        },
+        "model_id": "cnn_tcn",
+        "receptive_field": {
+          "causal_padding": false,
+          "output_stride_samples": 4,
+          "per_block_receptive_field": [
+            {
+              "block_index": 0,
+              "dilation": 1,
+              "receptive_field_samples": 55,
+              "receptive_field_seconds": 0.2148
+            },
+            {
+              "block_index": 1,
+              "dilation": 2,
+              "receptive_field_samples": 119,
+              "receptive_field_seconds": 0.4648
+            },
+            {
+              "block_index": 2,
+              "dilation": 4,
+              "receptive_field_samples": 247,
+              "receptive_field_seconds": 0.9648
+            },
+            {
+              "block_index": 3,
+              "dilation": 8,
+              "receptive_field_samples": 503,
+              "receptive_field_seconds": 1.9648
+            },
+            {
+              "block_index": 4,
+              "dilation": 16,
+              "receptive_field_samples": 1015,
+              "receptive_field_seconds": 3.9648
+            },
+            {
+              "block_index": 5,
+              "dilation": 24,
+              "receptive_field_samples": 1783,
+              "receptive_field_seconds": 6.9648
+            }
+          ],
+          "receptive_field_samples": 1783,
+          "receptive_field_seconds": 6.9648,
+          "sfreq_hz": 256.0,
+          "stage2_receptive_field_samples": 23,
+          "stem_receptive_field_samples": 15
+        },
+        "shape_flow": {
+          "dual_pool_out": [
+            "B",
+            128
+          ],
+          "fusion_out": [
+            "B",
+            64
+          ],
+          "logits_and_urgency": [
+            "B"
+          ],
+          "stage2_out": [
+            "B",
+            64,
+            640
+          ],
+          "stem_out": [
+            "B",
+            64,
+            1280
+          ],
+          "t_proj_out": [
+            "B",
+            32
+          ],
+          "tcn_out": [
+            "B",
+            64,
+            640
+          ]
+        },
+        "trainable_params_by_layer": {
+          "entropy_mlp": 6368,
+          "fusion_head": 3169,
+          "stage2_conv_bn": 20608,
+          "stem_branches": 8800,
+          "stem_proj_bn": 3200,
+          "t_proj": 4128,
+          "tcn_blocks": 54528
+        },
+        "trainable_params_pytorch": 100801,
+        "use_entropy": true
+      },
+      "augmentation_version": "aug_v2_raw_256hz",
+      "model_id": "cnn_tcn",
+      "n_bands": 1,
+      "n_channels": 22,
+      "non_trainable_params": 0,
+      "one_epoch_and_determinism_by_precision": {
+        "amp_fp16": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.139815,
+          "epoch_1_inner_val_loss": 0.01852047,
+          "epoch_1_inner_val_roc_auc": 0.634023,
+          "epoch_1_train_loss": 0.08376643,
+          "epoch_total_train_plus_val_wall_s": 10.2552,
+          "epoch_train_only_wall_s": 7.4379,
+          "inner_val_throughput_windows_per_s": 1189.43,
+          "inner_val_wall_s": 2.8173,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 450.12,
+          "precision_mode": "amp_fp16",
+          "streaming_inference_23col": {
+            "batch_size": 128,
+            "calibration_rows": 0,
+            "latency_ms_per_window": 1.0164,
+            "outer_test_rows": 0,
+            "roles_evaluated": [
+              "inner_validation"
+            ],
+            "status": "COMPLETE",
+            "throughput_windows_per_s": 983.82,
+            "total_windows": 3363,
+            "wall_s": 3.4183
+          },
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 279.92,
+          "two_phase_durable_checkpoint_sync": {
+            "active_best_ckpt_bytes": 1356103,
+            "backend_mode": "google_drive_api_v3_drive_file_scope",
+            "best_alias_ckpt_bytes": 1356103,
+            "generation_ckpt_bytes": 1774671,
+            "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_tcn_r2_256hz",
+            "primary_payload_bytes_total": 4486877,
+            "two_phase_upload_and_sha256_verify_wall_s": 35.4352,
+            "verified_sha256": true
+          },
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 109,
+            "train_loss_abs_diff": 0.0
+          }
+        },
+        "fp32": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.132203,
+          "epoch_1_inner_val_loss": 0.01828807,
+          "epoch_1_inner_val_roc_auc": 0.630892,
+          "epoch_1_train_loss": 0.07843173,
+          "epoch_total_train_plus_val_wall_s": 9.9152,
+          "epoch_train_only_wall_s": 7.1747,
+          "inner_val_throughput_windows_per_s": 1222.76,
+          "inner_val_wall_s": 2.7405,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 789.97,
+          "precision_mode": "fp32",
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 290.19,
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 109,
+            "train_loss_abs_diff": 0.0
+          }
+        }
+      },
+      "representation_mode": "raw_256hz",
+      "representation_tag": "R2_raw_256hz_layer2",
+      "seq_len": 2560,
+      "spec_elapsed_wall_s": 126.89,
+      "spec_id": "cnn_tcn_r2_256hz",
+      "step_microbenchmark_grid": [
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 310.2293,
+          "dataloader_plus_h2d_ms_per_batch_p95": 849.0628,
+          "forward_backward_step_ms_per_batch_mean": 61.4771,
+          "forward_backward_step_ms_per_batch_p95": 88.7368,
+          "forward_ms_per_batch_mean": 13.7367,
+          "forward_ms_per_batch_p95": 18.7401,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 9.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 681.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.28,
+            "gpu_sm_utilization_pct": 18.0,
+            "gpu_temperature_c": 61.0
+          },
+          "peak_gpu_vram_allocated_mib": 428.95,
+          "peak_gpu_vram_reserved_mib": 480.0,
+          "peak_host_ram_mib": 3534.01,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 86.09,
+          "step_total_ms_per_batch_mean": 371.7064,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 91.654,
+          "dataloader_plus_h2d_ms_per_batch_p95": 317.1493,
+          "forward_backward_step_ms_per_batch_mean": 90.474,
+          "forward_backward_step_ms_per_batch_p95": 129.6565,
+          "forward_ms_per_batch_mean": 23.0678,
+          "forward_ms_per_batch_p95": 32.1582,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 9.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 1061.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 52.63,
+            "gpu_sm_utilization_pct": 11.0,
+            "gpu_temperature_c": 62.0
+          },
+          "peak_gpu_vram_allocated_mib": 789.97,
+          "peak_gpu_vram_reserved_mib": 860.0,
+          "peak_host_ram_mib": 3574.07,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 351.4,
+          "step_total_ms_per_batch_mean": 182.128,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 155.6499,
+          "dataloader_plus_h2d_ms_per_batch_p95": 427.2269,
+          "forward_backward_step_ms_per_batch_mean": 113.234,
+          "forward_backward_step_ms_per_batch_p95": 143.9344,
+          "forward_ms_per_batch_mean": 33.6812,
+          "forward_ms_per_batch_p95": 45.3282,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 5.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 1831.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 37.16,
+            "gpu_sm_utilization_pct": 7.0,
+            "gpu_temperature_c": 64.0
+          },
+          "peak_gpu_vram_allocated_mib": 1514.31,
+          "peak_gpu_vram_reserved_mib": 1630.0,
+          "peak_host_ram_mib": 3587.58,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 476.04,
+          "step_total_ms_per_batch_mean": 268.8839,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 2.8097,
+          "dataloader_plus_h2d_ms_per_batch_p95": 4.4723,
+          "forward_backward_step_ms_per_batch_mean": 124.1136,
+          "forward_backward_step_ms_per_batch_p95": 159.3233,
+          "forward_ms_per_batch_mean": 34.599,
+          "forward_ms_per_batch_p95": 50.0117,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 8.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 489.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 33.82,
+            "gpu_sm_utilization_pct": 22.0,
+            "gpu_temperature_c": 63.0
+          },
+          "peak_gpu_vram_allocated_mib": 262.01,
+          "peak_gpu_vram_reserved_mib": 288.0,
+          "peak_host_ram_mib": 3594.3,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 252.12,
+          "step_total_ms_per_batch_mean": 126.9234,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 16.7934,
+          "dataloader_plus_h2d_ms_per_batch_p95": 70.3956,
+          "forward_backward_step_ms_per_batch_mean": 116.3735,
+          "forward_backward_step_ms_per_batch_p95": 131.5729,
+          "forward_ms_per_batch_mean": 32.9291,
+          "forward_ms_per_batch_p95": 41.728,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 17.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 713.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 29.69,
+            "gpu_sm_utilization_pct": 34.0,
+            "gpu_temperature_c": 63.0
+          },
+          "peak_gpu_vram_allocated_mib": 449.92,
+          "peak_gpu_vram_reserved_mib": 512.0,
+          "peak_host_ram_mib": 3600.89,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 480.6,
+          "step_total_ms_per_batch_mean": 133.1669,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 132.2823,
+          "dataloader_plus_h2d_ms_per_batch_p95": 345.0302,
+          "forward_backward_step_ms_per_batch_mean": 111.001,
+          "forward_backward_step_ms_per_batch_p95": 147.8099,
+          "forward_ms_per_batch_mean": 33.3268,
+          "forward_ms_per_batch_p95": 53.5629,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 0.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 1103.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 38.12,
+            "gpu_sm_utilization_pct": 2.0,
+            "gpu_temperature_c": 64.0
+          },
+          "peak_gpu_vram_allocated_mib": 835.32,
+          "peak_gpu_vram_reserved_mib": 900.0,
+          "peak_host_ram_mib": 3638.29,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 526.14,
+          "step_total_ms_per_batch_mean": 243.2833,
+          "warmup_steps": 4
+        }
+      ],
+      "streaming_inference_23col": {
+        "batch_size": 128,
+        "calibration_rows": 0,
+        "latency_ms_per_window": 1.0164,
+        "outer_test_rows": 0,
+        "roles_evaluated": [
+          "inner_validation"
+        ],
+        "status": "COMPLETE",
+        "throughput_windows_per_s": 983.82,
+        "total_windows": 3363,
+        "wall_s": 3.4183
+      },
+      "temporal_array_name": "filtered_eeg_uv",
+      "temporal_layer_rel": "branch_a/A_offline_original_filter/chb01",
+      "temporal_sfreq_hz": 256.0,
+      "total_buffer_elements": 1806,
+      "trainable_params": 100801,
+      "two_phase_durable_checkpoint_sync": {
+        "active_best_ckpt_bytes": 1356103,
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_alias_ckpt_bytes": 1356103,
+        "generation_ckpt_bytes": 1774671,
+        "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_tcn_r2_256hz",
+        "primary_payload_bytes_total": 4486877,
+        "two_phase_upload_and_sha256_verify_wall_s": 35.4352,
+        "verified_sha256": true
+      }
+    },
+    {
+      "architecture_summary": {
+        "causal_attention": false,
+        "complexity": {
+          "attention_matrix_entries_per_head": 6561,
+          "d_model": 64,
+          "n_heads": 4,
+          "n_layers": 2,
+          "n_tokens_excluding_cls": 80,
+          "n_tokens_total": 81
+        },
+        "input_shapes": {
+          "entropy_2d": [
+            "B",
+            66
+          ],
+          "temporal_3d_channels_first": [
+            "B",
+            110,
+            1280
+          ],
+          "temporal_4d": [
+            "B",
+            5,
+            22,
+            1280
+          ]
+        },
+        "model_id": "cnn_transformer",
+        "receptive_field": {
+          "aggregation_type": "pre_ln_multihead_self_attention_global",
+          "global_window_samples": 1280,
+          "global_window_seconds": 10.0,
+          "token_duration_seconds": 0.125,
+          "tokenizer_local_rf_samples": 31,
+          "tokenizer_local_rf_seconds": 0.2422,
+          "tokenizer_stride_samples": 16
+        },
+        "shape_flow": {
+          "conv1_out": [
+            "B",
+            48,
+            640
+          ],
+          "conv2_out": [
+            "B",
+            64,
+            320
+          ],
+          "conv3_out": [
+            "B",
+            64,
+            80
+          ],
+          "fusion_out": [
+            "B",
+            64
+          ],
+          "logits_and_urgency": [
+            "B"
+          ],
+          "t_proj_out": [
+            "B",
+            32
+          ],
+          "transformer_seq_in": [
+            "B",
+            81,
+            64
+          ]
+        },
+        "trainable_params_by_layer": {
+          "cnn_tokenizer": 73152,
+          "entropy_mlp": 6368,
+          "fusion_head": 3169,
+          "t_proj": 4128,
+          "transformer_encoder": 83648
+        },
+        "trainable_params_pytorch": 170465,
+        "use_entropy": true
+      },
+      "augmentation_version": "aug_v1_xds_post_decimate",
+      "model_id": "cnn_transformer",
+      "n_bands": 5,
+      "n_channels": 22,
+      "non_trainable_params": 0,
+      "one_epoch_and_determinism_by_precision": {
+        "amp_fp16": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.249488,
+          "epoch_1_inner_val_loss": 0.02035156,
+          "epoch_1_inner_val_roc_auc": 0.821715,
+          "epoch_1_train_loss": 0.03562866,
+          "epoch_total_train_plus_val_wall_s": 13.3855,
+          "epoch_train_only_wall_s": 10.0854,
+          "inner_val_throughput_windows_per_s": 1015.41,
+          "inner_val_wall_s": 3.3001,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 196.28,
+          "precision_mode": "amp_fp16",
+          "streaming_inference_23col": {
+            "batch_size": 128,
+            "calibration_rows": 0,
+            "latency_ms_per_window": 1.4047,
+            "outer_test_rows": 0,
+            "roles_evaluated": [
+              "inner_validation"
+            ],
+            "status": "COMPLETE",
+            "throughput_windows_per_s": 711.89,
+            "total_windows": 3363,
+            "wall_s": 4.724
+          },
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 206.44,
+          "two_phase_durable_checkpoint_sync": {
+            "active_best_ckpt_bytes": 1869663,
+            "backend_mode": "google_drive_api_v3_drive_file_scope",
+            "best_alias_ckpt_bytes": 1869663,
+            "generation_ckpt_bytes": 2571641,
+            "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_transformer_r1_128hz",
+            "primary_payload_bytes_total": 6310967,
+            "two_phase_upload_and_sha256_verify_wall_s": 32.7229,
+            "verified_sha256": true
+          },
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 55,
+            "train_loss_abs_diff": 0.0
+          }
+        },
+        "fp32": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.270613,
+          "epoch_1_inner_val_loss": 0.01781821,
+          "epoch_1_inner_val_roc_auc": 0.831754,
+          "epoch_1_train_loss": 0.03193233,
+          "epoch_total_train_plus_val_wall_s": 13.0378,
+          "epoch_train_only_wall_s": 9.8542,
+          "inner_val_throughput_windows_per_s": 1052.59,
+          "inner_val_wall_s": 3.1836,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 223.73,
+          "precision_mode": "fp32",
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 211.28,
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 55,
+            "train_loss_abs_diff": 0.0
+          }
+        }
+      },
+      "representation_mode": "multiband_128hz",
+      "representation_tag": "R1_multiband_128hz_layer4",
+      "seq_len": 1280,
+      "spec_elapsed_wall_s": 132.64,
+      "spec_id": "cnn_transformer_r1_128hz",
+      "step_microbenchmark_grid": [
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 8.2096,
+          "dataloader_plus_h2d_ms_per_batch_p95": 23.4909,
+          "forward_backward_step_ms_per_batch_mean": 86.5671,
+          "forward_backward_step_ms_per_batch_p95": 118.9843,
+          "forward_ms_per_batch_mean": 19.3939,
+          "forward_ms_per_batch_p95": 29.028,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 3.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 361.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.19,
+            "gpu_sm_utilization_pct": 19.0,
+            "gpu_temperature_c": 65.0
+          },
+          "peak_gpu_vram_allocated_mib": 146.94,
+          "peak_gpu_vram_reserved_mib": 156.0,
+          "peak_host_ram_mib": 3639.77,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 337.64,
+          "step_total_ms_per_batch_mean": 94.7766,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 79.3606,
+          "dataloader_plus_h2d_ms_per_batch_p95": 221.3746,
+          "forward_backward_step_ms_per_batch_mean": 70.5959,
+          "forward_backward_step_ms_per_batch_p95": 99.7306,
+          "forward_ms_per_batch_mean": 14.479,
+          "forward_ms_per_batch_p95": 22.952,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 5.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 449.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 35.48,
+            "gpu_sm_utilization_pct": 21.0,
+            "gpu_temperature_c": 65.0
+          },
+          "peak_gpu_vram_allocated_mib": 224.11,
+          "peak_gpu_vram_reserved_mib": 244.0,
+          "peak_host_ram_mib": 3648.13,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 426.79,
+          "step_total_ms_per_batch_mean": 149.9565,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 202.9607,
+          "dataloader_plus_h2d_ms_per_batch_p95": 462.9841,
+          "forward_backward_step_ms_per_batch_mean": 87.522,
+          "forward_backward_step_ms_per_batch_p95": 135.8193,
+          "forward_ms_per_batch_mean": 18.2203,
+          "forward_ms_per_batch_p95": 36.0925,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 8.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 645.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.58,
+            "gpu_sm_utilization_pct": 28.0,
+            "gpu_temperature_c": 65.0
+          },
+          "peak_gpu_vram_allocated_mib": 387.8,
+          "peak_gpu_vram_reserved_mib": 454.0,
+          "peak_host_ram_mib": 3643.7,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 440.65,
+          "step_total_ms_per_batch_mean": 290.4827,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 20.0061,
+          "dataloader_plus_h2d_ms_per_batch_p95": 57.4397,
+          "forward_backward_step_ms_per_batch_mean": 106.3437,
+          "forward_backward_step_ms_per_batch_p95": 135.2292,
+          "forward_ms_per_batch_mean": 25.8663,
+          "forward_ms_per_batch_p95": 38.5655,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 1.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 357.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.09,
+            "gpu_sm_utilization_pct": 7.0,
+            "gpu_temperature_c": 65.0
+          },
+          "peak_gpu_vram_allocated_mib": 123.3,
+          "peak_gpu_vram_reserved_mib": 152.0,
+          "peak_host_ram_mib": 3642.3,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 253.27,
+          "step_total_ms_per_batch_mean": 126.3497,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 45.3174,
+          "dataloader_plus_h2d_ms_per_batch_p95": 100.7814,
+          "forward_backward_step_ms_per_batch_mean": 97.3323,
+          "forward_backward_step_ms_per_batch_p95": 123.1225,
+          "forward_ms_per_batch_mean": 21.2371,
+          "forward_ms_per_batch_p95": 25.0249,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 2.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 417.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.19,
+            "gpu_sm_utilization_pct": 9.0,
+            "gpu_temperature_c": 65.0
+          },
+          "peak_gpu_vram_allocated_mib": 178.71,
+          "peak_gpu_vram_reserved_mib": 212.0,
+          "peak_host_ram_mib": 3667.96,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 448.65,
+          "step_total_ms_per_batch_mean": 142.6497,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 259.6708,
+          "dataloader_plus_h2d_ms_per_batch_p95": 662.8656,
+          "forward_backward_step_ms_per_batch_mean": 84.1398,
+          "forward_backward_step_ms_per_batch_p95": 146.3427,
+          "forward_ms_per_batch_mean": 21.4912,
+          "forward_ms_per_batch_p95": 35.6088,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 0.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 517.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 31.87,
+            "gpu_sm_utilization_pct": 0.0,
+            "gpu_temperature_c": 65.0
+          },
+          "peak_gpu_vram_allocated_mib": 289.56,
+          "peak_gpu_vram_reserved_mib": 320.0,
+          "peak_host_ram_mib": 3634.58,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 372.3,
+          "step_total_ms_per_batch_mean": 343.8105,
+          "warmup_steps": 4
+        }
+      ],
+      "streaming_inference_23col": {
+        "batch_size": 128,
+        "calibration_rows": 0,
+        "latency_ms_per_window": 1.4047,
+        "outer_test_rows": 0,
+        "roles_evaluated": [
+          "inner_validation"
+        ],
+        "status": "COMPLETE",
+        "throughput_windows_per_s": 711.89,
+        "total_windows": 3363,
+        "wall_s": 4.724
+      },
+      "temporal_array_name": "X_multiband",
+      "temporal_layer_rel": "branch_a/model_ready/xds_128hz_bands_channels_time/chb01",
+      "temporal_sfreq_hz": 128.0,
+      "total_buffer_elements": 355,
+      "trainable_params": 170465,
+      "two_phase_durable_checkpoint_sync": {
+        "active_best_ckpt_bytes": 1869663,
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_alias_ckpt_bytes": 1869663,
+        "generation_ckpt_bytes": 2571641,
+        "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/cnn_transformer_r1_128hz",
+        "primary_payload_bytes_total": 6310967,
+        "two_phase_upload_and_sha256_verify_wall_s": 32.7229,
+        "verified_sha256": true
+      }
+    },
+    {
+      "architecture_summary": {
+        "complexity": {
+          "attention_matrix_entries_per_head": 3721,
+          "d_model": 64,
+          "n_freq_patches": 6,
+          "n_heads": 4,
+          "n_layers": 3,
+          "n_patches": 60,
+          "n_time_patches": 10,
+          "n_tokens_total": 61
+        },
+        "imagenet_pretrained": false,
+        "input_shapes": {
+          "entropy_2d": [
+            "B",
+            66
+          ],
+          "temporal_r1_128hz_multiband": [
+            "B",
+            1,
+            22,
+            1280
+          ],
+          "temporal_r3_256hz": [
+            "B",
+            22,
+            2560
+          ]
+        },
+        "model_id": "eeg_vit",
+        "native_eeg_stft_frontend": true,
+        "receptive_field": {
+          "aggregation_type": "2d_spectro_temporal_vit_global_self_attention",
+          "global_window_samples": 2560,
+          "global_window_seconds": 10.0,
+          "patch_freq_span_hz": 12.0,
+          "patch_time_span_s": 1.0,
+          "stft_frame_duration_s": 0.5,
+          "stft_hop_duration_s": 0.125
+        },
+        "shape_flow": {
+          "fusion_out": [
+            "B",
+            64
+          ],
+          "logits_and_urgency": [
+            "B"
+          ],
+          "patch_grid": [
+            "B",
+            64,
+            6,
+            10
+          ],
+          "stem_conv1_out": [
+            "B",
+            24,
+            36,
+            80
+          ],
+          "stem_conv2_out": [
+            "B",
+            32,
+            18,
+            40
+          ],
+          "stft_spectrogram": [
+            "B",
+            22,
+            36,
+            80
+          ],
+          "t_proj_out": [
+            "B",
+            32
+          ],
+          "vit_seq_in": [
+            "B",
+            61,
+            64
+          ]
+        },
+        "trainable_params_by_layer": {
+          "entropy_mlp": 6368,
+          "fusion_head": 3169,
+          "patch_embed_2d": 24640,
+          "pos_and_cls_embeds": 1088,
+          "stem_2d_conv": 11776,
+          "t_proj": 4128,
+          "vit_transformer": 125312
+        },
+        "trainable_params_pytorch": 176481,
+        "use_entropy": true
+      },
+      "augmentation_version": "aug_v2_raw_256hz",
+      "model_id": "eeg_vit",
+      "n_bands": 1,
+      "n_channels": 22,
+      "non_trainable_params": 0,
+      "one_epoch_and_determinism_by_precision": {
+        "amp_fp16": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.211125,
+          "epoch_1_inner_val_loss": 0.0227619,
+          "epoch_1_inner_val_roc_auc": 0.795746,
+          "epoch_1_train_loss": 0.02171829,
+          "epoch_total_train_plus_val_wall_s": 10.2551,
+          "epoch_train_only_wall_s": 7.4302,
+          "inner_val_throughput_windows_per_s": 1186.24,
+          "inner_val_wall_s": 2.8249,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 232.68,
+          "precision_mode": "amp_fp16",
+          "streaming_inference_23col": {
+            "batch_size": 128,
+            "calibration_rows": 0,
+            "latency_ms_per_window": 0.9121,
+            "outer_test_rows": 0,
+            "roles_evaluated": [
+              "inner_validation"
+            ],
+            "status": "COMPLETE",
+            "throughput_windows_per_s": 1096.36,
+            "total_windows": 3363,
+            "wall_s": 3.0674
+          },
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 280.21,
+          "two_phase_durable_checkpoint_sync": {
+            "active_best_ckpt_bytes": 1922551,
+            "backend_mode": "google_drive_api_v3_drive_file_scope",
+            "best_alias_ckpt_bytes": 1922551,
+            "generation_ckpt_bytes": 2656663,
+            "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/eeg_vit_r3_256hz_stft",
+            "primary_payload_bytes_total": 6501765,
+            "two_phase_upload_and_sha256_verify_wall_s": 41.1598,
+            "verified_sha256": true
+          },
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 65,
+            "train_loss_abs_diff": 0.0
+          }
+        },
+        "fp32": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.203229,
+          "epoch_1_inner_val_loss": 0.01736284,
+          "epoch_1_inner_val_roc_auc": 0.780987,
+          "epoch_1_train_loss": 0.02184811,
+          "epoch_total_train_plus_val_wall_s": 9.5929,
+          "epoch_train_only_wall_s": 6.8914,
+          "inner_val_throughput_windows_per_s": 1240.43,
+          "inner_val_wall_s": 2.7015,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 391.21,
+          "precision_mode": "fp32",
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 302.12,
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 65,
+            "train_loss_abs_diff": 0.0
+          }
+        }
+      },
+      "representation_mode": "raw_256hz",
+      "representation_tag": "R3_native_stft_from_256hz_layer2",
+      "seq_len": 2560,
+      "spec_elapsed_wall_s": 122.053,
+      "spec_id": "eeg_vit_r3_256hz_stft",
+      "step_microbenchmark_grid": [
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 7.0038,
+          "dataloader_plus_h2d_ms_per_batch_p95": 29.9973,
+          "forward_backward_step_ms_per_batch_mean": 91.7227,
+          "forward_backward_step_ms_per_batch_p95": 126.9497,
+          "forward_ms_per_batch_mean": 20.2845,
+          "forward_ms_per_batch_p95": 29.3,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 5.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 547.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 37.16,
+            "gpu_sm_utilization_pct": 15.0,
+            "gpu_temperature_c": 66.0
+          },
+          "peak_gpu_vram_allocated_mib": 262.5,
+          "peak_gpu_vram_reserved_mib": 334.0,
+          "peak_host_ram_mib": 3775.33,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 324.13,
+          "step_total_ms_per_batch_mean": 98.7265,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 60.2735,
+          "dataloader_plus_h2d_ms_per_batch_p95": 170.1912,
+          "forward_backward_step_ms_per_batch_mean": 77.8827,
+          "forward_backward_step_ms_per_batch_p95": 105.0844,
+          "forward_ms_per_batch_mean": 16.8293,
+          "forward_ms_per_batch_p95": 22.637,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 10.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 733.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 40.47,
+            "gpu_sm_utilization_pct": 22.0,
+            "gpu_temperature_c": 66.0
+          },
+          "peak_gpu_vram_allocated_mib": 391.46,
+          "peak_gpu_vram_reserved_mib": 520.0,
+          "peak_host_ram_mib": 3775.46,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 463.24,
+          "step_total_ms_per_batch_mean": 138.1562,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 142.1916,
+          "dataloader_plus_h2d_ms_per_batch_p95": 369.2151,
+          "forward_backward_step_ms_per_batch_mean": 107.1056,
+          "forward_backward_step_ms_per_batch_p95": 156.0852,
+          "forward_ms_per_batch_mean": 19.5878,
+          "forward_ms_per_batch_p95": 29.3693,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 8.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 1129.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 36.67,
+            "gpu_sm_utilization_pct": 20.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 713.93,
+          "peak_gpu_vram_reserved_mib": 928.0,
+          "peak_host_ram_mib": 3792.31,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 513.44,
+          "step_total_ms_per_batch_mean": 249.2972,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 3.6999,
+          "dataloader_plus_h2d_ms_per_batch_p95": 5.7395,
+          "forward_backward_step_ms_per_batch_mean": 123.8314,
+          "forward_backward_step_ms_per_batch_p95": 162.0848,
+          "forward_ms_per_batch_mean": 30.6185,
+          "forward_ms_per_batch_p95": 43.8122,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 2.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 407.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.78,
+            "gpu_sm_utilization_pct": 10.0,
+            "gpu_temperature_c": 66.0
+          },
+          "peak_gpu_vram_allocated_mib": 144.98,
+          "peak_gpu_vram_reserved_mib": 194.0,
+          "peak_host_ram_mib": 3796.7,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 250.92,
+          "step_total_ms_per_batch_mean": 127.5313,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 42.4275,
+          "dataloader_plus_h2d_ms_per_batch_p95": 132.2467,
+          "forward_backward_step_ms_per_batch_mean": 93.9803,
+          "forward_backward_step_ms_per_batch_p95": 115.7377,
+          "forward_ms_per_batch_mean": 21.4921,
+          "forward_ms_per_batch_p95": 28.0961,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 7.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 503.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 32.93,
+            "gpu_sm_utilization_pct": 20.0,
+            "gpu_temperature_c": 66.0
+          },
+          "peak_gpu_vram_allocated_mib": 224.68,
+          "peak_gpu_vram_reserved_mib": 290.0,
+          "peak_host_ram_mib": 3800.41,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 469.18,
+          "step_total_ms_per_batch_mean": 136.4077,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 145.0056,
+          "dataloader_plus_h2d_ms_per_batch_p95": 358.866,
+          "forward_backward_step_ms_per_batch_mean": 99.7789,
+          "forward_backward_step_ms_per_batch_p95": 130.3953,
+          "forward_ms_per_batch_mean": 27.1144,
+          "forward_ms_per_batch_p95": 48.8907,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 6.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 699.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 31.55,
+            "gpu_sm_utilization_pct": 12.0,
+            "gpu_temperature_c": 66.0
+          },
+          "peak_gpu_vram_allocated_mib": 383.11,
+          "peak_gpu_vram_reserved_mib": 486.0,
+          "peak_host_ram_mib": 3824.5,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 522.91,
+          "step_total_ms_per_batch_mean": 244.7845,
+          "warmup_steps": 4
+        }
+      ],
+      "streaming_inference_23col": {
+        "batch_size": 128,
+        "calibration_rows": 0,
+        "latency_ms_per_window": 0.9121,
+        "outer_test_rows": 0,
+        "roles_evaluated": [
+          "inner_validation"
+        ],
+        "status": "COMPLETE",
+        "throughput_windows_per_s": 1096.36,
+        "total_windows": 3363,
+        "wall_s": 3.0674
+      },
+      "temporal_array_name": "filtered_eeg_uv",
+      "temporal_layer_rel": "branch_a/A_offline_original_filter/chb01",
+      "temporal_sfreq_hz": 256.0,
+      "total_buffer_elements": 306,
+      "trainable_params": 176481,
+      "two_phase_durable_checkpoint_sync": {
+        "active_best_ckpt_bytes": 1922551,
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_alias_ckpt_bytes": 1922551,
+        "generation_ckpt_bytes": 2656663,
+        "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/eeg_vit_r3_256hz_stft",
+        "primary_payload_bytes_total": 6501765,
+        "two_phase_upload_and_sha256_verify_wall_s": 41.1598,
+        "verified_sha256": true
+      }
+    },
+    {
+      "architecture_summary": {
+        "complexity": {
+          "attention_matrix_entries_per_head": 3721,
+          "d_model": 64,
+          "n_freq_patches": 6,
+          "n_heads": 4,
+          "n_layers": 3,
+          "n_patches": 60,
+          "n_time_patches": 10,
+          "n_tokens_total": 61
+        },
+        "imagenet_pretrained": false,
+        "input_shapes": {
+          "entropy_2d": [
+            "B",
+            66
+          ],
+          "temporal_r1_128hz_multiband": [
+            "B",
+            5,
+            22,
+            1280
+          ],
+          "temporal_r3_256hz": [
+            "B",
+            22,
+            1280
+          ]
+        },
+        "model_id": "eeg_vit",
+        "native_eeg_stft_frontend": true,
+        "receptive_field": {
+          "aggregation_type": "2d_spectro_temporal_vit_global_self_attention",
+          "global_window_samples": 1280,
+          "global_window_seconds": 10.0,
+          "patch_freq_span_hz": 12.0,
+          "patch_time_span_s": 1.0,
+          "stft_frame_duration_s": 0.5,
+          "stft_hop_duration_s": 0.125
+        },
+        "shape_flow": {
+          "fusion_out": [
+            "B",
+            64
+          ],
+          "logits_and_urgency": [
+            "B"
+          ],
+          "patch_grid": [
+            "B",
+            64,
+            6,
+            10
+          ],
+          "stem_conv1_out": [
+            "B",
+            24,
+            36,
+            80
+          ],
+          "stem_conv2_out": [
+            "B",
+            32,
+            18,
+            40
+          ],
+          "stft_spectrogram": [
+            "B",
+            22,
+            36,
+            80
+          ],
+          "t_proj_out": [
+            "B",
+            32
+          ],
+          "vit_seq_in": [
+            "B",
+            61,
+            64
+          ]
+        },
+        "trainable_params_by_layer": {
+          "entropy_mlp": 6368,
+          "fusion_head": 3169,
+          "patch_embed_2d": 24640,
+          "pos_and_cls_embeds": 1088,
+          "stem_2d_conv": 11776,
+          "t_proj": 4128,
+          "vit_transformer": 125312
+        },
+        "trainable_params_pytorch": 176481,
+        "use_entropy": true
+      },
+      "augmentation_version": "aug_v1_xds_post_decimate",
+      "model_id": "eeg_vit",
+      "n_bands": 5,
+      "n_channels": 22,
+      "non_trainable_params": 0,
+      "one_epoch_and_determinism_by_precision": {
+        "amp_fp16": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.192571,
+          "epoch_1_inner_val_loss": 0.01476976,
+          "epoch_1_inner_val_roc_auc": 0.757257,
+          "epoch_1_train_loss": 0.02078003,
+          "epoch_total_train_plus_val_wall_s": 13.0126,
+          "epoch_train_only_wall_s": 9.7622,
+          "inner_val_throughput_windows_per_s": 1030.95,
+          "inner_val_wall_s": 3.2504,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 213.47,
+          "precision_mode": "amp_fp16",
+          "streaming_inference_23col": {
+            "batch_size": 128,
+            "calibration_rows": 0,
+            "latency_ms_per_window": 1.468,
+            "outer_test_rows": 0,
+            "roles_evaluated": [
+              "inner_validation"
+            ],
+            "status": "COMPLETE",
+            "throughput_windows_per_s": 681.19,
+            "total_windows": 3363,
+            "wall_s": 4.9369
+          },
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 213.27,
+          "two_phase_durable_checkpoint_sync": {
+            "active_best_ckpt_bytes": 1922551,
+            "backend_mode": "google_drive_api_v3_drive_file_scope",
+            "best_alias_ckpt_bytes": 1922551,
+            "generation_ckpt_bytes": 2656663,
+            "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/eeg_vit_r1_128hz_stft",
+            "primary_payload_bytes_total": 6501765,
+            "two_phase_upload_and_sha256_verify_wall_s": 34.0164,
+            "verified_sha256": true
+          },
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 65,
+            "train_loss_abs_diff": 0.0
+          }
+        },
+        "fp32": {
+          "batch_size": 64,
+          "epoch_1_inner_val_ap": 0.195706,
+          "epoch_1_inner_val_loss": 0.01204559,
+          "epoch_1_inner_val_roc_auc": 0.769473,
+          "epoch_1_train_loss": 0.02375129,
+          "epoch_total_train_plus_val_wall_s": 13.0177,
+          "epoch_train_only_wall_s": 9.8255,
+          "inner_val_throughput_windows_per_s": 1049.76,
+          "inner_val_wall_s": 3.1922,
+          "inner_val_windows": 3351,
+          "peak_gpu_vram_allocated_mib": 412.21,
+          "precision_mode": "fp32",
+          "train_batches": 33,
+          "train_sampled_windows": 2082,
+          "train_skipped_amp_steps": 0,
+          "train_throughput_windows_per_s": 211.9,
+          "two_run_determinism": {
+            "bitwise_identical_state_dict": true,
+            "deterministic_verified": true,
+            "inner_val_loss_abs_diff": 0.0,
+            "max_abs_tensor_diff": 0.0,
+            "mismatched_tensors": [],
+            "n_state_tensors_compared": 65,
+            "train_loss_abs_diff": 0.0
+          }
+        }
+      },
+      "representation_mode": "multiband_128hz",
+      "representation_tag": "R1_controlled_stft_from_128hz_layer4",
+      "seq_len": 1280,
+      "spec_elapsed_wall_s": 133.19,
+      "spec_id": "eeg_vit_r1_128hz_stft",
+      "step_microbenchmark_grid": [
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 9.7855,
+          "dataloader_plus_h2d_ms_per_batch_p95": 45.7442,
+          "forward_backward_step_ms_per_batch_mean": 76.6933,
+          "forward_backward_step_ms_per_batch_p95": 104.9067,
+          "forward_ms_per_batch_mean": 17.5884,
+          "forward_ms_per_batch_p95": 27.5329,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 6.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 527.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 33.63,
+            "gpu_sm_utilization_pct": 21.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 273.0,
+          "peak_gpu_vram_reserved_mib": 312.0,
+          "peak_host_ram_mib": 3839.68,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 370.03,
+          "step_total_ms_per_batch_mean": 86.4788,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 50.1037,
+          "dataloader_plus_h2d_ms_per_batch_p95": 130.4908,
+          "forward_backward_step_ms_per_batch_mean": 93.8452,
+          "forward_backward_step_ms_per_batch_p95": 122.8465,
+          "forward_ms_per_batch_mean": 23.9019,
+          "forward_ms_per_batch_p95": 44.3275,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 9.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 935.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 45.27,
+            "gpu_sm_utilization_pct": 22.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 412.21,
+          "peak_gpu_vram_reserved_mib": 720.0,
+          "peak_host_ram_mib": 3830.11,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 444.6,
+          "step_total_ms_per_batch_mean": 143.9489,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 241.0219,
+          "dataloader_plus_h2d_ms_per_batch_p95": 726.4806,
+          "forward_backward_step_ms_per_batch_mean": 155.3212,
+          "forward_backward_step_ms_per_batch_p95": 222.9969,
+          "forward_ms_per_batch_mean": 21.4255,
+          "forward_ms_per_batch_p95": 31.8044,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 13.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 1591.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 35.28,
+            "gpu_sm_utilization_pct": 37.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 754.93,
+          "peak_gpu_vram_reserved_mib": 1388.0,
+          "peak_host_ram_mib": 3874.95,
+          "precision_mode": "fp32",
+          "step_effective_windows_per_s": 322.95,
+          "step_total_ms_per_batch_mean": 396.3431,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 32,
+          "dataloader_plus_h2d_ms_per_batch_mean": 3.0737,
+          "dataloader_plus_h2d_ms_per_batch_p95": 5.166,
+          "forward_backward_step_ms_per_batch_mean": 78.1783,
+          "forward_backward_step_ms_per_batch_p95": 104.5343,
+          "forward_ms_per_batch_mean": 18.9701,
+          "forward_ms_per_batch_p95": 30.7206,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 4.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 387.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.98,
+            "gpu_sm_utilization_pct": 22.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 130.83,
+          "peak_gpu_vram_reserved_mib": 172.0,
+          "peak_host_ram_mib": 3820.43,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 393.84,
+          "step_total_ms_per_batch_mean": 81.252,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 64,
+          "dataloader_plus_h2d_ms_per_batch_mean": 44.1392,
+          "dataloader_plus_h2d_ms_per_batch_p95": 127.1871,
+          "forward_backward_step_ms_per_batch_mean": 106.2859,
+          "forward_backward_step_ms_per_batch_p95": 136.4649,
+          "forward_ms_per_batch_mean": 24.8135,
+          "forward_ms_per_batch_p95": 27.7898,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 3.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 501.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 30.38,
+            "gpu_sm_utilization_pct": 11.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 194.76,
+          "peak_gpu_vram_reserved_mib": 286.0,
+          "peak_host_ram_mib": 3833.15,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 425.46,
+          "step_total_ms_per_batch_mean": 150.4251,
+          "warmup_steps": 4
+        },
+        {
+          "all_grads_finite": true,
+          "all_losses_finite": true,
+          "amp_skipped_steps": 0,
+          "batch_size": 128,
+          "dataloader_plus_h2d_ms_per_batch_mean": 226.1639,
+          "dataloader_plus_h2d_ms_per_batch_p95": 617.924,
+          "forward_backward_step_ms_per_batch_mean": 81.4374,
+          "forward_backward_step_ms_per_batch_p95": 117.0554,
+          "forward_ms_per_batch_mean": 21.1286,
+          "forward_ms_per_batch_p95": 35.5164,
+          "measured_steps": 16,
+          "nvidia_smi_mid_run": {
+            "available": true,
+            "driver_version": "580.82.07",
+            "gpu_mem_utilization_pct": 4.0,
+            "gpu_memory_total_mib": 15360.0,
+            "gpu_memory_used_mib": 719.0,
+            "gpu_name": "Tesla T4",
+            "gpu_power_draw_w": 33.33,
+            "gpu_sm_utilization_pct": 10.0,
+            "gpu_temperature_c": 67.0
+          },
+          "peak_gpu_vram_allocated_mib": 322.73,
+          "peak_gpu_vram_reserved_mib": 504.0,
+          "peak_host_ram_mib": 3803.24,
+          "precision_mode": "amp_fp16",
+          "step_effective_windows_per_s": 416.12,
+          "step_total_ms_per_batch_mean": 307.6013,
+          "warmup_steps": 4
+        }
+      ],
+      "streaming_inference_23col": {
+        "batch_size": 128,
+        "calibration_rows": 0,
+        "latency_ms_per_window": 1.468,
+        "outer_test_rows": 0,
+        "roles_evaluated": [
+          "inner_validation"
+        ],
+        "status": "COMPLETE",
+        "throughput_windows_per_s": 681.19,
+        "total_windows": 3363,
+        "wall_s": 4.9369
+      },
+      "temporal_array_name": "X_multiband",
+      "temporal_layer_rel": "branch_a/model_ready/xds_128hz_bands_channels_time/chb01",
+      "temporal_sfreq_hz": 128.0,
+      "total_buffer_elements": 306,
+      "trainable_params": 176481,
+      "two_phase_durable_checkpoint_sync": {
+        "active_best_ckpt_bytes": 1922551,
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_alias_ckpt_bytes": 1922551,
+        "generation_ckpt_bytes": 2656663,
+        "logical_remote_dir": "gdrive://EEG_Research/experiments/branch_a/dev_screen_phase05/_gpu_benchmark_probe/eeg_vit_r1_128hz_stft",
+        "primary_payload_bytes_total": 6501765,
+        "two_phase_upload_and_sha256_verify_wall_s": 34.0164,
+        "verified_sha256": true
+      }
+    }
+  ],
+  "determinism_contract": {
+    "hardware_provenance": {
+      "cuda_version": "13.0",
+      "cudnn_version": "92900",
+      "device_kind": "cuda",
+      "gpu_arch_sm": "sm_75",
+      "gpu_name": "Tesla T4",
+      "precision_mode": "fp32",
+      "torch_version": "2.14.1+cu130"
+    },
+    "prelaunch_env": {
+      "cublas_workspace_config": ":4096:8",
+      "cublas_workspace_ok": true,
+      "hash_witness": {
+        "FP1-F7": -4327208723653743756,
+        "OFFLINE_NON_CAUSAL_REFERENCE": 7826250695659333446,
+        "chb01_03.edf": 8802275943419305251,
+        "eeg_seizure_repro_witness_v1": -6825300945575116459
+      },
+      "issues": [],
+      "ok": true,
+      "pythonhashseed": "42",
+      "pythonhashseed_ok": true
+    },
+    "runtime_report": {
+      "applied_global_seeds": {
+        "numpy_legacy": 4074543990,
+        "python_stdlib": 3952923091,
+        "torch_cpu": 1650804905344531000,
+        "torch_cuda": 3650628670851800035
+      },
+      "cuda_available": true,
+      "cuda_device_name": "Tesla T4",
+      "cuda_matmul_allow_tf32": false,
+      "cuda_version": "13.0",
+      "cudnn_allow_tf32": false,
+      "cudnn_benchmark": false,
+      "cudnn_deterministic": true,
+      "cudnn_version": 92900,
+      "deterministic_algorithms_enabled": true,
+      "deterministic_algorithms_warn_only": false,
+      "env_verification": {
+        "cublas_workspace_config": ":4096:8",
+        "cublas_workspace_ok": true,
+        "hash_witness": {
+          "FP1-F7": -4327208723653743756,
+          "OFFLINE_NON_CAUSAL_REFERENCE": 7826250695659333446,
+          "chb01_03.edf": 8802275943419305251,
+          "eeg_seizure_repro_witness_v1": -6825300945575116459
+        },
+        "issues": [],
+        "ok": true,
+        "pythonhashseed": "42",
+        "pythonhashseed_ok": true
+      },
+      "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+      "python_version": "3.13.18",
+      "seed_manifest": {
+        "manifest_sha256": "d398359ea9f1597add24955cfb3532758495484a4d5cb7562d029278de9db714",
+        "master_seed": 42,
+        "n_streams": 4,
+        "pythonhashseed_env": "42",
+        "schema_version": "1.0.0",
+        "split_seed": 42,
+        "streams": [
+          {
+            "base_seed": 42,
+            "component_id": "global_random",
+            "domain": "python_stdlib",
+            "draw_idx": 0,
+            "entropy_hex_128": "bd7f6d106e947c1c5f33c93ad27851f0",
+            "epoch": 0,
+            "fold_id": "",
+            "patient_id": "",
+            "sample_id": "",
+            "seed_u32": 3952923091,
+            "seed_u63": 3166037796194144723
+          },
+          {
+            "base_seed": 42,
+            "component_id": "global_numpy",
+            "domain": "numpy_legacy",
+            "draw_idx": 0,
+            "entropy_hex_128": "600ea30aa1244711b5ad129d2504b372",
+            "epoch": 0,
+            "fold_id": "",
+            "patient_id": "",
+            "sample_id": "",
+            "seed_u32": 4074543990,
+            "seed_u63": 4796467593023888246
+          },
+          {
+            "base_seed": 42,
+            "component_id": "global_torch_cpu",
+            "domain": "torch_cpu",
+            "draw_idx": 0,
+            "entropy_hex_128": "55f7a1600d8f1b5b9aa0a8e3d3e4a215",
+            "epoch": 0,
+            "fold_id": "",
+            "patient_id": "",
+            "sample_id": "",
+            "seed_u32": 2827516472,
+            "seed_u63": 1650804905344531000
+          },
+          {
+            "base_seed": 42,
+            "component_id": "global_torch_cuda",
+            "domain": "torch_cuda",
+            "draw_idx": 0,
+            "entropy_hex_128": "a14cf45e0d6b0050a771702fb7302961",
+            "epoch": 0,
+            "fold_id": "",
+            "patient_id": "",
+            "sample_id": "",
+            "seed_u32": 754605027,
+            "seed_u63": 3650628670851800035
+          }
+        ],
+        "train_seed": 42
+      },
+      "torch_num_interop_threads": 1,
+      "torch_num_threads": 1,
+      "torch_version": "2.14.1+cu130"
+    },
+    "seed": 42
+  },
+  "environment": {
+    "captured_utc": "2026-12-11T14:34:42.512065+00:00",
+    "cpu_logical_cores": 2,
+    "cpu_physical_cores": 1,
+    "cuda_available": true,
+    "cuda_device_properties": {
+      "compute_capability": "7.5",
+      "cuda_runtime_version": "13.0",
+      "cudnn_version": 92900,
+      "device_name": "Tesla T4",
+      "multi_processor_count": 40,
+      "total_vram_gib": 14.563,
+      "total_vram_mib": 14912.69
+    },
+    "device": "cuda:0",
+    "git_commit_sha": "6d36c6b8d25ab4f4b4931348080dba109b2b53e2",
+    "host_ram_available_gib": 10.688,
+    "host_ram_total_gib": 12.671,
+    "nvidia_smi_initial": {
+      "available": true,
+      "driver_version": "580.82.07",
+      "gpu_mem_utilization_pct": 0.0,
+      "gpu_memory_total_mib": 15360.0,
+      "gpu_memory_used_mib": 3.0,
+      "gpu_name": "Tesla T4",
+      "gpu_power_draw_w": 13.83,
+      "gpu_sm_utilization_pct": 0.0,
+      "gpu_temperature_c": 43.0
+    },
+    "packages": {
+      "PyYAML": "6.0.4",
+      "antropy": "0.2.3",
+      "mne": "1.13.2",
+      "numpy": "2.4.6",
+      "psutil": "5.9.5",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.16.3",
+      "torch": "2.14.1+cu130"
+    },
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python_version": "3.13.18",
+    "ssd_free_gib": 94.087,
+    "ssd_total_gib": 112.637,
+    "worktree_dirty": false
+  },
+  "generated_utc": "2026-12-11T14:48:12.714131+00:00",
+  "milestone": "05-G",
+  "precisions_swept": [
+    "fp32",
+    "amp_fp16"
+  ],
+  "schema_version": "phase05_milestone_05g_gpu_benchmarks_v1.0",
+  "total_benchmark_wall_s": 810.167,
+  "zero_outer_test_isolation_proof": {
+    "calibration_windows_loaded": 0,
+    "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+    "fit_train_windows_loaded": 13293,
+    "fold_id": 0,
+    "inner_validation_exclude_windows_loaded": 3351,
+    "inner_validation_streaming_windows_loaded": 3363,
+    "outer_test_accessed": false,
+    "outer_test_windows_loaded": 0,
+    "patient_id": "chb01",
+    "protocol_id": "A1",
+    "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a"
+  }
+}

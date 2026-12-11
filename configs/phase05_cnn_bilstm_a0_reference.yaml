@@ -112,7 +112,7 @@ training:
   precision_mode: "fp32"
   keep_generations: 2
   keep_remote_generations: 2
-  sync_every_n_epochs: 1
+  sync_every_n_epochs: 5
   record_step_telemetry: true
 
 dataloader:
@@ -131,7 +131,7 @@ inference:
   batch_size: 128
   sph_mode: "countdown"
   use_best_model_state: true
-  sync_every_n_records: 1
+  sync_every_n_records: 8
 
 evaluation_handoff:
   evaluation_config: "configs/phase04_evaluation.yaml"
