@@ -1,9 +1,9 @@
 # PHASE04_REPORT.md — Scientific Evaluation, Calibration, APT, LTT & Alarm Policy Engineering
 
-> **Phase:** **Phase 04 / 06 — Scientific Evaluation, Calibration, APT, LTT & Alarm Policy Engineering**  
+> **Phase:** **Phase 04 + 04.1 / 06 — Scientific Evaluation, Calibration, APT, LTT, Alarm Policy & `v4.1.0` Hardening**  
 > **Gate Status:** **`READY_FOR_REVIEW`** *(0 tasks marked `ACCEPTED`; awaiting user & ChatGPT sign-off to unlock Phase 05)*  
-> **Clean Colab CPU-Executed Code SHA (`worktree_dirty: false`):** `e9aa55447ab4d26ea285cdbfe3577a98ba86ff81`  
-> **Phase 04 Evidence Commit SHA (`origin/research/chb01`):** `b691287221e83702975a598f48257e390f341089`  
+> **Clean Colab CPU-Executed Code SHAs (`worktree_dirty: false`, ZERO GPU):** Phase 04 `e9aa55447ab4d26ea285cdbfe3577a98ba86ff81` · **Phase 04.1 `f56bd33784e66fe9171ea936907530e9aff6988a`**  
+> **Evidence Commits (`origin/research/chb01`):** Phase 04 `b691287221e83702975a598f48257e390f341089` $\to$ `54e20eb52c262660d08e1d3fe3a80826036b88d4` · **Phase 04.1 `ad819789f049395c09e25ffc99c9b3f64cebf983`**  
 > **Immutable Legacy Reference:** `pipeline_3e_v17` blob SHA-1 `2f12a62c40518fa9da7c7af423e68a71f1c0493a` *(strictly read-only, `git diff` empty)*  
 > **Clinical Boundary:** Strictly retrospective biomedical EEG research software — **NOT** a certified clinical diagnostic or seizure-warning device. Real-data metrics below come from **Fold-0 engineering pilots (`n_events = 2`) ONLY**, never full 5-fold `chb01` clinical performance claims.
 
@@ -31,6 +31,8 @@
 - [18. Explicit Limitations & Epistemic Boundaries](#18-explicit-limitations--epistemic-boundaries)
 - [19. Handoff Contract to Phase 05](#19-handoff-contract-to-phase-05)
 - [20. Hướng Dẫn Chuyên Sâu Bằng Tiếng Việt Cho Người Dùng (19 Khái Niệm Cốt Lõi — Cấu Trúc 9 Mục)](#20-hướng-dẫn-chuyên-sâu-bằng-tiếng-việt-cho-người-dùng-19-khái-niệm-cốt-lõi--cấu-trúc-9-mục)
+- [21. Phase 04.1 Hardening Addendum (`EVALUATION_IMPLEMENTATION_VERSION = "4.1.0"`)](#21-phase-041-hardening-addendum-evaluation_implementation_version--410)
+- [22. Frozen Phase 05 Protocol & 2025–2026 4-Architecture Critique](#22-frozen-phase-05-protocol--20252026-4-architecture-critique)
 
 ---
 
@@ -512,3 +514,70 @@ Phần này giúp bạn làm chủ toàn bộ toán học, thống kê và thi�
 - **VALIDATION:** Stage 6 tính độc lập `sklearn.metrics.auc(rec, prec)` khớp `0.000e+00`.
 - **IMPACT:** Loại bỏ hoàn toàn mơ hồ thuật ngữ khi trình bày bảng kết quả nghiên cứu và viết bài báo khoa học.
 - **LIMITATION:** Vẫn chỉ là chỉ số mức cửa sổ không phản ánh cấu trúc đợt báo động, độ trễ `SPH` hay `FAR/h` lâm sàng.
+
+---
+
+## 21. Phase 04.1 Hardening Addendum (`EVALUATION_IMPLEMENTATION_VERSION = "4.1.0"`)
+
+Following ChatGPT's review of Phase 04 (`54e20eb52c262660d08e1d3fe3a80826036b88d4`), **Phase 04.1** implemented four surgical hardening upgrades (`EVALUATION_IMPLEMENTATION_VERSION = "4.1.0"`) **without retraining any model, without redoing preprocessing, and while preserving all historical `v4.0` artifacts intact** (both local [`artifacts/phase04/fold0_pilot_eval/`](../artifacts/phase04/fold0_pilot_eval/evaluation_manifest.json) and remote `gdrive://EEG_Research/.../evaluation/` = `32` files). Clean published commit **`f56bd33784e66fe9171ea936907530e9aff6988a`** (`worktree_dirty: false`) executed live on a fresh Google Colab CPU VM (**`AMD EPYC 7B12`**, `2 vCPU`, `12.671 GiB` RAM, **`cuda_available: false` — ZERO GPU burned**) in **`411.33 s`** ([`p04_1_hardening_and_aggregation_evidence.json`](../artifacts/phase04/p04_1_hardening_and_aggregation_evidence.json)), writing versioned outputs strictly to [`artifacts/phase04/fold0_pilot_eval_v04_1/`](../artifacts/phase04/fold0_pilot_eval_v04_1/evaluation_manifest.json) (`28` compact files, `0` `.npz`) and `gdrive://EEG_Research/.../evaluation_v04_1/`.
+
+### 21.1 Four Hardened Engineering Invariants (`VERIFIED` + `COLAB_CPU_EXECUTED`)
+1. **Strict vs Heuristic LTT Abstention Contract & Trailing-Sliver Block Hygiene ([`src/evaluation/ltt.py`](../src/evaluation/ltt.py), [`configs/phase04_evaluation.yaml`](../configs/phase04_evaluation.yaml)):**
+   - Fixed the `v4.0` bug where `n_units >= N_min` with a finite FST candidate could ignore `allow_heuristic_fallback=False` and emit `status="CERTIFIED_CANDIDATE_FOUND"` even when temporal-dependence `failure_reasons` were non-empty.
+   - Added `assume_verified_exchangeable_sampling: bool = False` (default `False` for all longitudinal single-patient EEG datasets; Ljung–Box non-rejection is explicitly flagged `ljung_box_non_rejection_is_not_proof_of_independence_or_exchangeability = True` — never treated as proof of independence!).
+   - Separated three explicit `LTTResult` dimensions (`fst_candidate_threshold`, `statistical_assumptions_met`, `deployment_validity in {"STRICT_ABSTAINED", "HEURISTIC_UNCERTIFIED", "FORMALLY_CERTIFIED_UNDER_VERIFIED_SAMPLING"}`) and added strict/heuristic/partial-block/tie flags to `_build_layered_identities` so strict and heuristic LTT never share a DAG cache fingerprint.
+   - Added `partial_block_policy = "drop_under_min_fraction"` (`min_block_duration_fraction = 0.5`, dropping short trailing slivers `< 450 s` that bias binary block risk downward).
+   - **Real Fold-0 `window_naive_iid` Proof (`n_units = 5,685 >= N_min = 76`, $\hat{\rho}_1 = 0.9030$, Ljung–Box $Q = 39,883.5, p = 0.0$, `outer_test_accessed = False`):**
+     - `allow_heuristic_fallback=False` *(Strict LTT default)*: FST finds nominal `fst_candidate_threshold = 0.755`, **STRICTLY ABSTAINS** (`selected_score_threshold = "inf"`, `status = "ABSTAINED"`, `guarantee_status = "LTT_STRICT_ABSTAINED_ASSUMPTIONS_VIOLATED"`, `deployment_validity = "STRICT_ABSTAINED"`, `0` alarms).
+     - `allow_heuristic_fallback=True` *(Optional Heuristic LTT)*: selects `0.755` with `status = "HEURISTIC_CANDIDATE_SELECTED_UNCERTIFIED"` (**NEVER** `CERTIFIED_CANDIDATE_FOUND`!), `guarantee_status = "LTT_HEURISTIC_NO_FORMAL_RISK_GUARANTEE"`, `deployment_validity = "HEURISTIC_UNCERTIFIED"`.
+2. **11-Field Canonical Prediction Metadata Validation ([`src/evaluation/validator.py`](../src/evaluation/validator.py)):**
+   - Reconciles EVERY row against `CanonicalSplitReader` across all 11 canonical attributes (`window_id`, `record_id`, `segment_id`, `event_id`, `window_start_sample`, `window_end_sample`, sample-vs-time span, `patient_start_time`, `window_end_decision_time`, `tts`, `label_class`, `continuous_target`) + manifest `artifact_identity` (`sph_mode`, `representation_mode`) at sub-quarter-sample precision (`tol = min(1e-3, 0.25 / fs) = 9.766e-4 s` at `256 Hz`).
+   - **Live Drive Validation (`Check 2`):** Reconciled all **`15,570` rows** on BOTH live Drive bundles (`phase03_1_durable_verify_fold0_seed42` & `phase03_cnn_bilstm_fold0_seed42`) with **`0` metadata repairs** (`max_abs_patient_start_time_diff_s = 0.0`, `max_abs_decision_time_diff_s = 0.0`, `max_abs_sample_vs_time_span_diff_s = 0.0`, `max_abs_tts_diff_s = 0.0`, `max_abs_continuous_target_diff = 2.98e-08`).
+   - **`6 / 6` Tampering Probes Rejected Fail-Closed (`PredictionValidationError`):** `+300 s` global monotonic timestamp shift, `+45 s` `tts` shift, tampered `event_id`, tampered `segment_id`, `window_end_sample` mismatch (`3072 != 2560`), and appended unknown window.
+3. **Fail-Closed Multi-Fold Aggregation ([`src/evaluation/metrics.py`](../src/evaluation/metrics.py), [`scripts/run_evaluation.py`](../scripts/run_evaluation.py)):**
+   - Added `AggregationValidationError` and `validate_and_aggregate_fold_directories` (`--aggregate-eval-dirs`) verifying `.sha256.json` sidecars, cross-fold identity compatibility (allowing distinct per-fold `checkpoint_fingerprint` & `score_threshold` while blocking mixed `A0`/`A1`, mixed models/seeds/policies, duplicate `fold_id`s, or overlapping `outer_test` `event_id`/`record_id`/`window_id`s), and `CanonicalSplitReader` completeness (`COMPLETE` vs `PARTIAL` with `PARTIAL_PROGRESS_ONLY_NOT_FULL_PATIENT_PERFORMANCE`).
+   - **Live Check 4 Proof on Fold-0 `v4.1.0`:** Emits `aggregation_status = "PARTIAL"`, `is_full_patient_evaluation = False`, `missing_fold_ids = [1, 2, 3, 4]`, `missing_event_ids = ['chb01_evt_03'..'chb01_evt_07']`; passing `--require-full-patient` OR duplicating Fold 0 aborts cleanly with `AggregationValidationError` (CLI exit code `1`).
+4. **Metric & Policy Boundary Hardening ([`src/evaluation/alarm_policy.py`](../src/evaluation/alarm_policy.py), [`src/evaluation/apt.py`](../src/evaluation/apt.py), [`src/evaluation/metrics.py`](../src/evaluation/metrics.py)):**
+   - Added `last_active_decision_time`, strict `deactivation_decision_time > onset_decision_time`, and `termination_reason` (`hysteresis_drop | recording_gap | stream_end`); added `onset_eligible` mask excluding fixed-denominator warm-up steps with `fa_onset_scope_invariant_verified = True`; added `physical_recording_union_hours` alongside `exposure_duration_basis = "decision_step_intervals"`; added `APT` `tie_policy = "abstain_on_upper_ceiling_collapse"` + tie audit; added `multi_seizure_horizon_policy = "consume_earliest_unpredicted"`; embedded `statistical_assumptions_disclaimer` in `clopper_pearson` & `snyder_chance_tests` and `comparison_scope` on legacy `v17` reference.
+
+### 21.2 Exact Before/After Diff (`v4.0` vs `v4.1.0`) & Independent Zero-Import Recalculation
+
+| Field (`phase03_1_durable_verify_fold0_seed42`, Fold-0 `outer_test`) | Historical `v4.0` (`evaluation/`) | Hardened `v4.1.0` (`evaluation_v04_1/`) | Exact Delta & Mathematical Cause | Zero-Import Independent Check (`lead-verifier`) |
+| :--- | :---: | :---: | :--- | :---: |
+| **All 16 Core Clinical & Ranking Metrics** (`TP=2/2`, `FA=2`, `FAR=0.2830/h`, `TIW_inter=1.749%`, `WT=[1706,542]s`, `ROC=0.9058`, `AP=0.4080`, `PR=0.4072`) | Identical | Identical | **`0.0` (`UNCHANGED`)** | `max_abs_diff = 0.000e+00` |
+| **Episode `deactivation_decision_time` (Ep `1..5`)** | `7430 / 8615 / 10205 / 11848 / 92252 s` *(now `last_active_decision_time`)* | **`7435 / 8620 / 10210 / 11853 / 92257 s`** | **`+5.0 s` (`1` step)** — exact hysteresis drop / gap end timestamp (`deactivation > onset` always!) | **`0.000e+00`** (`5 / 5` episodes & `termination_reason` matched) |
+| **`alarm_eligible_interictal_hours`** | `6.645833 h` | **`6.576389 h`** | **`-0.069444 h` (`-250.0 s` = `-50` steps)** — excludes structurally impossible fixed-denominator warm-up steps (`< 6` steps into contiguous segment); `fa_onset_scope_invariant_verified = True` | **`0.000e+00`** (`2 / 2` FAs inside eligible mask) |
+| **`far_eligible_per_h`** | `0.300940 / h` | **`0.304118 / h`** | **`+0.003178 / h`** (`2 / 6.576389 h`) | **`0.000e+00`** |
+| **`physical_recording_union_hours`** *(new)* | *not reported* | **`8.079167 h`** | Exact union of `[patient_start, decision_time]` across `11` contiguous segments (`+55.0 s = 11 × 5 s` tail vs `8.063889 h` `decision_step_intervals`) | **`0.000e+00`** |
+| **`LTT` `n_risk_units` (`contiguous_block`, `900 s`)** | `33` (`p0 = 0.365988`) | **`32`** (`p0 = 0.377308`, `1` sliver dropped) | Dropped `1` trailing `20.0 s` sliver (`< 450.0 s = 0.5 × 900 s`); `min_retained = 605.0 s`, `median = 900.0 s`; still `STRICT_ABSTAINED` (`32 < B_min = 76`) | **`0.000e+00`** |
+
+- **Live Colab CPU `colab/05_evaluate.ipynb` (`Check 5`, `f56bd33`):** Cold run `PASS` (`36.89 s`, `aggregation_status = "PARTIAL"`); full local wipe + warm durable resume `PASS` (`36.52 s`, `resumed_subartifacts = {calibration: True, apt: True, ltt: True}`).
+- **Independent Live Google Drive v3 Dual-Tree Verification (`lead-verifier`):** Confirmed **`32` files** intact in historical `.../evaluation/`, **`30` files** live in `.../evaluation_v04_1/` (primary), and **`29` files** live in `.../phase03_cnn_bilstm_fold0_seed42/fold_0_seed_42/evaluation_v04_1/` (secondary cross-check: `TP = 1/2`, `FA = 2`, `FAR = 0.2830/h`, `alarm_eligible = 6.5736 h`, `far_eligible = 0.3042/h`).
+- **Full Fresh Regression & Hygiene (`lead-verifier`):** **`104 / 104` pytest PASSED (`564.06 s`)** (`24` P01 + `25` P02/02.1 + `22` P03 + `9` P03.1 + `20` P04 + `4` P04.1; `0` failed, `0` skipped); `eeg_ai_audit.py` **`0` errors / `0` warnings** across `src/` (`42`), `scripts/` (`17`), `colab/` (`5`), `tests/` (`17`); `colab.exe --auth=oauth2 sessions`: **`0` active sessions**; full machine-readable receipt in [`artifacts/phase04/independent_verification_receipt.json`](../artifacts/phase04/independent_verification_receipt.json).
+
+---
+
+## 22. Frozen Phase 05 Protocol & 2025–2026 4-Architecture Critique
+
+### 22.1 Frozen Phase 05 Alarm, Calibration & Model-Selection Protocol (Pre-Registered in [`configs/phase04_evaluation.yaml`](../configs/phase04_evaluation.yaml))
+1. **Primary vs Standalone Evaluators:**
+   - **`APT` (`interictal_fa_pct = 3.0`, `tie_policy = "abstain_on_upper_ceiling_collapse"`)** is frozen as the **primary operational alarm thresholding method** for `CHB-MIT / chb01`.
+   - **`Strict LTT` (`allow_heuristic_fallback = False`, frozen `alpha = 0.03, delta = 0.10`, `assume_verified_exchangeable_sampling = False`)** and optional explicitly labeled **`Heuristic LTT` (`allow_heuristic_fallback = True`, `HEURISTIC_CANDIDATE_SELECTED_UNCERTIFIED`)** execute strictly as standalone, non-overwriting evaluators (`ltt/` vs `apt/`).
+   - **Calibration:** `temperature_scaling` fitted on `inner_validation` (`sph_mode = "exclude"`) is frozen as primary; `monotonic_platt` (`a > 0`) runs strictly as a pre-specified controlled ablation.
+   - **Headline Aggregation Rule:** Full-patient `CHB-MIT / chb01` headline metrics require `validate_and_aggregate_fold_directories(..., require_full_patient=True)` (`5/5` `A1` folds or `7/7` `A0` folds, `7/7` seizures), reporting pooled event metrics (`Sensitivity`, `FAR/h`, `FAR_eligible/h`, `TIW`, `Snyder p`, `Clopper-Pearson 95% CI`) + per-fold `mean ± std` ranking metrics (`ROC-AUC`, `AP`, trapezoidal `PR-AUC`).
+2. **Strict Anti-Leakage & Historical Fold-0 Pilot Disclosure:**
+   - Historical Fold-0 3-epoch (`2/2`) vs 4-epoch (`1/2`) observations from Phases 03–04.1 are **archival engineering pilot diagnostics ONLY** — strictly forbidden from selecting epochs, architectures, seeds, losses, or hyperparameters.
+   - All Phase 05 hyperparameter, early-stopping, calibration, and threshold decisions use **development-only roles (`fit_train` + `inner_validation` + `calibration`) ONLY** before single-shot locked `outer_test` evaluation.
+   - Because Fold-0 `outer_test` was observed during Phase 04 engineering validation, every Phase 05 `chb01` report MUST carry explicit scientific disclosure framing `chb01` as a **locked retrospective single-patient benchmark (NOT untouched prospective clinical validation)**, echoing the locked-evaluation confound discipline of `Cheng & Goldenholz (2025)` (`PMC11882366`) and `Chen et al. (2026)` (`10.64898/2026.11.10.26367449`, `PREPRINT`).
+
+### 22.2 Evidence-Grounded 2025–2026 4-Architecture Branch A Lineup & Slot-4 Critique (Strictly 4 Architectures)
+
+Grounded exclusively in verified 2024–2026 scalp-EEG seizure prediction literature in [`docs/RESEARCH_REFERENCES.md`](RESEARCH_REFERENCES.md) and our Phase 02 real-EEG SVD rank audit ([`sampling_rate_real_eeg_verification.json`](../artifacts/phase02/sampling_rate_real_eeg_verification.json)):
+
+| Slot | Architecture | Structural Design & Parameter Budget | 2024–2026 Evidence & Role on `chb01` (`<= 7` Seizures) |
+| :---: | :--- | :--- | :--- |
+| **1** | **`CNN–BiLSTM`** *(Covers BOTH `A1` Primary 5-Fold & `A0` Upstream-Aligned 7-Fold Reference as ONE Architecture)* | Dual-branch `SamePadConv1d` + 1-layer cuDNN `BiLSTM(32)` + Entropy MLP (`72,001` trainable params, already ported & verified bit-exact on Colab T4). | Anchors exact bug-fix ablation ladder (`AUD-20`, `LK-02`, `AUD-22..27`) against legacy `v17` and modern recurrent baselines (`Zhang, Liu & Cai 2026` `PMC13801227`; `Wang et al. 2026` `PMC13285407`). |
+| **2** | **`Multi-scale CNN–TCN`** | Parallel multi-kernel depthwise-separable temporal stems + dilated residual `TCN` blocks + Entropy MLP (`~60K–180K` params). | Captures transient preictal spikes and multi-second rhythmic shifts without recurrent sequential bottlenecks (`Zhang, Liu & Cai 2026` `PMC13801227`; `Kuang et al. 2026` `PMC13801241`), while naturally carrying over to Branch B causal dilated `TCN` in Phase 06. |
+| **3** | **`CNN–Temporal Transformer`** | Compact convolutional local stem (`128 Hz` multiband & `256 Hz` interface) downsampling to `~40–80` temporal tokens + `2`-layer lightweight Pre-LN multi-head self-attention (`d_model=64`, `4` heads) + Entropy fusion (`~80K–220K` params). | Hybrid CNN–Transformer designs consistently outperform pure Transformers on small-sample EEG by injecting local shift-equivariant inductive bias before global self-attention (`Vafaei & Hosseini 2025` `PMC11902326`; `Wang et al. 2026` `PMC13285407`). |
+| **4** | **`Lightweight EEG-ViT`** *(Critical Evaluation & Regularized Recommendation)* | **Strictly regularized Convolutional-Stem Spectro-Temporal Patch Transformer** (`~80K–250K` params, `d_model=64` retaining `95.78%` broadband / `95.00%` Gamma SVD variance on real `chb01` patches, depth `2–3`, weight decay + DropPath/dropout + Entropy fusion). | **Critical 2025–2026 Risk Audit:** Standard multi-million-parameter vanilla ViTs lack translation/locality inductive bias and severely overfit when patient-specific `fit_train` contains only **`3–5` preictal episodes** (`chb01` has `7` total seizures; `Vafaei & Hosseini 2025` `PMC11902326`; `Yuan et al. 2024` `PMC11352294` had to pair DenseNet feature extraction with ViT; `Meng et al. 2025` `PMC12723167` succeeded with compact STFT spectro-temporal inputs). **Phase 05 Kickoff Recommendation:** Retain **Slot 4 as a strictly regularized `~80K–250K` Convolutional-Stem Spectro-Temporal Patch ViT** (zero vanilla heavy ViT!) under the 4-slot Candidate Replacement Rule — if development-only `inner_validation` shows severe overfitting or instability on Fold 0–4, replace Slot 4 cleanly (within the same 4-architecture cap) with a compact **Mamba/Gated-ConvNet** block motivated by `Chen et al. (2026)` (`PMC13661927`). |
+

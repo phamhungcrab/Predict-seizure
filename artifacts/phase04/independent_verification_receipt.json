@@ -42,6 +42,171 @@
     "total_live_files": 32
   },
   "phase": "phase04_independent_verification_and_stage6_recalculation",
+  "phase04_1_hardening_verification": {
+    "clean_colab_cpu_executed_code_sha": "f56bd33784e66fe9171ea936907530e9aff6988a",
+    "colab_cpu_model_verified_from_json": "AMD EPYC 7B12",
+    "evaluation_implementation_version": "4.1.0",
+    "evidence_commit_sha": "ad819789f049395c09e25ffc99c9b3f64cebf983",
+    "full_regression_pytest": {
+      "command": "pytest tests -v",
+      "failed": 0,
+      "passed": 104,
+      "phase_breakdown": {
+        "phase01_tests": 24,
+        "phase02_and_02_1_tests": 25,
+        "phase03_1_tests": 9,
+        "phase03_tests": 22,
+        "phase04_1_tests": 4,
+        "phase04_tests": 20
+      },
+      "skipped": 0,
+      "status": "PASS",
+      "wall_seconds": 564.06,
+      "warning_note": "Benign Windows ProactorEventLoop zmq RuntimeWarning inside Phase 03 nbclient test",
+      "warnings": 1
+    },
+    "historical_v4_0_local_untouched": true,
+    "live_google_drive_v3_dual_tree_audit": {
+      "status": "PASS",
+      "v4_0_primary_eval_files": 32,
+      "v4_0_primary_uri": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/evaluation",
+      "v4_1_primary_eval_files": 30,
+      "v4_1_primary_uri": "gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/evaluation_v04_1",
+      "v4_1_secondary_eval_files": 29,
+      "v4_1_secondary_uri": "gdrive://EEG_Research/experiments/phase03_cnn_bilstm_fold0_seed42/fold_0_seed_42/evaluation_v04_1"
+    },
+    "static_ast_and_hygiene_audits": {
+      "colab_active_sessions": 0,
+      "eeg_ai_audit_colab": {
+        "errors": 0,
+        "scanned_notebooks": 5,
+        "warnings": 0
+      },
+      "eeg_ai_audit_scripts": {
+        "errors": 0,
+        "scanned_files": 17,
+        "warnings": 0
+      },
+      "eeg_ai_audit_src": {
+        "errors": 0,
+        "scanned_files": 42,
+        "warnings": 0
+      },
+      "eeg_ai_audit_tests": {
+        "errors": 0,
+        "scanned_files": 17,
+        "warnings": 0
+      },
+      "hygiene_files_scanned": 41,
+      "hygiene_hits": {
+        "email": [],
+        "file_uri": [],
+        "legacy_handle": [],
+        "oauth_token": [],
+        "win_drive": []
+      }
+    },
+    "v4_1_compact_dir_npz_count": 0,
+    "verified_utc": "2026-12-11T11:57:21.389632+00:00",
+    "zero_import_recalculation": {
+      "dropped_trailing_sliver_durations_s": [
+        20.0
+      ],
+      "fa_onset_scope_invariant_verified": true,
+      "invariants": {
+        "apt41.actual_monitored_hours": {
+          "abs_diff": 0.0,
+          "independent": 8.063888888888888,
+          "reported": 8.063888888888888
+        },
+        "apt41.alarm_eligible_interictal_hours": {
+          "abs_diff": 0.0,
+          "independent": 6.576388888888889,
+          "reported": 6.576388888888889
+        },
+        "apt41.far_eligible_per_h": {
+          "abs_diff": 0.0,
+          "independent": 0.3041182682154171,
+          "reported": 0.3041182682154171
+        },
+        "apt41.physical_recording_union_hours": {
+          "abs_diff": 0.0,
+          "independent": 8.079166666666667,
+          "reported": 8.079166666666667
+        },
+        "ep1.deactivation_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 7435.0,
+          "reported": 7435.0
+        },
+        "ep1.last_active_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 7430.0,
+          "reported": 7430.0
+        },
+        "ep2.deactivation_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 8620.0,
+          "reported": 8620.0
+        },
+        "ep2.last_active_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 8615.0,
+          "reported": 8615.0
+        },
+        "ep3.deactivation_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 10210.0,
+          "reported": 10210.0
+        },
+        "ep3.last_active_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 10205.0,
+          "reported": 10205.0
+        },
+        "ep4.deactivation_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 11853.0,
+          "reported": 11853.0
+        },
+        "ep4.last_active_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 11848.0,
+          "reported": 11848.0
+        },
+        "ep5.deactivation_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 92257.0,
+          "reported": 92257.0
+        },
+        "ep5.last_active_decision_time": {
+          "abs_diff": 0.0,
+          "independent": 92252.0,
+          "reported": 92252.0
+        },
+        "ltt41.first_rejected_pvalue": {
+          "abs_diff": 0.0,
+          "independent": 0.3773075507922572,
+          "reported": 0.3773075507922572
+        },
+        "ltt41.n_partial_blocks_dropped": {
+          "abs_diff": 0.0,
+          "independent": 1.0,
+          "reported": 1.0
+        },
+        "ltt41.n_risk_units": {
+          "abs_diff": 0.0,
+          "independent": 32.0,
+          "reported": 32.0
+        }
+      },
+      "max_abs_diff": 0.0,
+      "n_invariants_checked": 17,
+      "src_evaluation_imported": false,
+      "status": "PASS",
+      "warmup_steps_excluded": 50
+    }
+  },
   "schema_version": "1.0.0",
   "stage6_independent_recalculation": {
     "alarm_sequence_parity": {
