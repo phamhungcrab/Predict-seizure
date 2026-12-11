@@ -1,8 +1,8 @@
 # PROJECT_STATE.md — Current Research & Engineering State (`Predict-seizure`)
 
 > **Updated:** 2026-12-11  
-> **Active Phase:** **Phase 03.1 / 06 — In-Loop Durable Cloud Sync, Intra-Loop Runtime Deadlines, 9-Axis Identity, Pre-Import Notebook Pinning & Branch A `A0` Reference**  
-> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 03 + Phase 03.1 acceptance criteria independently verified; `0` tasks marked `ACCEPTED` pending user & ChatGPT sign-off to unlock Phase 04)*  
+> **Active Phase:** **Phase 04 / 06 — Scientific Evaluation, Calibration, APT, LTT & Alarm Policy Engineering**  
+> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 04 acceptance criteria independently verified; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off to unlock Phase 05)*  
 > **Clinical Boundary:** Strictly retrospective biomedical EEG research software — NOT a certified clinical diagnostic or warning device.
 
 ---
@@ -12,42 +12,44 @@
 | Attribute | Verified Value |
 | :--- | :--- |
 | **Published Git Branches (`origin`)** | `main` & `research/chb01` synced on `https://github.com/phamhungcrab/Predict-seizure` *(`upstream` PND1605 untouched)* |
-| **Commit Lineage** | Phase 01 `1d12d57` $\to$ Phase 02.1 `7ec65f7` $\to$ Phase 03 `0d59459` (`main` `86c192a`) $\to$ **Phase 03.1 Clean Colab-Executed Code `fe68448a822519c089c84540350570045f104b4a`** $\to$ **Phase 03.1 Evidence/Spec/Report `1c048028e4d3994592c0ff1790bcceedaf2fb27f`** |
+| **Commit Lineage** | Phase 01 `1d12d57` $\to$ Phase 02.1 `7ec65f7` $\to$ Phase 03 `0d59459` $\to$ Phase 03.1 `fe68448` (`main` `cf08c09`) $\to$ **Phase 04 Clean Colab CPU-Executed Code `e9aa55447ab4d26ea285cdbfe3577a98ba86ff81`** $\to$ **Phase 04 Colab CPU Evidence `b691287221e83702975a598f48257e390f341089`** $\to$ **Phase 04 Stage 6 Receipt/Report/Spec `4266602698e0ad0788820ef8263aa4b745a8f087`** |
 | **Legacy `pipeline_3e_v17` Blob SHA-1** | `2f12a62c40518fa9da7c7af423e68a71f1c0493a` (**untouched**, `git diff` empty) |
 | **Root `README.md` & `requirements.txt`** | **Untouched** (`git diff` empty; `README.md` frozen at legacy `3E v4`) |
-| **Active Phase 03 / 03.1 Configs** | Primary `A1`: [configs/phase03_cnn_bilstm.yaml](configs/phase03_cnn_bilstm.yaml) (`5-fold`, `B=64`, `fp32`, `Adam`, `CosineDecayLR`, `AsymmetricFocalHuberLoss`); Reference `A0` (Arch 1): [configs/phase03_cnn_bilstm_a0_reference.yaml](configs/phase03_cnn_bilstm_a0_reference.yaml) (`7-fold`, `countdown`, `static_v17_2to1`, `aug_v0_v17_reference_128hz`, `30` epochs, all verified bug fixes preserved) |
-| **Master Specification & ChatGPT Entry Point** | [PROJECT_SPEC.md](PROJECT_SPEC.md) (updated for Colab-first policy, Branch A `A0` ref & Branch B `256 Hz` contract) | [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) |
+| **Locked Phase 04 Evaluation Config** | [configs/phase04_evaluation.yaml](configs/phase04_evaluation.yaml) (`temperature_scaling` on `inner_validation`, `APT` 97th pct & `LTT` `900 s` `contiguous_block` $\alpha=0.03, \delta=0.10$ on `calibration`, decoupled 3-threshold voter `fp_on=0.50 / fp_off=0.25 / fixed_denominator / supp=900 s`, fixed-SOP onset matching) |
+| **Master Specification & Entry Points** | [PROJECT_SPEC.md](PROJECT_SPEC.md) | [docs/PHASE04_REPORT.md](docs/PHASE04_REPORT.md) | [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) |
 
 ---
 
-## 2. Verified Infrastructure & Live Phase 03 / 03.1 Cloud Artifacts
+## 2. Verified Phase 04 Evaluation Suite, Colab CPU & Live Drive Artifacts
 
-- **Canonical `CHB-MIT / chb01` Data & Drive Mirror (`COMPLETE`):** `42 / 42` PhysioNet SHA-256 verified EDFs (`97d2c234...`, `C = 22`) + `168 / 168` 4-layer `.npy` memmap shards (`23.01 GB` local; `24.73 GB` = `745 / 745` files verified live on `gdrive://EEG_Research/`).
-- **Phase 03.1 Live Colab `Tesla T4` + Drive v3 Verification (`COLAB_GPU_EXECUTED`, `worktree_dirty: false` at `fe68448`):**
-  - **Test A (`PASS`):** In-loop durable Drive checkpoint sync (`6` events, `keep_remote_generations=2`, manifests committed LAST) $\to$ mid-Epoch 1 stop (`step 49`) $\to$ complete local `shutil.rmtree` wipe $\to$ Drive-only restore $\to$ **`max_abs_err == 0.0`** across all `99` step losses, `72,195` params/BN buffers, `144,002` Adam moments, `best_inner_val.pt`, and `3` epoch `inner_val` losses (`controlled_process_stop_with_full_local_cache_wipe`).
-  - **Test B (`PASS`):** Intra-loop `--max-runtime-seconds` stop (`status="PARTIAL_BUDGET_STOP"`, `completed=False`, `can_reuse == False`) & resume to `COMPLETE`; live Drive chunk sync/wipe/restore (`3` reused + `20` computed = `15,570` 23-col rows) + same-rowcount SPH `countdown -> plateau` 9-axis invalidation (`reused_records=0`).
-  - **Test C (`PASS`):** All `7` `A0` folds (`0..6`) loaded fail-closed on GPU + 4-step train & 2-record inference smoke + 5-axis `A1 -> A0` rejection.
-  - **Test D (`PASS`):** Live GPU `nbclient` execution of hardened `colab/03_train.ipynb` & `colab/04_inference.ipynb` (tight-budget `PARTIAL` $\to$ local wipe $\to$ durable resume `PASS`); all 3 notebooks (`02`/`03`/`04`) verified running stdlib `git checkout` strictly BEFORE `sys.path.insert` and `import src`.
-- **Independent Live Google Drive v3 Inventory (`lead-verifier`):**
-  - `gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/`: **`8`** durable checkpoint files (`gen_000006/07`, `best_inner_val.pt`, sidecars, manifests), **`5`** merged prediction files (`predictions.{csv,jsonl,npz}`, `predictions_manifest.sha256.json`, `inference_status.json`), and **`46`** (`23 × 2`) synced chunk/sidecar files — 100% live with MD5s.
-  - Phase 03 baseline `gdrive://EEG_Research/checkpoints/phase03_cnn_bilstm_fold0_seed42/` (`8` files) & `.../predictions/` (`4` files, `15,570` rows) remain intact.
+- **Canonical `CHB-MIT / chb01` Data & Drive Mirror (`COMPLETE`):** `42 / 42` PhysioNet SHA-256 verified EDFs (`97d2c234...`, `C = 22`) + `168 / 168` 4-layer `.npy` memmap shards (`24.73 GB` live on `gdrive://EEG_Research/`).
+- **Phase 04 Core Evaluation Package (`src/evaluation/`, `configs/phase04_evaluation.yaml`, `scripts/run_evaluation.py`, `colab/05_evaluate.ipynb`):**
+  - Resolves all six audited legacy Module 8/9 defects (`AUD-22`, `AUD-22b`, `AUD-23`, `AUD-24`, `AUD-25`, `AUD-26`, plus newly discovered cross-file fragmentation `AUD-27`).
+  - Strictly isolates `inner_validation` (calibrator fit) $\to$ `calibration` (`APT` / `LTT` threshold selection, `n_overlap == 0`) $\to$ locked `outer_test` (`6 / 6` negative leakage tests aborted with `OuterTestLeakageError`).
+- **Live Colab CPU Verification (`COLAB_CPU_EXECUTED`, `--accelerator=none`, ZERO GPU burned, `worktree_dirty: false` at `e9aa554`):**
+  - End-to-end suite (`418.35 s`, `PASS`): `20 / 20` Colab CPU pytest (`120.00 s`), `2,000`-trial Monte Carlo LTT stress suite (`exact_binomial_tail`: `iid = 0.0045` vs `ar1 = 0.2195`, `block = 0.2690`, `sliding_win = 0.1600`; `hoeffding_bentkus`: `iid = 0.0005` vs `0.1800 / 0.2240 / 0.1115`), live `colab/05_evaluate.ipynb` cold (`39.27 s`, `PASS`) & wiped-local warm durable resume (`37.06 s`, `PASS`, `resumed={cal:T, apt:T, ltt:T}`), and live Google Drive upload.
+  - **Fold-0 Real Pilots (Single-Fold Engineering Pilots ONLY, `n_events = 2`):**
+    - Primary 3-epoch (`283798d3...`): `APT` `TP = 2/2 (100%, 95% CI [0.158, 1.0])`, `FA = 2`, `FAR = 0.2830/h`, `TIW_inter = 1.749%`, median warn `1124.0 s`, `Snyder Pois p = 0.01635`, `ROC-AUC = 0.9058`, `AP = 0.4080`; `LTT` **`ABSTAINED`** (`33 < B_min = 76`, `thr = inf`, `0` alarms); Legacy `v17` `TP = 1/3 (33.3%)` (`AUD-27` split `evt_02`).
+    - Secondary 4-epoch cross-check (`9e587f42...`): `APT` `TP = 1/2 (50.0%, 95% CI [0.013, 0.987])`, `FA = 2`, `FAR = 0.2830/h`, `Snyder Pois p = 0.2394`, `ROC-AUC = 0.9084`, `AP = 0.4086`.
+- **Stage 6 Independent Numerical Recalculation (`lead-verifier`, ZERO `src.evaluation.*` imports):** Recomputed `66` scalar invariants + `5,806`-step sequences from raw `predictions.npz` (`max_abs_diff = 1.062e-13`, bit-exact `alarm_sequence.npz` parity `0.000e+00`).
+- **Independent Live Google Drive v3 Inventory (`lead-verifier`):** **`32 / 32` evaluation files** verified live with MD5s under `gdrive://EEG_Research/experiments/phase03_1_durable_verify_fold0_seed42/fold_0_seed_42/evaluation` (`6` root + `2` `calibration/` + `10` `apt/` + `10` `ltt/` + `2` `comparison/` + `2` `figures/`).
 
 ---
 
-## 3. Phase 03.1 Verification Gates & Current Health
+## 3. Phase 04 Verification Gates & Current Health
 
 | Gate | Status | Evidence |
 | :--- | :---: | :--- |
-| **Full Regression Test Suite (`pytest tests -v`)** | **PASS (`80 / 80`, `375.87 s`)** | `24` P01 + `25` P02/02.1 + `22` P03 + `9` P03.1 ([independent_verification_receipt.json](artifacts/phase03/independent_verification_receipt.json)) |
-| **Clean Published-Commit Colab T4 + Drive Suite (`fe68448`)** | **PASS (`Tests A–D`, `worktree_dirty: false`)** | [artifacts/phase03/p03_1_durable_cloud_and_a0_verification.json](artifacts/phase03/p03_1_durable_cloud_and_a0_verification.json) |
-| **Independent Live Google Drive v3 Audit** | **PASS (`8` ckpt, `5` pred, `46` chunks)** | All files live with exact sizes & MD5 checksums |
-| **Adversarial Pre-Import Checkout & Notebook Audit (`02`/`03`/`04`)** | **PASS (`3 / 3` notebooks)** | `checkout_before_syspath=True`, `checkout_before_src_import=True`, safe Drive mount |
-| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`33`), `scripts/` (`14`), `colab/` (`4`), `tests/` (`14`) — `0` OS drive paths |
-| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`42` DOIs, `0` placeholders)** | [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) & `docs/` |
+| **Full Regression Test Suite (`pytest tests -v`)** | **PASS (`100 / 100`, `575.15 s`)** | `24` P01 + `25` P02/02.1 + `22` P03 + `9` P03.1 + `20` P04 ([independent_verification_receipt.json](artifacts/phase04/independent_verification_receipt.json)) |
+| **Stage 6 Independent Numerical Recalculation** | **PASS (`66 / 66`, `max_abs_diff = 1.062e-13`)** | Pure NumPy/SciPy/sklearn from raw `predictions.npz` (`0` imports from `src.evaluation.*`; bit-exact `alarm_sequence.npz`) |
+| **Clean Published-Commit Colab CPU Suite (`e9aa554`)** | **PASS (`418.35 s`, `worktree_dirty: false`)** | [artifacts/phase04/p04_colab_cpu_evaluation_and_stress_evidence.json](artifacts/phase04/p04_colab_cpu_evaluation_and_stress_evidence.json) (`0` GPU used) |
+| **Independent Live Google Drive v3 Audit** | **PASS (`32 / 32` eval files)** | All `evaluation/{.,calibration,apt,ltt,comparison,figures}` files live with MD5s |
+| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`42`), `scripts/` (`16`), `colab/` (`5`), `tests/` (`16`) — `0` OS drive paths |
+| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`59` DOIs, `0` placeholders)** | [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) & `docs/` (`9` arXiv, `57` PMID/PMC) |
 | **Colab Active Session Cleanup** | **PASS (`0` active)** | `[colab] No active sessions found on server.` |
 
 ---
 
-## 4. Next Phase Gate (Phase 04 — Clinical Evaluator, Calibration & Distinct `APT` vs `LTT`)
+## 4. Next Phase Gate (Phase 05 — Branch A Full 42-EDF 4-Model Suite, Multi-Seed & Ablations)
 
-Awaiting user & ChatGPT sign-off on [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) to accept Phase 03.1 and unlock **Phase 04** (full clinical event-level evaluator, `DualThresholdVoter`, `TIW`, `Snyder (2008)` $p$-value, `Clopper-Pearson 95% CI`, monotonic calibration on `calibration` splits only, and strictly distinct `APT` vs `LTT` thresholding per `D5`, consuming the live Google Drive 23-column Fold-0 predictions directly without retraining).
+Awaiting user & ChatGPT sign-off on [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) to accept Phase 04 (`READY_FOR_REVIEW` $\to$ `ACCEPTED`) and unlock **Phase 05** (full 4-model Branch A training & ablation campaign across all 5 `A1` folds + `A0` reference on Colab GPU, evaluated via locked Phase 04 `scripts/run_evaluation.py` & `colab/05_evaluate.ipynb` on Colab CPU).
