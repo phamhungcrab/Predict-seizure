@@ -1,0 +1,87 @@
+# ==============================================================================
+# Phase 04 — Pre-Specified Locked Clinical Evaluation, Calibration, APT & LTT Config
+# Policy: Zero hardcoded OS drive paths; strict outer_test isolation; zero
+#         calibration-reuse leakage into LTT; decoupled 3-threshold alarm policy;
+#         fixed-SOP episode-onset scoring (Winterhalder 2003 / Maiwald 2004 / Snyder 2008).
+# ==============================================================================
+
+schema_version: "1.0.0"
+phase_scope: "phase04_scientific_evaluation_calibration_apt_ltt"
+
+# ── Portable Manifest Paths (overridable via CLI for chb02, chb03, A0/A1, etc.) ──
+paths:
+  split_manifest: "artifacts/phase01/chb01_split_manifest_A1.json"
+  records_json: "data_manifests/chb01_records.json"
+  events_csv: "data_manifests/chb01_seizure_events.csv"
+  output_root: "artifacts/phase04"
+
+# ── Clinical Horizon & Protocol Contract (Fixed-SOP Onset Rule) ────────────────
+protocol:
+  protocol_id: "A1"                  # "A1" (timeline cross-file) | "A0" (file-local reference)
+  preictal_horizon_s: 1800.0         # T_preictal = SPH + SOP (1800s -> SPH=60s, SOP=1740s)
+  sph_s: 60.0                        # Seizure Prediction Horizon (intervention window)
+  window_s: 10.0
+  step_s: 5.0
+  inference_sph_mode: "countdown"    # Expected canonical prediction stream mode
+  window_ranking_sph_mode: "exclude" # Exclude SPH windows from window-level ROC-AUC / AP / PR-AUC
+
+# ── Score Calibration (AUD-24 Monotonicity & AUD-25 Scope Disjointness) ───────
+calibration:
+  method: "temperature_scaling"      # "raw_urgency" | "monotonic_platt" | "temperature_scaling"
+  fit_role: "inner_validation"       # Disjoint from "calibration" (100% record- & event-group disjoint!)
+  sph_mode: "exclude"
+  min_class_n: 30
+  min_calibrated_range: 0.05
+  t_min: 0.05
+  t_max: 20.0
+  contiguous_fit_fraction: 0.5       # Used only if fit_role == "calibration_contiguous_fit"
+
+# ── Threshold Selection Role (NEVER outer_test!) ──────────────────────────────
+threshold_selection:
+  role: "calibration"
+
+# ── Decoupled 3-Threshold Alarm Policy (Fixes AUD-22) ─────────────────────────
+alarm_policy:
+  fp_thr_on: 0.50                    # Firing Power activation threshold (6/12 windows for 60s/5s)
+  fp_thr_off: 0.25                   # Hysteresis deactivation threshold (0 < fp_thr_off < fp_thr_on)
+  fp_window_s: 60.0                  # Sliding Firing Power window duration (W = 12 steps)
+  step_s: 5.0
+  suppression_s: 900.0               # Refractory suppression duration (15 min)
+  suppression_anchor: "post_deactivation" # "post_deactivation" | "post_onset"
+  gap_factor: 1.5                    # Reset FP, alarm, and suppression when dt > 1.5 * step_s
+  fp_warmup_policy: "fixed_denominator"   # Prevents 1-window segment-start FP=1/1=1.0 spike
+
+# ── Standalone APT (Adaptive Percentile Thresholding) ─────────────────────────
+apt:
+  interictal_fa_pct: 3.0             # Target 97th percentile of interictal development scores
+  min_interictal_samples: 30
+
+# ── Standalone LTT (Learn-Then-Test with Fixed-Sequence Testing, Fixes AUD-26) ─
+ltt:
+  alpha: 0.03                        # Target interictal exceedance risk level
+  delta: 0.10                        # FWER error budget
+  pvalue_mode: "exact_binomial_tail" # "exact_binomial_tail" | "hoeffding_bentkus"
+  observation_unit: "contiguous_block" # "contiguous_block" | "window_naive_iid"
+  block_duration_s: 900.0            # 15-minute non-overlapping interictal blocks
+  block_loss_aggregation: "auto"     # "any" for exact_binomial_tail, "mean" for hoeffding_bentkus
+  grid_mode: "fixed_uniform"         # A-priori descending grid [1.0 .. 0.0]; NEVER from test order stats
+  grid_size: 201
+  autocorr_warning_threshold: 0.10
+  ljung_box_alpha: 0.05
+  allow_heuristic_fallback: false    # Default fail-closed abstention -> inf threshold, 0 alarms
+
+# ── Legacy pipeline_3e_v17 Audit Comparator ───────────────────────────────────
+legacy_comparator:
+  enabled: true
+  relative_pct_margin: 2.0
+  thr_off_min: 0.05
+
+# ── Stage-4 LTT Monte Carlo Statistical Stress Suite ──────────────────────────
+ltt_stress_suite:
+  n_trials: 1000
+  n_samples: 1000
+  alpha: 0.05
+  delta: 0.10
+  grid_size: 101
+  pvalue_mode: "exact_binomial_tail"
+  seed: 42

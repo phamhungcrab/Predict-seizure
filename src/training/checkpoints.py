@@ -931,14 +931,34 @@ def load_checkpoint_with_mode(
         )
 
     # Step 1: Pre-load cryptographic SHA-256 and byte-size integrity gate.
-    integrity = verify_checkpoint_integrity(
-        checkpoint_path,
-        expected_sha256=expected_sha256,
-        sidecar_path=sidecar_path,
-    )
+    path = Path(checkpoint_path)
+    fell_back_from_corrupt_best = False
+    try:
+        integrity = verify_checkpoint_integrity(
+            path,
+            expected_sha256=expected_sha256,
+            sidecar_path=sidecar_path,
+        )
+    except (FileNotFoundError, CheckpointIntegrityError):
+        # Automatic mid-upload crash fallback for generation-backed best_inner_val.pt alias
+        # ONLY when no explicit expected_sha256 or sidecar_path override was pinned.
+        if (
+            path.name == "best_inner_val.pt"
+            and expected_sha256 is None
+            and sidecar_path is None
+            and path.parent.is_dir()
+        ):
+            fallback = resolve_latest_valid_best_checkpoint(path.parent)
+            if fallback is not None and Path(fallback["path"]).name != "best_inner_val.pt":
+                path = Path(fallback["path"])
+                integrity = dict(fallback["integrity"])
+                fell_back_from_corrupt_best = True
+            else:
+                raise
+        else:
+            raise
 
     # Step 2: Safe trusted load via weights_only=True (zero arbitrary pickle execution).
-    path = Path(checkpoint_path)
     try:
         raw_payload = torch.load(path, map_location=map_location, weights_only=True)
     except Exception as exc:
@@ -1015,6 +1035,8 @@ def load_checkpoint_with_mode(
             "mode": ckpt_mode.value,
             "loaded_best_weights": effective_use_best,
             "is_best_weights_only": ckpt.is_best_weights_only,
+            "resolved_checkpoint_path": str(path),
+            "fell_back_from_corrupt_best": fell_back_from_corrupt_best,
             "source_epoch": ckpt.epoch,
             "source_global_step": ckpt.global_step,
             "source_device": ckpt.source_device,
@@ -1034,6 +1056,8 @@ def load_checkpoint_with_mode(
         return {
             "mode": ckpt_mode.value,
             "loaded_best_weights": effective_use_best,
+            "resolved_checkpoint_path": str(path),
+            "fell_back_from_corrupt_best": fell_back_from_corrupt_best,
             "epoch": 0,
             "global_step": 0,
             "last_completed_batch_idx": -1,
@@ -1111,28 +1135,61 @@ def _write_json_atomic(path: Path, payload: Mapping[str, Any]) -> None:
         raise
 
 
+def _copy_bytes_atomic(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(f"{dst.name}.tmp.{os.getpid()}")
+    try:
+        with src.open("rb") as rfh, tmp.open("wb") as wfh:
+            while True:
+                blk = rfh.read(1024 * 1024)
+                if not blk:
+                    break
+                wfh.write(blk)
+            wfh.flush()
+            os.fsync(wfh.fileno())
+        os.replace(tmp, dst)
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 _GEN_FILE_RE = re.compile(r"^gen_(\d+)\.pt$")
+_BEST_GEN_FILE_RE = re.compile(r"^best_gen_(\d+)\.pt$")
 
 
 class GenerationCheckpointManager:
     """Durable multi-generation checkpoint manager with atomic manifest commit and best isolation.
 
-    Invariants (Task P03.11):
-      1. Retains at least `keep_generations >= 2` valid generations (`latest` + `previous`).
+    Invariants (Task P03.11 + P04.01):
+      1. Retains at least `keep_generations >= 2` valid training generations (`latest` + `previous`).
       2. Writes `gen_XXXXXX.pt` + `.sha256.json` atomically -> verifies integrity -> atomically
          commits `latest_manifest.json` LAST -> only then prunes older generations.
       3. `resolve_latest_valid_checkpoint()` falls back cleanly to `previous` if `latest` is
          missing, truncated, or fails SHA-256 / `weights_only=True` verification.
-      4. `save_best_inner_val()` persists `best_inner_val.pt` strictly with weights + validation
-         metric + normalizer_state + fingerprints ONLY (zero optimizer/scheduler/scaler state),
-         structurally preventing `best` weights from ever being mixed with `latest` optimizer.
+      4. `save_best_inner_val()` persists generation-backed optimizer-free `best_gen_XXXXXX.pt`
+         + `.sha256.json` (retaining `keep_best_generations >= 2`), updates backward-compatible
+         `best_inner_val.pt` + sidecar, commits `best_manifest.json` LAST, and prunes older best
+         generations only afterward. `resolve_latest_valid_best_checkpoint()` recovers cleanly
+         if an upload/write aborts mid-flight between payload, sidecar, alias, and manifest.
     """
 
-    def __init__(self, checkpoint_dir: Path | str, *, keep_generations: int = 2) -> None:
+    def __init__(
+        self,
+        checkpoint_dir: Path | str,
+        *,
+        keep_generations: int = 2,
+        keep_best_generations: int | None = None,
+    ) -> None:
         if int(keep_generations) < 2:
             raise ValueError(f"keep_generations must be >= 2 (latest + previous), got {keep_generations}.")
+        eff_keep_best = int(keep_generations) if keep_best_generations is None else int(keep_best_generations)
+        if eff_keep_best < 2:
+            raise ValueError(
+                f"keep_best_generations must be >= 2 (latest + previous best), got {eff_keep_best}."
+            )
         self.checkpoint_dir = Path(checkpoint_dir)
         self.keep_generations = int(keep_generations)
+        self.keep_best_generations = eff_keep_best
         self.checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     @property
@@ -1149,6 +1206,43 @@ class GenerationCheckpointManager:
 
     def _generation_path(self, gen_id: int) -> Path:
         return self.checkpoint_dir / f"gen_{int(gen_id):06d}.pt"
+
+    def _best_generation_path(self, best_gen_id: int) -> Path:
+        return self.checkpoint_dir / f"best_gen_{int(best_gen_id):06d}.pt"
+
+    def _read_best_manifest_raw(self) -> dict[str, Any] | None:
+        if not self.best_manifest_path.is_file():
+            return None
+        try:
+            data = json.loads(self.best_manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        return data if isinstance(data, dict) else None
+
+    def _scan_best_generation_ids_desc(self) -> list[int]:
+        ids: list[int] = []
+        if not self.checkpoint_dir.is_dir():
+            return ids
+        for entry in self.checkpoint_dir.iterdir():
+            m = _BEST_GEN_FILE_RE.match(entry.name)
+            if m:
+                ids.append(int(m.group(1)))
+        return sorted(set(ids), reverse=True)
+
+    def _next_best_generation_id(self) -> int:
+        max_id = 0
+        manifest = self._read_best_manifest_raw()
+        if manifest is not None:
+            raw_active = manifest.get("active_best_generation_id")
+            if isinstance(raw_active, int):
+                max_id = max(max_id, raw_active)
+            for item in manifest.get("kept_best_generations", []):
+                if isinstance(item, Mapping) and isinstance(item.get("generation_id"), int):
+                    max_id = max(max_id, int(item["generation_id"]))
+        scanned = self._scan_best_generation_ids_desc()
+        if scanned:
+            max_id = max(max_id, scanned[0])
+        return max_id + 1
 
     def _read_latest_manifest_raw(self) -> dict[str, Any] | None:
         if not self.latest_manifest_path.is_file():
@@ -1345,7 +1439,14 @@ class GenerationCheckpointManager:
         normalizer_state: Mapping[str, Any] | None = None,
         extra_metadata: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
-        """Save strictly optimizer-free `best_inner_val.pt` selected ONLY on inner_validation."""
+        """Save generation-backed optimizer-free best checkpoint (`best_gen_XXXXXX.pt` + alias).
+
+        Commit protocol (Task P04.01):
+          1. Atomically write & verify `best_gen_XXXXXX.pt` + `.sha256.json` FIRST.
+          2. Atomically copy verified payload to `best_inner_val.pt` + `.sha256.json` for CLI compat.
+          3. Commit `best_manifest.json` (`active_best_file`, `payload_sha256`, `kept_best_generations`) LAST.
+          4. Prune older `best_gen_*.pt` generations only AFTER manifest commit, keeping `>= 2`.
+        """
         meta = dict(extra_metadata or {})
         meta["best_selection_role"] = "inner_validation"
         meta["inner_val_loss"] = float(inner_val_loss)
@@ -1369,28 +1470,254 @@ class GenerationCheckpointManager:
             is_best_weights_only=True,
             extra_metadata=meta,
         )
-        sidecar = save_checkpoint_atomic(ckpt, self.best_checkpoint_path)
+
+        best_gen_id = self._next_best_generation_id()
+        best_gen_path = self._best_generation_path(best_gen_id)
+        best_gen_sidecar = save_checkpoint_atomic(ckpt, best_gen_path)
+        verify_checkpoint_integrity(
+            best_gen_path,
+            expected_sha256=best_gen_sidecar["payload_sha256"],
+        )
+
+        # Update backward-compatible alias `best_inner_val.pt` + sidecar with identical bytes/SHA-256.
+        _copy_bytes_atomic(best_gen_path, self.best_checkpoint_path)
+        alias_sidecar = dict(best_gen_sidecar)
+        alias_sidecar["checkpoint_file"] = self.best_checkpoint_path.name
+        alias_sidecar["active_best_generation_id"] = best_gen_id
+        alias_sidecar["active_best_file"] = best_gen_path.name
+        _write_json_atomic(checkpoint_sha256_sidecar_path(self.best_checkpoint_path), alias_sidecar)
         verify_checkpoint_integrity(
             self.best_checkpoint_path,
-            expected_sha256=sidecar["payload_sha256"],
+            expected_sha256=best_gen_sidecar["payload_sha256"],
         )
+
+        existing = self._read_best_manifest_raw()
+        prev_entries: list[dict[str, Any]] = []
+        if existing is not None and isinstance(existing.get("kept_best_generations"), list):
+            for entry in existing["kept_best_generations"]:
+                if isinstance(entry, Mapping) and int(entry.get("generation_id", -1)) != best_gen_id:
+                    prev_entries.append(dict(entry))
+
+        new_entry = {
+            "generation_id": best_gen_id,
+            "checkpoint_file": best_gen_path.name,
+            "sidecar_file": checkpoint_sha256_sidecar_path(best_gen_path).name,
+            "payload_sha256": best_gen_sidecar["payload_sha256"],
+            "byte_size": best_gen_sidecar["byte_size"],
+            "epoch": int(epoch),
+            "global_step": int(global_step),
+            "inner_val_loss": float(inner_val_loss),
+            "saved_utc": ckpt.saved_utc,
+        }
+        all_entries = [new_entry] + sorted(
+            prev_entries,
+            key=lambda e: int(e.get("generation_id", 0)),
+            reverse=True,
+        )
+        kept_entries = all_entries[: self.keep_best_generations]
+        prune_entries = all_entries[self.keep_best_generations :]
+
         best_manifest = {
             "schema_version": CHECKPOINT_SCHEMA_VERSION,
+            "active_best_generation_id": best_gen_id,
+            "active_best_file": best_gen_path.name,
+            "active_best_sidecar_file": checkpoint_sha256_sidecar_path(best_gen_path).name,
             "checkpoint_file": self.best_checkpoint_path.name,
             "sidecar_file": checkpoint_sha256_sidecar_path(self.best_checkpoint_path).name,
-            "payload_sha256": sidecar["payload_sha256"],
-            "byte_size": sidecar["byte_size"],
+            "payload_sha256": best_gen_sidecar["payload_sha256"],
+            "byte_size": best_gen_sidecar["byte_size"],
             "epoch": int(epoch),
             "global_step": int(global_step),
             "inner_val_loss": float(inner_val_loss),
             "best_selection_role": "inner_validation",
             "is_best_weights_only": True,
+            "keep_best_generations": self.keep_best_generations,
+            "kept_best_generations": kept_entries,
             "saved_utc": ckpt.saved_utc,
         }
+        # Commit best_manifest.json LAST after both generation and alias payloads verify!
         _write_json_atomic(self.best_manifest_path, best_manifest)
+
+        # Prune older best generations ONLY AFTER best_manifest.json is committed.
+        kept_ids = {int(e["generation_id"]) for e in kept_entries}
+        pruned_files: list[str] = []
+        for old in prune_entries:
+            old_id = int(old.get("generation_id", -1))
+            if old_id in kept_ids or old_id < 1:
+                continue
+            old_path = self._best_generation_path(old_id)
+            old_sc = checkpoint_sha256_sidecar_path(old_path)
+            if old_path.exists():
+                old_path.unlink(missing_ok=True)
+                pruned_files.append(old_path.name)
+            if old_sc.exists():
+                old_sc.unlink(missing_ok=True)
+
+        for gid in self._scan_best_generation_ids_desc():
+            if gid not in kept_ids and gid < min(kept_ids):
+                p = self._best_generation_path(gid)
+                p.unlink(missing_ok=True)
+                checkpoint_sha256_sidecar_path(p).unlink(missing_ok=True)
+
         return {
             "path": self.best_checkpoint_path,
-            "sidecar": sidecar,
+            "active_best_path": best_gen_path,
+            "active_best_sidecar_path": checkpoint_sha256_sidecar_path(best_gen_path),
+            "best_generation_id": best_gen_id,
+            "kept_best_generation_ids": sorted(kept_ids, reverse=True),
+            "pruned_best_files": pruned_files,
+            "sidecar": alias_sidecar,
             "manifest_path": self.best_manifest_path,
             "inner_val_loss": float(inner_val_loss),
         }
+
+    def resolve_latest_valid_best_checkpoint(
+        self,
+        *,
+        repair_alias: bool = False,
+    ) -> dict[str, Any] | None:
+        """Resolve newest cryptographically valid best checkpoint across `best_gen_*` & alias.
+
+        Handles mid-upload / mid-write interruptions cleanly:
+          - If `best_inner_val.pt` was overwritten (`sha_new`) before its sidecar or `best_manifest.json`
+            (`sha_old`), falls back to the verified `active_best_file` / previous `best_gen_*`.
+          - If the newest `best_gen_XXXXXX.pt` is corrupt, missing its sidecar, or truncated,
+            falls back to the previous verified `best_gen_*` generation.
+          - When `repair_alias=True`, atomically repairs `best_inner_val.pt` + `.sha256.json`
+            from the resolved verified generation if the alias is missing or mismatched.
+        """
+        candidates: list[tuple[int, Path, str | None]] = []
+        seen_names: set[str] = set()
+
+        manifest = self._read_best_manifest_raw()
+        if manifest is not None:
+            active_file = manifest.get("active_best_file")
+            active_gid = manifest.get("active_best_generation_id")
+            active_sha = manifest.get("payload_sha256")
+            if isinstance(active_file, str) and active_file and active_file not in seen_names:
+                seen_names.add(active_file)
+                gid_val = int(active_gid) if isinstance(active_gid, int) else 0
+                candidates.append(
+                    (
+                        gid_val,
+                        self.checkpoint_dir / active_file,
+                        str(active_sha) if isinstance(active_sha, str) and len(active_sha) == 64 else None,
+                    )
+                )
+
+            raw_kept = manifest.get("kept_best_generations")
+            if isinstance(raw_kept, list):
+                for entry in sorted(
+                    raw_kept,
+                    key=lambda e: int(e.get("generation_id", 0)) if isinstance(e, Mapping) else 0,
+                    reverse=True,
+                ):
+                    if not isinstance(entry, Mapping):
+                        continue
+                    fname = str(entry.get("checkpoint_file", ""))
+                    gid_val = int(entry.get("generation_id", 0))
+                    exp_sha = entry.get("payload_sha256")
+                    if fname and fname not in seen_names:
+                        seen_names.add(fname)
+                        candidates.append(
+                            (
+                                gid_val,
+                                self.checkpoint_dir / fname,
+                                str(exp_sha) if isinstance(exp_sha, str) and len(exp_sha) == 64 else None,
+                            )
+                        )
+
+        # Also scan on-disk `best_gen_*.pt` newest -> oldest (handles missing/corrupt manifest).
+        for gid in self._scan_best_generation_ids_desc():
+            p = self._best_generation_path(gid)
+            if p.name not in seen_names:
+                seen_names.add(p.name)
+                candidates.append((gid, p, None))
+
+        # Finally check legacy standalone `best_inner_val.pt` if present.
+        if self.best_checkpoint_path.is_file() and self.best_checkpoint_path.name not in seen_names:
+            seen_names.add(self.best_checkpoint_path.name)
+            legacy_sha: str | None = None
+            if manifest is not None and not manifest.get("active_best_file"):
+                raw_sha = manifest.get("payload_sha256")
+                if isinstance(raw_sha, str) and len(raw_sha) == 64:
+                    legacy_sha = raw_sha
+            candidates.append((0, self.best_checkpoint_path, legacy_sha))
+
+        if not candidates:
+            return None
+
+        # Detect whether alias `best_inner_val.pt` itself is currently corrupt/desynced.
+        alias_corrupt = False
+        if self.best_checkpoint_path.is_file():
+            try:
+                verify_checkpoint_integrity(self.best_checkpoint_path)
+            except (FileNotFoundError, CheckpointContractError, OSError):
+                alias_corrupt = True
+
+        corrupt_candidates: list[dict[str, Any]] = []
+        for idx, (gid, path, exp_sha) in enumerate(candidates):
+            try:
+                integrity = verify_checkpoint_integrity(path, expected_sha256=exp_sha)
+                raw = torch.load(path, map_location="cpu", weights_only=True)
+                if not isinstance(raw, Mapping):
+                    raise CheckpointIntegrityError("Best checkpoint payload is not a mapping.")
+                ckpt = TrainingCheckpointContract.from_payload(raw)
+                if not ckpt.is_best_weights_only:
+                    raise CheckpointIntegrityError(
+                        f"Candidate best checkpoint '{path.name}' is not marked is_best_weights_only=True."
+                    )
+
+                alias_repaired = False
+                if repair_alias and path.name != self.best_checkpoint_path.name:
+                    need_repair = alias_corrupt or (not self.best_checkpoint_path.is_file())
+                    if not need_repair:
+                        try:
+                            alias_int = verify_checkpoint_integrity(self.best_checkpoint_path)
+                            if alias_int["payload_sha256"] != integrity["payload_sha256"]:
+                                need_repair = True
+                        except Exception:
+                            need_repair = True
+                    if need_repair:
+                        _copy_bytes_atomic(path, self.best_checkpoint_path)
+                        sc_src = dict(integrity.get("sidecar") or {})
+                        sc_src["checkpoint_file"] = self.best_checkpoint_path.name
+                        sc_src["payload_sha256"] = integrity["payload_sha256"]
+                        sc_src["sha256"] = integrity["payload_sha256"]
+                        sc_src["byte_size"] = integrity["byte_size"]
+                        sc_src["active_best_generation_id"] = gid
+                        sc_src["active_best_file"] = path.name
+                        _write_json_atomic(
+                            checkpoint_sha256_sidecar_path(self.best_checkpoint_path),
+                            sc_src,
+                        )
+                        alias_repaired = True
+
+                return {
+                    "generation_id": gid,
+                    "path": path,
+                    "integrity": integrity,
+                    "fell_back_from_corrupt": (idx > 0 and len(corrupt_candidates) > 0) or alias_corrupt,
+                    "alias_was_corrupt": alias_corrupt,
+                    "alias_repaired": alias_repaired,
+                    "corrupt_candidates": corrupt_candidates,
+                }
+            except (FileNotFoundError, CheckpointContractError, RuntimeError, ValueError, OSError) as exc:
+                corrupt_candidates.append(
+                    {"generation_id": gid, "path": str(path), "error": f"{type(exc).__name__}: {exc}"}
+                )
+
+        raise CheckpointIntegrityError(
+            f"All {len(candidates)} candidate best checkpoints in '{self.checkpoint_dir}' "
+            f"failed integrity verification: {corrupt_candidates}"
+        )
+
+
+def resolve_latest_valid_best_checkpoint(
+    checkpoint_dir: Path | str,
+    *,
+    repair_alias: bool = False,
+) -> dict[str, Any] | None:
+    """Resolve the newest cryptographically valid best checkpoint in `checkpoint_dir`."""
+    mgr = GenerationCheckpointManager(checkpoint_dir)
+    return mgr.resolve_latest_valid_best_checkpoint(repair_alias=repair_alias)

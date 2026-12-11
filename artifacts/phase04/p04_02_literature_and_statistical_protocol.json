@@ -1,0 +1,1442 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "04",
+  "task_id": "P04.02",
+  "title": "Phase 04 Research-First Scientific Evaluation, Calibration, APT, LTT & Alarm Policy Statistical Protocol",
+  "generated_by": "research-theory",
+  "clinical_boundary": "Strictly retrospective biomedical research specification; not a certified clinical diagnostic or medical alerting device.",
+  "verification_summary": {
+    "n_key_sources_analyzed": 21,
+    "peer_reviewed_count": 20,
+    "preprint_count": 1,
+    "full_text_verified_count": 10,
+    "abstract_only_count": 5,
+    "unaccessible_paywalled_count": 6,
+    "retracted_count": 0,
+    "all_11_protocol_fields_complete": true
+  },
+  "bibliographic_fact_checks_and_corrections": [
+    {
+      "item": "Maiwald et al. (2004) journal venue correction",
+      "claim_checked": "Task prompt cited 'Maiwald et al. (2004), Clinical Neurophysiology'",
+      "verified_finding": "Maiwald et al. (2004) ('Comparison of three nonlinear seizure prediction methods by means of the seizure prediction characteristic') was published in Physica D: Nonlinear Phenomena 194(3-4):357-368 (DOI: 10.1016/j.physd.2004.02.013), NOT Clinical Neurophysiology. The Freiburg group's Clinical Neurophysiology paper co-authored by Maiwald is Winterhalder et al. (2006) (117(11):2399-2413, DOI: 10.1016/j.clinph.2006.07.312), while the landmark Clinical Neurophysiology (2009) chance-predictor paper is Andrzejak, Chicharro, Elger & Mormann (2009) (120(8):1465-1478, PMID: 19576849, DOI: 10.1016/j.clinph.2009.05.019).",
+      "provenance_tag": "VERIFIED"
+    },
+    {
+      "item": "Angelopoulos et al. (2025) journal venue verification",
+      "claim_checked": "Task prompt asked for published journal version ('Annals of Statistics if published')",
+      "verified_finding": "Published in The Annals of Applied Statistics, Vol. 19, Issue 2, pp. 1641-1662 (2025), DOI: 10.1214/24-aoas1998 (OpenAlex W4410803261), NOT The Annals of Statistics. Preprint arXiv:2110.01052 LaTeX source (main.tex) was directly inspected and verified.",
+      "provenance_tag": "VERIFIED"
+    },
+    {
+      "item": "Russo et al. Firing Power / dual-threshold citation audit",
+      "claim_checked": "Task prompt listed 'Teixeira et al. (2014) / Russo et al.' for Sliding-window Firing Power & dual-threshold post-processing",
+      "verified_finding": "Exhaustive OpenAlex, Europe PMC, and web searches found ZERO peer-reviewed seizure-prediction papers by an author named 'Russo' introducing Firing Power or dual-threshold hysteresis post-processing. The authentic peer-reviewed Firing Power lineage is Teixeira et al. (2012, IEEE EMBC, DOI: 10.1109/EMBC.2012.6347490), Teixeira et al. (2014, CMPB, DOI: 10.1016/j.cmpb.2014.02.007), and Batista, Pinto, Tavares, Lopes, Oliveira & Teixeira (2024, Scientific Reports, DOI: 10.1038/s41598-023-50609-z, PMC10764904, FULL_TEXT_VERIFIED). No fabricated 'Russo' reference is emitted.",
+      "provenance_tag": "VERIFIED"
+    },
+    {
+      "item": "2026 medRxiv preprint 10.64898/2026.11.10.26367449v1 verification",
+      "claim_checked": "Verify existence, DOI, peer-review status, and accessible content of 10.64898/2026.11.10.26367449v1",
+      "verified_finding": "CONFIRMED REAL PREPRINT (non-peer-reviewed) via api.medrxiv.org, OpenAlex (W7225735663), and Europe PMC. Canonical DOI is 10.64898/2026.11.10.26367449 ('v1' is the medRxiv URL version suffix; v1 posted 2026-11-10, v2 posted 2026-11-27). Authors: M. Chen, G. Yu, X. Lai, ..., Q. Ren, T. Ji (17 authors). Tagged strictly PREPRINT and ABSTRACT_ONLY (www.medrxiv.org XML download failed TLS cert verification under local system clock; internal equations remain UNVERIFIED here). Its companion peer-reviewed lab paper Chen et al. (2026, Frontiers in Neuroinformatics, 10.3389/fninf.2026.1888743, PMC13661927) is FULL_TEXT_VERIFIED.",
+      "provenance_tag": "VERIFIED"
+    },
+    {
+      "item": "Alasade et al. (2026) PMC13318060 metadata verification",
+      "claim_checked": "Verify exact bibliographic metadata of PMC13318060",
+      "verified_finding": "Confirmed real May 2026 systematic review: Alasade AA, Gehani AL, Osman HM, Al-Shaikhli AM, Mohamed Idris AI, Ahmed A, Abla A (2026), Cureus 18(5):e109989, DOI: 10.7759/cureus.109989, PMID: 42382867, PMCID: PMC13318060 (FULL_TEXT_VERIFIED in Phase 01; Cureus venue with unregistered review protocol).",
+      "provenance_tag": "VERIFIED"
+    }
+  ],
+  "mathematical_protocol_derivations": {
+    "ltt_minimum_independent_block_count_proof": {
+      "provenance_tag": "DERIVED",
+      "problem_statement": "Given B independent and identically distributed (i.i.d.) calibration risk units (e.g., independent interictal macro-blocks or recordings) with target risk level alpha in (0, 1) and FWER error tolerance delta in (0, 1), derive the minimum sample size B_min(alpha, delta) required to ever reject H_0: R(lambda) > alpha even under the best possible empirical outcome of ZERO observed failures (k = 0, R_hat = 0), plus the k = 1 threshold.",
+      "verified_source_equation": {
+        "source": "Angelopoulos et al. (2025 / arXiv:2110.01052, main.tex Proposition cor:hb-p-value, Eq. eq:hb-p-value; citing Bates et al. 2021, Hoeffding 1963, Bentkus 2004)",
+        "formula_latex": "p_j^{HB} = \\min\\left(\\exp\\{-B\\,h_1(\\hat{R}_j \\wedge \\alpha, \\alpha)\\},\\; e\\,\\mathbb{P}(\\mathrm{Bin}(B,\\alpha) \\le \\lceil B\\hat{R}_j \\rceil)\\right),\\; h_1(a,b)=a\\ln(a/b)+(1-a)\\ln((1-a)/(1-b))"
+      },
+      "closed_form_derivations_at_k0": {
+        "exact_binomial_tail_for_binary_losses": {
+          "condition": "P(Bin(B, alpha) <= 0) = (1 - alpha)^B <= delta",
+          "closed_form": "B_min^{Bin}(alpha, delta) = ceil(ln(delta) / ln(1 - alpha))",
+          "key_values": {
+            "alpha_0.10_delta_0.10": 22,
+            "alpha_0.03_delta_0.10": 76
+          }
+        },
+        "bentkus_term_alone": {
+          "condition": "e * P(Bin(B, alpha) <= 0) = e * (1 - alpha)^B <= delta",
+          "closed_form": "B_min^{Bentkus}(alpha, delta) = ceil((ln(delta) - 1) / ln(1 - alpha))",
+          "key_values": {
+            "alpha_0.10_delta_0.10": 32,
+            "alpha_0.03_delta_0.10": 109
+          }
+        },
+        "hybridized_kl_hoeffding_bentkus_subtlety": {
+          "algebraic_fact": "At exact R_hat = 0 (k = 0), h_1(0, alpha) = -ln(1 - alpha), so the KL-Hoeffding branch equals exp(-B * (-ln(1 - alpha))) = (1 - alpha)^B, which strictly beats the Bentkus factor-of-e branch e*(1 - alpha)^B at k = 0 (giving B_min^{HB}(0.10, 0.10) = 22 and B_min^{HB}(0.03, 0.10) = 76). However, as soon as even a SINGLE failure occurs (k = 1), exact Binomial requires 38 (0.10/0.10) or 129 (0.03/0.10), whereas hybridized HB requires 47 or 162, and Bentkus-only requires 50 or 169! Conversely, if additive Hoeffding exp(-2*B*alpha^2) were used instead of KL-Hoeffding, Bentkus (32 / 109) would dominate additive Hoeffding (116 / 1279).",
+          "engineering_implication": "Report BOTH Exact Binomial / KL-HB (22 / 76 at k=0; 38/47 & 129/162 at k=1) AND Bentkus-only (32 / 109 at k=0; 50 & 169 at k=1). For binary {0,1} block failure indicators, `exact_binomial_tail` is strictly exact and uniformly tighter than HB for k >= 1; for continuous bounded [0,1] block risk averages, `hoeffding_bentkus` is required."
+        }
+      },
+      "b_min_grid_verified_by_python": [
+        {
+          "alpha": 0.03,
+          "delta": 0.05,
+          "k0_exact_binomial_b_min": 99,
+          "k0_kl_hoeffding_bentkus_min_b_min": 99,
+          "k0_bentkus_term_only_b_min": 132,
+          "k0_additive_hoeffding_only_b_min": 1665,
+          "k0_exact_p_at_b_binom": 0.049023,
+          "k0_bentkus_p_at_b_bentkus": 0.048771,
+          "k1_exact_binomial_b_min": 157,
+          "k1_kl_hoeffding_bentkus_min_b_min": 190,
+          "k1_bentkus_term_only_b_min": 196
+        },
+        {
+          "alpha": 0.03,
+          "delta": 0.1,
+          "k0_exact_binomial_b_min": 76,
+          "k0_kl_hoeffding_bentkus_min_b_min": 76,
+          "k0_bentkus_term_only_b_min": 109,
+          "k0_additive_hoeffding_only_b_min": 1280,
+          "k0_exact_p_at_b_binom": 0.098776,
+          "k0_bentkus_p_at_b_bentkus": 0.098268,
+          "k1_exact_binomial_b_min": 129,
+          "k1_kl_hoeffding_bentkus_min_b_min": 162,
+          "k1_bentkus_term_only_b_min": 169
+        },
+        {
+          "alpha": 0.05,
+          "delta": 0.05,
+          "k0_exact_binomial_b_min": 59,
+          "k0_kl_hoeffding_bentkus_min_b_min": 59,
+          "k0_bentkus_term_only_b_min": 78,
+          "k0_additive_hoeffding_only_b_min": 600,
+          "k0_exact_p_at_b_binom": 0.048495,
+          "k0_bentkus_p_at_b_bentkus": 0.049743,
+          "k1_exact_binomial_b_min": 93,
+          "k1_kl_hoeffding_bentkus_min_b_min": 113,
+          "k1_bentkus_term_only_b_min": 117
+        },
+        {
+          "alpha": 0.05,
+          "delta": 0.1,
+          "k0_exact_binomial_b_min": 45,
+          "k0_kl_hoeffding_bentkus_min_b_min": 45,
+          "k0_bentkus_term_only_b_min": 65,
+          "k0_additive_hoeffding_only_b_min": 461,
+          "k0_exact_p_at_b_binom": 0.09944,
+          "k0_bentkus_p_at_b_bentkus": 0.096901,
+          "k1_exact_binomial_b_min": 77,
+          "k1_kl_hoeffding_bentkus_min_b_min": 96,
+          "k1_bentkus_term_only_b_min": 101
+        },
+        {
+          "alpha": 0.1,
+          "delta": 0.05,
+          "k0_exact_binomial_b_min": 29,
+          "k0_kl_hoeffding_bentkus_min_b_min": 29,
+          "k0_bentkus_term_only_b_min": 38,
+          "k0_additive_hoeffding_only_b_min": 150,
+          "k0_exact_p_at_b_binom": 0.047101,
+          "k0_bentkus_p_at_b_bentkus": 0.049603,
+          "k1_exact_binomial_b_min": 46,
+          "k1_kl_hoeffding_bentkus_min_b_min": 56,
+          "k1_bentkus_term_only_b_min": 57
+        },
+        {
+          "alpha": 0.1,
+          "delta": 0.1,
+          "k0_exact_binomial_b_min": 22,
+          "k0_kl_hoeffding_bentkus_min_b_min": 22,
+          "k0_bentkus_term_only_b_min": 32,
+          "k0_additive_hoeffding_only_b_min": 116,
+          "k0_exact_p_at_b_binom": 0.098477,
+          "k0_bentkus_p_at_b_bentkus": 0.093337,
+          "k1_exact_binomial_b_min": 38,
+          "k1_kl_hoeffding_bentkus_min_b_min": 47,
+          "k1_bentkus_term_only_b_min": 50
+        }
+      ],
+      "chb01_empirical_impossibility_proof": {
+        "provenance_tag": "DERIVED",
+        "chb01_fold_budgets": {
+          "A1": {
+            "n_folds": 5,
+            "folds": [
+              {
+                "fold_id": 0,
+                "outer_test_events": [
+                  "chb01_evt_01",
+                  "chb01_evt_02"
+                ],
+                "calibration_events": [
+                  "chb01_evt_03",
+                  "chb01_evt_04"
+                ],
+                "calibration_n_edfs": 9,
+                "calibration_total_recorded_h": 9.0,
+                "calibration_interictal_windows": 5685,
+                "calibration_interictal_h": 7.8958,
+                "calibration_preictal_windows": 692,
+                "calibration_nonoverlap_1800s_blocks_max": 15,
+                "calibration_nonoverlap_900s_blocks_max": 31,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 298,
+                "inner_val_interictal_windows": 3053,
+                "inner_val_interictal_h": 4.2403,
+                "outer_test_n_edfs": 9,
+                "outer_test_interictal_h": 7.0667
+              },
+              {
+                "fold_id": 1,
+                "outer_test_events": [
+                  "chb01_evt_03",
+                  "chb01_evt_04"
+                ],
+                "calibration_events": [
+                  "chb01_evt_05"
+                ],
+                "calibration_n_edfs": 8,
+                "calibration_total_recorded_h": 8.0,
+                "calibration_interictal_windows": 5351,
+                "calibration_interictal_h": 7.4319,
+                "calibration_preictal_windows": 346,
+                "calibration_nonoverlap_1800s_blocks_max": 14,
+                "calibration_nonoverlap_900s_blocks_max": 29,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 694,
+                "inner_val_interictal_windows": 2812,
+                "inner_val_interictal_h": 3.9056,
+                "outer_test_n_edfs": 10,
+                "outer_test_interictal_h": 8.8944
+              },
+              {
+                "fold_id": 2,
+                "outer_test_events": [
+                  "chb01_evt_05"
+                ],
+                "calibration_events": [
+                  "chb01_evt_06"
+                ],
+                "calibration_n_edfs": 9,
+                "calibration_total_recorded_h": 7.9064,
+                "calibration_interictal_windows": 5329,
+                "calibration_interictal_h": 7.4014,
+                "calibration_preictal_windows": 298,
+                "calibration_nonoverlap_1800s_blocks_max": 14,
+                "calibration_nonoverlap_900s_blocks_max": 29,
+                "inner_val_n_edfs": 4,
+                "inner_val_preictal_windows": 348,
+                "inner_val_interictal_windows": 2215,
+                "inner_val_interictal_h": 3.0764,
+                "outer_test_n_edfs": 8,
+                "outer_test_interictal_h": 7.4319
+              },
+              {
+                "fold_id": 3,
+                "outer_test_events": [
+                  "chb01_evt_06"
+                ],
+                "calibration_events": [
+                  "chb01_evt_07"
+                ],
+                "calibration_n_edfs": 8,
+                "calibration_total_recorded_h": 7.6458,
+                "calibration_interictal_windows": 5091,
+                "calibration_interictal_h": 7.0708,
+                "calibration_preictal_windows": 348,
+                "calibration_nonoverlap_1800s_blocks_max": 14,
+                "calibration_nonoverlap_900s_blocks_max": 28,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 346,
+                "inner_val_interictal_windows": 3194,
+                "inner_val_interictal_h": 4.4361,
+                "outer_test_n_edfs": 8,
+                "outer_test_interictal_h": 7.2361
+              },
+              {
+                "fold_id": 4,
+                "outer_test_events": [
+                  "chb01_evt_07"
+                ],
+                "calibration_events": [
+                  "chb01_evt_01",
+                  "chb01_evt_02"
+                ],
+                "calibration_n_edfs": 8,
+                "calibration_total_recorded_h": 8.0,
+                "calibration_interictal_windows": 4969,
+                "calibration_interictal_h": 6.9014,
+                "calibration_preictal_windows": 694,
+                "calibration_nonoverlap_1800s_blocks_max": 13,
+                "calibration_nonoverlap_900s_blocks_max": 27,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 298,
+                "inner_val_interictal_windows": 3053,
+                "inner_val_interictal_h": 4.2403,
+                "outer_test_n_edfs": 7,
+                "outer_test_interictal_h": 6.0722
+              }
+            ],
+            "calib_n_edfs_range": [
+              8,
+              9
+            ],
+            "calib_interictal_h_range": [
+              6.9014,
+              7.8958
+            ],
+            "calib_1800s_blocks_range": [
+              13,
+              15
+            ],
+            "calib_900s_blocks_range": [
+              27,
+              31
+            ],
+            "inner_val_min_preictal_windows": 298,
+            "inner_val_min_interictal_windows": 2215
+          },
+          "A0": {
+            "n_folds": 7,
+            "folds": [
+              {
+                "fold_id": 0,
+                "outer_test_events": [
+                  "chb01_evt_01"
+                ],
+                "calibration_events": [
+                  "chb01_evt_02"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 6.0,
+                "calibration_interictal_windows": 3991,
+                "calibration_interictal_h": 5.5431,
+                "calibration_preictal_windows": 280,
+                "calibration_nonoverlap_1800s_blocks_max": 11,
+                "calibration_nonoverlap_900s_blocks_max": 22,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 190,
+                "inner_val_interictal_windows": 3169,
+                "inner_val_interictal_h": 4.4014,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 5.4444
+              },
+              {
+                "fold_id": 1,
+                "outer_test_events": [
+                  "chb01_evt_02"
+                ],
+                "calibration_events": [
+                  "chb01_evt_03"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 6.0,
+                "calibration_interictal_windows": 3935,
+                "calibration_interictal_h": 5.4653,
+                "calibration_preictal_windows": 333,
+                "calibration_nonoverlap_1800s_blocks_max": 10,
+                "calibration_nonoverlap_900s_blocks_max": 21,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 52,
+                "inner_val_interictal_windows": 3487,
+                "inner_val_interictal_h": 4.8431,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 5.5431
+              },
+              {
+                "fold_id": 2,
+                "outer_test_events": [
+                  "chb01_evt_03"
+                ],
+                "calibration_events": [
+                  "chb01_evt_04"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 5.7397,
+                "calibration_interictal_windows": 3888,
+                "calibration_interictal_h": 5.4,
+                "calibration_preictal_windows": 190,
+                "calibration_nonoverlap_1800s_blocks_max": 10,
+                "calibration_nonoverlap_900s_blocks_max": 21,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 348,
+                "inner_val_interictal_windows": 3201,
+                "inner_val_interictal_h": 4.4458,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 5.4653
+              },
+              {
+                "fold_id": 3,
+                "outer_test_events": [
+                  "chb01_evt_04"
+                ],
+                "calibration_events": [
+                  "chb01_evt_05"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 6.0,
+                "calibration_interictal_windows": 3928,
+                "calibration_interictal_h": 5.4556,
+                "calibration_preictal_windows": 331,
+                "calibration_nonoverlap_1800s_blocks_max": 10,
+                "calibration_nonoverlap_900s_blocks_max": 21,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 348,
+                "inner_val_interictal_windows": 2934,
+                "inner_val_interictal_h": 4.075,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 4.8278
+              },
+              {
+                "fold_id": 4,
+                "outer_test_events": [
+                  "chb01_evt_05"
+                ],
+                "calibration_events": [
+                  "chb01_evt_06"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 6.0,
+                "calibration_interictal_windows": 4206,
+                "calibration_interictal_h": 5.8417,
+                "calibration_preictal_windows": 52,
+                "calibration_nonoverlap_1800s_blocks_max": 11,
+                "calibration_nonoverlap_900s_blocks_max": 23,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 348,
+                "inner_val_interictal_windows": 2334,
+                "inner_val_interictal_h": 3.2417,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 5.4556
+              },
+              {
+                "fold_id": 5,
+                "outer_test_events": [
+                  "chb01_evt_06"
+                ],
+                "calibration_events": [
+                  "chb01_evt_07"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 5.6458,
+                "calibration_interictal_windows": 3653,
+                "calibration_interictal_h": 5.0736,
+                "calibration_preictal_windows": 348,
+                "calibration_nonoverlap_1800s_blocks_max": 10,
+                "calibration_nonoverlap_900s_blocks_max": 20,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 280,
+                "inner_val_interictal_windows": 3272,
+                "inner_val_interictal_h": 4.5444,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 5.8417
+              },
+              {
+                "fold_id": 6,
+                "outer_test_events": [
+                  "chb01_evt_07"
+                ],
+                "calibration_events": [
+                  "chb01_evt_01"
+                ],
+                "calibration_n_edfs": 6,
+                "calibration_total_recorded_h": 5.1667,
+                "calibration_interictal_windows": 3320,
+                "calibration_interictal_h": 4.6111,
+                "calibration_preictal_windows": 348,
+                "calibration_nonoverlap_1800s_blocks_max": 9,
+                "calibration_nonoverlap_900s_blocks_max": 18,
+                "inner_val_n_edfs": 5,
+                "inner_val_preictal_windows": 280,
+                "inner_val_interictal_windows": 3272,
+                "inner_val_interictal_h": 4.5444,
+                "outer_test_n_edfs": 6,
+                "outer_test_interictal_h": 4.8125
+              }
+            ],
+            "calib_n_edfs_range": [
+              6,
+              6
+            ],
+            "calib_interictal_h_range": [
+              4.6111,
+              5.8417
+            ],
+            "calib_1800s_blocks_range": [
+              9,
+              11
+            ],
+            "calib_900s_blocks_range": [
+              18,
+              23
+            ],
+            "inner_val_min_preictal_windows": 52,
+            "inner_val_min_interictal_windows": 2334
+          }
+        },
+        "conclusion": "Across ALL 5 A1 folds (8-9 calibration EDFs, 6.90-7.90 h interictal, 13-15 non-overlapping 30-min blocks, 27-31 non-overlapping 15-min blocks) and ALL 7 A0 folds (6 calibration EDFs, 4.61-5.84 h interictal, 9-11 30-min blocks, 18-23 15-min blocks): (1) At the v17 target alpha=0.03, delta=0.10, EVEN zero-failure Exact Binomial / KL-HB (B_min=76) and Bentkus-only (B_min=109) exceed every possible EDF, 30-min, or 15-min block count by 2.5x-18.2x; (2) Even at a loose alpha=0.10, delta=0.10, per-EDF blocks (6-9) and 30-min blocks (9-15) fall strictly below B_min=22 (Binom/KL-HB) and B_min=32 (Bentkus), while 15-min blocks (18-31) still fall below Bentkus B_min=32 and k=1 Binom B_min=38 AND violate the i.i.d. assumption due to continuous intra-segment EEG autocorrelation (sleep cycles ~90 min, circadian vigilance drift). Therefore, single-patient chb01 LTT CANNOT legally claim formal finite-sample FWER guarantees and MUST emit `LTT_HEURISTIC_NO_FORMAL_RISK_GUARANTEE` (or `LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD` with threshold=inf / 0 alarms when n_accepted == 0). Substituting an estimated n_eff into HB does NOT restore finite-sample validity (Decision D5)."
+      }
+    },
+    "platt_calibration_and_ltt_split_coupling_proof": {
+      "provenance_tag": "DERIVED",
+      "failure_mechanism": "Suppose a parametric calibrator g_theta (Platt Scaling sigma(a*z + b) or Temperature Scaling sigma(z / T)) has parameters theta_hat = argmin_theta L_NLL(theta; D_cal) fitted on the EXACT same calibration dataset D_cal = {(z_i, y_i)}_{i=1}^n that is subsequently fed into LTT risk-testing on s_tilde_i = g_{theta_hat}(z_i). Then: (1) Every transformed score s_tilde_i depends symmetrically on ALL observations in D_cal through theta_hat, destroying mutual independence of the loss indicators L_i(lambda) = I(g_{theta_hat}(z_i) >= lambda, y_i = 0) even if the raw (z_i, y_i) were i.i.d.; (2) Because theta_hat is chosen to minimize NLL on D_cal, the empirical tail risk R_hat(lambda; theta_hat) is coupled to theta_hat, breaking conditional super-uniformity P(p_j <= u | H_j) <= u required by Angelopoulos et al. Theorem 1 (eq:fwer_control); (3) Worse, if v17 also builds Lambda from sorted unique values of s_tilde on D_cal (v17:L960), both the hypothesis grid Lambda AND the calibrator theta_hat peek at the exact testing sample (double data-snooping, AUD-25 & AUD-26).",
+      "formal_remediation_protocol": {
+        "primary_default_scope": "Fit parametric calibrators (`MonotonicPlattCalibrator`, `TemperatureScalingCalibrator`) strictly on `inner_validation` (which on chb01 has 4-5 EDFs, >= 298 preictal & >= 2,215 interictal windows on ALL 5 A1 folds, and >= 52 preictal & >= 2,334 interictal windows on ALL 7 A0 folds — 100% satisfying min_class_n=30!). Then freeze theta_hat and run `APT` and `LTT` strictly on the completely record-disjoint and event-group-disjoint `calibration` role, using an a-priori deterministic threshold grid Lambda (or quantiles derived solely from `inner_validation`).",
+        "alternative_valid_scope": "If `inner_validation` is unavailable, partition `calibration` into temporally disjoint contiguous record blocks `calibration_fit` (for calibrator fitting + grid construction) and `calibration_thresh` (for LTT testing), verifying zero window/record overlap via `assert_disjoint_calibration_and_threshold_scopes`.",
+        "hard_fail_closed_guards": [
+          "OuterTestLeakageError: ANY row with split_role == 'outer_test' passed to calibration, APT, LTT, or alarm tuning raises immediately.",
+          "CalibrationScopeOverlapError: ANY overlapping window_id or record_id between parametric calibrator fitting and LTT hypothesis testing raises immediately.",
+          "Monotonicity Guard (AUD-24): MonotonicPlattCalibrator requires a > 0; if unconstrained fit yields a <= 0 or calibrated range < min_range or single-class inputs, emit status='ABSTAINED' and fall back cleanly to raw urgency rather than inverting rankings."
+        ]
+      }
+    },
+    "ranking_metrics_and_event_matching_protocol": {
+      "ap_vs_trapezoidal_pr_auc": {
+        "grounding_reference": "Davis & Goadrich (2006), ICML, DOI: 10.1145/1143844.1143874",
+        "rule": "Report step-wise Average Precision (`sklearn.metrics.average_precision_score`, AP = sum_k (R_k - R_{k-1}) * P_k) as primary PR metric; report trapezoidal `sklearn.metrics.auc(recall, precision)` strictly as a separate secondary diagnostic because linear interpolation in PR space is unachievable and optimistically biased under rare-event class skew.",
+        "verified_constructive_example": {
+          "n_positives": 10,
+          "n_negatives": 90,
+          "score_pattern": "1 positive at score 0.99; remaining 9 positives and 90 negatives tied at score 0.10",
+          "stepwise_average_precision_ap": 0.19,
+          "trapezoidal_pr_auc": 0.595,
+          "absolute_overestimation": 0.405,
+          "relative_overestimation_pct": 213.16,
+          "provenance_tag": "DERIVED"
+        }
+      },
+      "fixed_sop_onset_matching_vs_always_on_cheat": {
+        "grounding_references": [
+          "Winterhalder et al. (2003)",
+          "Maiwald et al. (2004)",
+          "Snyder et al. (2008, PMC2888045:Sec2.3)",
+          "Batista et al. (2024, PMC10764904:Sec7,Sec11)"
+        ],
+        "rule": "Extract alarm episodes on the uncompressed timeline first. Under fixed-SOP onset matching (T_preictal = SPH + SOP), an episode with onset t_on predicts seizure e (TP) iff t_sz,e - T_preictal <= t_on <= t_sz,e - SPH (within same record for A0, across timeline for A1). An alarm starting too early (t_on < t_sz,e - T_preictal) has its fixed SOP expire before seizure onset and is scored as FA on interictal onset even if active duration drags across the preictal boundary — eliminating the always-on detector cheat and v17's `alarm[inter_mask]` episode-merging bug (`AUD-23`)."
+      },
+      "dual_far_denominators_and_tiw": {
+        "grounding_references": [
+          "Snyder et al. (2008, PMC2888045:Sec2.3)",
+          "Batista et al. (2024, PMC10764904:Sec11 Eq.3)",
+          "Lopes et al. (2024, PMC11187122:Sec17)",
+          "Chen et al. (2026, PMC13661927:Sec3.8.4)"
+        ],
+        "rule": "Report BOTH total interictal FAR (`far_per_h = fa_episodes / interictal_exposure_hours`, NaN if denominator == 0) AND alarm-eligible refractory-excluded FAR (`far_eligible_per_h = fa_episodes / alarm_eligible_interictal_hours`), alongside `tiw_interictal`, `tiw_overall`, Clopper-Pearson 95% CI on pooled `TP / N_events`, Snyder Poisson FAR*SOP_h p-value, and Snyder TIW-matched duty-cycle binomial p-value."
+      }
+    }
+  },
+  "sources": [
+    {
+      "source_id": "P04-01",
+      "short_cite": "Winterhalder et al. (2003)",
+      "title": "The seizure prediction characteristic: a general framework to assess and compare seizure prediction methods",
+      "authors": [
+        "Matthias Winterhalder",
+        "Thomas Maiwald",
+        "Henning U. Voss",
+        "Richard Aschenbrenner-Scheibe",
+        "Jens Timmer",
+        "Andreas Schulze-Bonhage"
+      ],
+      "year": 2003,
+      "venue": "Epilepsy & Behavior",
+      "biblio": "4(3):318-325",
+      "doi": "10.1016/S1525-5050(03)00105-7",
+      "pmid": "12791335",
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "UNACCESSIBLE_PAYWALLED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2007945931",
+        "PubMed PMID:12791335",
+        "Cited verbatim in Batista 2024 PMC10764904:CR3"
+      ],
+      "locators": [
+        "Abstract & citation metadata (paywalled full text; internal equation numbers UNVERIFIED here)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (evaluation methodology: Seizure Prediction Characteristic [SPC])",
+        "2_dataset": "Methodological framework applied to invasive long-term EEG (Freiburg epilepsy monitoring context)",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "Introduces clinical Seizure Prediction Horizon (SPH: minimum intervention time before onset) and Seizure Occurrence Period (SOP: fixed duration after SPH during which seizure must occur for a true prediction).",
+        "5_split_regime": "Out-of-sample evaluation framework conditioned on fixed (SPH, SOP, FPR_max) tuples; no modern 4-way deep-learning split.",
+        "6_threshold_selection_method": "Maximum false prediction rate constraint (FPR_max) sweeping predictor thresholds to map Sensitivity(FPR_max, SOP, SPH).",
+        "7_false_alarm_episode_definition": "An alarm whose fixed occurrence window [t_on + SPH, t_on + SPH + SOP] contains no seizure onset is scored as a false prediction.",
+        "8_far_denominator_definition": "Interictal recording time excluding seizure/post-ictal periods (exact closed-form refractory subtraction equation in paywalled text: UNVERIFIED; refractory-excluded denominator confirmed in Batista 2024 & Lopes 2024).",
+        "9_future_data_or_lookahead_usage": "Requires strictly causal online alarm issuance prior to SPH; disallows retrospective post-hoc horizon stretching.",
+        "10_statistical_assumptions": "Assumes well-separated seizures relative to SOP+SPH and compares observed sensitivity against an analytical random predictor bound parameterized by FPR_max and SOP.",
+        "11_applicability_and_limits_for_chb01": "Directly governs Phase 04 fixed-SOP episode-onset matching on chb01 (42 EDFs, 7 seizures). Limitation: with N=7 seizures, single-patient SPC sensitivity has wide discrete granularity (14.3% steps) and chb01_04 (ISI=2039s) / chb01_16 (ISI=2850s) collide with SOP >= 2400s."
+      }
+    },
+    {
+      "source_id": "P04-02",
+      "short_cite": "Maiwald et al. (2004)",
+      "title": "Comparison of three nonlinear seizure prediction methods by means of the seizure prediction characteristic",
+      "authors": [
+        "Thomas Maiwald",
+        "Matthias Winterhalder",
+        "Richard Aschenbrenner-Scheibe",
+        "Henning U. Voss",
+        "Andreas Schulze-Bonhage",
+        "Jens Timmer"
+      ],
+      "year": 2004,
+      "venue": "Physica D: Nonlinear Phenomena",
+      "biblio": "194(3-4):357-368",
+      "doi": "10.1016/j.physd.2004.02.013",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "UNACCESSIBLE_PAYWALLED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2169812774",
+        "Phase 01 bibliographic verification"
+      ],
+      "locators": [
+        "Metadata verified; paywalled full text (VENUE CORRECTION: published in Physica D, NOT Clinical Neurophysiology; Freiburg Clinical Neurophysiology paper with Maiwald is Winterhalder et al. 2006, 10.1016/j.clinph.2006.07.312)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (comparative benchmark using SPC)",
+        "2_dataset": "Freiburg intracranial EEG database (21 patients, 88 seizures, long-term invasive EEG)",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "Operationalizes Winterhalder (2003) SPH (minimum clinical warning horizon) and SOP (fixed occurrence window) plus post-alarm refractory handling across systematic (SPH, SOP) grids.",
+        "5_split_regime": "Retrospective comparative evaluation of three nonlinear feature predictors on continuous multi-hour iEEG recordings.",
+        "6_threshold_selection_method": "Threshold swept subject to maximum allowable false prediction rate (FPR_max).",
+        "7_false_alarm_episode_definition": "Alarm event outside valid [t_sz - SPH - SOP, t_sz - SPH] prediction interval; prevents infinite re-counting via refractory/horizon coupling.",
+        "8_far_denominator_definition": "Interictal monitoring hours (paywalled exact denominator nuance UNVERIFIED directly; referenced widely alongside Winterhalder 2003).",
+        "9_future_data_or_lookahead_usage": "Evaluates causal sliding-window nonlinear indicators against fixed clinical intervention horizons.",
+        "10_statistical_assumptions": "Assumes stationary interictal chance false-prediction rate across evaluated hours for analytical random-predictor comparison.",
+        "11_applicability_and_limits_for_chb01": "Establishes why Phase 04 separates SPH (60s) from SOP (1740s / preictal 1800s) and scores late alarms in (t_sz - SPH, t_sz] as FN_LATE rather than TP. Limitation: intracranial EEG SNR exceeds pediatric scalp chb01, and 7 seizures provide low statistical power."
+      }
+    },
+    {
+      "source_id": "P04-03",
+      "short_cite": "Snyder et al. (2008)",
+      "title": "The statistics of a practical seizure warning system",
+      "authors": [
+        "David E. Snyder",
+        "Javier Echauz",
+        "David B. Grimes",
+        "Brian Litt"
+      ],
+      "year": 2008,
+      "venue": "Journal of Neural Engineering",
+      "biblio": "5(4):392-401",
+      "doi": "10.1088/1741-2560/5/4/004",
+      "pmid": "18827312",
+      "pmcid": "PMC2888045",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2091211352",
+        "PMC2888045 full-text HTML directly read"
+      ],
+      "locators": [
+        "PMC2888045:Sec2.1-2.5.1, Eq.(1), Eq.(4), Eq.(5), Eq.(6), Fig.1"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (statistical validation framework for practical seizure warning systems)",
+        "2_dataset": "Monte Carlo simulations + human intracranial EEG validation (Sec 2.6-2.7)",
+        "3_patient_regime": "patient_specific (with multi-patient population extension noted in Sec 2.5.1)",
+        "4_sph_and_sop_definition": "Maps tau_w0 = SPH (detection interval) and tau_w = SPH + SOP (persistence window, Sec 2.1); allows persistence warning extension upon retriggering (Fig. 1).",
+        "5_split_regime": "Statistical hypothesis test evaluating an arbitrary candidate predictor's output warning stream against a matched-specificity sensorless chance predictor.",
+        "6_threshold_selection_method": "Agnostic to internal thresholding; compares observed sensitivity S_n = n/N at matched proportion of time in warning (rho_w = TIW) or warning rate (r_w).",
+        "7_false_alarm_episode_definition": "Warning illuminations (trigger episodes) not culminating in seizure onset within persistence window; emphasizes pairing warning rate r_w AND time-in-warning rho_w to disallow degenerate always-on detectors (Sec 2.3).",
+        "8_far_denominator_definition": "Warning rate r_w per unit time paired with proportion of total monitored time spent in warning rho_w (TIW, Sec 2.3 & 2.4.2).",
+        "9_future_data_or_lookahead_usage": "Strictly causal sensorless Poisson chance model; warns that evaluating sensitivity without controlling rho_w allows degenerate continuous-warning cheats.",
+        "10_statistical_assumptions": "Poisson trigger rate lambda_w = -(1/tau_w)*ln(1 - rho_w) (Eq. 5); chance sensitivity S_nc = 1 - exp(-lambda_w*tau_w + (1 - exp(-lambda_w*tau_w0))) (Eq. 1/4); exact binomial tail p-value over N independent seizures (Eq. 6; corroborated under gamma-clustered non-Poisson intervals via Monte Carlo).",
+        "11_applicability_and_limits_for_chb01": "Core Phase 04 chance test (both Poisson FAR*SOP_h and TIW-matched duty-cycle binomial p-values). Limitation on chb01: with N=7 seizures (1-2 per outer fold!), single-fold chance p-values are severely underpowered and must be pooled across all 5 A1 folds (N=7), where even 5/7 TP at high TIW can fail p < 0.05."
+      }
+    },
+    {
+      "source_id": "P04-04",
+      "short_cite": "Andrzejak et al. (2009)",
+      "title": "Seizure prediction: any better than chance?",
+      "authors": [
+        "Ralph G. Andrzejak",
+        "Daniel Chicharro",
+        "Christian E. Elger",
+        "Florian Mormann"
+      ],
+      "year": 2009,
+      "venue": "Clinical Neurophysiology",
+      "biblio": "120(8):1465-1478",
+      "doi": "10.1016/j.clinph.2009.05.019",
+      "pmid": "19576849",
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "UNACCESSIBLE_PAYWALLED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2018508190/DOI",
+        "PubMed PMID:19576849"
+      ],
+      "locators": [
+        "PubMed & OpenAlex bibliographic metadata verified (paywalled full text; exact internal equations UNVERIFIED here)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (statistical validation & surrogate chance-level critique)",
+        "2_dataset": "Methodological review and Monte Carlo / clinical EEG evaluation critique",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "Analyzes chance-level significance testing under fixed prediction horizons (SPH/SOP) and alarm-based scoring frameworks.",
+        "5_split_regime": "Evaluates retrospective vs out-of-sample seizure prediction significance and multiple-testing inflation from parameter/channel optimization.",
+        "6_threshold_selection_method": "Critiques post-hoc threshold and feature selection that invalidate nominal chance p-values unless corrected or locked out-of-sample.",
+        "7_false_alarm_episode_definition": "Distinguishes analytical Poisson chance predictors from empirical seizure-time and alarm-time surrogate null distributions that preserve autocorrelation.",
+        "8_far_denominator_definition": "Evaluates false alarm rate and time-under-false-warning jointly (paywalled exact formula details UNVERIFIED here).",
+        "9_future_data_or_lookahead_usage": "Highlights how retrospective optimization across test seizures introduces optimistic bias invalidating naive statistical significance.",
+        "10_statistical_assumptions": "Contrasts memoryless Poisson assumptions against empirically structured EEG time series where autocorrelation and circadian clustering alter null distributions.",
+        "11_applicability_and_limits_for_chb01": "Supports Phase 04 mandatory OuterTestLeakageError guard, pre-specified locked configs/phase04_evaluation.yaml, and cautious interpretation of Snyder analytic Poisson p-values alongside TIW duty-cycle checks on autocorrelated chb01 recordings."
+      }
+    },
+    {
+      "source_id": "P04-05",
+      "short_cite": "Teixeira et al. (2012)",
+      "title": "Output regularization of SVM seizure predictors: Kalman Filter versus the \"Firing Power\" method",
+      "authors": [
+        "Cesar Teixeira",
+        "Bruno Direito",
+        "Mojtaba Bandarabadi",
+        "Antonio Dourado"
+      ],
+      "year": 2012,
+      "venue": "Annual International Conference of the IEEE Engineering in Medicine and Biology Society (EMBC)",
+      "biblio": "2012:6530-6533",
+      "doi": "10.1109/EMBC.2012.6347490",
+      "pmid": "23367425",
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "UNACCESSIBLE_PAYWALLED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex DOI lookup",
+        "Cited verbatim with Eq. 1 formula in Batista et al. 2024 PMC10764904:Sec7,CR23"
+      ],
+      "locators": [
+        "OpenAlex metadata verified; Firing Power equation fp[n] = (1/tau)*sum_{k=n-tau}^n O[k] verified via peer-reviewed Batista et al. 2024 PMC10764904:Sec7"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (post-processing output regularization)",
+        "2_dataset": "EPILEPSIAE scalp/intracranial EEG seizure prediction benchmarks",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "Couples sliding Firing Power aggregation length tau to preictal duration (SOP) with fixed SPH and post-alarm refractory suppression.",
+        "5_split_regime": "Patient-specific train/test chronological evaluation of regularized SVM classifier outputs.",
+        "6_threshold_selection_method": "Separate classifier binarization output O[k] in {0, 1} followed by Firing Power threshold (canonical 0.5) on fp[n] in [0, 1].",
+        "7_false_alarm_episode_definition": "Alarm triggered when fp[n] exceeds Firing Power threshold outside active refractory suppression window.",
+        "8_far_denominator_definition": "False alarms per interictal hour (refractory-excluded denominator verified in successor papers Teixeira 2014 / Batista 2024).",
+        "9_future_data_or_lookahead_usage": "Strictly causal backward-looking moving average over past tau binary classifier outputs O[n-tau..n].",
+        "10_statistical_assumptions": "Assumes preictal states manifest as sustained elevated density of positive classifications rather than isolated single-window spikes.",
+        "11_applicability_and_limits_for_chb01": "Direct origin of Phase 04 decoupled Firing Power alarm policy (`score_threshold` decoupled from `fp_thr_on` and hysteresis `fp_thr_off`, fixing v17 AUD-22 coupled threshold and fixed-denominator warm-up)."
+      }
+    },
+    {
+      "source_id": "P04-06",
+      "short_cite": "Teixeira et al. (2014)",
+      "title": "Epileptic seizure predictors based on computational intelligence techniques: A comparative study with 278 patients",
+      "authors": [
+        "Cesar A. Teixeira",
+        "Bruno Direito",
+        "Mojtaba Bandarabadi",
+        "Michel Le Van Quyen",
+        "Mario Valderrama",
+        "Bjorn Schelter",
+        "Andreas Schulze-Bonhage",
+        "Vincent Navarro",
+        "Francisco Sales",
+        "Antonio Dourado"
+      ],
+      "year": 2014,
+      "venue": "Computer Methods and Programs in Biomedicine",
+      "biblio": "114(3):324-336",
+      "doi": "10.1016/j.cmpb.2014.02.007",
+      "pmid": "24657096",
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "UNACCESSIBLE_PAYWALLED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex DOI lookup",
+        "Cited in Batista et al. 2024 PMC10764904:CR15"
+      ],
+      "locators": [
+        "OpenAlex metadata verified (paywalled full text; exact internal equations UNVERIFIED here)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (large-scale patient-specific benchmark with Firing Power regularization)",
+        "2_dataset": "European Epilepsy Database (EPILEPSIAE): 278 patients (long-term scalp & intracranial EEG)",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "Multi-horizon preictal SOP definitions with fixed clinical SPH and refractory alarm suppression.",
+        "5_split_regime": "Chronological patient-specific training and out-of-sample testing across multi-day EPILEPSIAE recordings.",
+        "6_threshold_selection_method": "Classifier decision boundary combined with Firing Power output regularization threshold.",
+        "7_false_alarm_episode_definition": "Alarm events regularized by Firing Power and refractory period outside valid preictal windows.",
+        "8_far_denominator_definition": "FPR/h over interictal monitoring hours (refractory-adjusted formulation documented in CISUC/Coimbra lineage; exact Eq. in paywalled CMPB 2014 UNVERIFIED).",
+        "9_future_data_or_lookahead_usage": "Causal chronological out-of-sample testing without future test leakage.",
+        "10_statistical_assumptions": "Assesses above-chance performance across 278 heterogeneous patients under Winterhalder/Snyder chance criteria.",
+        "11_applicability_and_limits_for_chb01": "Demonstrates realistic clinical scalp EEG prediction performance heterogeneity across 278 patients (contradicting inflated 99% shuffled-window claims); chb01's 7 seizures and 40.55h represent a tiny single-patient slice requiring honest CI reporting."
+      }
+    },
+    {
+      "source_id": "P04-07",
+      "short_cite": "Batista et al. (2024)",
+      "title": "EEG epilepsy seizure prediction: the post-processing stage as a chronology",
+      "authors": [
+        "Joana Batista",
+        "Mauro F. Pinto",
+        "Mariana Tavares",
+        "Fabio Lopes",
+        "Ana Oliveira",
+        "Cesar Teixeira"
+      ],
+      "year": 2024,
+      "venue": "Scientific Reports",
+      "biblio": "14(1):407",
+      "doi": "10.1038/s41598-023-50609-z",
+      "pmid": "38172583",
+      "pmcid": "PMC10764904",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex DOI lookup",
+        "Europe PMC JATS XML PMC10764904 directly read"
+      ],
+      "locators": [
+        "PMC10764904:Sec3, Sec5, Sec6, Sec7 (Eq. 1), Sec11 (Eq. 2-3)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (post-processing Firing Power & chronological alarm regularization study)",
+        "2_dataset": "EPILEPSIAE scalp EEG (37 DRE temporal-lobe patients, 19 ch 10-20, 256 Hz, ~5,120 h, 209 lead seizures separated >= 4.5 h; Sec 3)",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "SPH = 5 min; SOP swept from 10 to 55 min in 5-min steps (Sec 5); refractory period = SOP + SPH (Sec 7).",
+        "5_split_regime": "Chronological train/test split per patient with train-only z-score standardization and ANOVA feature selection; 31-SVM ensemble voting (Sec 5-6).",
+        "6_threshold_selection_method": "Majority vote of 31 linear SVMs -> binary O[k], smoothed via Firing Power fp[n] = (1/tau)*sum O[k] with fixed threshold 0.5 (Sec 7).",
+        "7_false_alarm_episode_definition": "Alarm triggered when fp[n] > 0.5 and separated by >= 1 refractory period (SOP+SPH); false alarm if no seizure occurs within SOP after alarm (Sec 7 & 11).",
+        "8_far_denominator_definition": "Explicit alarm-eligible denominator (Sec 11, Eq. 3): FPR/h = False_alarms / (Interictal_duration - False_alarms * Refractory_duration).",
+        "9_future_data_or_lookahead_usage": "Train-only scaling/feature selection and causal backward Firing Power sliding window.",
+        "10_statistical_assumptions": "Seizure-times surrogate testing shifting onset times randomly within interictal periods to test superiority over chance (Sec 11).",
+        "11_applicability_and_limits_for_chb01": "Directly verifies both the Firing Power equation (Sec 7 Eq. 1) and the refractory-excluded alarm-eligible FAR denominator (Sec 11 Eq. 3, reported alongside total interictal FAR/h in Phase 04). Limitation: requires lead seizures >= 4.5h apart, whereas chb01 has short ISIs (chb01_04=2039s, chb01_16=2850s)."
+      }
+    },
+    {
+      "source_id": "P04-08",
+      "short_cite": "Kuhlmann et al. (2018)",
+      "title": "Epilepsyecosystem.org: crowd-sourcing reproducible seizure prediction with long-term human intracranial EEG",
+      "authors": [
+        "Levin Kuhlmann",
+        "Philippa Karoly",
+        "Dean R. Freestone",
+        "Benjamin H. Brinkmann",
+        "Andriy Temko",
+        "Alexandre Barachant",
+        "Feng Li",
+        "Gilberto Titericz Jr",
+        "Brian W. Lang",
+        "Daniel Lavery",
+        "Kelly Roman",
+        "Derek Broadhead"
+      ],
+      "year": 2018,
+      "venue": "Brain",
+      "biblio": "141(9):2619-2630",
+      "doi": "10.1093/brain/awy210",
+      "pmid": "30101347",
+      "pmcid": "PMC6136083",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2887044684",
+        "PubMed PMID:30101347",
+        "PMC6136083 full-text HTML directly read"
+      ],
+      "locators": [
+        "PMC6136083:Abstract, Materials and methods (Fig. 2), Results"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction / probabilistic forecasting",
+        "2_dataset": "Melbourne-University NeuroVista human long-term iEEG (3 difficult patients, ~35+ seizures/patient, months-to-years continuous recordings)",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "1-hour preictal segments with 5-min SPH gap before seizure onset vs interictal segments >= 4 h away from seizures (competition & pseudo-prospective held-out evaluation).",
+        "5_split_regime": "Public contest train/leaderboard split + strictly locked held-out pseudo-prospective evaluation set (top contest AUC 0.81 dropped only 6.7% on held-out).",
+        "6_threshold_selection_method": "Threshold-free ROC-AUC for competition ranking; pseudo-prospective sensitivity evaluated at matched Time-In-Warning (TIW) against clinical trial benchmarks.",
+        "7_false_alarm_episode_definition": "Pseudo-prospective warning advisory periods compared via matched Time-In-Warning (TIW) duty cycle.",
+        "8_far_denominator_definition": "Evaluates ROC-AUC across imbalanced segments and matched-TIW sensitivity in pseudo-prospective evaluation.",
+        "9_future_data_or_lookahead_usage": "Enforces strictly held-out pseudo-prospective test lock after algorithm submission; demonstrates circadian weighting benefit.",
+        "10_statistical_assumptions": "Hanley-McNeil AUC chance testing and paired AUC comparison tests.",
+        "11_applicability_and_limits_for_chb01": "Establishes the held-out lock principle (`OuterTestLeakageError` in Phase 04) and matched-TIW reporting. Limitation: 35+ iEEG seizures/patient over months vs chb01's 7 pediatric scalp seizures over 40.55h."
+      }
+    },
+    {
+      "source_id": "P04-09",
+      "short_cite": "Carmo et al. (2024)",
+      "title": "Automated algorithms for seizure forecast: a systematic review and meta-analysis",
+      "authors": [
+        "Ana Sofia Carmo",
+        "Mariana Abreu",
+        "Maria Fortuna Baptista",
+        "Miguel de Oliveira Carvalho",
+        "Ana Rita Peralta",
+        "Ana L. N. Fred",
+        "Carla C. Bentes",
+        "Hugo Silva"
+      ],
+      "year": 2024,
+      "venue": "Journal of Neurology",
+      "biblio": "271(10):6573-6587",
+      "doi": "10.1007/s00415-024-12655-z",
+      "pmid": "39240346",
+      "pmcid": "PMC11447137",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "Phase 01 JATS XML PMC11447137 directly verified"
+      ],
+      "locators": [
+        "PMC11447137:Sec3-Sec6, Sec12, Sec15, Tab1-Tab2"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "forecasting / prediction (systematic review & meta-analysis)",
+        "2_dataset": "Multi-dataset meta-analysis across human scalp EEG, iEEG, wearable, and diary studies",
+        "3_patient_regime": "cohort_or_meta_analysis (predominantly patient_specific studies)",
+        "4_sph_and_sop_definition": "Distinguishes short-horizon alarm prediction (SPH/SOP) from probabilistic seizure risk forecasting evaluated via Brier Skill Score (BSS) and AUC.",
+        "5_split_regime": "Explicitly stratifies retrospective, pseudo-prospective, and prospective validation regimes (Sec 5).",
+        "6_threshold_selection_method": "Reviews threshold-free calibration metrics (BSS, AUC) alongside thresholded sensitivity/TIW operating points.",
+        "7_false_alarm_episode_definition": "Emphasizes reporting Time-In-Warning (TIW) and calibration quality (Brier/BSS) alongside alarm rates.",
+        "8_far_denominator_definition": "Highlights inconsistent FAR denominators across studies and recommends TIW + BSS standardization.",
+        "9_future_data_or_lookahead_usage": "Audits retrospective leakage and flags absence of prospective lock as primary inflation driver.",
+        "10_statistical_assumptions": "Random-effects meta-analysis (pooled realistic mean AUC = 0.71 [0.68-0.75], mean BSS = 0.13).",
+        "11_applicability_and_limits_for_chb01": "Provides realistic external sanity anchor (AUC ~0.71, BSS ~0.13) and motivates Phase 04 reporting Brier score, log-loss, ECE, TIW, and retrospective-research boundary disclaimer on chb01."
+      }
+    },
+    {
+      "source_id": "P04-10",
+      "short_cite": "Alasade et al. (2026)",
+      "title": "EEG-Based Seizure Prediction Approaches Within Clinically Relevant Pre-seizure Windows Using Scalp EEG Datasets: A Systematic Review",
+      "authors": [
+        "Ammar A. Alasade",
+        "Alaa L. Gehani",
+        "Hussam M. Osman",
+        "Ali M. Al-Shaikhli",
+        "Ahmed I. Mohamed Idris",
+        "Ayman Ahmed",
+        "Abdulrahman Abla"
+      ],
+      "year": 2026,
+      "venue": "Cureus",
+      "biblio": "18(5):e109989",
+      "doi": "10.7759/cureus.109989",
+      "pmid": "42382867",
+      "pmcid": "PMC13318060",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "Phase 01 JATS XML PMC13318060 directly verified",
+        "Europe PMC metadata"
+      ],
+      "locators": [
+        "PMC13318060:sec1-sec3, TAB1-TAB5 (Note: Cureus venue, unregistered systematic review protocol)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (systematic review of scalp EEG pre-seizure window studies)",
+        "2_dataset": "17 scalp EEG studies predominantly using CHB-MIT and Siena Scalp EEG",
+        "3_patient_regime": "cohort_or_meta_analysis (patient_specific & cross_patient scalp EEG studies)",
+        "4_sph_and_sop_definition": "Focuses on clinically relevant pre-seizure prediction horizons (5-60 min SOP, 1-5 min SPH).",
+        "5_split_regime": "Applies PROBAST Risk-of-Bias assessment highlighting frequent temporal leakage and missing external validation across CHB-MIT studies.",
+        "6_threshold_selection_method": "Catalogs heterogeneous post-processing thresholds and window-voting heuristics across the 17 reviewed studies.",
+        "7_false_alarm_episode_definition": "Documents inconsistent mixing of window-level false positive rates vs clinical episode FAR/h across literature.",
+        "8_far_denominator_definition": "Notes lack of standardized interictal denominator reporting across scalp EEG papers.",
+        "9_future_data_or_lookahead_usage": "Flags PROBAST high risk of bias from shuffled splits, test-set tuning, and undocumented offline filtering.",
+        "10_statistical_assumptions": "Qualitative PROBAST synthesis without quantitative meta-analysis (unregistered protocol).",
+        "11_applicability_and_limits_for_chb01": "Confirms PROBAST bias vulnerabilities in CHB-MIT papers; treated as secondary contextual evidence (lower journal tier / unregistered review) compared to Carmo (2024) and Andrade (2024)."
+      }
+    },
+    {
+      "source_id": "P04-11",
+      "short_cite": "Chen et al. (Nov 2026, medRxiv PREPRINT)",
+      "title": "Scalp EEG seizure warning in children under a pre-specified, locked evaluation: confound audit, structured chance levels and a negative result",
+      "authors": [
+        "Mufeng Chen",
+        "Guojing Yu",
+        "Xiwen Lai",
+        "Pan Gong",
+        "Shuang Wang",
+        "Xiaoyan Liu",
+        "Qi Wu",
+        "Yiming Zhang",
+        "B. Sun",
+        "S. Xu",
+        "J. Yao",
+        "H. Zhang",
+        "H. Zhang",
+        "Z. Wu",
+        "J. Li",
+        "Quansheng Ren",
+        "Taoyun Ji"
+      ],
+      "year": 2026,
+      "venue": "medRxiv (Preprint — NOT peer-reviewed)",
+      "biblio": "v1 posted 2026-11-10; v2 posted 2026-11-27",
+      "doi": "10.64898/2026.11.10.26367449",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PREPRINT",
+      "access_tier": "ABSTRACT_ONLY",
+      "retracted": false,
+      "verification_sources": [
+        "medRxiv API v1 & v2 (api.medrxiv.org)",
+        "OpenAlex W7225735663",
+        "Europe PMC preprint index",
+        "Note: www.medrxiv.org JATS XML failed local TLS cert check under future system clock; full-text equations remain UNVERIFIED"
+      ],
+      "locators": [
+        "medRxiv API v1 (2026-11-10) & v2 (2026-11-27) structured abstract; canonical DOI is 10.64898/2026.11.10.26367449 (v1 suffix is URL version tag only)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (locked-evaluation confound audit & negative result)",
+        "2_dataset": "Pediatric continuous video-EEG development cohort (21 children, 1,315 h, 45 seizures) + external validation cohorts (internal batch 2 + public CHB-MIT; 101 evaluable seizures total)",
+        "3_patient_regime": "cross_patient (nested leave-one-patient-out CV in development, applied once frozen to external validation cohorts including CHB-MIT)",
+        "4_sph_and_sop_definition": "Short-horizon pediatric seizure warning (abstract notes signal confined to last 30 min; exact SPH/SOP minute constants in body text: UNVERIFIED due to ABSTRACT_ONLY access).",
+        "5_split_regime": "Hash-recorded frozen configuration + time-stamped pre-specification, nested LOPO-CV in development, single-shot locked external validation.",
+        "6_threshold_selection_method": "State-conditioned directional statistical-process-control scheme on 7 global EEG features frozen before validation (exact threshold equation: UNVERIFIED).",
+        "7_false_alarm_episode_definition": "Event-level seizure warning alarms evaluated at 0.47-0.60 FA/h against analytic and structured permutation chance levels.",
+        "8_far_denominator_definition": "False alarms per hour (exact alarm-eligible refractory subtraction formula inside preprint body: UNVERIFIED due to ABSTRACT_ONLY; alarm-eligible denominator is FULL_TEXT_VERIFIED from peer-reviewed Batista 2024 PMC10764904 & Lopes 2024 PMC11187122).",
+        "9_future_data_or_lookahead_usage": "Enforces zero-peek locked single-shot evaluation with hash-recorded configuration; explicitly audits vigilance-state, clock-time, and days-since-admission confounds.",
+        "10_statistical_assumptions": "Compares against both analytic chance and structured permutation chance preserving vigilance state, clock time, and admission trend; reports child-level unit of analysis (validation: 19/101 = 19% at 0.60 FA/h vs 26% chance, p = 0.96).",
+        "11_applicability_and_limits_for_chb01": "Strong methodological motivation for Phase 04 hash-locked EvaluationIdentityContract (`configs/phase04_evaluation.yaml`), OuterTestLeakageError, and honest reporting of null/negative findings on pediatric CHB-MIT. Must be cited strictly as PREPRINT / ABSTRACT_ONLY."
+      }
+    },
+    {
+      "source_id": "P04-12",
+      "short_cite": "Chen et al. (2026, Front. Neuroinform.)",
+      "title": "CLSP-REQA: a real-time quality-aware closed-loop seizure prediction framework with Mamba-BiLSTM and confidence-gated intervention",
+      "authors": [
+        "Mufeng Chen",
+        "Qi Wu",
+        "Bingchao Huang",
+        "Xiwen Lai",
+        "Zekai Chen",
+        "Xinge Ouyang",
+        "Quansheng Ren"
+      ],
+      "year": 2026,
+      "venue": "Frontiers in Neuroinformatics",
+      "biblio": "20:1888743",
+      "doi": "10.3389/fninf.2026.1888743",
+      "pmid": "42876682",
+      "pmcid": "PMC13661927",
+      "arxiv_id": "2606.00074",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W7163186511",
+        "Europe PMC JATS XML PMC13661927 directly read"
+      ],
+      "locators": [
+        "PMC13661927:Sec3.3, Sec3.8.1, Sec3.8.4, Sec3.8.6, Sec3.10.2, Sec5.3, Sec5.7.2-5.7.3"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (cross-patient quality-aware confidence-gated closed-loop framework)",
+        "2_dataset": "CHB-MIT (23 subjects, 198 seizures) + Siena Scalp EEG (14 subjects, 47 seizures)",
+        "3_patient_regime": "cross_patient (strict 5-fold patient-disjoint CV x 5 random seeds = 25 runs; Sec 3.8.1)",
+        "4_sph_and_sop_definition": "Preictal vs interictal window classification for real-time confidence-gated intervention (Sec 3.1-3.8).",
+        "5_split_regime": "5-fold patient-disjoint CV with validation-fold calibration fitting (Sec 3.8.1, 3.10.2); explicitly notes 25 fold x seed runs are NOT 25 independent samples (Sec 3.8.6, 5.7.3).",
+        "6_threshold_selection_method": "Compares raw p, Temperature Scaling (Guo 2017) on validation fold, Isotonic Regression (Niculescu-Mizil & Caruana 2005), and ECLO hard safety-cap confidence gating (Sec 3.10.2).",
+        "7_false_alarm_episode_definition": "Computes window-level FPR/h = N_FP / T_interictal while explicitly acknowledging clinical alarm evaluation merges consecutive false-positive windows into episodes (Sec 3.8.4).",
+        "8_far_denominator_definition": "Total interictal duration T_interictal in hours (window-level upper bound on clinical episode FAR/h, Sec 3.8.4).",
+        "9_future_data_or_lookahead_usage": "Uses BiLSTM inside window (non-causal within window) and explicitly notes retrospective-only validation (Sec 1, Sec 5).",
+        "10_statistical_assumptions": "Wilcoxon signed-rank test on AUC; transparently flags statistical non-independence of multi-seed repeats sharing identical test patients (Sec 3.8.6).",
+        "11_applicability_and_limits_for_chb01": "Recent 2026 peer-reviewed CHB-MIT benchmark directly validating Temperature Scaling + ECE/Brier reporting (Sec 3.10.2) and realistic cross-patient sensitivity (~68.83% CHB-MIT). Limitation: window-level FPR/h rather than episode-onset clinical matching."
+      }
+    },
+    {
+      "source_id": "P04-13",
+      "short_cite": "Wang et al. (2026, Front. Neurosci.)",
+      "title": "Enhancing seizure prediction using a DC-SA-EBiLSTM framework with self-attention mechanism",
+      "authors": [
+        "Shunyun Wang",
+        "Jie Zhang",
+        "Wenna Chen",
+        "Fei Xiang",
+        "Hongwei Jiang",
+        "Ganqin Du"
+      ],
+      "year": 2026,
+      "venue": "Frontiers in Neuroscience",
+      "biblio": "20:1856135",
+      "doi": "10.3389/fnins.2026.1856135",
+      "pmid": "42338796",
+      "pmcid": "PMC13285407",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W7163638845",
+        "Europe PMC JATS XML PMC13285407 directly read"
+      ],
+      "locators": [
+        "PMC13285407:Sec2.1 (Table 1), Sec2.2, Sec2.5, Sec3.1, Sec3.2 (Table 6)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (patient-specific hybrid CNN-Attention-BiLSTM)",
+        "2_dataset": "CHB-MIT scalp EEG (256 Hz; 11 patients meeting event-level inclusion criteria in Table 6, including Chb-01 with 6 of 7 seizures)",
+        "3_patient_regime": "patient_specific",
+        "4_sph_and_sop_definition": "Non-overlapping 1-s windows; reports event-level sensitivity, FPR/h, and early warning time (~29.16 min on Chb-01, Table 6).",
+        "5_split_regime": "Dual evaluation: (a) 10-fold segment CV with train-only scaler & 1:2 undersampling (Sec 2.5, temporal-leakage-prone if non-chronological) and (b) leave-one-seizure-event-out (LOSO) event-level validation (Sec 3.1-3.2).",
+        "6_threshold_selection_method": "Sliding short-term voting: 30 consecutive 1-s segments, alarm triggered when >= 10/30 segments classified preictal (Sec 3.1).",
+        "7_false_alarm_episode_definition": "Short-term voting alarms outside preictal interval; TP if >= 1 valid alarm during preictal interval (Sec 3.1).",
+        "8_far_denominator_definition": "FPR/h = false alarms / total duration of test interictal recordings in hours (Sec 3.1; does not subtract refractory time).",
+        "9_future_data_or_lookahead_usage": "Uses BiLSTM (non-causal within window); 10-fold CV risks adjacent-segment temporal correlation, while LOSO isolates held-out seizures.",
+        "10_statistical_assumptions": "Patient-level Wilcoxon signed-rank with Benjamini-Hochberg FDR + Friedman/Nemenyi across models (Sec 3.1); no Snyder chance p-value per patient.",
+        "11_applicability_and_limits_for_chb01": "Illustrates a real 2026 peer-reviewed CHB-MIT LOSO event-level baseline (Chb-01: 6 test events, 100% Sens, 0.000 FPR/h, 29.16 min warning), while exposing a key pitfall Phase 04 avoids: dropping 1 of chb01's 7 seizures (omitting uncovered/truncated events instead of keeping all 7 in an Event Ledger)."
+      }
+    },
+    {
+      "source_id": "P04-14",
+      "short_cite": "Segal et al. (2023)",
+      "title": "Utilizing risk-controlling prediction calibration to reduce false alarm rates in epileptic seizure prediction",
+      "authors": [
+        "Galya Segal",
+        "Noam Keidar",
+        "Roy Maor Lotan",
+        "Yaniv Romano",
+        "Moshe Herskovitz",
+        "Yael Yaniv"
+      ],
+      "year": 2023,
+      "venue": "Frontiers in Neuroscience",
+      "biblio": "17:1184990",
+      "doi": "10.3389/fnins.2023.1184990",
+      "pmid": "37790590",
+      "pmcid": "PMC10543660",
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W4386859637",
+        "Europe PMC JATS XML PMC10543660 directly read"
+      ],
+      "locators": [
+        "PMC10543660:Sec2.1.2, Sec2.4, Sec2.5 (Eq. 5-6), Sec2.6 (Eq. 7-8), Sec3.2 (Table 4), Sec4"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "prediction (LTT post-processing risk-controlling calibration for seizure prediction)",
+        "2_dataset": "Synthetic AR/time-series data + Siena Scalp EEG Database (15 patients, 34 recordings >= 1 h, 48 seizures; test set: 7 records from 6 patients, 9 seizures, 19h40m; Sec 2.1.2, 3.2)",
+        "3_patient_regime": "patient_specific (record-level split requiring >= 3 records with >= 2 seizure records per tested patient)",
+        "4_sph_and_sop_definition": "30-min minimum preictal horizon; pooled 60-s output resolution; no separate SPH buffer exclusion noted in Sec 2.6.",
+        "5_split_regime": "Complete records assigned to train, calibration, and test sets — explicitly notes in Sec 2.1.2 that this real-EEG split 'compromised the i.i.d assumption required for the LTT theorem'.",
+        "6_threshold_selection_method": "Angelopoulos Learn-Then-Test (LTT) calibrating threshold lambda of a majority-vote + max-pooling post-processor (Eq. 5-6) via CLT p-values and Bonferroni / FST multiple-hypothesis correction (Sec 2.5).",
+        "7_false_alarm_episode_definition": "Any alarm raised outside the preictal state (including nearly preictal e.g. 61 min pre-onset and ictal periods, Sec 2.6.2).",
+        "8_far_denominator_definition": "FAR = FP / non_preictal_hours (Sec 2.6.2, Eq. 8).",
+        "9_future_data_or_lookahead_usage": "Causal sliding majority vote + max-pooling at 60s granularity.",
+        "10_statistical_assumptions": "Requires i.i.d. calibration examples for exact LTT theorem; relies on asymptotic CLT p-values in Sec 2.5; real-EEG test cut FAR 93.5% (5.60 -> 0.45/h) at sensitivity drop 100% -> 55.6% (5/9 seizures, Table 4).",
+        "11_applicability_and_limits_for_chb01": "Crucial empirical warning for Phase 04: directly confirms (a) real scalp EEG splits violate LTT i.i.d. assumptions (Sec 2.1.2), and (b) aggressive LTT FAR suppression exposes low-specificity models by collapsing sensitivity (100% -> 55.6%)."
+      }
+    },
+    {
+      "source_id": "P04-15",
+      "short_cite": "Angelopoulos et al. (2025 / arXiv:2110.01052)",
+      "title": "Learn then test: Calibrating predictive algorithms to achieve risk control",
+      "authors": [
+        "Anastasios N. Angelopoulos",
+        "Stephen Bates",
+        "Emmanuel J. Candes",
+        "Michael I. Jordan",
+        "Lihua Lei"
+      ],
+      "year": 2025,
+      "venue": "The Annals of Applied Statistics",
+      "biblio": "19(2):1641-1662 (preprint arXiv:2110.01052)",
+      "doi": "10.1214/24-aoas1998",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": "2110.01052",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W4410803261 (journal metadata)",
+        "arXiv:2110.01052 LaTeX source main.tex directly read"
+      ],
+      "locators": [
+        "arXiv:2110.01052 main.tex:Def.1 (def:rcp), Thm.1 (thm:master-multiple-testing), Prop. (cor:hb-p-value, eq:hb-p-value), Alg.1 (algo:bf_search, prop:bf_search), App. Split Fixed Sequence Testing (app:split-fixed-sequence); VENUE NOTE: published in The Annals of Applied Statistics (2025), NOT The Annals of Statistics"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "statistical_calibration_method (distribution-free finite-sample risk control via multiple hypothesis testing)",
+        "2_dataset": "General ML risk-control benchmarks (multi-label FDR, selective classification/regression, OOD, instance segmentation)",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable (general bounded/unbounded loss function L(T_lambda(X), Y) over risk parameter lambda in Lambda).",
+        "5_split_regime": "Requires a held-out calibration set D_cal = {(X_i, Y_i)}_{i=1}^n strictly independent of the trained model f_hat AND strictly independent of any split used to learn the candidate sequence/graph (App. Split Fixed Sequence Testing).",
+        "6_threshold_selection_method": "Fixed-Sequence Testing (FST, Algorithm 1) or Sequential Graphical Testing (SGT) over an a-priori ordered parameter grid Lambda = {lambda_1, ..., lambda_M}, rejecting H_j: R(lambda_j) > alpha while p_j <= delta/|J| to control FWER <= delta.",
+        "7_false_alarm_episode_definition": "Not applicable (generic risk R(lambda) = E[L(T_lambda(X), Y)]).",
+        "8_far_denominator_definition": "Not applicable (empirical risk R_hat_j = (1/n) sum_{i=1}^n L(T_{lambda_j}(X_i), Y_i)).",
+        "9_future_data_or_lookahead_usage": "Strictly forbids using the risk-testing calibration sample to order or construct Lambda ('selecting the ordering without looking at the calibration data'; violations require Split FST on an extra disjoint split).",
+        "10_statistical_assumptions": "Requires i.i.d. calibration samples (X_i, Y_i)_{i=1}^n and valid super-uniform p-values under H_j (Eq. eq:hb-p-value: p_j^HB = min(exp(-n*h1(R_hat_j ^ alpha, alpha)), e*P(Bin(n, alpha) <= ceil(n*R_hat_j))) for L in [0,1]).",
+        "11_applicability_and_limits_for_chb01": "Directly governs Phase 04 LTT redesign (`AUD-25/26`): prohibits constructing Lambda from calib order statistics (`v17:L960`), prohibits fitting Platt on the same calib rows tested by LTT, and proves algebraically that chb01's 6-9 autocorrelated calibration EDFs cannot satisfy finite-sample FWER guarantees -> must emit `LTT_HEURISTIC_NO_FORMAL_RISK_GUARANTEE` or abstain (`inf`, 0 alarms)."
+      }
+    },
+    {
+      "source_id": "P04-16",
+      "short_cite": "Bates et al. (2021)",
+      "title": "Distribution-free, Risk-controlling Prediction Sets",
+      "authors": [
+        "Stephen Bates",
+        "Anastasios N. Angelopoulos",
+        "Lihua Lei",
+        "Jitendra Malik",
+        "Michael I. Jordan"
+      ],
+      "year": 2021,
+      "venue": "Journal of the ACM",
+      "biblio": "68(6):1-34",
+      "doi": "10.1145/3478535",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": "2101.02703",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "ABSTRACT_ONLY",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W3118640283",
+        "Cited directly in Angelopoulos arXiv:2110.01052 as origin of hybridized Hoeffding-Bentkus inequality"
+      ],
+      "locators": [
+        "OpenAlex metadata verified; hybridized HB p-value equation verified via Angelopoulos arXiv:2110.01052 Prop. cor:hb-p-value"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "statistical_calibration_method (RCPS & hybridized Hoeffding-Bentkus concentration bound)",
+        "2_dataset": "General ML distribution-free prediction sets",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable (monotone 1D threshold parameter lambda).",
+        "5_split_regime": "Held-out i.i.d. calibration split disjoint from model training and test sets.",
+        "6_threshold_selection_method": "Selects smallest threshold lambda whose upper confidence bound R_hat^+(lambda) <= alpha using hybridized Hoeffding-Bentkus p-values.",
+        "7_false_alarm_episode_definition": "Not applicable.",
+        "8_far_denominator_definition": "Not applicable.",
+        "9_future_data_or_lookahead_usage": "Zero test leakage; calibration split strictly independent of test evaluation.",
+        "10_statistical_assumptions": "Requires i.i.d. bounded losses L_i in [0, 1] and monotone risk in lambda.",
+        "11_applicability_and_limits_for_chb01": "Origin of the exact hybridized Hoeffding-Bentkus bound used in `v17:L939-L951` and Phase 04 `ltt.py`; confirms i.i.d. bounded `[0, 1]` requirement broken by overlapping 10s/5s chb01 windows."
+      }
+    },
+    {
+      "source_id": "P04-17",
+      "short_cite": "Bentkus (2004) & Hoeffding (1963)",
+      "title": "On Hoeffding's inequalities (Bentkus 2004) & Probability Inequalities for Sums of Bounded Random Variables (Hoeffding 1963)",
+      "authors": [
+        "Vidmantas Bentkus (2004)",
+        "Wassily Hoeffding (1963)"
+      ],
+      "year": 2004,
+      "venue": "The Annals of Probability (2004) / Journal of the American Statistical Association (1963)",
+      "biblio": "Ann. Probab. 32(2):1650-1673 (2004) | JASA 58(301):13-30 (1963)",
+      "doi": "10.1214/009117904000000360",
+      "secondary_doi": "10.1080/01621459.1963.10500830",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": "math/0410159",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "ABSTRACT_ONLY",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2037982184 (Bentkus 2004)",
+        "OpenAlex W4233413206 & Crossref HTTP 200 (Hoeffding 1963)"
+      ],
+      "locators": [
+        "OpenAlex & Crossref verified; exact HB combination formula verified in Angelopoulos arXiv:2110.01052 Eq. eq:hb-p-value"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "statistical_calibration_method (finite-sample tail probability inequalities)",
+        "2_dataset": "Mathematical probability theory (independent bounded random variables)",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable.",
+        "5_split_regime": "Not applicable (finite sample of n independent observations).",
+        "6_threshold_selection_method": "Provides finite-sample upper tail bounds: KL-Hoeffding exp(-n*h1(R_hat, alpha)) and Bentkus e*P(Bin(n, alpha) <= ceil(n*R_hat)) for bounded [0,1] losses.",
+        "7_false_alarm_episode_definition": "Not applicable.",
+        "8_far_denominator_definition": "Not applicable.",
+        "9_future_data_or_lookahead_usage": "Not applicable.",
+        "10_statistical_assumptions": "Strict independence of bounded random variables X_1,...,X_n in [0,1] (martingale-difference extensions exist for Hoeffding, NOT arbitrary positively autocorrelated stationary processes with naive plug-in n_eff!).",
+        "11_applicability_and_limits_for_chb01": "Proves why Phase 04 (a) uses exact Binomial tail P(Bin(n, alpha) <= k) for binary {0,1} losses (avoiding Bentkus's factor-of-e penalty when k >= 1), (b) uses HB for continuous [0,1] block losses, and (c) refuses to claim formal validity by plugging estimated n_eff into HB on correlated chb01 windows."
+      }
+    },
+    {
+      "source_id": "P04-18",
+      "short_cite": "Clopper & Pearson (1934)",
+      "title": "The use of confidence or fiducial limits illustrated in the case of the binomial",
+      "authors": [
+        "C. J. Clopper",
+        "E. S. Pearson"
+      ],
+      "year": 1934,
+      "venue": "Biometrika",
+      "biblio": "26(4):404-413",
+      "doi": "10.1093/biomet/26.4.404",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "UNACCESSIBLE_PAYWALLED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2137591261"
+      ],
+      "locators": [
+        "OpenAlex bibliographic metadata verified (exact Beta/Binomial quantile inversion is standard derived theorem)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "statistical_calibration_method (exact finite-sample binomial confidence intervals)",
+        "2_dataset": "Mathematical statistics (Bernoulli trials)",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable.",
+        "5_split_regime": "Applied to locked test-set event outcomes TP out of N seizures.",
+        "6_threshold_selection_method": "Exact one-sided Binomial tail inversion yields exact finite-sample upper confidence bound for binary {0,1} loss (tighter than Bentkus e-factor); two-sided Beta(k, N-k+1) / Beta(k+1, N-k) quantiles yield guaranteed >= (1-alpha) coverage.",
+        "7_false_alarm_episode_definition": "Not applicable.",
+        "8_far_denominator_definition": "Not applicable (event count denominator N seizures).",
+        "9_future_data_or_lookahead_usage": "Not applicable.",
+        "10_statistical_assumptions": "Independent Bernoulli(p) trials (e.g., seizure detection outcomes across independent seizure events).",
+        "11_applicability_and_limits_for_chb01": "Mandatory in Phase 04 for honest uncertainty on chb01's N=7 seizures (e.g., 5/7 = 71.4% has exact Clopper-Pearson 95% CI [29.0%, 96.3%]; 6/7 = 85.7% has [42.1%, 99.6%]; 7/7 = 100% still has lower bound 59.0%), preventing overclaiming on small N."
+      }
+    },
+    {
+      "source_id": "P04-19",
+      "short_cite": "Guo et al. (2017)",
+      "title": "On Calibration of Modern Neural Networks",
+      "authors": [
+        "Chuan Guo",
+        "Geoff Pleiss",
+        "Yu Sun",
+        "Kilian Q. Weinberger"
+      ],
+      "year": 2017,
+      "venue": "Proceedings of the 34th International Conference on Machine Learning (ICML 2017, PMLR v70)",
+      "biblio": "PMLR 70:1321-1330",
+      "doi": "10.48550/arXiv.1706.04599",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": "1706.04599",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "FULL_TEXT_VERIFIED",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex DOI/title verification",
+        "arXiv:1706.04599 LaTeX source directly read"
+      ],
+      "locators": [
+        "arXiv:1706.04599:tex/definitions.tex (Eq. ece), tex/calibration_methods.tex (Platt & Temperature Scaling), supplementary/sup_proof.tex (Claim max-entropy), tex/results.tex"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "statistical_calibration_method (post-hoc neural network probability calibration)",
+        "2_dataset": "Vision & NLP neural network benchmarks (ResNet, DenseNet, CIFAR, ImageNet, Reuters)",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable.",
+        "5_split_regime": "Fits scalar temperature T > 0 on a held-out validation set with neural network weights frozen (tex/calibration_methods.tex).",
+        "6_threshold_selection_method": "Temperature Scaling p_hat = sigma(z / T) minimizing NLL on validation logits z; single scalar parameter preserves strict ranking (ROC-AUC and AP unchanged!) while calibrating confidence.",
+        "7_false_alarm_episode_definition": "Not applicable.",
+        "8_far_denominator_definition": "Not applicable (evaluates ECE, NLL, Brier score).",
+        "9_future_data_or_lookahead_usage": "Strictly post-hoc on held-out validation logits; never touches test set.",
+        "10_statistical_assumptions": "Assumes validation and test logit distributions are exchangeable; notes in tex/results.tex that severe class imbalance (Reuters) can make single-parameter T less flexible than class-specific intercept/slope shifts.",
+        "11_applicability_and_limits_for_chb01": "Grounds Phase 04 `TemperatureScalingCalibrator` (strictly rank-preserving for T > 0, low overfitting risk on chb01's 4-5 inner_validation EDFs). Caveat from Guo's Reuters finding: because chb01 preictal prevalence is ~5-10% and v17 targets are continuous urgency scores rather than true log-odds, compare alongside `MonotonicPlattCalibrator` (which adds intercept b) and `IdentityCalibrator`."
+      }
+    },
+    {
+      "source_id": "P04-20",
+      "short_cite": "Platt (1999/2000), Niculescu-Mizil & Caruana (2005), & Lin, Lin & Weng (2007)",
+      "title": "Probabilities for SV Machines (Platt 1999/2000) | Predicting good probabilities with supervised learning (Niculescu-Mizil & Caruana 2005) | A note on Platt's probabilistic outputs (Lin et al. 2007)",
+      "authors": [
+        "John C. Platt (1999/2000)",
+        "Alexandru Niculescu-Mizil & Rich Caruana (2005)",
+        "Hsuan-Tien Lin, Chih-Jen Lin & Ruby C. Weng (2007)"
+      ],
+      "year": 2005,
+      "venue": "Advances in Large-Margin Classifiers, MIT Press (2000, pp. 61-74) | ICML 2005 (pp. 625-632) | Machine Learning 68(3):267-276 (2007)",
+      "biblio": "MIT Press pp. 61-74 | ICML 2005 pp. 625-632 | Mach Learn 68(3):267-276",
+      "doi": "10.1145/1102351.1102430",
+      "secondary_dois": [
+        "10.7551/mitpress/1113.003.0008",
+        "10.1007/s10994-007-5018-6"
+      ],
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "ABSTRACT_ONLY",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W2098824882 (Niculescu-Mizil 2005)",
+        "OpenAlex MIT Press DOI 10.7551/mitpress/1113.003.0008 (Platt 2000)",
+        "OpenAlex 10.1007/s10994-007-5018-6 (Lin et al. 2007)",
+        "Platt formulation verified in Guo et al. 2017 arXiv:1706.04599 tex/calibration_methods.tex"
+      ],
+      "locators": [
+        "OpenAlex verified for all 3 DOIs; sigmoid calibration P(y=1|z)=sigma(az+b) verified in Guo 2017 tex/calibration_methods.tex"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "statistical_calibration_method (parametric 1D sigmoid/logistic probability calibration)",
+        "2_dataset": "Multi-domain supervised learning benchmarks (SVMs, boosted trees, random forests, neural nets)",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable.",
+        "5_split_regime": "Requires a held-out calibration/validation set disjoint from model training (to avoid overfitting sigmoid slope on training margins) AND disjoint from downstream LTT risk testing.",
+        "6_threshold_selection_method": "Fits 2-parameter sigmoid sigma(a*z + b) via regularized MLE / Newton method; Niculescu-Mizil & Caruana (2005) demonstrate Platt excels over isotonic regression on smaller calibration sets (<~1,000 samples).",
+        "7_false_alarm_episode_definition": "Not applicable.",
+        "8_far_denominator_definition": "Not applicable (evaluated via Brier score, log-loss, reliability diagrams).",
+        "9_future_data_or_lookahead_usage": "Strictly fitted on validation/calibration data disjoint from test data.",
+        "10_statistical_assumptions": "Assumes monotonic sigmoidal distortion between raw score/logit and log-odds; unconstrained fit can yield negative slope (a <= 0) on anti-correlated or low-SNR folds, inverting rankings unless guarded!",
+        "11_applicability_and_limits_for_chb01": "Directly motivates Phase 04 `MonotonicPlattCalibrator` (`AUD-24` fix): fit directly on `raw_logit`, require `min_class_n >= 30`, enforce strict `a > 0` (abstain + fallback to raw urgency if `a <= 0` or narrow range), and fit on `inner_validation` so `calibration` remains 100% disjoint for LTT (`AUD-25`)."
+      }
+    },
+    {
+      "source_id": "P04-21",
+      "short_cite": "Davis & Goadrich (2006)",
+      "title": "The relationship between Precision-Recall and ROC curves",
+      "authors": [
+        "Jesse Davis",
+        "Mark Goadrich"
+      ],
+      "year": 2006,
+      "venue": "Proceedings of the 23rd International Conference on Machine Learning (ICML 2006)",
+      "biblio": "pp. 233-240",
+      "doi": "10.1145/1143844.1143874",
+      "pmid": null,
+      "pmcid": null,
+      "arxiv_id": null,
+      "peer_review_status": "PEER_REVIEWED",
+      "access_tier": "ABSTRACT_ONLY",
+      "retracted": false,
+      "verification_sources": [
+        "OpenAlex W1976526581"
+      ],
+      "locators": [
+        "OpenAlex metadata verified (mathematical proof of nonlinear PR interpolation vs step-wise AP verified constructively in Python via sklearn.metrics)"
+      ],
+      "protocol_11_fields": {
+        "1_task_type": "evaluation_methodology (imbalanced ranking metric theory: ROC vs PR space)",
+        "2_dataset": "Highly skewed binary classification tasks (analogous to rare-event preictal vs interictal EEG)",
+        "3_patient_regime": "methodological_domain_agnostic",
+        "4_sph_and_sop_definition": "Not applicable.",
+        "5_split_regime": "Threshold-free ranking evaluation on locked imbalanced test sets.",
+        "6_threshold_selection_method": "Threshold-free curve integration.",
+        "7_false_alarm_episode_definition": "Not applicable (window-level TP/FP precision-recall operating points).",
+        "8_far_denominator_definition": "Not applicable (precision = TP/(TP+FP) directly reflects class skew, unlike ROC FPR = FP/(FP+TN)).",
+        "9_future_data_or_lookahead_usage": "Not applicable.",
+        "10_statistical_assumptions": "Proves that linear interpolation between adjacent points in ROC space corresponds to NONLINEAR (hyperbolic/convex-downward) interpolation in Precision-Recall space; therefore naive linear/trapezoidal PR-AUC integration systematically overestimates true achievable area under the PR curve compared to step-wise Average Precision (AP).",
+        "11_applicability_and_limits_for_chb01": "chb01 exhibits ~11:1 to 14:1 interictal:preictal skew (26,425 vs 2,378 windows under A1). Phase 04 reports step-wise `average_precision` (AP) as primary PR metric and separates `pr_auc_trapezoidal` strictly as a secondary diagnostic (our constructive proof shows +213.16% overestimation under tied tail scores)."
+      }
+    }
+  ]
+}

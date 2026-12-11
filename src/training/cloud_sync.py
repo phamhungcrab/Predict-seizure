@@ -37,12 +37,14 @@ from typing import Any, Mapping
 import torch
 
 from src.training.checkpoints import (
+    GenerationCheckpointManager,
     TrainingCheckpointContract,
     checkpoint_sha256_sidecar_path,
     verify_checkpoint_integrity,
 )
 
 _GEN_RE = re.compile(r"^gen_(\d+)\.pt$")
+_BEST_GEN_RE = re.compile(r"^best_gen_(\d+)\.pt$")
 
 
 class DurableSyncError(RuntimeError):
@@ -278,14 +280,89 @@ class DurableCloudSyncManager:
         self.sync_events.append(event)
         return event
 
+    def _prune_old_remote_best_generations(self, keep_ids: set[int]) -> list[str]:
+        """Prune remote best generation checkpoints strictly older than `keep_ids` (keeping >= 2)."""
+        if len(keep_ids) < self.keep_remote_generations:
+            return []
+        min_keep = min(keep_ids)
+        pruned: list[str] = []
+
+        if self.durable_sync_dir is not None:
+            rem_ckpt_dir = self.durable_sync_dir / "checkpoints"
+            if rem_ckpt_dir.is_dir():
+                for entry in list(rem_ckpt_dir.iterdir()):
+                    m = _BEST_GEN_RE.match(entry.name)
+                    if m:
+                        gid = int(m.group(1))
+                        if gid not in keep_ids and gid < min_keep:
+                            entry.unlink(missing_ok=True)
+                            checkpoint_sha256_sidecar_path(entry).unlink(missing_ok=True)
+                            pruned.append(entry.name)
+
+        if self.drive_backend is not None and hasattr(self.drive_backend, "list_folder_inventory"):
+            rem_dir = self._remote_rel("checkpoints")
+            inv = self.drive_backend.list_folder_inventory(rem_dir)
+            drive_svc = getattr(self.drive_backend, "_drive", None)
+            if drive_svc is not None:
+                for fname, meta in inv.items():
+                    m = _BEST_GEN_RE.match(fname)
+                    if m:
+                        gid = int(m.group(1))
+                        if gid not in keep_ids and gid < min_keep:
+                            fid = str(meta.get("id", ""))
+                            if fid:
+                                drive_svc.files().delete(fileId=fid).execute()
+                                pruned.append(fname)
+                            sc_meta = inv.get(f"{fname}.sha256.json")
+                            if isinstance(sc_meta, Mapping) and sc_meta.get("id"):
+                                drive_svc.files().delete(fileId=str(sc_meta["id"])).execute()
+        return sorted(set(pruned))
+
     def sync_best_inner_val(
         self,
         *,
         best_checkpoint_path: Path,
         best_sidecar_path: Path,
         best_manifest_path: Path,
+        active_best_path: Path | None = None,
+        active_best_sidecar_path: Path | None = None,
+        kept_best_generation_ids: list[int] | None = None,
     ) -> dict[str, Any]:
-        """Two-phase verified best_inner_val sync: payload+sidecar FIRST, best_manifest LAST."""
+        """Generation-backed two-phase verified best sync (Task P04.01).
+
+        Strict upload order preventing mid-upload corruption from overwriting previous best:
+          1. `best_gen_XXXXXX.pt` + `.sha256.json` FIRST (post-upload SHA-256 verified)
+          2. `best_inner_val.pt` + `.sha256.json` SECOND (backward CLI compatibility)
+          3. `best_manifest.json` LAST (atomic commit pointer)
+          4. Prune remote `best_gen_*.pt` older than `keep_remote_generations >= 2` ONLY AFTER.
+        """
+        best_manifest_data: dict[str, Any] = {}
+        if best_manifest_path.is_file():
+            try:
+                parsed = json.loads(best_manifest_path.read_text(encoding="utf-8"))
+                if isinstance(parsed, dict):
+                    best_manifest_data = parsed
+            except (OSError, json.JSONDecodeError):
+                best_manifest_data = {}
+
+        gen_path = active_best_path
+        gen_sc_path = active_best_sidecar_path
+        if gen_path is None:
+            active_fname = best_manifest_data.get("active_best_file")
+            if isinstance(active_fname, str) and active_fname:
+                cand = best_checkpoint_path.parent / active_fname
+                if cand.is_file():
+                    gen_path = cand
+                    gen_sc_path = checkpoint_sha256_sidecar_path(cand)
+
+        gen_ckpt_rec: dict[str, Any] | None = None
+        gen_sc_rec: dict[str, Any] | None = None
+        if gen_path is not None and gen_path.is_file():
+            gen_ckpt_rec = self.sync_file_verified(gen_path, f"checkpoints/{gen_path.name}")
+            resolved_sc = gen_sc_path if gen_sc_path is not None else checkpoint_sha256_sidecar_path(gen_path)
+            if resolved_sc.is_file():
+                gen_sc_rec = self.sync_file_verified(resolved_sc, f"checkpoints/{resolved_sc.name}")
+
         ckpt_rec = self.sync_file_verified(
             best_checkpoint_path,
             f"checkpoints/{best_checkpoint_path.name}",
@@ -294,15 +371,31 @@ class DurableCloudSyncManager:
             best_sidecar_path,
             f"checkpoints/{best_sidecar_path.name}",
         )
+        # Commit best_manifest.json LAST after generation + alias payloads & sidecars verify!
         man_rec = self.sync_file_verified(
             best_manifest_path,
             f"checkpoints/{best_manifest_path.name}",
         )
+
+        keep_ids: set[int] = set()
+        if kept_best_generation_ids is not None:
+            keep_ids.update(int(g) for g in kept_best_generation_ids)
+        for entry in best_manifest_data.get("kept_best_generations", []):
+            if isinstance(entry, Mapping) and isinstance(entry.get("generation_id"), int):
+                keep_ids.add(int(entry["generation_id"]))
+        raw_active_gid = best_manifest_data.get("active_best_generation_id")
+        if isinstance(raw_active_gid, int):
+            keep_ids.add(int(raw_active_gid))
+        pruned_best = self._prune_old_remote_best_generations(keep_ids) if keep_ids else []
+
         event = {
             "kind": "best_inner_val",
+            "active_best_checkpoint": gen_ckpt_rec,
+            "active_best_sidecar": gen_sc_rec,
             "checkpoint": ckpt_rec,
             "sidecar": sc_rec,
             "manifest": man_rec,
+            "pruned_remote_best": pruned_best,
         }
         self.sync_events.append(event)
         return event
@@ -432,23 +525,94 @@ class DurableCloudSyncManager:
                 local_sc.unlink(missing_ok=True)
                 corrupt_gens.append({"generation_id": gid, "error": f"{type(exc).__name__}: {exc}"})
 
-        # Also validate restored best_inner_val.pt; drop if corrupted so it never poisons inference.
-        best_pt = dst_dir / "best_inner_val.pt"
-        best_ok = False
-        if best_pt.is_file():
+        # Pull generation-backed best_gen_XXXXXX.pt + sidecars newest -> oldest and verify!
+        best_gen_ids_ordered: list[int] = []
+        seen_best: set[int] = set()
+        bm_path = dst_dir / "best_manifest.json"
+        if bm_path.is_file():
             try:
-                verify_checkpoint_integrity(best_pt)
+                bm = json.loads(bm_path.read_text(encoding="utf-8"))
+                raw_active = bm.get("active_best_generation_id")
+                if isinstance(raw_active, int) and raw_active not in seen_best:
+                    seen_best.add(raw_active)
+                    best_gen_ids_ordered.append(raw_active)
+                for entry in sorted(
+                    bm.get("kept_best_generations", []),
+                    key=lambda e: int(e.get("generation_id", 0)) if isinstance(e, Mapping) else 0,
+                    reverse=True,
+                ):
+                    if isinstance(entry, Mapping) and isinstance(entry.get("generation_id"), int):
+                        bgid = int(entry["generation_id"])
+                        if bgid not in seen_best:
+                            seen_best.add(bgid)
+                            best_gen_ids_ordered.append(bgid)
+            except (OSError, json.JSONDecodeError) as exc:
+                meta_pull_warnings.append({"file": "best_manifest.json", "error": f"{type(exc).__name__}: {exc}"})
+
+        for fname in remote_files:
+            m = _BEST_GEN_RE.match(fname)
+            if m:
+                bgid = int(m.group(1))
+                if bgid not in seen_best:
+                    seen_best.add(bgid)
+                    best_gen_ids_ordered.append(bgid)
+        best_gen_ids_ordered = sorted(set(best_gen_ids_ordered), reverse=True)
+
+        valid_best_gens: list[int] = []
+        corrupt_best_gens: list[dict[str, Any]] = []
+        for bgid in best_gen_ids_ordered:
+            bpt_name = f"best_gen_{bgid:06d}.pt"
+            bsc_name = f"{bpt_name}.sha256.json"
+            local_bpt = dst_dir / bpt_name
+            local_bsc = dst_dir / bsc_name
+            try:
+                got_bsc = self._pull_remote_file(f"checkpoints/{bsc_name}", local_bsc)
+                got_bpt = self._pull_remote_file(f"checkpoints/{bpt_name}", local_bpt)
+                if not (got_bsc and got_bpt):
+                    raise FileNotFoundError(
+                        f"Incomplete remote best generation {bgid} (pt={got_bpt}, sc={got_bsc})."
+                    )
+                verify_checkpoint_integrity(local_bpt)
+                raw_best = torch.load(local_bpt, map_location="cpu", weights_only=True)
+                if not isinstance(raw_best, Mapping):
+                    raise DurableSyncError("Restored best checkpoint payload is not a mapping.")
+                TrainingCheckpointContract.from_payload(raw_best)
+                valid_best_gens.append(bgid)
+            except Exception as exc:
+                local_bpt.unlink(missing_ok=True)
+                local_bsc.unlink(missing_ok=True)
+                corrupt_best_gens.append({"generation_id": bgid, "error": f"{type(exc).__name__}: {exc}"})
+
+        # Resolve latest valid best checkpoint and automatically repair `best_inner_val.pt` alias if corrupted!
+        best_ok = False
+        active_best_file: str | None = None
+        best_fell_back = False
+        try:
+            resolved_best = GenerationCheckpointManager(dst_dir).resolve_latest_valid_best_checkpoint(
+                repair_alias=True
+            )
+            if resolved_best is not None:
                 best_ok = True
-            except Exception:
-                best_pt.unlink(missing_ok=True)
+                active_best_file = Path(resolved_best["path"]).name
+                best_fell_back = bool(resolved_best["fell_back_from_corrupt"]) or (
+                    len(valid_best_gens) > 0 and len(corrupt_best_gens) > 0
+                )
+        except Exception:
+            best_pt = dst_dir / "best_inner_val.pt"
+            best_pt.unlink(missing_ok=True)
+            best_ok = False
 
         return {
-            "restored": len(valid_gens) > 0,
+            "restored": len(valid_gens) > 0 or best_ok,
             "backend_mode": self.backend_mode,
             "valid_generations_restored": valid_gens,
             "corrupt_remote_generations": corrupt_gens,
             "fell_back_to_previous_remote": len(valid_gens) > 0 and len(corrupt_gens) > 0,
             "best_inner_val_restored": best_ok,
+            "active_best_checkpoint_file": active_best_file,
+            "best_valid_generations_restored": valid_best_gens,
+            "best_corrupt_remote_generations": corrupt_best_gens,
+            "best_fell_back_to_previous_remote": best_fell_back,
             "warnings": meta_pull_warnings,
         }
 
