@@ -1,0 +1,15 @@
+{
+  "artifact_file": "alarm_episode_ledger.csv",
+  "byte_size": 357,
+  "identity_fingerprints": {
+    "alarm_policy_fingerprint": "15aa85b61d2210db24906dd24ce1ef7f7a640e49c68a360c5e4fadf5bb0f4734",
+    "calibration_fingerprint": "edde83c05c95eb09dffae883b6e7d254d64e3d6fb77e05afdcf836dd7170c269",
+    "evaluation_protocol_fingerprint": "52caa0b6b5998c9a5a69c1c435814baf4be3500d3621219700fe4e4c806823f1",
+    "prediction_bundle_fingerprint": "0067b10ee2281538ef886418b22a16d48253f32ab419512c4632d87c1fdb7715",
+    "schema_version": "1.0.0",
+    "threshold_method_fingerprint": "107e4581262ca8771c6a7f8fbf7a6fde68af4a14d7cf7df25c1227a856acaca4"
+  },
+  "saved_utc": "2026-12-11T11:45:53.253561+00:00",
+  "schema_version": "1.0.0",
+  "sha256": "9b0c2824cda453680e3f38b65ef4abb26b199c6c4b3e1df5bda86881f67a3888"
+}

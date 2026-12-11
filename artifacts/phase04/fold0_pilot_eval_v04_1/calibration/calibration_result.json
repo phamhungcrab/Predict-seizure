@@ -1,0 +1,55 @@
+{
+  "calibration_fingerprint": "edde83c05c95eb09dffae883b6e7d254d64e3d6fb77e05afdcf836dd7170c269",
+  "calibrator": {
+    "abstention_reason": null,
+    "calibrated_fit_metrics": {
+      "brier_score": 0.095935262770103,
+      "ece": 0.08111253841723659,
+      "log_loss": 0.3056912606303324,
+      "n_neg": 3053,
+      "n_pos": 298,
+      "n_samples": 3351,
+      "score_max": 0.9272026904255346,
+      "score_min": 0.00012767986468979701,
+      "score_range": 0.9270750105608448
+    },
+    "calibrated_probability_claim_valid": true,
+    "fit_role": "inner_validation",
+    "fitted_window_ids_sha256": "aa8bea8193a3b04f3b0bcbf11190a5ee8ecfe32009e84bcda61efaa9c407c67c",
+    "is_parametric": true,
+    "method": "temperature_scaling",
+    "n_fitted_windows": 3351,
+    "params": {
+      "min_class_n": 30,
+      "optimizer_success": true,
+      "t_max": 20.0,
+      "t_min": 0.05,
+      "temperature": 0.534222879506772
+    },
+    "raw_fit_metrics": {
+      "brier_score": 0.10474317752107054,
+      "ece": 0.15763423010546818,
+      "log_loss": 0.35043939324039364,
+      "n_neg": 3053,
+      "n_pos": 298,
+      "n_samples": 3351,
+      "score_max": 0.7956502437591553,
+      "score_min": 0.008245844393968582,
+      "score_range": 0.7874043993651867
+    },
+    "sph_mode": "exclude",
+    "status": "FITTED"
+  },
+  "config": {
+    "calibration_contiguous_fit_fraction": 0.5,
+    "calibration_fit_role": "inner_validation",
+    "calibration_method": "temperature_scaling",
+    "calibration_min_class_n": 30,
+    "calibration_min_range": 0.05,
+    "calibration_sph_mode": "exclude",
+    "calibration_t_max": 20.0,
+    "calibration_t_min": 0.05
+  },
+  "prediction_bundle_fingerprint": "0067b10ee2281538ef886418b22a16d48253f32ab419512c4632d87c1fdb7715",
+  "schema_version": "1.0.0"
+}
