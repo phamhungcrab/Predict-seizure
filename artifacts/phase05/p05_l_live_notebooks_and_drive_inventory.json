@@ -1,0 +1,2808 @@
+{
+  "generated_utc": "2026-12-12T09:28:54.619697+00:00",
+  "git_commit_sha": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+  "google_drive_inventory_summary": {
+    "experiments": {
+      "ABL1_eeg_vit_r1_128hz": {
+        "files_verified": 280,
+        "inventory_sha256": "6d90952d910ee30db793bd9e0d0d8d68107ab75b0fb6130d01c2446ffaeabf4b",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "4fe040c414eb51faa9b10ce44fb990ac",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "deaaef4c167115da1a62591c033a83f320fabaef2cbc08e85b6f7fe6e2dc4090",
+            "size_bytes": 1462
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "004fdd64cf342c619694ed74acdeb885",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "8755d52a8777c1f74f715ab2b27b78c15d0f8aa39a5acb423b2aef540e5a3101",
+            "size_bytes": 9566
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "37861360f40b003d5990cddd62f07e57",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "ddeb0c4bac06c0d4930ab25834b1a63e4915c66c503443d1ed2b404560c50a6e",
+            "size_bytes": 3041
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "c765633b3be971cdbf9a442b9bc38e95",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "b999be8ffe0568f6575dd3b638d609975c4a53ce9e0d6d55a647e78193f266e5",
+            "size_bytes": 1455
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "a3dd8cd9db1d339d1343520fcdd7dc04",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "736b50a53d0f8f3cc4cf67e650e0922b2b9e77eb6d988d525cc32670cb5e43dd",
+            "size_bytes": 9566
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "7610416a52c0e34c0462c2bcb4a16d74",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "d309ebfed916bf783240ec79668765de8ca88a73d59205e6922062808e9c207b",
+            "size_bytes": 3041
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "340eb1e2849d8b7060e0cd9fe88eb785",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "08e653f84af5390e95b0bc1053af4b7f75a4c8b6156c9609eb2b6b666eac8402",
+            "size_bytes": 1457
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "bb9108466484dd30929f8a962e0586c7",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "7a7b6970d715300012ce7b3734f65fc7fba9cf3d92a7fbb3292e5bd298d2c305",
+            "size_bytes": 9567
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "a73cb65977fcf0a24e745fef73a7a0e0",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "1a4202c5725337d891025b777d79c67e02ea0868a5c4a50c43b0115c9ae99308",
+            "size_bytes": 3041
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "2b16236fdfb8339c221d4da3c3aaf83d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "55bfcee8c102c3ccc3ca432673ef7377bf0a3e0eb7ca5e5b50f9f6655dd6ad88",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "80ce338b061bb994e99298de547857c6",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "c8cda004fd3817d6c38da73510c2d0ac3e58eadf35dd0b2574641688aacc08ff",
+            "size_bytes": 9567
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "c75d8339a728755e272ccb7721083a71",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "0abf69f1c60954d57db5ccdb604c2f4bb693b7bc8c5f2d979403e622dcc092f5",
+            "size_bytes": 3041
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "bcc4a6f1d3eb8f0a8d8ea506cd37e3b8",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "884961d13ac3033f6ef388c690153669837b7fc1c3fd6cc48fb12f2f78a6efc5",
+            "size_bytes": 1457
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "588a0f5a8eb46215a30833e80cefaa74",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "7e408a8def9309c9561caf1c0df8c3621b07c4d21e0df148a40197ee604d8607",
+            "size_bytes": 9566
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "4d81f3110aaa36ebbfa39c0173ae5a10",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "6360f3156c74ca17aa7ed326b3ddfdf7439ce7643a1d649d0c27e293cba0a8e9",
+            "size_bytes": 3041
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "68df450bc8b8df16408c1d6030839691",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "f36f4a5d82af55729da970742ed5c805b6a14f0390cbab5e7819f24b9c46e0ae",
+            "size_bytes": 25950
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/suite_summary.json",
+            "md5": "ed211a83c55cda071657d352f6825ad3",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42/suite_summary.json",
+            "sha256": "9d563dfc0f3968dd368fa4c3a6119c287ad415d7651206b207ebf1c9aa0ca649",
+            "size_bytes": 30526
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/abl1_r1_128hz/seed_42",
+        "synced_utc": "2026-12-12T03:45:57.490637+00:00",
+        "total_bytes_verified": 127052602
+      },
+      "ABL2_cnn_tcn_r2_256hz": {
+        "files_verified": 278,
+        "inventory_sha256": "4bd0e6cb0aabf1ef8022bfd0b66f35370f2aca338c0bf8a56b18b47ecaeeef1a",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "29d5250eeedd0a060ec6186c51018fb9",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "ac22fe94f745356fd645d8be912f285db095431c0b316103f27ca3d4cefb79d4",
+            "size_bytes": 1462
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "2bb2261df2455f0b672954234b2366c6",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "a7c643723b5bdd6e9b707ac75e4dc0698fa05ad0493a1efc5097f9a289e2c693",
+            "size_bytes": 9560
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "5775499494ad13f696663c5c14eac14b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "5df18cb2c64404d8d7470ba47bf91e8445334c2518ec617fa4b3bdc204d77636",
+            "size_bytes": 3035
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "b57303749b0016eb5311d85d00c04c93",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "a38d6e5b00c9b1661a1444caec2646e7e2657ce41b99489524359f9305c41ba0",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "80577465aae5f5c232ca33986a27198e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "0b343311fc1d39abd58df58ab3535bcdb62ad168c64f6827acb52219ea4dbb9e",
+            "size_bytes": 9560
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "718e06ed417abd4d0cd0577689c43a93",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "c9e4ecd829eb76f854555fedaf484c913dc786f441baf1a4224aa4a02151871a",
+            "size_bytes": 3035
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "a643c0ceff9a05f753fe18737aaef88a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "dacf5263bbfece7c8f8e30ed9376de20a44a81109aeec2c4756b52895b224953",
+            "size_bytes": 1050
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "a754b2012bf9b9c03695d95789a96ab6",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "9791afde30f449d199c13ef3686052b9829009e840c11c99e479b33f02bdd613",
+            "size_bytes": 9560
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "743294cc56c00bb9a0e9490c5b2925c4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "bdc6f8af670f8d9534429543da02bc3933aee2f2c7aa014f5d7d7fa837f8b8d9",
+            "size_bytes": 3035
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "76df97b9592418cfa39e0df5a08dc647",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "0c4852c7d5cd0fbbca24fc0f33833e269a5486ffa2b530781145322a3767ec9f",
+            "size_bytes": 1463
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "6e5149a0a9c65ef6dc2dc0130d451082",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "3bcdf05edd84067b51a1175933c56b2c540ff40d5ff9c7139a11df64d4548aed",
+            "size_bytes": 9561
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "ac57015791df302ac34548f2854ee6ba",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "f72b5bf37b890f2b38a65beabfb43320ab3bf9e532490bd57bff7efa79949dcc",
+            "size_bytes": 3035
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "ba827857173f1e8c11a3f29aecf821cf",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "7d94a96e7a1a05df2bf174ebdf6d1b908c18449f26d7e03470831ba9db3182ac",
+            "size_bytes": 1455
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "1a05026484709f01aed7e9ee0c667894",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "b08ff3c6eac0256c37845b1860746bbbf70558b1a0c5c87e857dc6cfb681990a",
+            "size_bytes": 9560
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "de66b61af940eabeccc509f061e2a924",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "6dca7cd6cb65be1e34540412b8ca20fb4107c4beef32d06c1362f001c25961c8",
+            "size_bytes": 3035
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "5cc26f9955601ab512481991fe47e2dd",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "85285634a0df2dd029df0246a55f2d5336c5644a1f3fa8a1e826a9fce48c075d",
+            "size_bytes": 25910
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/suite_summary.json",
+            "md5": "3e830c1a8210579ade84e9b92761661b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42/suite_summary.json",
+            "sha256": "b4932044c83d4165d318bff177b9b5479feaf86eefc85816dcc09c6fc09de553",
+            "size_bytes": 30482
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl2_r2_256hz/seed_42",
+        "synced_utc": "2026-12-12T04:11:17.674357+00:00",
+        "total_bytes_verified": 117118104
+      },
+      "ABL3_cnn_tcn_temporal_only": {
+        "files_verified": 280,
+        "inventory_sha256": "361af1d4b3bd3fd4706db40d6eb13f1fcb73cce853427c40b6d6ffc635dcf5f8",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "31962081540fb0abb6869fe2dcee295b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "bc13ae256c4ab234ac299657318e80da6171e24c3188dd79fddc0d3eff823883",
+            "size_bytes": 1461
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "0c0426f0088b927fba9a90416b91c135",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "27815cfa6e31d7bad8b79856d96a4d0ba2308c3af0677417b07056b7ad635336",
+            "size_bytes": 9569
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "57138ed153bcad06a6cd7e23e789c989",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "4af8ede8220609b1365b3d29f166a55a7ffa26dd7484a3b46680db2aac8b5386",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "a77b0d08dc4a6502932f9d641c16009e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "531b120062c57df857e7d64b792502756b5faf954983924e15eafc1e55b48de7",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "47fdaabcd5333469e40d947f529eae78",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "a0e35c781b3e74e52974cf509668805514f0214d3de6771876b954944be62bf4",
+            "size_bytes": 9568
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "c858bb2fe96da475bf0463ff4a178242",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "bfdbb4632ca976feeccac7baa18181243eaa524600f2a678c5faf1925a1fd005",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "da76eade3a5316e3152a92c166c90195",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "4c3c3c1ee6041179ea9e7ce11e4da8bf46d6316d8030477d6dfce4d46d41e85c",
+            "size_bytes": 1462
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "f9b7ab83190027c37bd50302a7288756",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "6aa2fbc829f709bcb6dcfff513a5f5ee92d470287edb49b959c74b5b9b935dc7",
+            "size_bytes": 9569
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "e534a61ef9af62d246029c80808416e8",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "3d2c4d427181d1a5e6cf10794516b9a4745b1944ef706f48640aa1c8ee91e9c6",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "458f1c123cacd1560e1c86597d8802a3",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "da9188d55e77244f616fb53c6ba61330537de0fd88aa6462572f8b5f553aadc6",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "592baf983c7ac517632ab5fc18bfeab7",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "3a99cbc28abae6e5f807103d56b5470eacb7b968935eba1d1269654e6c6416c3",
+            "size_bytes": 9569
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "591f60a9f8410eb5cc852cfbda3def47",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "1b2da6efe5b2ef1e2a3d94d330c21facdbe4b8203913a719f76717285566533a",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "ff2a4b5b181a4c7a47882dc858483277",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "14ef354ced9f9e920c7f66df20a6db4492675f5e713621f215c01aaf66453ff0",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "d4d108d75d16091e4c902a2d669d27f3",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "f17cd9dbd4990dbda708f7a927a201d1732142de049e13aefae090112e0854d2",
+            "size_bytes": 9568
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "c035360e1c35b40b7a393598c9ef3915",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "596117a53227dc3e1b9329567c547e9bf50b7514da69239468528dcf039bc4ab",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "69ea60a582da1fbb87de5a35f26765f2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "290adca2cd17a2a3c1f26f823184024c6f2d13bc3f11f6336cb9eb41d9ca1f22",
+            "size_bytes": 26065
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/suite_summary.json",
+            "md5": "43cdd44c10abcf4890ea5c680804f360",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42/suite_summary.json",
+            "sha256": "80d9b069f27f91e654465bba419032d58a77ee1fff96b35af7ec13b4bf21df5e",
+            "size_bytes": 30703
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl3_temporal_only/seed_42",
+        "synced_utc": "2026-12-12T04:53:56.499704+00:00",
+        "total_bytes_verified": 122118097
+      },
+      "ABL4_cnn_tcn_asymmetric_huber": {
+        "files_verified": 280,
+        "inventory_sha256": "bfccfd9984f37295186d4b2ed68249d49cfa85193de16a3f90422e05a0812723",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "2753cf6d7f2a345be6ba09b471db142f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "7bf75e921956c50fa48ee667164bc2fb87db0832d71531c7b69cd588d89e3950",
+            "size_bytes": 1466
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "2361ebe8fa50ce18342ff2b700e73341",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "9f8d872ccda0cf066a0e696a11f898eedb9f397372b3766bb252768e9a2e6e15",
+            "size_bytes": 9568
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "94caa4b79ad4db906152ddc9a1e0edf0",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "e12b8c37e504db12f852495685dfe8328225b4ffe8daab2ae6e1ef46d866909d",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "fadd90b6a2f9c80127e612d4896545a9",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "eef98725745f3d25b9dbfd4f6106732d0aa794d4d156d2bf02d9dc70c42a78fa",
+            "size_bytes": 1463
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "4b8071485600c3842332343c586d26ea",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "dba68a9351d8f382d4559faebdcd334bd7a0d5eee017b045d1380843f3226055",
+            "size_bytes": 9569
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "5578ac891efa63f6156f35c3bfc60d63",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "0876e3505e4465cdaa722aa2baee5498a84af9d87167c16bdc9d6fcbfad1fb33",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "b4f025a8878f9e2ba5600d6114631463",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "304241c26f7cb20537d6b20f396e97314940ede1dc93867c31c5a3859bf0f53e",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "e1dee1272945e70b16a89ec2548a443d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "9d60feeadb2ff6fc72a2b13d2cd3bc65401da3d71e9aa2d3346e60a04332a9f7",
+            "size_bytes": 9568
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "b731fc166f8c6b708a194c8ad25a89f2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "2d83db243ef1431613296edf1ec6b7eb94c86cb8f2d341bb79e22306d877c000",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "c7c7e1746e0005c500defe50b246756d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "572297f71e5a08f3b4d897c32fda24a68c3deb291fe82a3bbeec5474be3c7b1f",
+            "size_bytes": 1465
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "0901330012de8cd2d9442e5417fadd45",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "2c35821ed5ac8bd39948712a46b7ca1d65a8b5e6e70fd6058ca9585db25f1caf",
+            "size_bytes": 9569
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "b865b29267647dfd8db8f026f9be9f18",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "faa2ed9d4e97a05239316af900e358f1e08f1d4d651566096637ab88090dc056",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "017ee5adc518508468ee4c6b9d26d1a7",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "d2f7504233cf9f3aec6019212bb897bd8d8d9981a288606c8ab08f7cb2c02e5e",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "0e0815c0469070497eb4261b7d125a4e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "c254dd20547365a3853f17cb7df5b4c9df29d85ddf526560b42b349a7d52b5cb",
+            "size_bytes": 9568
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "5b1d676f930b64758ccb8269956ac644",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "eeae6f23cb35f149a27848baeb9e97a54f89bb0dbcf62cc7a6905ac917a3ab86",
+            "size_bytes": 3043
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "ff60ef4f9609179b24717f4ed322421d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "0f4e1f61c6019d820fc4c229b90a36b19f2f83afeeed966f8767d1531ec606d2",
+            "size_bytes": 26118
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/suite_summary.json",
+            "md5": "97f97e0333ff92c78f40d84da16cced1",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42/suite_summary.json",
+            "sha256": "3c12f1265a8b51816e2333113fb892015ba657e1be51a04e044f0031d5b96f6f",
+            "size_bytes": 30785
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl4_asym_huber/seed_42",
+        "synced_utc": "2026-12-12T06:35:44.666325+00:00",
+        "total_bytes_verified": 123019071
+      },
+      "ABL5_cnn_tcn_sph_countdown": {
+        "files_verified": 280,
+        "inventory_sha256": "c8ee698d7af4080e59dc8eee77cff9ae523dd933cd108697b39f9c11f4263def",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "f50529f1bae0a0434f72791d00c6d532",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "d3b6d046cdee7e32e2dd72b507e0826a9cc341413bb7730a96bb7e00dbf0f814",
+            "size_bytes": 1466
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "cd4213826b1ae7342f62f082b4928261",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "0c29a3e1e6bac69f309222b3eb8d3bd7b7f2b5620cd3dbf57d846c091103de16",
+            "size_bytes": 9571
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "311e0ef5541da32cfde564aa58cefd56",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "7b8becde6cbb476cf8efad89f000c92dbc250899dff02174e5a04b537b3e7760",
+            "size_bytes": 3046
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "4238d01e019853574eb63cc6675da205",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "022d3c466e5bf9edb2f366e7314bbdb6ca9d997eba95c21ad830233974db8119",
+            "size_bytes": 1457
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "fa30a6b17eb4e22fe335810e000787ec",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "70224837a17bf49ba1c930a418b8ed7644997bef62f759f813368e3b9060b868",
+            "size_bytes": 9572
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "c1676d88a30d2bb1a76ee6077be562ba",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "285e95f1566ab780198f0b30c069556ef77516a3b4f9877278e831632ce1d6c2",
+            "size_bytes": 3046
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "51c19a0cff10f8d54f911dd1440cbdf9",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "3c410fc3e94200b5a823d12189e85fa7dea15123c996425d077874ebba9ec5a9",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "bf1a39f546fe88567a7013c2e51a1707",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "3f54b059d4bcdd861cfb4c87a322d522f28f0eb1a12d8b37b57bbe70b2b3142c",
+            "size_bytes": 9571
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "5fb4285790ed08c4350886da43ab6991",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "e455906ac6e61204b95afd59120c720ba3dab7bcbfa04d470977f0e02ebb0355",
+            "size_bytes": 3046
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "31f33bb72495d6000556778fade97af5",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "cb537f3bb3cfd4d50187e03ff8411af40e9522e04e5e27a09615cc2a1afcc1a9",
+            "size_bytes": 1458
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "f79caeacb8b6e58e24159c79a79f1c60",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "818521b3617608a08433b606cfe1904300d0f36c0c72b4c88db2327e06b5650d",
+            "size_bytes": 9572
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "b057ef74f87a417551ce3c38beaf3fb4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "408015778d04d5109606068bb0009c6073f643589c1ece019922dcf82cd22263",
+            "size_bytes": 3046
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "dfb704a27e2297bb80814e209d5228e4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "e88449e566c904670943b25dfd93b536b626328c255c2cebb7602a66e66bdb6b",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "9c7ef8873c0d252c55bf40593f1f9dc6",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "8dd19d1a0db4dcc45d58d59dc795e21d04696d6f91e0b8683530ddf90e4d9b95",
+            "size_bytes": 9571
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "41523818c0b84a1a7759a18c226fc51b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "b2df578280748a036458284ce154b59f3005d490e7e8770858fd8bd87086f106",
+            "size_bytes": 3046
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "14e1501f0d4d642dafd77770d88e18f4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "068d6e9adab96ab9c35ccaf64384f659e617cd9667597f38db9a96169654471a",
+            "size_bytes": 26094
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/suite_summary.json",
+            "md5": "2c141b0849090a1ecde2de1d67fc1b26",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42/suite_summary.json",
+            "sha256": "1565d69a6b70ff4b888e7779a690114fc6f02c195da11f7513ec4a0fd3a97b31",
+            "size_bytes": 30731
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl5_sph_countdown/seed_42",
+        "synced_utc": "2026-12-12T07:14:20.346964+00:00",
+        "total_bytes_verified": 123514392
+      },
+      "ABL6_cnn_tcn_full_unbalanced": {
+        "files_verified": 272,
+        "inventory_sha256": "434d13c65e6091b5392118847c93d8e4a5ba33dd2e23751e42f14a2da0c4d143",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "141e5b2962e586d24661560d376be42f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "956cdecda41ef40af089debbd8b67980bad8203bc7ab96792c67f1d842d99d0b",
+            "size_bytes": 1461
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "87eceb71396f8491724067aa770c957b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "1b1d349f0d2d849b081f2c99284dc6213a67ffefe82ce2c4e4207b7da752500b",
+            "size_bytes": 9573
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "38d87a30b2983d6e895ab64a787bdd2c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "f544ed3d58449a4ce711243ebefc15862d7df1b525416fd730f9a419a0a2fc17",
+            "size_bytes": 3048
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "83032df166a74133e662fd0d8f6c746a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "f75cc39ae69e1a4c2c8078298b9e086756c7a9b2a9a481126d20e4d32051db42",
+            "size_bytes": 1054
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "bc941bebbd34596a862204710ba215ad",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "5be42424225372ef109576290e5ad15bb4da4543f6aa9a1e61baecd43009251f",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "cdb753582f1162378863757bfbe47c83",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "8fe9c72dd776e33e53963fddf903fdaa90d698a28e38990a526bef4380ec43d0",
+            "size_bytes": 3048
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "4477d0f3b7f8e8d873ac7c2a476d8fb8",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "fb662b7a7fcc34f72c66d44ab4fd6d6d861ee27a8679f916c76a63bc70f6a345",
+            "size_bytes": 1050
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "4b175efb3a4f92c555a3254c14d8eb3a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "b1c390714ca2395d3b57b28193248c8ec38c9a56ffec27531ad5240d3942cc7b",
+            "size_bytes": 9573
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "1656dcfe03e7052fb479fc89a44324ea",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "1bd71709310208bf3db5eb9475e7bd931074889dadd12439fe244fca0f285ce8",
+            "size_bytes": 3048
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "9772f683edc0dea6650f67832ca15a05",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "afe5ed2f6e6205a2c13ef16a94a625f1cbb45319d5cf331f6136afb64c2519e6",
+            "size_bytes": 1054
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "1c8d011ff056af4316973fa84c61d835",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "45b045690dde77e3bb68a19adb077d6ead061b01bf5aabaaf90336415cb99da6",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "ecb787f0459765a6a92a50dc6b762491",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "9742b8d127825ed23856b66aa08276cc2429ba6eaea38abab6eab4defa4c3c0f",
+            "size_bytes": 3048
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "5397558328868d59359172a8acfa8ca4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "305c938125453f75a531987c0a11d526ca8507c8e420bed5639dd6ec6ec6c42c",
+            "size_bytes": 1054
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "aee274449a98ad9e5a79475bb4929cce",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "39006d3250a6b9280e057c189c12da4140cba2e19782a9583d0f1ee421dd3a91",
+            "size_bytes": 9573
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "b08697177127b49ce75346ae943d89dd",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "c282124a9612ecfb07e7582a87eb1acce6b555eb08755c283e70985de5709c59",
+            "size_bytes": 3048
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "bc432c3d4238369b81cc8d7497446a9a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "c89f7aea3cb58a89593cb41ac61a9c86e02b9eddc11c6338d08415c5bd5c1a29",
+            "size_bytes": 26144
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/suite_summary.json",
+            "md5": "5fcf6be20e1d976d15f2cf412045ed3e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42/suite_summary.json",
+            "sha256": "ce9aa6d55d0ff53d61a51c62cb5f2d85700570ad89dc4f81606ccb6f3871ca67",
+            "size_bytes": 30799
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/abl6_full_unbalanced/seed_42",
+        "synced_utc": "2026-12-12T09:27:42.816612+00:00",
+        "total_bytes_verified": 117123490
+      },
+      "M1_A0": {
+        "files_verified": 388,
+        "inventory_sha256": "bb0d1c9c4ad21b9a6441338ed5c04ae3d847d821a3446b558de9b89bdb2e653f",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "d31eda3f486aaddc6b6396b9f5594581",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "cd5ca729b9e399d04d6493960fddf0a0d3e46a5776574a0c9155b133083d31ae",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "1a2c80e6e7acb65e0b9df30712143123",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "f6bf1b2920cb44eb2bba1feab536e3051400c97be1d26796020b994c119a30b6",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "5220995010e35ac8283e67333eebb309",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "31c8033a81f00368670d7219f7ffd76b4254bef5ac4d21e896426d2a8dd95c96",
+            "size_bytes": 3052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "249e9957280464f4443c0095f3ee2fa4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "7528043f4cb1a8408ff4ffd3faf8271874b77c68a81c615098130783db559564",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "675b7de63a90007bb4f030e1340ee64d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "97c63e57bb43b86a13b9f27d3a26f126635f9b6158003436692bbcb7357559b8",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "e2d632fd2fc0e9ef1f46055f2dbe87f2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "440c64c9e2f9364d5ee473a40296d09f47be0fea671b688a44eabc70de8de4ee",
+            "size_bytes": 3052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "aa61e29d661f16ee7b3f6d3dffbaf9f7",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "b45bf7c6dbceffa857ece6308b44ea216da2096521742e4cf96863de07d5aa85",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "cc9c05d910b4df547074adda0bd3c77e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "7b2028a915cc8792f607fcace06ba4e1de0d3c26b3b2dda4c2c26ecaf8f29171",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "61142420de8d0a3bef6851dcd7ab625a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "ede584188d165daabb4e19653b748430fe761f40d859203de607024e6d2d83ce",
+            "size_bytes": 3052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "240a06eefede02ac95b0087ed574b7a2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "1b3dc4f6d34ceb6979578acd594fe7f6128028d076811227541a4ab5b0ced649",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "3f8e161f2d908c7bb86dea75473c3a06",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "dde2f7e8bb49c19d181bc24a22fd4f090fdfb9795466713c4870da62014ac1d4",
+            "size_bytes": 9571
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "41601934bee75340a7965ca923f85197",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "778df5f51825b8c0a116c7692b013e718268bb34e878230abbd18900db3b2307",
+            "size_bytes": 3051
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "fed18c157b95695644b8dd5ee293e3ea",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "b1ffe2ebd7aff6c18d66cd311d5cc7cd44e013bc720967db8473b43df550962e",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "efee8192a98f8ad1d07a715ae2e95709",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "3e55c48e5336b69a5a8b9986a0eb30f4668bfdd0bda59bd99016e3eb85d06142",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "309d207c15727d86a8ea97429008a92d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "e790d45898fa35983050424dddeb2e40c91faed8a854d11b8e959f08256caee8",
+            "size_bytes": 3051
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_5/checkpoints/best_manifest.json",
+            "md5": "bf0ab2df5b245f7c4ccbabf25d2e5de2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_5/checkpoints/best_manifest.json",
+            "sha256": "bce83277a3245cfb1187c1e0baa3af21c584fc17f0e51ef4976d5c8175aeb5f3",
+            "size_bytes": 1465
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_5/evaluation/evaluation_manifest.json",
+            "md5": "231976567967ca3e1ab364bfc39547ca",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_5/evaluation/evaluation_manifest.json",
+            "sha256": "4a546d0ca264035f78310e580823b75ec2ef1311860c7b04fa85572df89afd9c",
+            "size_bytes": 9575
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_5/predictions/predictions_manifest.sha256.json",
+            "md5": "22beffd9038ee63b015ca623d4d7edd6",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_5/predictions/predictions_manifest.sha256.json",
+            "sha256": "33e51b3c2ce94667200c7eb9af19ee60cdf13f531c33b64fcea05b5f97f2763c",
+            "size_bytes": 3052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_6/checkpoints/best_manifest.json",
+            "md5": "ec796507f493436ead6fc34b57007a1d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_6/checkpoints/best_manifest.json",
+            "sha256": "640cbf71474ac8adc7f8dbdbd91fd63dd1abcd125deae8d59b557a9c91b3aca6",
+            "size_bytes": 1052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_6/evaluation/evaluation_manifest.json",
+            "md5": "c3e23744f519d28c3a299da54c3fb46b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_6/evaluation/evaluation_manifest.json",
+            "sha256": "685f9f12f583aea5a74bc6a4303619d08e48b77936e3e4abffd007ef83583c30",
+            "size_bytes": 9571
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/fold_6/predictions/predictions_manifest.sha256.json",
+            "md5": "08088cac7fe352140e748506686fdb9c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/fold_6/predictions/predictions_manifest.sha256.json",
+            "sha256": "6a68c7547c77317584a79f685f7befeb0528e4865525e9fc6fcac07451881495",
+            "size_bytes": 3051
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "8505790a0e53b4d45b920053706c1576",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "8201f66fb78c3b7901999ef257fc27561a20c9bb53aba03797f07915b70ad6de",
+            "size_bytes": 27028
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42/suite_summary.json",
+            "md5": "de83f9ed321b0bd9bfdd1348cd82a865",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A0/seed_42/suite_summary.json",
+            "sha256": "baf76fa77e1e1dc138b36cc7b6ff5eaa4043bac2ec59eccfc978c21ea2f7ab40",
+            "size_bytes": 32310
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A0/seed_42",
+        "synced_utc": "2026-12-11T19:17:35.947067+00:00",
+        "total_bytes_verified": 132601334
+      },
+      "M1_A1": {
+        "files_verified": 280,
+        "inventory_sha256": "90b786c849a54a5d94f857cad62149fd59bad986a3f8ba7e419eb7eb7027a98e",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "613d1a2ade3452c68398e5f02cbf9f2a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "13857180e145936bef1b4f1288bb78cae4638ecb6ce06f9a69bcdc1153337f32",
+            "size_bytes": 1469
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "474452dfd2d25f6157cf0b6c056541cc",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "e3912c16d1f729a78af6ffbfa95e64636de5059742c5b5eb676a7781b1c2b0ce",
+            "size_bytes": 9564
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "9e853076f7bc3e96e93e266389caaae3",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "42726be08dc9f8418dd995b8160dcdad0ed6ecf1df84042e9c55c911bd8c9e5e",
+            "size_bytes": 3042
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "b8b59793ea5d4e76087be780857f8fab",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "36f52421ea797bb6e6b8a5bbe6c86fd36d47e5f4249f673d226d5a2f3ad3e6b5",
+            "size_bytes": 1462
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "1790c5b00aad9c7a977fbe8122355c1f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "b21fdbf268e5025a21afbb08cd5c51415006457e5d412396cedb80a0fb9a9bbf",
+            "size_bytes": 9564
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "99dc186b57a76694a5ffbd97f161df67",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "ed16224fac2a82bfa9689aa1ad1f457f5ce33b6fe7e9c663cc94b88a897b3b79",
+            "size_bytes": 3042
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "09e44cf27b08e263bf17d64d2d4edded",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "0339dbe6404b608d050f2971b743337b15a30ef7973ca51dbf287cbda42abfce",
+            "size_bytes": 1468
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "f9235ee94b63aaab24609240d7d772fa",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "913d8a2fde65eec23d014dffaff1e9f61842635e002c7d614c8da135b4f060df",
+            "size_bytes": 9564
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "9a2a1daaf0121f9a94ec01c4dd46ccce",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "27383b8778bfc223a6edaad18d39083fc2b6635344993dd9c0f51a59cb5003a6",
+            "size_bytes": 3042
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "6d35fe99803ad275d6ddd059ce2b32a5",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "16edf347b3c16a2a420aeb7c59bfe678db2324c62802f7b64fc38c5c25e05125",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "940a83ba783099f77c0a5fd613b5777d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "158e1ffe3ebca58ea67ca5f2e227c92e9fdd7aca2b79f70abf50249a7e850015",
+            "size_bytes": 9565
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "0bc2c75f9240cfa0b78f9d7047e0b6e6",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "d4a87a237b6fb57f2bb2a46342b8eb65e8b6c5fe271e23d5ad8a9dbdf682c654",
+            "size_bytes": 3042
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "ca6e282dfb58bef70c8fc1eed441855f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "e7425362426573bc4aed97c39340b2c6fbd651cdd29bd95c970e402469f8033f",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "303e65f0dd4b3fbafc599ba63a994d4f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "d5cff916a9ce9a24dcbff46ff114af23074c612efbfffccb906afc660d9a8639",
+            "size_bytes": 9564
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "ba139065d9897f60a2e3b815215901da",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "b80b48d25c8d8e9c2f30786c35cd8a80b351e0d8f497d3d650829eebc00789fd",
+            "size_bytes": 3042
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "20dc735707acc1c8a21f23fadde49a72",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "3d1fd4fa76b2b2dae22f94eded9f462f84aacbaa5afb8289ee5418ab7a70157d",
+            "size_bytes": 25944
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42/suite_summary.json",
+            "md5": "546fb4302c9dc03ccf8f34d0ac08edf1",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_bilstm/A1/seed_42/suite_summary.json",
+            "sha256": "86863795d95083918a25c9de96e11a646e998f8c0f87f4bf035358fa721b7c03",
+            "size_bytes": 30341
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_bilstm/A1/seed_42",
+        "synced_utc": "2026-12-11T20:00:11.148267+00:00",
+        "total_bytes_verified": 113830411
+      },
+      "M2_A1": {
+        "files_verified": 280,
+        "inventory_sha256": "9004525535b6aa2a52fa8e8896ce1de90d8816e7f64dbdb9a69f9a8d40b494ad",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "e343471617a0758f2e89aa832c1dd14a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "ca4c585a23ce7c326720f13e067822c01ea93a56dfe70276f2c4489353d3c097",
+            "size_bytes": 1466
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "3b73bb1aaaea5e0855fd718be3316d9a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "18768dd8c00631cbc4d3db4090e9b6276431db473a37414b6c7c6386bb76f1a2",
+            "size_bytes": 9558
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "edb6368b027046f15d37eea9489f2cde",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "7b258057e812341753b4920e2c522ad2fa574bf783941f7ab1a3396d785c77c3",
+            "size_bytes": 3033
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "f1d95488c96596c406973be5425e1f27",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "53b7397401f7f6df9c521c20b609d4949733658021584a3d53203e9a79649201",
+            "size_bytes": 1458
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "40cf889ce49353bd80c13167b0085e65",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "8146d4dcf963caa8b31681ec664b2d1318b36dea97113e5a13f790c5d379d1c9",
+            "size_bytes": 9558
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "c63da24fea03081d4b9e0a7f73034e82",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "faaaf02a4bf402726906867c996eca013ba4bc1aa563728d0c3329d38e0ed3a0",
+            "size_bytes": 3033
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "e6a722976fa017b33a9d12bb60d532d8",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "50bb324748cff5b8e85c76ecaaae65a9514f3308df0d324303ff5f83046f06d8",
+            "size_bytes": 1457
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "0d827628f9cfd301f8b962422335af1e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "aa56f9295cb40d12a8a7ab428f0eae5c151334635121f12c3a74edd38e99e25b",
+            "size_bytes": 9558
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "94c89c1ec0b3d801adcc44dac17b6ce2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "0126fa061621553fe07932d0553419e2d3c8babd5e27aac849a3414659a233ef",
+            "size_bytes": 3033
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "2106407cefcfc63023cbdea354e82426",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "15714563c49ebc794500a0b1fd09b40615f38545071593cbb1c651e6aa7ac0d4",
+            "size_bytes": 1458
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "9f6d8dba9a5c53ae8e547ce0e7fe772f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "1116c508fcb232cb1253116684bb6aecb07c0a4b58804bd20316815ab30ba9d0",
+            "size_bytes": 9559
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "217da4b422c82aa894a2041c16ec040f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "b49c086a0dc52ebaf6ab2236e4d414563887e3015b4892b8cc70ad0a5f464d4e",
+            "size_bytes": 3033
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "5f88cca033db6842e37fe4d043a0a48b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "07b211fb1f87b7110c12ef6c27e8503487358e6d5e296d6c7d0fd1c858b150bc",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "f9f27e59e0cda880fe82c432c118c375",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "09f9062cacabf78c53435998ced1b1c468e7cd1554f944aff5039641b3945548",
+            "size_bytes": 9558
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "16e48a82971d631c90d6c99d18de74c9",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "2abaa2de47973ee62a717fa7cc3612b5c31de25a9060009d42de7ac942683ba6",
+            "size_bytes": 3033
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "0be197fef623e39b9cbfbbfee6c0c0af",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "e834a4ac2afb1d71b70b3edcca10abc823434b591f1a1394a5c5886fb5c8e925",
+            "size_bytes": 25892
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42/suite_summary.json",
+            "md5": "3aeab0f88bd03b89ba3739a55012e44c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_tcn/A1/seed_42/suite_summary.json",
+            "sha256": "cd657168be86290c6bbf0700c7979cd4c41323a21946fea63b2171dd506f3a2c",
+            "size_bytes": 30283
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_tcn/A1/seed_42",
+        "synced_utc": "2026-12-12T02:10:03.585666+00:00",
+        "total_bytes_verified": 121543737
+      },
+      "M3_A1": {
+        "files_verified": 276,
+        "inventory_sha256": "0ab4500a403a7648e74df9a67a54bfbce9417f36993b33e98dac58aeaeed9168",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "d5f892026a334c126c96b885fbbf6182",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "312bfb4698aeaf6381fde45729dab3b122ac721ddcc476ab28c56bc6985a76c5",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "4e836b73e48d22b15bd4904333ab8010",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "fc0505c9b6d267ffed5e2e394ee3671ebc20044a744aebe1908a097e1a2eaba7",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "b58a1f3f233bf774898f65c8aa316c59",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "cf75b65f43c24898d32c7f5ebeb7836d028c45d5d4f763fcc2fab8f761fc83e8",
+            "size_bytes": 3057
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "55abc915ba020d58c9e5e58543148bae",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "825bd883f0106db6755871ff27b48d9e4c4a0ef333f486f08fd9b33ffc391997",
+            "size_bytes": 1050
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "258937e4e4247f58e1fffb0289e8d3e5",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "ab85c6c5658cd51a938f04d0c9367c67308a5daf7391e93487935291ac07e48f",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "4899645145271dd14cc36db2e8586a7c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "a06f7d813fbce76d66d0a19debd68f09641418ec2e3024fafac8c49e30564a6c",
+            "size_bytes": 3057
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "5ba82bf6b8a7aa4ab99b1bcf3ddaf00a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "35b20eed625b8062fb623ec3f5ea9ea50b802efc6237e3fa80243e97a2413950",
+            "size_bytes": 1050
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "6d468743aca61eda7f3f272d3ba42315",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "26cde832b2ad43d72fcbd84b81356eff83768d92d0369fb68a349d512736d0e1",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "c5f64e2d814790e24d460a5e61f7ac71",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "027d7971ed7332abf850663556901f7a8e6c66bd2008d20f5d5b23f2fe9376cb",
+            "size_bytes": 3057
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "db01d6d3fc080d8dbbd84a9598d8f0c7",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "8be655e7380c2ab54c634d897c9059db6e23bd2e992c5c2cf8c4d6feef7b33cb",
+            "size_bytes": 1458
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "83c81a38d1e1092917f3361ffab2a1e2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "7608f1a93211ba1a6f34d5fb2f22686bd6333ec5671ced19fbbef4191c0a2390",
+            "size_bytes": 9575
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "a676fba1bfccf1202bfb878c13600559",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "49eabf8f6e5bd112a3a9fe48a6e5c46a92fb5094f538cf3a2cb48272a949cb52",
+            "size_bytes": 3057
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "bb1d1ed06a507f09171d487db4eb3934",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "2dfd7b21dc4dcbabacc26aaad9666e0fb53ddf793011c89bf1acb3b4e211bedc",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "14f3c365aaeec797409e5d2c3ab2e40e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "4dfd033223c2d51a977cb99d13849de8596f95e0df857b2f0da42dfeb1c5146a",
+            "size_bytes": 9574
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "a724cd9350ad66039da339065b8892be",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "268cd54e6f6dcd9cdd526c1863abe4f521f9d19aff123bc3b04e7cc8ecde2214",
+            "size_bytes": 3057
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "504dc1c4a8595527f069addf86b88592",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "274992564aaf033b22df8a19d0877200051fd47f903c5049ff11a9b54a395c26",
+            "size_bytes": 25922
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42/suite_summary.json",
+            "md5": "040007b3e8f159f9b14b4b738073a083",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/cnn_transformer/A1/seed_42/suite_summary.json",
+            "sha256": "019dd57d649837ecb9770a3f05c62ec6177a4e12cc6b93dddb4d8873f78cd8c3",
+            "size_bytes": 30325
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/cnn_transformer/A1/seed_42",
+        "synced_utc": "2026-12-12T02:44:00.762827+00:00",
+        "total_bytes_verified": 123588691
+      },
+      "M4_A1": {
+        "files_verified": 274,
+        "inventory_sha256": "4dd7a540c4fcdaaec709c4211ad5eae9bb87d3470ebe7910cb0f54052020988e",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "md5": "cf319467f735c178affc0643c4cb47cf",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_0/checkpoints/best_manifest.json",
+            "sha256": "b765735f683d0a237d17f0b6e693023803b7d9272b3aed15fa1bfda432975cf6",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "b7ffd02827c45d7e852aec65fa210d16",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "6a1a368edf4aff8380633ca56a71e9b05be5baee29cfa1c7206cef29921563ce",
+            "size_bytes": 9552
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "dc9a71158208ad5d8c5e11f32bfa024b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "f963eef02319e531e68925a2fd0990aeaa9edcb342cf2047b5ea5aaf249354a7",
+            "size_bytes": 3027
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "md5": "1da4945184310c4b1ae19383a757e04a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_1/checkpoints/best_manifest.json",
+            "sha256": "f7f7f5bd439e41b326eefe71e4ef207bbdfb6654bf82c42c3c2449eb3fdbfaa7",
+            "size_bytes": 1052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "1607e8f41a86116e717fa945a85b18a0",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "bb80a221e27ec5192fb87b63fbf3f98e8beb7b168dd2e5d1285878ecf3d28746",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "9af18e60c3ccd258f7fe238c257b2e7a",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "a3e2e73284b761ef1c36cbb202813ed77ac650d903beec9516d07a0037173208",
+            "size_bytes": 3027
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "md5": "12b40176c620d3494f1554acac425b13",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_2/checkpoints/best_manifest.json",
+            "sha256": "d4b9c185d807775a1e00e6d4407553f4e0e2e4b6797ab83c4a6bc9c00b9ee29a",
+            "size_bytes": 1052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "8fa82995dcc2b3c00121fd246f17b0e8",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "317ca189eeaf69c5d20e24ab44ca4624d72cc60837e03793d69a562cf6b33eb9",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "a7689ecfe2b7b88f599910828a32273d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "8626af490369b5dea65d7026264bb24c2a3488300eb451e914719e9db5226a7e",
+            "size_bytes": 3027
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "md5": "f3a95784eb9a6cc539f7b87cf06eb79b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_3/checkpoints/best_manifest.json",
+            "sha256": "e9bc1f8301eed5fdc307d3642c26ca2b5c04b66928898bbf10cee0c02d4216b3",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "d11d4e17a7482e19c21126d614f6c23d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "c0fab40e56250feccc8544f11717ac56e017520708916e8d51b2e4faa3dc1752",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "fbbe05141e8d4a7acb5f9bbad8e5b6f2",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "fc2cd73f32badac2db1182295e4e2031dbbdd0482dc124739a400d6032681319",
+            "size_bytes": 3027
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "md5": "b2095a3c74c529bf537c3401eaaa1877",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_4/checkpoints/best_manifest.json",
+            "sha256": "19bda4e24807dd11586237a5a7efd9c422007f90e344ed6f4fe2984dd1e1e9dd",
+            "size_bytes": 1050
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "28474025700f36973655c3d670ffdb96",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "25c1d3e83793f065270d51312f6a8d9b1e0a4c18bc5229620385de00a1ac00d5",
+            "size_bytes": 9552
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "00d3372acf61ea7ca2dd0da24bcf988f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "4e7e35fde7aa35e99a85500a56a55603e04f355963c135e5ba997f058ca1f5fd",
+            "size_bytes": 3027
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "8fc9f6ef70fa5cfdb8a395a5d907a412",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "9bbe662059ee000c556625a425ab3e446432785588bb2e8cdc9eb2c6049a9159",
+            "size_bytes": 25914
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42/suite_summary.json",
+            "md5": "cf5d06211ebae00404bf193f26f2ad35",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_42/suite_summary.json",
+            "sha256": "4ea9a1165e738491a896ad4f26ff8a8bac15e25dfb6c0b500743c425fe20f807",
+            "size_bytes": 30305
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_42",
+        "synced_utc": "2026-12-12T03:04:26.065729+00:00",
+        "total_bytes_verified": 119986131
+      },
+      "MS_eeg_vit_seed123": {
+        "files_verified": 276,
+        "inventory_sha256": "7fae7aa899ea825b100378d14b6aae4c8520d6ca8bcef8f76edd08ab4557997a",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_0/checkpoints/best_manifest.json",
+            "md5": "6b5885352c431aef0b5b25aa9a2e7860",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_0/checkpoints/best_manifest.json",
+            "sha256": "503c7fbb883e6af9b1e5e4a9c39756da760679b9e30daa20e83ac06b5c0d43fd",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "9103f22444f352cfee476ecd1fd1fe05",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "7a0672e9f4d8b0392065e7c981018973ba6ca3b72ff6004f1123c145a88c82ff",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "16fffc870c02be9a7237a4b12204fd3d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "8d686b8f1d33ad7052e0ac9eb918b991321881613c89ebe77909435952eb06d0",
+            "size_bytes": 3028
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_1/checkpoints/best_manifest.json",
+            "md5": "5f6f9d57ded4a57550a8fafc2f9142cc",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_1/checkpoints/best_manifest.json",
+            "sha256": "12783a437fcb9b957618fa5867c9040a30e88e414415e9dede0a55fe9af46ea5",
+            "size_bytes": 1052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "47d214e9defff014394fb77afe71d2c4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "7e9116be07993d582d7843d3a374eac7f30fc62c5fc8cc01bed11a3d64fb2d6f",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "d7f343458cd2dcb8df487d389567c70e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "490b8401054a89b84ef0b71ebc671dcd0d7324a6c88fd5136c2afb047f25d66a",
+            "size_bytes": 3028
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_2/checkpoints/best_manifest.json",
+            "md5": "8748f58ffe6f80f08f9cfdf097b179dd",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_2/checkpoints/best_manifest.json",
+            "sha256": "c3deb527c7e911ca653a0bc14efa52bcc7bb0c4ab1423e23572ddd790dc0e062",
+            "size_bytes": 1456
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "377cfd6323cc53803d18f8e942a78a02",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "0b70de8f913441bebc4c191fd2acd35161f05a52bda4538e1b5a7f7ef7aa8c50",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "debcf73588c379202ffa9e652735969b",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "fe1d329081ef849f63e79416f5e958e55ba5459515cebcd54c5f241cd78872d3",
+            "size_bytes": 3028
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_3/checkpoints/best_manifest.json",
+            "md5": "6d7c45e4de25084dbca2aadc1426331d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_3/checkpoints/best_manifest.json",
+            "sha256": "f0f584e565de8ea8f472648222fd672780db297799ff81b58159cc923cffbeb3",
+            "size_bytes": 1460
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "cea1fff4f124bd13db223b5e370b4d1c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "8c100873d972032afdd625510490a4c3dce8afb50d82a7cc3f76ca1284bffcb6",
+            "size_bytes": 9554
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "19a570738fb66d15534703918ef6c18c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "b16a54744aacc96e110ac94b52136eaa16a46ca7de8ca9333ec03af3eb351b35",
+            "size_bytes": 3028
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_4/checkpoints/best_manifest.json",
+            "md5": "7f5a83debc24be134c1680e87e64b8dd",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_4/checkpoints/best_manifest.json",
+            "sha256": "1fdf456b03f2c8c9206307c50d9f9594dd828e549539ed743beeeff25b61f4c1",
+            "size_bytes": 1052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "f350cf51864bbbb45fd300a66640525d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "99a28ebec0e18cb8c500040484288905a356cc4c9f224a7c05db9a26c9969a8e",
+            "size_bytes": 9553
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "44ed87502e0e08ceb352337509da9974",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "242f7b8a08deeaa0192f9f2e5d0b9f28f2f6a851c212413a19a3b5cae1115cfa",
+            "size_bytes": 3028
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "9f433f812d5bee8577041b1a62611e8c",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "fa4085ee0041571cd00587fa3ce179ac130d37d12de2f800d4c6fae10e8336be",
+            "size_bytes": 25891
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123/suite_summary.json",
+            "md5": "be070a9bc6cddf734324520bba7bf0af",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_123/suite_summary.json",
+            "sha256": "bf4c4800c3f79600a14402d676719680a723892b00d79cb6202bd2c2116316c2",
+            "size_bytes": 30433
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_123",
+        "synced_utc": "2026-12-12T07:33:35.260937+00:00",
+        "total_bytes_verified": 122057265
+      },
+      "MS_eeg_vit_seed2026": {
+        "files_verified": 278,
+        "inventory_sha256": "96531e2c264bc81bcdd627a8f22c6e40056907cfeeab0d46837475b44be662f1",
+        "key_manifests": [
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_0/checkpoints/best_manifest.json",
+            "md5": "56a37a904dbe7064b221675f7ce12fb1",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_0/checkpoints/best_manifest.json",
+            "sha256": "32e70a9edcfe75f8f089eed03a6c2b79eb1fa77e8849fc2c1434b1501b9f280a",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_0/evaluation/evaluation_manifest.json",
+            "md5": "b46c9a6f00b3fc4a38c960cbbdb59466",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_0/evaluation/evaluation_manifest.json",
+            "sha256": "4f9781b0aa12dcf4db9175f1645b5d9ff8f251815f125e1c5b2840720bd4a64f",
+            "size_bytes": 9555
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_0/predictions/predictions_manifest.sha256.json",
+            "md5": "e0e6b70a22336fa32fa8ba8e11c0e93d",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_0/predictions/predictions_manifest.sha256.json",
+            "sha256": "37cb2201fc0108de1cf90dff64acfd741eb16916cdc721d23a7057a62ef55e1d",
+            "size_bytes": 3029
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_1/checkpoints/best_manifest.json",
+            "md5": "0a27be34a61fddfd619932dbb9ca5373",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_1/checkpoints/best_manifest.json",
+            "sha256": "eab33985cec33a68bc1fe370ffb1ed250b1be0d2c14943a81cdc2c9d3bfe06aa",
+            "size_bytes": 1052
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_1/evaluation/evaluation_manifest.json",
+            "md5": "62b1ea296ef3a8313f263b72a828aba0",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_1/evaluation/evaluation_manifest.json",
+            "sha256": "b8cfdec154aced95d775d7fed1fbfe8798e5e1c4272983d0f1cf6b34aadefb7d",
+            "size_bytes": 9554
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_1/predictions/predictions_manifest.sha256.json",
+            "md5": "1b913a98565fffb42550d325364450cc",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_1/predictions/predictions_manifest.sha256.json",
+            "sha256": "4cd6843bf089dae189a837caa28601ebf92c1eb80b3b56976b65a000a3557797",
+            "size_bytes": 3029
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_2/checkpoints/best_manifest.json",
+            "md5": "c624cadbeec182ca26c2803e1cf7d16e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_2/checkpoints/best_manifest.json",
+            "sha256": "c81ea7a6843296559235331e223b7a98d9500056422b3c83206eabb90ed36423",
+            "size_bytes": 1458
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_2/evaluation/evaluation_manifest.json",
+            "md5": "b87ca8cb1fbc42acb9a9a0839f57d5d1",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_2/evaluation/evaluation_manifest.json",
+            "sha256": "ccd21d8323fee7a443a9b7fd224ea7d371f166525072b7bca3bbcdc7664bb1aa",
+            "size_bytes": 9555
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_2/predictions/predictions_manifest.sha256.json",
+            "md5": "f1dae63e7b3fe57dbc964583400a37d9",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_2/predictions/predictions_manifest.sha256.json",
+            "sha256": "ba2ca7e80d1c1fb8b629931cdda1d97eed8657f891c2732068db30b764ad07fe",
+            "size_bytes": 3029
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_3/checkpoints/best_manifest.json",
+            "md5": "928fb71d6691fc9223882e4ae7d221ba",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_3/checkpoints/best_manifest.json",
+            "sha256": "4f285ea367f27a7ba1a807c1b15a0cb80327d9da08f2985a762224dad656a127",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_3/evaluation/evaluation_manifest.json",
+            "md5": "395f40b8cd5305d98528419e21d7e68e",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_3/evaluation/evaluation_manifest.json",
+            "sha256": "b943d4b19ceed0c312b39f7d9b526ee928135d4864151ac07f05a6b8856a729d",
+            "size_bytes": 9555
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_3/predictions/predictions_manifest.sha256.json",
+            "md5": "dcd6df2113800d69045755c6e349f9c3",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_3/predictions/predictions_manifest.sha256.json",
+            "sha256": "0ed373c057dd7006ed45988aacae28b3281ca7db80393fdc2126f77d6f6d1718",
+            "size_bytes": 3029
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_4/checkpoints/best_manifest.json",
+            "md5": "06c63ae3fba736b36bad52c6de0c1a97",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_4/checkpoints/best_manifest.json",
+            "sha256": "e727425db905e5b2dfdc9824f2faf0c0c656593f81fc9275fa5ee14b709d1187",
+            "size_bytes": 1459
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_4/evaluation/evaluation_manifest.json",
+            "md5": "b21959f636a8697ecd9454af1cef0102",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_4/evaluation/evaluation_manifest.json",
+            "sha256": "0b714ff982173dc5ddd72d898e1478646f8e0c8bdbc3ce90c980ea0fd16b6191",
+            "size_bytes": 9554
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/fold_4/predictions/predictions_manifest.sha256.json",
+            "md5": "5ec2dae8502e57e6fcd85aebf89602f4",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/fold_4/predictions/predictions_manifest.sha256.json",
+            "sha256": "6ee3264d33c4930ddb5c9f5619cb35ad39bc02c2a82a43e8e11e6743e2a1d637",
+            "size_bytes": 3029
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/pooled_evaluation/pooled_evaluation_summary.json",
+            "md5": "2cb3c795f4177797c108bad2aba938c0",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/pooled_evaluation/pooled_evaluation_summary.json",
+            "sha256": "a2c087dd0c7c5e77dc46798026df07f425ccfcc511c86fa8f8fb0756167b4afe",
+            "size_bytes": 25986
+          },
+          {
+            "logical_remote_uri": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026/suite_summary.json",
+            "md5": "142c8bb2d3fa9aabefe47c71121da85f",
+            "readback_sha256_verified": true,
+            "relative_remote_path": "experiments/branch_a/eeg_vit/A1/seed_2026/suite_summary.json",
+            "sha256": "eb4c3627602217907236ced22020420acf79255a6f9b3391a5053dd9e314cce2",
+            "size_bytes": 30555
+          }
+        ],
+        "logical_drive_dir": "gdrive://EEG_Research/experiments/branch_a/eeg_vit/A1/seed_2026",
+        "synced_utc": "2026-12-12T07:52:28.344403+00:00",
+        "total_bytes_verified": 124230226
+      }
+    },
+    "total_bytes_sha256_verified_on_drive": 1587783551,
+    "total_experiments_mirrored": 13,
+    "total_files_sha256_verified_on_drive": 3722,
+    "total_folds_mirrored": 67
+  },
+  "live_notebook_executions": {
+    "03_train_active_reuse_5folds": {
+      "notebook": "03_train.ipynb",
+      "report": {
+        "all_9axis_identities_verified": true,
+        "branch": "branch_a",
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cuda_available": true,
+        "deferred_folds": [],
+        "drive_mount_status": "unmounted_auto_mount_disabled",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase05_eeg_vit_chb01_a1",
+        "fold_summaries": [
+          {
+            "action": "reused_9axis_verified_completed_fold",
+            "best_inner_val_loss": 0.01028215,
+            "completed_epochs": 15,
+            "durable_sync_enabled": false,
+            "fold_id": 0,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "reused_9axis_verified_completed_fold",
+            "best_inner_val_loss": 0.02096839,
+            "completed_epochs": 9,
+            "durable_sync_enabled": false,
+            "fold_id": 1,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "reused_9axis_verified_completed_fold",
+            "best_inner_val_loss": 0.03915735,
+            "completed_epochs": 9,
+            "durable_sync_enabled": false,
+            "fold_id": 2,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "reused_9axis_verified_completed_fold",
+            "best_inner_val_loss": 0.01318765,
+            "completed_epochs": 13,
+            "durable_sync_enabled": false,
+            "fold_id": 3,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "reused_9axis_verified_completed_fold",
+            "best_inner_val_loss": 0.00866538,
+            "completed_epochs": 9,
+            "durable_sync_enabled": false,
+            "fold_id": 4,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          }
+        ],
+        "git_commit": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+        "gpu_name": "Tesla T4",
+        "model": "eeg_vit",
+        "notebook": "colab/03_train.ipynb",
+        "outer_test_or_calibration_touched_during_training": false,
+        "partial_folds": [],
+        "patient": "chb01",
+        "precision_mode": "fp32",
+        "protocol": "A1",
+        "seed": 42,
+        "selected_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "workflow_mode": "train"
+      },
+      "wall_s": 16.693
+    },
+    "03_train_verify_only_5folds": {
+      "notebook": "03_train.ipynb",
+      "report": {
+        "all_9axis_identities_verified": true,
+        "branch": "branch_a",
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cuda_available": true,
+        "deferred_folds": [],
+        "drive_mount_status": "unmounted_auto_mount_disabled",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase05_eeg_vit_chb01_a1",
+        "fold_summaries": [
+          {
+            "action": "verified_only_9axis_completed_fold",
+            "best_inner_val_loss": 0.01028215,
+            "completed_epochs": 15,
+            "durable_sync_enabled": false,
+            "fold_id": 0,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "verified_only_9axis_completed_fold",
+            "best_inner_val_loss": 0.02096839,
+            "completed_epochs": 9,
+            "durable_sync_enabled": false,
+            "fold_id": 1,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "verified_only_9axis_completed_fold",
+            "best_inner_val_loss": 0.03915735,
+            "completed_epochs": 9,
+            "durable_sync_enabled": false,
+            "fold_id": 2,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "verified_only_9axis_completed_fold",
+            "best_inner_val_loss": 0.01318765,
+            "completed_epochs": 13,
+            "durable_sync_enabled": false,
+            "fold_id": 3,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          },
+          {
+            "action": "verified_only_9axis_completed_fold",
+            "best_inner_val_loss": 0.00866538,
+            "completed_epochs": 9,
+            "durable_sync_enabled": false,
+            "fold_id": 4,
+            "identity_verified": true,
+            "status": "COMPLETE"
+          }
+        ],
+        "git_commit": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+        "gpu_name": "Tesla T4",
+        "model": "eeg_vit",
+        "notebook": "colab/03_train.ipynb",
+        "outer_test_or_calibration_touched_during_training": false,
+        "partial_folds": [],
+        "patient": "chb01",
+        "precision_mode": "fp32",
+        "protocol": "A1",
+        "seed": 42,
+        "selected_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "workflow_mode": "verify_only"
+      },
+      "wall_s": 15.772
+    },
+    "04_inference_active_reuse_5folds": {
+      "notebook": "04_inference.ipynb",
+      "report": {
+        "branch": "branch_a",
+        "clinical_alarm_metrics_computed_in_phase03": false,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cuda_available": true,
+        "deferred_folds": [],
+        "drive_mount_status": "unmounted_auto_mount_disabled",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase05_eeg_vit_chb01_a1",
+        "fold_predictions": [
+          {
+            "action": "reused_9axis_verified_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 0,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 15570,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "reused_9axis_verified_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 1,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 16359,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "reused_9axis_verified_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 2,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 13923,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "reused_9axis_verified_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 3,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 14523,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "reused_9axis_verified_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 4,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 13782,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          }
+        ],
+        "git_commit": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+        "gpu_name": "Tesla T4",
+        "inference_roles": [
+          "inner_validation",
+          "calibration",
+          "outer_test"
+        ],
+        "model": "eeg_vit",
+        "notebook": "colab/04_inference.ipynb",
+        "outer_test_inspected_for_tuning_or_selection": false,
+        "partial_folds": [],
+        "patient": "chb01",
+        "protocol": "A1",
+        "seed": 42,
+        "selected_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "sph_mode": "countdown",
+        "workflow_mode": "inference"
+      },
+      "wall_s": 16.685
+    },
+    "04_inference_verify_only_5folds": {
+      "notebook": "04_inference.ipynb",
+      "report": {
+        "branch": "branch_a",
+        "clinical_alarm_metrics_computed_in_phase03": false,
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "cuda_available": true,
+        "deferred_folds": [],
+        "drive_mount_status": "unmounted_auto_mount_disabled",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase05_eeg_vit_chb01_a1",
+        "fold_predictions": [
+          {
+            "action": "verified_only_9axis_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 0,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 15570,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_9axis_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 1,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 16359,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_9axis_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 2,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 13923,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_9axis_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 3,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 14523,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_9axis_predictions",
+            "all_values_finite": true,
+            "artifact_sha256_ok": true,
+            "chronological_order_ok": true,
+            "completed": true,
+            "durable_sync_enabled": false,
+            "fold_id": 4,
+            "identity_9axis_ok": true,
+            "manifest_rows_matched": true,
+            "n_rows_total": 13782,
+            "probabilities_in_0_1": true,
+            "schema_23_columns_ok": true,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          }
+        ],
+        "git_commit": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+        "gpu_name": "Tesla T4",
+        "inference_roles": [
+          "inner_validation",
+          "calibration",
+          "outer_test"
+        ],
+        "model": "eeg_vit",
+        "notebook": "colab/04_inference.ipynb",
+        "outer_test_inspected_for_tuning_or_selection": false,
+        "partial_folds": [],
+        "patient": "chb01",
+        "protocol": "A1",
+        "seed": 42,
+        "selected_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "sph_mode": "countdown",
+        "workflow_mode": "verify_only"
+      },
+      "wall_s": 16.749
+    },
+    "05_evaluate_active_multifold_pooling_5folds": {
+      "notebook": "05_evaluate.ipynb",
+      "report": {
+        "active_methods": [
+          "apt",
+          "ltt",
+          "ltt_heuristic"
+        ],
+        "aggregation_status": "COMPLETE",
+        "branch": "branch_a",
+        "calibration_fit_role": "inner_validation",
+        "calibration_method": "temperature_scaling",
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "drive_mount_status": "unmounted_auto_mount_disabled",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase05_eeg_vit_chb01_a1",
+        "fold_evaluations": [
+          {
+            "action": "evaluated_via_cli",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 6.841666666666667,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_0_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 0,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 8.079166666666667,
+            "resumed_subartifacts": {
+              "apt": true,
+              "calibration": true,
+              "ltt": true,
+              "ltt_heuristic": true
+            },
+            "status": "COMPLETE",
+            "wall_seconds": 13.3027
+          },
+          {
+            "action": "evaluated_via_cli",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 8.234722222222222,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_1_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 1,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 9.905555555555555,
+            "resumed_subartifacts": {
+              "apt": true,
+              "calibration": true,
+              "ltt": true,
+              "ltt_heuristic": true
+            },
+            "status": "COMPLETE",
+            "wall_seconds": 13.6756
+          },
+          {
+            "action": "evaluated_via_cli",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 6.0569444444444445,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_2_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 2,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 7.941666666666666,
+            "resumed_subartifacts": {
+              "apt": true,
+              "calibration": true,
+              "ltt": true,
+              "ltt_heuristic": true
+            },
+            "status": "COMPLETE",
+            "wall_seconds": 13.3324
+          },
+          {
+            "action": "evaluated_via_cli",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 4.470833333333333,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_3_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 3,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 7.679166666666666,
+            "resumed_subartifacts": {
+              "apt": true,
+              "calibration": true,
+              "ltt": true,
+              "ltt_heuristic": true
+            },
+            "status": "COMPLETE",
+            "wall_seconds": 13.3469
+          },
+          {
+            "action": "evaluated_via_cli",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 5.781944444444444,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_4_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 4,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 6.583333333333333,
+            "resumed_subartifacts": {
+              "apt": true,
+              "calibration": true,
+              "ltt": true,
+              "ltt_heuristic": true
+            },
+            "status": "COMPLETE",
+            "wall_seconds": 13.1498
+          }
+        ],
+        "git_commit": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+        "is_single_fold_pilot": false,
+        "model": "eeg_vit",
+        "notebook": "colab/05_evaluate.ipynb",
+        "outer_test_inspected_for_calibration_or_threshold_selection": false,
+        "patient": "chb01",
+        "pooled_multi_fold_evaluated": true,
+        "protocol_id": "A1",
+        "runtime_accelerator": "Tesla T4",
+        "scientific_scope_notice": null,
+        "seed": 42,
+        "selected_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "total_protocol_folds": 5,
+        "workflow_mode": "evaluate"
+      },
+      "wall_s": 99.789
+    },
+    "05_evaluate_verify_only_5folds": {
+      "notebook": "05_evaluate.ipynb",
+      "report": {
+        "active_methods": [
+          "apt",
+          "ltt",
+          "ltt_heuristic"
+        ],
+        "aggregation_status": "COMPLETE",
+        "branch": "branch_a",
+        "calibration_fit_role": "inner_validation",
+        "calibration_method": "temperature_scaling",
+        "completed_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "drive_mount_status": "unmounted_auto_mount_disabled",
+        "execution_verdict": "PASS",
+        "experiment_id": "phase05_eeg_vit_chb01_a1",
+        "fold_evaluations": [
+          {
+            "action": "verified_only_existing_evaluation",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 6.841666666666667,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_0_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 0,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 8.079166666666667,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_existing_evaluation",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 8.234722222222222,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_1_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 1,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 9.905555555555555,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_existing_evaluation",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 6.0569444444444445,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_2_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 2,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 7.941666666666666,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_existing_evaluation",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 4.470833333333333,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_3_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 3,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 7.679166666666666,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          },
+          {
+            "action": "verified_only_existing_evaluation",
+            "active_methods": [
+              "apt",
+              "ltt",
+              "ltt_heuristic"
+            ],
+            "all_file_sha256_ok": true,
+            "apt_alarm_eligible_interictal_hours": 5.781944444444444,
+            "completed": true,
+            "durable_mirror_parity_ok": true,
+            "durable_sync_dir": null,
+            "durable_sync_enabled": false,
+            "eval_root": "/content/phase05_wave3_work/M4_A1/fold_4_seed_42/evaluation",
+            "evaluation_implementation_version": "4.1.0",
+            "figures_non_empty_ok": true,
+            "fold_id": 4,
+            "ltt_deployment_validity": "STRICT_ABSTAINED",
+            "ltt_heuristic_guarantee_status": "LTT_ABSTAINED_NO_CERTIFIED_THRESHOLD",
+            "ltt_heuristic_label_guard_ok": true,
+            "ltt_heuristic_selection_status": "ABSTAINED",
+            "manifest_ok": true,
+            "method_trees_complete_ok": true,
+            "n_manifest_files": 39,
+            "physical_recording_union_hours": 6.583333333333333,
+            "status": "COMPLETE",
+            "wall_seconds": 0.0
+          }
+        ],
+        "git_commit": "bb0cadf18b5e17d0823c75cc850003153cf5bd37",
+        "is_single_fold_pilot": false,
+        "model": "eeg_vit",
+        "notebook": "colab/05_evaluate.ipynb",
+        "outer_test_inspected_for_calibration_or_threshold_selection": false,
+        "patient": "chb01",
+        "pooled_multi_fold_evaluated": true,
+        "protocol_id": "A1",
+        "runtime_accelerator": "Tesla T4",
+        "scientific_scope_notice": null,
+        "seed": 42,
+        "selected_folds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "total_protocol_folds": 5,
+        "workflow_mode": "verify_only"
+      },
+      "wall_s": 21.368
+    }
+  },
+  "milestone": "05-L",
+  "publication_figures_receipts": {
+    "fig01_main_models_roc_pr_comparison.png": {
+      "byte_size": 203843,
+      "dpi": 145,
+      "filename": "fig01_main_models_roc_pr_comparison.png",
+      "sha256": "3c3a18510b0c2035646581006bc96fe14392ca9e7ddd05c7f6358b254575df6a",
+      "size_kb": 199.07,
+      "under_250kb": true
+    },
+    "fig02_learning_curves_four_architectures.png": {
+      "byte_size": 191698,
+      "dpi": 145,
+      "filename": "fig02_learning_curves_four_architectures.png",
+      "sha256": "abe45eb668f822b22a280cb7de276a56d7f04804ffd35b4607e68b0b159d92e5",
+      "size_kb": 187.21,
+      "under_250kb": true
+    },
+    "fig03_apt_vs_ltt_and_ablations.png": {
+      "byte_size": 131810,
+      "dpi": 145,
+      "filename": "fig03_apt_vs_ltt_and_ablations.png",
+      "sha256": "7bbc44062158a5eb09fd517ce0624f30c6640291cec93d1c5b0143bc824c1a5e",
+      "size_kb": 128.72,
+      "under_250kb": true
+    },
+    "fig04_chb01_seizure_alarm_timeline.png": {
+      "byte_size": 89865,
+      "dpi": 145,
+      "filename": "fig04_chb01_seizure_alarm_timeline.png",
+      "sha256": "e3e29b5bf9b82e2a275be0e572378312c2d3d5d5e23bde11b8401849bb06960b",
+      "size_kb": 87.76,
+      "under_250kb": true
+    }
+  },
+  "schema_version": "phase05_milestone_05l_notebooks_figures_drive_inventory_v1.0",
+  "worktree_dirty": false
+}

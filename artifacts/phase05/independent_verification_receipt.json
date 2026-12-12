@@ -1,0 +1,225 @@
+{
+  "full_regression_pytest": {
+    "command": "pytest tests -v",
+    "failed": 0,
+    "passed": 112,
+    "phase_breakdown": {
+      "phase01": 24,
+      "phase02_and_02_1": 25,
+      "phase03": 22,
+      "phase03_1": 9,
+      "phase04": 20,
+      "phase04_1": 4,
+      "phase05": 8
+    },
+    "skipped": 0,
+    "status": "PASS",
+    "wall_seconds": 1676.88
+  },
+  "generated_utc": "2026-12-12T10:08:32+00:00",
+  "live_google_drive_v3_audit": {
+    "live_spotcheck_fold0_eval_manifests_md5_verified": 13,
+    "live_spotcheck_master_summaries_md5_verified": 3,
+    "status": "PASS",
+    "total_bytes_sha256_verified_on_drive": 1587783551,
+    "total_experiments_mirrored": 13,
+    "total_files_sha256_verified_on_drive": 3722,
+    "total_folds_mirrored": 67
+  },
+  "phase": "phase05_milestone_05k_independent_verification_receipt",
+  "publication_figures_png_audit": {
+    "all_4_valid_png_under_250kb": true,
+    "files": [
+      {
+        "bytes": 203843,
+        "dims": "1467x628",
+        "name": "fig01_main_models_roc_pr_comparison.png"
+      },
+      {
+        "bytes": 191698,
+        "dims": "1612x545",
+        "name": "fig02_learning_curves_four_architectures.png"
+      },
+      {
+        "bytes": 131810,
+        "dims": "1573x643",
+        "name": "fig03_apt_vs_ltt_and_ablations.png"
+      },
+      {
+        "bytes": 89865,
+        "dims": "1613x561",
+        "name": "fig04_chb01_seizure_alarm_timeline.png"
+      }
+    ]
+  },
+  "schema_version": "1.0.0",
+  "static_ast_citation_and_session_hygiene": {
+    "colab_active_sessions": 0,
+    "eeg_ai_audit_colab": {
+      "errors": 0,
+      "scanned_notebooks": 5,
+      "warnings": 0
+    },
+    "eeg_ai_audit_scripts": {
+      "errors": 0,
+      "scanned_files": 20,
+      "warnings": 0
+    },
+    "eeg_ai_audit_src": {
+      "errors": 0,
+      "scanned_files": 45,
+      "warnings": 0
+    },
+    "eeg_ai_audit_tests": {
+      "errors": 0,
+      "scanned_files": 19,
+      "warnings": 0
+    },
+    "paper_citation_audit_docs": {
+      "placeholder_issues": 0,
+      "scanned_files": 19,
+      "unique_arxiv": 14,
+      "unique_dois": 73,
+      "unique_pmid_pmc": 66
+    }
+  },
+  "two_run_bitwise_gpu_determinism_verified": {
+    "bitwise_identical_weights": true,
+    "evaluation_methods_comparison": {
+      "apt": {
+        "outer_test_ap": 0.3596442496249308,
+        "outer_test_far_per_h": 0.14150943396226415,
+        "outer_test_metrics_identical": true,
+        "outer_test_roc_auc": 0.8910214801623982,
+        "outer_test_tp": 0,
+        "selected_threshold_run1": 0.5351645519314562,
+        "selected_threshold_run2": 0.5351645519314562,
+        "status_run1": "SELECTED",
+        "status_run2": "SELECTED",
+        "thresholds_identical": true
+      },
+      "ltt": {
+        "outer_test_ap": 0.3596442496249308,
+        "outer_test_far_per_h": 0.0,
+        "outer_test_metrics_identical": true,
+        "outer_test_roc_auc": 0.8910214801623982,
+        "outer_test_tp": 0,
+        "selected_threshold_run1": "inf",
+        "selected_threshold_run2": "inf",
+        "status_run1": "ABSTAINED",
+        "status_run2": "ABSTAINED",
+        "thresholds_identical": true
+      },
+      "ltt_heuristic": {
+        "outer_test_ap": 0.3596442496249308,
+        "outer_test_far_per_h": 0.0,
+        "outer_test_metrics_identical": true,
+        "outer_test_roc_auc": 0.8910214801623982,
+        "outer_test_tp": 0,
+        "selected_threshold_run1": "inf",
+        "selected_threshold_run2": "inf",
+        "status_run1": "ABSTAINED",
+        "status_run2": "ABSTAINED",
+        "thresholds_identical": true
+      }
+    },
+    "fold_id": 0,
+    "max_abs_logit_diff": 0.0,
+    "max_abs_prediction_diff": 0.0,
+    "max_abs_weight_diff": 0.0,
+    "n_prediction_rows_compared": 15570,
+    "n_state_tensors_compared": 65,
+    "repro_run2_wall_s": 198.696,
+    "seed": 42,
+    "target_experiment": "M4_A1 (phase05_eeg_vit_chb01_a1)",
+    "verdict": "PASS_BITWISE_IDENTICAL",
+    "window_ids_identical": true
+  },
+  "verified_by": "lead-verifier",
+  "verified_git_lineage": {
+    "immutable_legacy_pipeline_3e_v17_blob_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
+    "legacy_baseline_diff_empty": true,
+    "lock_commit_strictly_precedes_wave3_sha": true,
+    "milestone_05f_protocol_lock_sha": "f4c87af22ccd3214f9717c43e3f3820c113bbb95",
+    "phase04_1_base_main_sha": "c09c400f97c2463c079da769412756caee95a1f8",
+    "wave3_clean_colab_t4_executed_sha": "bb0cadf18b5e17d0823c75cc850003153cf5bd37"
+  },
+  "verified_model_registry_and_parameter_counts": {
+    "cnn_bilstm_r1_128hz": {
+      "buffers": 194,
+      "trainable_params": 72001
+    },
+    "cnn_tcn_r1_128hz": {
+      "buffers": 1806,
+      "trainable_params": 136001
+    },
+    "cnn_tcn_r2_256hz": {
+      "trainable_params": 100801
+    },
+    "cnn_transformer_r1_128hz": {
+      "buffers": 355,
+      "trainable_params": 170465
+    },
+    "eeg_vit_r1_128hz_stft": {
+      "buffers": 306,
+      "trainable_params": 176481
+    },
+    "eeg_vit_r3_256hz_stft": {
+      "buffers": 306,
+      "trainable_params": 176481
+    }
+  },
+  "zero_import_recalculation_67_folds": {
+    "all_13_suites_cover_exact_7_unique_seizures": true,
+    "all_within_tolerance": true,
+    "board_prose_discrepancy_caught": "Verified locked LTT parameters in JSON compatibility signatures are alpha=0.03, delta=0.10 across all 67 folds (correcting #138 board prose mention of alpha=0.05).",
+    "canonical_split_ground_truth_exposure": {
+      "A0_actual_monitored_hours": 40.12083333333333,
+      "A0_evaluated_windows": 28887,
+      "A0_interictal_hours": 37.39027777777778,
+      "A0_interictal_windows": 26921,
+      "A0_non_sph_preictal_prevalence": 0.06534041592889629,
+      "A0_preictal_windows": 1882,
+      "A0_sph_windows": 84,
+      "A1_actual_monitored_hours": 40.12083333333333,
+      "A1_evaluated_windows": 28887,
+      "A1_interictal_hours": 36.701388888888886,
+      "A1_interictal_windows": 26425,
+      "A1_non_sph_preictal_prevalence": 0.08256084435649064,
+      "A1_preictal_windows": 2378,
+      "A1_sph_windows": 84
+    },
+    "ltt_alpha_delta_audit_from_jsons": [
+      {
+        "abstained_folds": "67/67",
+        "allow_heuristic_fallback": false,
+        "alpha": 0.03,
+        "delta": 0.1,
+        "method": "ltt_pooled"
+      },
+      {
+        "abstained_folds": "67/67",
+        "allow_heuristic_fallback": true,
+        "alpha": 0.03,
+        "delta": 0.1,
+        "method": "ltt_heuristic_pooled"
+      }
+    ],
+    "max_abs_diff": 5.551115123125783e-17,
+    "n_locked_folds_audited": 67,
+    "n_locked_suites_audited": 13,
+    "n_scalar_invariants_recomputed": 1099,
+    "src_evaluation_imported": false,
+    "status": "PASS",
+    "tolerance_threshold": 1e-12,
+    "worst_invariant_key": "M1_A0.ltt.ci_hi"
+  },
+  "zero_outer_test_leakage_audit": {
+    "milestone_05f_dev_candidates_audited": 11,
+    "milestone_05f_dev_folds_audited": 22,
+    "milestone_05f_outer_test_accessed_any": false,
+    "milestone_05f_outer_test_rows_present_any": 0,
+    "milestone_05g_gpu_benchmarks_outer_test_accessed": false,
+    "milestone_05g_outer_test_windows_loaded": 0
+  }
+}
