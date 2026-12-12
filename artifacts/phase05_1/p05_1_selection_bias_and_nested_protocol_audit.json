@@ -1,0 +1,2395 @@
+{
+  "schema_version": "phase05_1_selection_bias_and_nested_protocol_audit_v1.0",
+  "phase": "05.1",
+  "wave": "1A",
+  "owner_role": "research-theory",
+  "generated_utc": "2026-12-12T11:00:14.816221+00:00",
+  "base_commit_sha": "cee78b54889ccf9a5da1eed00a3a467e87e0bd1d",
+  "patient_id": "chb01",
+  "protocol_id": "A1",
+  "source_artifacts_inspected": [
+    "artifacts/phase01/chb01_split_manifest_A1.json",
+    "data_manifests/chb01_records.json",
+    "data_manifests/chb01_seizure_events.csv",
+    "artifacts/phase05/p05_f_development_selection_and_protocol_lock.json",
+    "configs/phase05_cnn_bilstm_a1.yaml",
+    "configs/phase05_cnn_tcn_a1.yaml",
+    "configs/phase05_cnn_transformer_a1.yaml",
+    "configs/phase05_eeg_vit_a1.yaml",
+    "src/training/split_reader.py",
+    "src/training/losses.py",
+    "docs/PHASE05_REPORT.md"
+  ],
+  "clinical_boundary": "Strictly retrospective biomedical research on CHB-MIT scalp EEG (chb01). Not a certified clinical diagnostic or medical alerting device. All Phase 05 locked experiments remain untouched historical exploratory artifacts.",
+  "literature_grounding": [
+    {
+      "ref_id": "P05_1-1",
+      "authors": "Varma S, Simon R",
+      "year": 2006,
+      "title": "Bias in error estimation when using cross-validation for model selection",
+      "venue": "BMC Bioinformatics 7(1):91",
+      "doi": "10.1186/1471-2105-7-91",
+      "pmid": "16504092",
+      "pmcid": "PMC1397873",
+      "url": "https://doi.org/10.1186/1471-2105-7-91",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "FULL_TEXT_VERIFIED",
+      "is_retracted": false,
+      "verified_locators": [
+        "PMC1397873:Results/Table1 (null data true error 50.0%: optimized Shrunken Centroids CV error 37.8%, bias -12.2%, 22.2% of runs >20% bias; optimized SVM CV error 41.7%, bias -8.3%, 25.3% >20% bias)",
+        "PMC1397873:Results/Nested CV with shrunken centroids and SVM (Figs 3-4: nested CV restores near-unbiased estimation: 54.2% vs 50.0% on null Shrunken Centroids; 35.3% vs 32.0% on non-null SVM, slight conservative shift from n-1 fit size)",
+        "PMC1397873:Conclusion Eq.(8) (Pr(min{e_1..e_K} < E) = 1 - (1/2)^K showing parameter-selection bias is always negative/optimistic)"
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Proves Milestone 05-F's global winner selection followed by fixed-config outer CV incurs optimistic parameter-selection bias; motivates fold-local nested selection inside Phase 05.1 without invalidating historical Phase 05 locked receipts."
+    },
+    {
+      "ref_id": "P05_1-2",
+      "authors": "Cawley GC, Talbot NLC",
+      "year": 2010,
+      "title": "On Over-fitting in Model Selection and Subsequent Selection Bias in Performance Evaluation",
+      "venue": "Journal of Machine Learning Research 11(70):2079-2107",
+      "doi": null,
+      "pmid": null,
+      "pmcid": null,
+      "url": "https://www.jmlr.org/papers/v11/cawley10a.html",
+      "pdf_url": "https://www.jmlr.org/papers/volume11/cawley10a/cawley10a.pdf",
+      "issn": "1533-7928",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "FULL_TEXT_VERIFIED",
+      "is_retracted": false,
+      "verified_locators": [
+        "JMLR 11:2079-2081 Sec 1 (model selection is an integral part of model fitting and must be performed afresh inside each CV fold)",
+        "JMLR 11:2086-2094 Sec 4.1-4.4 Figs 2-8 Tabs 2-3 (finite-sample model-selection variance causes over-fitting in model selection; Sec 4.4 p. 2094 notes that on very small datasets eliminating high-variance model selection can yield better generalization)",
+        "JMLR 11:2095-2096 Sec 5.1 Tab 4 Fig 10 (unbiased 'internal' nested protocol)",
+        "JMLR 11:2096-2101 Sec 5.2 Tabs 5-7 Figs 11-14 ('median' protocol tuning on a subset of folds and freezing globally biases evaluation via BOTH cross-fold test-sample reuse [p. 2097] AND model-selection variance elimination [Sec 5.2.1 p. 2098 Fig 11, Wilcoxon p < 0.001])",
+        "JMLR 11:2102-2103 Sec 5.3 Tab 8 ('external' global selection protocol produces statistically significant optimistic bias across 11/13 benchmarks even with 2 hyperparameters)"
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Directly characterizes Milestone 05-F's Folds {0,1} global screen as a 'median/external' protocol with 100% cross-fold test-cluster overlap, AND anchors Phase 05.1's finite-cluster trade-off: nested CV reduces selection bias for an automated selector, whereas pre-specified fixed configs remain preferable for low-variance primary hypothesis testing when inner validation has only 1-2 seizures."
+    },
+    {
+      "ref_id": "P05_1-3",
+      "authors": "Cortes C, Mohri M",
+      "year": 2003,
+      "title": "AUC Optimization vs. Error Rate Minimization",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 16), pp. 313-320",
+      "doi": null,
+      "pmid": null,
+      "pmcid": null,
+      "url": "https://papers.nips.cc/paper/2003/hash/6ef80bb237adf4b6f77d0700e1255907-Abstract.html",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "ABSTRACT_ONLY",
+      "is_retracted": false,
+      "verified_locators": [
+        "OpenAlex W2164706324 / NeurIPS 2003 abstract: establishes formal relationship between ROC-AUC (Wilcoxon-Mann-Whitney pairwise ordering) and classification error rate, demonstrating why pairwise ranking optimization targets AUC rather than accuracy."
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Anchors why pairwise positive-negative margin ranking optimizes Wilcoxon-Mann-Whitney ROC-AUC rather than top-of-list precision."
+    },
+    {
+      "ref_id": "P05_1-4",
+      "authors": "Gao W, Zhou Z-H",
+      "year": 2015,
+      "title": "On the Consistency of AUC Pairwise Optimization",
+      "venue": "IJCAI 2015 (arXiv:1208.0645)",
+      "doi": "10.48550/arXiv.1208.0645",
+      "arxiv_id": "1208.0645",
+      "pmid": null,
+      "pmcid": null,
+      "url": "https://doi.org/10.48550/arXiv.1208.0645",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "ABSTRACT_ONLY",
+      "is_retracted": false,
+      "verified_locators": [
+        "OpenAlex W1603613697 / arXiv:1208.0645 abstract: analyzes Bayes consistency of pairwise convex surrogate losses (exponential, logistic, squared, and hinge loss) for pairwise AUC optimization."
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Directly characterizes SOPFocusedPairwiseRankHuberLoss's uniform 1/(P*N) pairwise hinge term max(0, m - (z_i^+ - z_j^-)) as a pairwise surrogate for 1 - ROC-AUC (not AP)."
+    },
+    {
+      "ref_id": "P05_1-5",
+      "authors": "Boyd K, Eng KH, Page CD",
+      "year": 2013,
+      "title": "Area under the Precision-Recall Curve: Point Estimates and Confidence Intervals",
+      "venue": "ECML-PKDD 2013, Lecture Notes in Computer Science 8190, pp. 451-466",
+      "doi": "10.1007/978-3-642-40994-3_29",
+      "pmid": null,
+      "pmcid": null,
+      "url": "https://doi.org/10.1007/978-3-642-40994-3_29",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "ABSTRACT_ONLY",
+      "is_retracted": false,
+      "verified_locators": [
+        "OpenAlex W77109964 / Crossref 10.1007/978-3-642-40994-3_29 abstract: compares exact/step-wise AP vs interpolated PR-AUC point estimators and confidence intervals under skew."
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Supports Phase 04/05.1 use of step-wise AP for imbalanced preictal evaluation (~8.4% prevalence on chb01) and distinguishes AP from pairwise ROC-AUC."
+    },
+    {
+      "ref_id": "P05_1-6",
+      "authors": "Saito T, Rehmsmeier M",
+      "year": 2015,
+      "title": "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets",
+      "venue": "PLoS ONE 10(3):e0118432",
+      "doi": "10.1371/journal.pone.0118432",
+      "pmid": "25738806",
+      "pmcid": "PMC4349800",
+      "url": "https://doi.org/10.1371/journal.pone.0118432",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "FULL_TEXT_VERIFIED",
+      "is_retracted": false,
+      "verified_locators": [
+        "PMC4349800:Theoretical Background ('PRC: The PRC plot shows the relationship between precision and sensitivity, and its baseline moves with class distribution')",
+        "PMC4349800:Theoretical Background ('PRC: PRC and ROC curves require different treatments when interpolating between points')",
+        "PMC4349800:Simulations with random sampling (proves early-retrieval false positives strongly degrade PRC/AP while leaving ROC-AUC largely insensitive under high class imbalance)"
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Explains why optimizing a uniform pairwise ROC-AUC surrogate can raise ROC-AUC without guaranteeing higher AP or lower clinical FAR/h under ~11:1 interictal:preictal skew."
+    },
+    {
+      "ref_id": "P05_1-7",
+      "authors": "Flach PA, Kull M",
+      "year": 2015,
+      "title": "Precision-Recall-Gain Curves: PR Analysis Done Right",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 28), pp. 838-846",
+      "doi": null,
+      "pmid": null,
+      "pmcid": null,
+      "url": "https://papers.nips.cc/paper/2015/hash/33e8075e9970de0cfea955afd4644bb2-Abstract.html",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "ABSTRACT_ONLY",
+      "is_retracted": false,
+      "verified_locators": [
+        "OpenAlex W2184998324 / NeurIPS 2015 abstract: demonstrates fundamental geometric differences between ROC space (linear interpolation, prevalence-invariant) and PR space (hyperbolic interpolation, top-rank skew sensitivity)."
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Reinforces why ROC-AUC optimization (SOPFocusedPairwiseRankHuberLoss) and PR/AP optimization diverge geometrically under class imbalance."
+    },
+    {
+      "ref_id": "P04-12",
+      "authors": "Davis J, Goadrich M",
+      "year": 2006,
+      "title": "The Relationship Between Precision-Recall and ROC Curves",
+      "venue": "Proceedings of the 23rd International Conference on Machine Learning (ICML 2006), pp. 233-240",
+      "doi": "10.1145/1143844.1143874",
+      "pmid": null,
+      "pmcid": null,
+      "url": "https://doi.org/10.1145/1143844.1143874",
+      "peer_review_status": "PEER_REVIEWED",
+      "access_level": "ABSTRACT_ONLY",
+      "is_retracted": false,
+      "verified_locators": [
+        "Previously verified in Phase 04 Section 7 (10.1145/1143844.1143874): Theorem 1 proves dominance in ROC space implies dominance in PR space, BUT optimizing Area Under ROC does NOT guarantee optimizing Area Under PR."
+      ],
+      "epistemic_tag": "VERIFIED",
+      "project_decision_mapping": "Classical theorem proving maximizing ROC-AUC is not equivalent to maximizing PR-AUC/AP."
+    }
+  ],
+  "cross_fold_data_path_overlap_audit": {
+    "epistemic_tag": "VERIFIED",
+    "method": "Programmatic set-intersection audit via src.training.split_reader.CanonicalSplitReader on artifacts/phase01/chb01_split_manifest_A1.json",
+    "within_fold_isolation_verified": {
+      "all_22_milestone_05f_runs_outer_test_accessed": false,
+      "all_22_milestone_05f_runs_outer_test_rows_present": 0,
+      "fold0_outer_test_vs_fold0_dev_pct_windows": 0.0,
+      "fold1_outer_test_vs_fold1_dev_pct_windows": 0.0,
+      "verdict": "Within-fold isolation strictly held during Milestone 05-F."
+    },
+    "cross_fold_overlap_verdict": {
+      "summary_statement": "Although Milestone 05-F never executed fold-runs 2, 3, or 4 and never touched outer_test_0 during Fold 0 or outer_test_1 during Fold 1, the union of Milestone 05-F's global development partitions (Fold0_dev U Fold1_dev) contained 100.0% of all 5 dependency clusters, 100.0% of all 7 seizure events, 100.0% of all 42 EDF records, and 100.0% of all 28,803 non-SPH (28,887 incl-SPH) windows later evaluated across Outer Folds 0..4.",
+      "cawley_talbot_2010_classification": "Hybrid 'Median' (Sec. 5.2, pp. 2096-2101) / 'External' (Sec. 5.3, pp. 2102-2103) global selection protocol: introduces optimistic selection bias via BOTH (1) cross-fold test-cluster exposure during global candidate ranking (notably Outer Fold 1 cluster grp_02 served directly as Fold 0's primary ranking calibration set, and Outer Fold 2 cluster grp_03 served directly as Fold 1's primary ranking calibration set!) and (2) model-selection variance elimination (Sec. 5.2.1, p. 2098, Wilcoxon p < 0.001).",
+      "pooled_summary": {
+        "total_outer_test_clusters_across_5_folds": 5,
+        "seen_in_05f_union_clusters": 5,
+        "pct_clusters_seen_in_05f_union": 100.0,
+        "total_outer_test_events_across_5_folds": 7,
+        "seen_in_05f_union_events": 7,
+        "pct_events_seen_in_05f_union": 100.0,
+        "total_outer_test_records_across_5_folds": 42,
+        "seen_in_05f_union_records": 42,
+        "pct_records_seen_in_05f_union": 100.0,
+        "total_outer_test_windows_sph_exclude_across_5_folds": 28803,
+        "seen_in_05f_union_windows_sph_exclude": 28803,
+        "pct_windows_sph_exclude_seen_in_05f_union": 100.0,
+        "total_outer_test_windows_incl_sph_across_5_folds": 28887,
+        "seen_in_05f_union_windows_incl_sph": 28887,
+        "pct_windows_incl_sph_seen_in_05f_union": 100.0,
+        "fold0_dev_totals": {
+          "clusters": 4,
+          "events": 5,
+          "records": 33,
+          "windows_sph_exclude": 23021,
+          "windows_incl_sph": 23081
+        },
+        "fold1_dev_totals": {
+          "clusters": 4,
+          "events": 5,
+          "records": 32,
+          "windows_sph_exclude": 21707,
+          "windows_incl_sph": 21767
+        },
+        "union_fold0_fold1_dev_totals": {
+          "clusters": 5,
+          "events": 7,
+          "records": 42,
+          "windows_sph_exclude": 28803,
+          "windows_incl_sph": 28887
+        }
+      },
+      "role_exposure_map_per_outer_fold": {
+        "outer_fold_0_grp_01_evt01_evt02": {
+          "in_05f_fold0_dev": "NONE (0%)",
+          "in_05f_fold1_dev": "inner_validation (100% — EarlyStopping, Temperature Scaling, +mean_inner_val_ap tie-breaker)"
+        },
+        "outer_fold_1_grp_02_evt03_evt04": {
+          "in_05f_fold0_dev": "calibration (100% — DIRECTLY scored by primary ranking criterion +mean_calibration_ap!)",
+          "in_05f_fold1_dev": "NONE (0%)"
+        },
+        "outer_fold_2_grp_03_evt05": {
+          "in_05f_fold0_dev": "fit_train (100% — model weights trained directly on grp_03)",
+          "in_05f_fold1_dev": "calibration (100% — DIRECTLY scored by primary ranking criterion +mean_calibration_ap!)"
+        },
+        "outer_fold_3_grp_04_evt06": {
+          "in_05f_fold0_dev": "inner_validation (100% — EarlyStopping, Temperature Scaling, +mean_inner_val_ap)",
+          "in_05f_fold1_dev": "fit_train (100% — model weights trained directly on grp_04)"
+        },
+        "outer_fold_4_grp_05_evt07": {
+          "in_05f_fold0_dev": "fit_train (100% — model weights trained directly on grp_05)",
+          "in_05f_fold1_dev": "fit_train (100% — model weights trained directly on grp_05)"
+        }
+      }
+    },
+    "per_outer_fold_overlap_matrix": [
+      {
+        "outer_fold_id": 0,
+        "outer_test_totals": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_01"
+          ],
+          "n_events": 2,
+          "event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_02"
+          ],
+          "n_records": 9,
+          "record_ids": [
+            "chb01_rec_003",
+            "chb01_rec_004",
+            "chb01_rec_023",
+            "chb01_rec_027",
+            "chb01_rec_029",
+            "chb01_rec_035",
+            "chb01_rec_036",
+            "chb01_rec_041",
+            "chb01_rec_042"
+          ],
+          "n_windows_sph_exclude": 5782,
+          "n_windows_incl_sph": 5806
+        },
+        "overlap_with_05f_fold0_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            }
+          },
+          "union_n_clusters": 0,
+          "union_cluster_ids": [],
+          "union_pct_clusters": 0.0,
+          "union_n_events": 0,
+          "union_event_ids": [],
+          "union_pct_events": 0.0,
+          "union_n_records": 0,
+          "union_record_ids": [],
+          "union_pct_records": 0.0,
+          "union_n_windows_sph_exclude": 0,
+          "union_pct_windows_sph_exclude": 0.0,
+          "union_n_windows_incl_sph": 0,
+          "union_pct_windows_incl_sph": 0.0
+        },
+        "overlap_with_05f_fold1_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 6,
+              "record_ids": [
+                "chb01_rec_027",
+                "chb01_rec_029",
+                "chb01_rec_035",
+                "chb01_rec_036",
+                "chb01_rec_041",
+                "chb01_rec_042"
+              ],
+              "n_windows_sph_exclude": 3714,
+              "n_windows_incl_sph": 3714
+            },
+            "inner_validation": {
+              "clusters": [
+                "chb01_A1_grp_01"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_01",
+                "chb01_evt_02"
+              ],
+              "n_events": 2,
+              "n_records": 3,
+              "record_ids": [
+                "chb01_rec_003",
+                "chb01_rec_004",
+                "chb01_rec_023"
+              ],
+              "n_windows_sph_exclude": 2068,
+              "n_windows_incl_sph": 2092
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_01"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 2,
+          "union_event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_02"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 9,
+          "union_record_ids": [
+            "chb01_rec_003",
+            "chb01_rec_004",
+            "chb01_rec_023",
+            "chb01_rec_027",
+            "chb01_rec_029",
+            "chb01_rec_035",
+            "chb01_rec_036",
+            "chb01_rec_041",
+            "chb01_rec_042"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 5782,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 5806,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_union_fold0_fold1_dev": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_01"
+          ],
+          "pct_clusters": 100.0,
+          "n_events": 2,
+          "event_ids": [
+            "chb01_evt_01",
+            "chb01_evt_02"
+          ],
+          "pct_events": 100.0,
+          "n_records": 9,
+          "record_ids": [
+            "chb01_rec_003",
+            "chb01_rec_004",
+            "chb01_rec_023",
+            "chb01_rec_027",
+            "chb01_rec_029",
+            "chb01_rec_035",
+            "chb01_rec_036",
+            "chb01_rec_041",
+            "chb01_rec_042"
+          ],
+          "pct_records": 100.0,
+          "n_windows_sph_exclude": 5782,
+          "pct_windows_sph_exclude": 100.0,
+          "n_windows_incl_sph": 5806,
+          "pct_windows_incl_sph": 100.0
+        }
+      },
+      {
+        "outer_fold_id": 1,
+        "outer_test_totals": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_02"
+          ],
+          "n_events": 2,
+          "event_ids": [
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "n_records": 10,
+          "record_ids": [
+            "chb01_rec_005",
+            "chb01_rec_006",
+            "chb01_rec_008",
+            "chb01_rec_011",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_016",
+            "chb01_rec_022",
+            "chb01_rec_030",
+            "chb01_rec_034"
+          ],
+          "n_windows_sph_exclude": 7096,
+          "n_windows_incl_sph": 7120
+        },
+        "overlap_with_05f_fold0_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 7,
+              "record_ids": [
+                "chb01_rec_005",
+                "chb01_rec_006",
+                "chb01_rec_008",
+                "chb01_rec_011",
+                "chb01_rec_022",
+                "chb01_rec_030",
+                "chb01_rec_034"
+              ],
+              "n_windows_sph_exclude": 5033,
+              "n_windows_incl_sph": 5033
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "calibration": {
+              "clusters": [
+                "chb01_A1_grp_02"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_03",
+                "chb01_evt_04"
+              ],
+              "n_events": 2,
+              "n_records": 3,
+              "record_ids": [
+                "chb01_rec_014",
+                "chb01_rec_015",
+                "chb01_rec_016"
+              ],
+              "n_windows_sph_exclude": 2063,
+              "n_windows_incl_sph": 2087
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_02"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 2,
+          "union_event_ids": [
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 10,
+          "union_record_ids": [
+            "chb01_rec_005",
+            "chb01_rec_006",
+            "chb01_rec_008",
+            "chb01_rec_011",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_016",
+            "chb01_rec_022",
+            "chb01_rec_030",
+            "chb01_rec_034"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 7096,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 7120,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_fold1_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            }
+          },
+          "union_n_clusters": 0,
+          "union_cluster_ids": [],
+          "union_pct_clusters": 0.0,
+          "union_n_events": 0,
+          "union_event_ids": [],
+          "union_pct_events": 0.0,
+          "union_n_records": 0,
+          "union_record_ids": [],
+          "union_pct_records": 0.0,
+          "union_n_windows_sph_exclude": 0,
+          "union_pct_windows_sph_exclude": 0.0,
+          "union_n_windows_incl_sph": 0,
+          "union_pct_windows_incl_sph": 0.0
+        },
+        "overlap_with_05f_union_fold0_fold1_dev": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_02"
+          ],
+          "pct_clusters": 100.0,
+          "n_events": 2,
+          "event_ids": [
+            "chb01_evt_03",
+            "chb01_evt_04"
+          ],
+          "pct_events": 100.0,
+          "n_records": 10,
+          "record_ids": [
+            "chb01_rec_005",
+            "chb01_rec_006",
+            "chb01_rec_008",
+            "chb01_rec_011",
+            "chb01_rec_014",
+            "chb01_rec_015",
+            "chb01_rec_016",
+            "chb01_rec_022",
+            "chb01_rec_030",
+            "chb01_rec_034"
+          ],
+          "pct_records": 100.0,
+          "n_windows_sph_exclude": 7096,
+          "pct_windows_sph_exclude": 100.0,
+          "n_windows_incl_sph": 7120,
+          "pct_windows_incl_sph": 100.0
+        }
+      },
+      {
+        "outer_fold_id": 2,
+        "outer_test_totals": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_03"
+          ],
+          "n_events": 1,
+          "event_ids": [
+            "chb01_evt_05"
+          ],
+          "n_records": 8,
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_007",
+            "chb01_rec_010",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_031",
+            "chb01_rec_032",
+            "chb01_rec_033"
+          ],
+          "n_windows_sph_exclude": 5697,
+          "n_windows_incl_sph": 5709
+        },
+        "overlap_with_05f_fold0_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [
+                "chb01_A1_grp_03"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_05"
+              ],
+              "n_events": 1,
+              "n_records": 7,
+              "record_ids": [
+                "chb01_rec_007",
+                "chb01_rec_010",
+                "chb01_rec_017",
+                "chb01_rec_018",
+                "chb01_rec_031",
+                "chb01_rec_032",
+                "chb01_rec_033"
+              ],
+              "n_windows_sph_exclude": 4978,
+              "n_windows_incl_sph": 4990
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 1,
+              "record_ids": [
+                "chb01_rec_001"
+              ],
+              "n_windows_sph_exclude": 719,
+              "n_windows_incl_sph": 719
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_03"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 1,
+          "union_event_ids": [
+            "chb01_evt_05"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 8,
+          "union_record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_007",
+            "chb01_rec_010",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_031",
+            "chb01_rec_032",
+            "chb01_rec_033"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 5697,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 5709,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_fold1_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 5,
+              "record_ids": [
+                "chb01_rec_001",
+                "chb01_rec_007",
+                "chb01_rec_010",
+                "chb01_rec_031",
+                "chb01_rec_032"
+              ],
+              "n_windows_sph_exclude": 3595,
+              "n_windows_incl_sph": 3595
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 1,
+              "record_ids": [
+                "chb01_rec_033"
+              ],
+              "n_windows_sph_exclude": 719,
+              "n_windows_incl_sph": 719
+            },
+            "calibration": {
+              "clusters": [
+                "chb01_A1_grp_03"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_05"
+              ],
+              "n_events": 1,
+              "n_records": 2,
+              "record_ids": [
+                "chb01_rec_017",
+                "chb01_rec_018"
+              ],
+              "n_windows_sph_exclude": 1383,
+              "n_windows_incl_sph": 1395
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_03"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 1,
+          "union_event_ids": [
+            "chb01_evt_05"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 8,
+          "union_record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_007",
+            "chb01_rec_010",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_031",
+            "chb01_rec_032",
+            "chb01_rec_033"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 5697,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 5709,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_union_fold0_fold1_dev": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_03"
+          ],
+          "pct_clusters": 100.0,
+          "n_events": 1,
+          "event_ids": [
+            "chb01_evt_05"
+          ],
+          "pct_events": 100.0,
+          "n_records": 8,
+          "record_ids": [
+            "chb01_rec_001",
+            "chb01_rec_007",
+            "chb01_rec_010",
+            "chb01_rec_017",
+            "chb01_rec_018",
+            "chb01_rec_031",
+            "chb01_rec_032",
+            "chb01_rec_033"
+          ],
+          "pct_records": 100.0,
+          "n_windows_sph_exclude": 5697,
+          "pct_windows_sph_exclude": 100.0,
+          "n_windows_incl_sph": 5709,
+          "pct_windows_incl_sph": 100.0
+        }
+      },
+      {
+        "outer_fold_id": 3,
+        "outer_test_totals": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_04"
+          ],
+          "n_events": 1,
+          "event_ids": [
+            "chb01_evt_06"
+          ],
+          "n_records": 8,
+          "record_ids": [
+            "chb01_rec_012",
+            "chb01_rec_019",
+            "chb01_rec_020",
+            "chb01_rec_021",
+            "chb01_rec_025",
+            "chb01_rec_038",
+            "chb01_rec_039",
+            "chb01_rec_040"
+          ],
+          "n_windows_sph_exclude": 5508,
+          "n_windows_incl_sph": 5520
+        },
+        "overlap_with_05f_fold0_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "inner_validation": {
+              "clusters": [
+                "chb01_A1_grp_04"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_06"
+              ],
+              "n_events": 1,
+              "n_records": 2,
+              "record_ids": [
+                "chb01_rec_020",
+                "chb01_rec_021"
+              ],
+              "n_windows_sph_exclude": 1194,
+              "n_windows_incl_sph": 1206
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 6,
+              "record_ids": [
+                "chb01_rec_012",
+                "chb01_rec_019",
+                "chb01_rec_025",
+                "chb01_rec_038",
+                "chb01_rec_039",
+                "chb01_rec_040"
+              ],
+              "n_windows_sph_exclude": 4314,
+              "n_windows_incl_sph": 4314
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_04"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 1,
+          "union_event_ids": [
+            "chb01_evt_06"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 8,
+          "union_record_ids": [
+            "chb01_rec_012",
+            "chb01_rec_019",
+            "chb01_rec_020",
+            "chb01_rec_021",
+            "chb01_rec_025",
+            "chb01_rec_038",
+            "chb01_rec_039",
+            "chb01_rec_040"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 5508,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 5520,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_fold1_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [
+                "chb01_A1_grp_04"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_06"
+              ],
+              "n_events": 1,
+              "n_records": 7,
+              "record_ids": [
+                "chb01_rec_012",
+                "chb01_rec_019",
+                "chb01_rec_020",
+                "chb01_rec_021",
+                "chb01_rec_025",
+                "chb01_rec_039",
+                "chb01_rec_040"
+              ],
+              "n_windows_sph_exclude": 4789,
+              "n_windows_incl_sph": 4801
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 1,
+              "record_ids": [
+                "chb01_rec_038"
+              ],
+              "n_windows_sph_exclude": 719,
+              "n_windows_incl_sph": 719
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_04"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 1,
+          "union_event_ids": [
+            "chb01_evt_06"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 8,
+          "union_record_ids": [
+            "chb01_rec_012",
+            "chb01_rec_019",
+            "chb01_rec_020",
+            "chb01_rec_021",
+            "chb01_rec_025",
+            "chb01_rec_038",
+            "chb01_rec_039",
+            "chb01_rec_040"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 5508,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 5520,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_union_fold0_fold1_dev": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_04"
+          ],
+          "pct_clusters": 100.0,
+          "n_events": 1,
+          "event_ids": [
+            "chb01_evt_06"
+          ],
+          "pct_events": 100.0,
+          "n_records": 8,
+          "record_ids": [
+            "chb01_rec_012",
+            "chb01_rec_019",
+            "chb01_rec_020",
+            "chb01_rec_021",
+            "chb01_rec_025",
+            "chb01_rec_038",
+            "chb01_rec_039",
+            "chb01_rec_040"
+          ],
+          "pct_records": 100.0,
+          "n_windows_sph_exclude": 5508,
+          "pct_windows_sph_exclude": 100.0,
+          "n_windows_incl_sph": 5520,
+          "pct_windows_incl_sph": 100.0
+        }
+      },
+      {
+        "outer_fold_id": 4,
+        "outer_test_totals": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_05"
+          ],
+          "n_events": 1,
+          "event_ids": [
+            "chb01_evt_07"
+          ],
+          "n_records": 7,
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_009",
+            "chb01_rec_013",
+            "chb01_rec_024",
+            "chb01_rec_026",
+            "chb01_rec_028",
+            "chb01_rec_037"
+          ],
+          "n_windows_sph_exclude": 4720,
+          "n_windows_incl_sph": 4732
+        },
+        "overlap_with_05f_fold0_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [
+                "chb01_A1_grp_05"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_07"
+              ],
+              "n_events": 1,
+              "n_records": 5,
+              "record_ids": [
+                "chb01_rec_009",
+                "chb01_rec_013",
+                "chb01_rec_024",
+                "chb01_rec_026",
+                "chb01_rec_028"
+              ],
+              "n_windows_sph_exclude": 3282,
+              "n_windows_incl_sph": 3294
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 2,
+              "record_ids": [
+                "chb01_rec_002",
+                "chb01_rec_037"
+              ],
+              "n_windows_sph_exclude": 1438,
+              "n_windows_incl_sph": 1438
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_05"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 1,
+          "union_event_ids": [
+            "chb01_evt_07"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 7,
+          "union_record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_009",
+            "chb01_rec_013",
+            "chb01_rec_024",
+            "chb01_rec_026",
+            "chb01_rec_028",
+            "chb01_rec_037"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 4720,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 4732,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_fold1_dev": {
+          "by_dev_role": {
+            "fit_train": {
+              "clusters": [
+                "chb01_A1_grp_05"
+              ],
+              "n_clusters": 1,
+              "events": [
+                "chb01_evt_07"
+              ],
+              "n_events": 1,
+              "n_records": 1,
+              "record_ids": [
+                "chb01_rec_026"
+              ],
+              "n_windows_sph_exclude": 406,
+              "n_windows_incl_sph": 418
+            },
+            "inner_validation": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 0,
+              "record_ids": [],
+              "n_windows_sph_exclude": 0,
+              "n_windows_incl_sph": 0
+            },
+            "calibration": {
+              "clusters": [],
+              "n_clusters": 0,
+              "events": [],
+              "n_events": 0,
+              "n_records": 6,
+              "record_ids": [
+                "chb01_rec_002",
+                "chb01_rec_009",
+                "chb01_rec_013",
+                "chb01_rec_024",
+                "chb01_rec_028",
+                "chb01_rec_037"
+              ],
+              "n_windows_sph_exclude": 4314,
+              "n_windows_incl_sph": 4314
+            }
+          },
+          "union_n_clusters": 1,
+          "union_cluster_ids": [
+            "chb01_A1_grp_05"
+          ],
+          "union_pct_clusters": 100.0,
+          "union_n_events": 1,
+          "union_event_ids": [
+            "chb01_evt_07"
+          ],
+          "union_pct_events": 100.0,
+          "union_n_records": 7,
+          "union_record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_009",
+            "chb01_rec_013",
+            "chb01_rec_024",
+            "chb01_rec_026",
+            "chb01_rec_028",
+            "chb01_rec_037"
+          ],
+          "union_pct_records": 100.0,
+          "union_n_windows_sph_exclude": 4720,
+          "union_pct_windows_sph_exclude": 100.0,
+          "union_n_windows_incl_sph": 4732,
+          "union_pct_windows_incl_sph": 100.0
+        },
+        "overlap_with_05f_union_fold0_fold1_dev": {
+          "n_clusters": 1,
+          "cluster_ids": [
+            "chb01_A1_grp_05"
+          ],
+          "pct_clusters": 100.0,
+          "n_events": 1,
+          "event_ids": [
+            "chb01_evt_07"
+          ],
+          "pct_events": 100.0,
+          "n_records": 7,
+          "record_ids": [
+            "chb01_rec_002",
+            "chb01_rec_009",
+            "chb01_rec_013",
+            "chb01_rec_024",
+            "chb01_rec_026",
+            "chb01_rec_028",
+            "chb01_rec_037"
+          ],
+          "pct_records": 100.0,
+          "n_windows_sph_exclude": 4720,
+          "pct_windows_sph_exclude": 100.0,
+          "n_windows_incl_sph": 4732,
+          "pct_windows_incl_sph": 100.0
+        }
+      }
+    ],
+    "scientific_status_boundaries": {
+      "phase05_locked_67_fold_runs_status": "PRESERVED UNTOUCHED as a historical locked retrospective exploratory benchmark (cryptographically pre-registered lock commit f4c87af preceded outer_test commit bb0cadf; zero within-fold leakage, nonzero cross-fold model-selection bias from global 05-F selection).",
+      "phase05_1_fold_local_nested_cv_status": "Removes automated cross-fold model-selection leakage by running candidate selection strictly inside each outer fold k (using fit_train_k -> inner_validation_k / calibration_k ONLY, zero cross-fold pooling before locking outer_test_k). HOWEVER, it is STILL retrospective single-patient chb01 research — NOT 'untouched independent clinical validation' — because human researchers have historically inspected chb01's 7 seizures across Phases 01-05. True external generalization requires unseen CHB-MIT patients in Phase 06."
+    }
+  },
+  "sph_recommendation_vs_lock_discrepancy_audit": {
+    "epistemic_tag": "VERIFIED",
+    "source_json_locator": "artifacts/phase05/p05_f_development_selection_and_protocol_lock.json :: recommended_protocol_lock.training_policy_decisions_from_group_b (lines 1571-1587)",
+    "json_recommended_sph_mode": "plateau",
+    "json_winning_sph_candidate_id": "dev_p5_sph_plateau",
+    "production_configs_locked_sph_mode": {
+      "phase05_cnn_bilstm_a1.yaml": "exclude",
+      "phase05_cnn_tcn_a1.yaml": "exclude",
+      "phase05_cnn_transformer_a1.yaml": "exclude",
+      "phase05_eeg_vit_a1.yaml": "exclude"
+    },
+    "discrepancy_confirmed": true,
+    "exact_05f_sph_and_loss_comparisons": {
+      "dev_p0_cnn_tcn_r1_exclude_asym_huber": {
+        "candidate_id": "dev_p0_cnn_tcn_r1",
+        "model_id": "cnn_tcn",
+        "representation_tag": "R1_multiband_128hz_layer4",
+        "loss_name": "AsymmetricFocalHuberLoss",
+        "sph_mode": "exclude",
+        "imbalance_policy": "epoch_resampled_2to1",
+        "mean_calibration_ap": 0.190488,
+        "mean_inner_val_ap": 0.383884,
+        "mean_calibration_roc_auc": 0.81128,
+        "mean_calibration_apt_sensitivity": 0.25,
+        "mean_calibration_apt_far_per_h": 0.257251,
+        "mean_calibration_apt_far_eligible_per_h": 0.284852,
+        "mean_calibration_apt_tiw": 0.009037,
+        "per_fold_scorecards": [
+          {
+            "fold_id": 0,
+            "calibration_ap": 0.221078,
+            "calibration_roc_auc": 0.781739,
+            "calibration_apt_event_sensitivity": 0.5,
+            "calibration_apt_far_per_h": 0.379947,
+            "calibration_apt_far_eligible_per_h": 0.42968,
+            "calibration_apt_tiw": 0.012841,
+            "inner_val_ap": 0.307516,
+            "inner_val_roc_auc": 0.789384,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          },
+          {
+            "fold_id": 1,
+            "calibration_ap": 0.159898,
+            "calibration_roc_auc": 0.840821,
+            "calibration_apt_event_sensitivity": 0.0,
+            "calibration_apt_far_per_h": 0.134554,
+            "calibration_apt_far_eligible_per_h": 0.140023,
+            "calibration_apt_tiw": 0.005233,
+            "inner_val_ap": 0.460252,
+            "inner_val_roc_auc": 0.840855,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          }
+        ]
+      },
+      "dev_p4_sph_countdown_asym_huber": {
+        "candidate_id": "dev_p4_sph_countdown",
+        "model_id": "cnn_tcn",
+        "representation_tag": "R1_multiband_128hz_layer4",
+        "loss_name": "AsymmetricFocalHuberLoss",
+        "sph_mode": "countdown",
+        "imbalance_policy": "epoch_resampled_2to1",
+        "mean_calibration_ap": 0.18746,
+        "mean_inner_val_ap": 0.387486,
+        "mean_calibration_roc_auc": 0.816037,
+        "mean_calibration_apt_sensitivity": 0.25,
+        "mean_calibration_apt_far_per_h": 0.320575,
+        "mean_calibration_apt_far_eligible_per_h": 0.366321,
+        "mean_calibration_apt_tiw": 0.010592,
+        "per_fold_scorecards": [
+          {
+            "fold_id": 0,
+            "calibration_ap": 0.209928,
+            "calibration_roc_auc": 0.782031,
+            "calibration_apt_event_sensitivity": 0.5,
+            "calibration_apt_far_per_h": 0.506596,
+            "calibration_apt_far_eligible_per_h": 0.592837,
+            "calibration_apt_tiw": 0.010906,
+            "inner_val_ap": 0.288908,
+            "inner_val_roc_auc": 0.79926,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          },
+          {
+            "fold_id": 1,
+            "calibration_ap": 0.164992,
+            "calibration_roc_auc": 0.850042,
+            "calibration_apt_event_sensitivity": 0.0,
+            "calibration_apt_far_per_h": 0.134554,
+            "calibration_apt_far_eligible_per_h": 0.139806,
+            "calibration_apt_tiw": 0.010278,
+            "inner_val_ap": 0.486064,
+            "inner_val_roc_auc": 0.852947,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          }
+        ]
+      },
+      "dev_p5_sph_plateau_asym_huber": {
+        "candidate_id": "dev_p5_sph_plateau",
+        "model_id": "cnn_tcn",
+        "representation_tag": "R1_multiband_128hz_layer4",
+        "loss_name": "AsymmetricFocalHuberLoss",
+        "sph_mode": "plateau",
+        "imbalance_policy": "epoch_resampled_2to1",
+        "mean_calibration_ap": 0.192023,
+        "mean_inner_val_ap": 0.376887,
+        "mean_calibration_roc_auc": 0.818351,
+        "mean_calibration_apt_sensitivity": 0.5,
+        "mean_calibration_apt_far_per_h": 0.320575,
+        "mean_calibration_apt_far_eligible_per_h": 0.367096,
+        "mean_calibration_apt_tiw": 0.012021,
+        "per_fold_scorecards": [
+          {
+            "fold_id": 0,
+            "calibration_ap": 0.207504,
+            "calibration_roc_auc": 0.778697,
+            "calibration_apt_event_sensitivity": 0.0,
+            "calibration_apt_far_per_h": 0.506596,
+            "calibration_apt_far_eligible_per_h": 0.594305,
+            "calibration_apt_tiw": 0.013017,
+            "inner_val_ap": 0.287844,
+            "inner_val_roc_auc": 0.795897,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          },
+          {
+            "fold_id": 1,
+            "calibration_ap": 0.176541,
+            "calibration_roc_auc": 0.858005,
+            "calibration_apt_event_sensitivity": 1.0,
+            "calibration_apt_far_per_h": 0.134554,
+            "calibration_apt_far_eligible_per_h": 0.139887,
+            "calibration_apt_tiw": 0.011026,
+            "inner_val_ap": 0.46593,
+            "inner_val_roc_auc": 0.848103,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          }
+        ]
+      },
+      "dev_p1_loss_rank_huber_exclude": {
+        "candidate_id": "dev_p1_loss_rank_huber",
+        "model_id": "cnn_tcn",
+        "representation_tag": "R1_multiband_128hz_layer4",
+        "loss_name": "SOPFocusedPairwiseRankHuberLoss",
+        "sph_mode": "exclude",
+        "imbalance_policy": "epoch_resampled_2to1",
+        "mean_calibration_ap": 0.237104,
+        "mean_inner_val_ap": 0.411208,
+        "mean_calibration_roc_auc": 0.831911,
+        "mean_calibration_apt_sensitivity": 0.75,
+        "mean_calibration_apt_far_per_h": 0.257251,
+        "mean_calibration_apt_far_eligible_per_h": 0.286415,
+        "mean_calibration_apt_tiw": 0.015567,
+        "per_fold_scorecards": [
+          {
+            "fold_id": 0,
+            "calibration_ap": 0.199397,
+            "calibration_roc_auc": 0.753351,
+            "calibration_apt_event_sensitivity": 0.5,
+            "calibration_apt_far_per_h": 0.379947,
+            "calibration_apt_far_eligible_per_h": 0.432779,
+            "calibration_apt_tiw": 0.019173,
+            "inner_val_ap": 0.321876,
+            "inner_val_roc_auc": 0.859233,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          },
+          {
+            "fold_id": 1,
+            "calibration_ap": 0.274812,
+            "calibration_roc_auc": 0.910472,
+            "calibration_apt_event_sensitivity": 1.0,
+            "calibration_apt_far_per_h": 0.134554,
+            "calibration_apt_far_eligible_per_h": 0.140051,
+            "calibration_apt_tiw": 0.01196,
+            "inner_val_ap": 0.50054,
+            "inner_val_roc_auc": 0.847519,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          }
+        ]
+      },
+      "dev_p2_loss_binary_focal_exclude": {
+        "candidate_id": "dev_p2_loss_binary_focal",
+        "model_id": "cnn_tcn",
+        "representation_tag": "R1_multiband_128hz_layer4",
+        "loss_name": "BinaryFocalWithLogitsLoss",
+        "sph_mode": "exclude",
+        "imbalance_policy": "epoch_resampled_2to1",
+        "mean_calibration_ap": 0.217741,
+        "mean_inner_val_ap": 0.350895,
+        "mean_calibration_roc_auc": 0.798774,
+        "mean_calibration_apt_sensitivity": 0.75,
+        "mean_calibration_apt_far_per_h": 0.387852,
+        "mean_calibration_apt_far_eligible_per_h": 0.419648,
+        "mean_calibration_apt_tiw": 0.009147,
+        "per_fold_scorecards": [
+          {
+            "fold_id": 0,
+            "calibration_ap": 0.173732,
+            "calibration_roc_auc": 0.699293,
+            "calibration_apt_event_sensitivity": 0.5,
+            "calibration_apt_far_per_h": 0.506596,
+            "calibration_apt_far_eligible_per_h": 0.561732,
+            "calibration_apt_tiw": 0.015303,
+            "inner_val_ap": 0.290945,
+            "inner_val_roc_auc": 0.842501,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          },
+          {
+            "fold_id": 1,
+            "calibration_ap": 0.261749,
+            "calibration_roc_auc": 0.898255,
+            "calibration_apt_event_sensitivity": 1.0,
+            "calibration_apt_far_per_h": 0.269109,
+            "calibration_apt_far_eligible_per_h": 0.277564,
+            "calibration_apt_tiw": 0.00299,
+            "inner_val_ap": 0.410844,
+            "inner_val_roc_auc": 0.818088,
+            "outer_test_accessed": false,
+            "outer_test_rows_present": 0
+          }
+        ]
+      }
+    },
+    "quantitative_discrepancy_findings": {
+      "plateau_minus_exclude_mean_calibration_ap": 0.001535,
+      "plateau_minus_exclude_mean_inner_val_ap": -0.006997,
+      "plateau_minus_exclude_mean_cal_apt_far_per_h": 0.063325,
+      "plateau_vs_exclude_far_relative_change_pct": 24.62,
+      "fold0_fragility": "On Fold 0 (2 calibration seizures), dev_p5_sph_plateau LOST to dev_p0_cnn_tcn_r1 (exclude) on EVERY metric: cal AP 0.207504 vs 0.221078 (-0.013574), cal APT Sens 0.00 vs 0.50 (0/2 vs 1/2), cal APT FAR/h 0.506596 vs 0.379947 (+33.33% higher FAR), inner_val AP 0.287844 vs 0.307516 (-0.019672).",
+      "fold1_fragility": "On Fold 1 (1 calibration seizure), dev_p5_sph_plateau beat exclude by cal AP +0.016643 (0.176541 vs 0.159898) and cal APT Sens 1.0 vs 0.0 (1/1 vs 0/1) at identical FAR/h 0.134554, yielding only a +0.001535 (+0.81%) pooled cal AP margin.",
+      "untested_interaction_gap": "Milestone 05-F tested sph_mode in {exclude, countdown, plateau} ONLY under AsymmetricFocalHuberLoss (Group B P0/P4/P5) and tested SOPFocusedPairwiseRankHuberLoss ONLY under sph_mode='exclude' (dev_p1). Production Phase 05 configs locked sph_mode='exclude' across all four A1 YAMLs without documenting the override of recommended_sph_mode='plateau' in docs/PHASE05_REPORT.md Section 7. Later, Wave 3 ablation ABL5 (SOPFocusedPairwiseRankHuberLoss + sph_mode='countdown') gained +1 TP (4/7 vs 3/7) and +0.0373 fold AP (0.3373 vs 0.3000) at FAR 0.3270 vs 0.2997/h over M2_A1 (exclude), while SOPFocusedPairwiseRankHuberLoss + sph_mode='plateau' was NEVER evaluated anywhere in Phase 05.",
+      "secondary_config_audit_note": "Separately, p05_f JSON also recommended R2_raw_256hz_layer2 for cnn_tcn (0.2195 vs 0.1905 cal AP), whereas configs/phase05_cnn_tcn_a1.yaml kept R1_multiband_128hz_layer4 as the shared cross-architecture anchor (this override WAS explicitly documented in docs/PHASE05_REPORT.md Section 7, and R2 was tested cleanly in ABL2)."
+    },
+    "phase05_1_resolution": "Record the sph_mode recommendation-vs-lock discrepancy transparently without mutating historical Phase 05 configs/artifacts; require any Phase 05.1 or Phase 06 protocol lock to assert strict config-to-recommendation parity or emit an explicit logged override rationale, and test SOPFocusedPairwiseRankHuberLoss x sph_mode interactions cleanly where relevant."
+  },
+  "sop_focused_pairwise_rank_huber_mathematical_audit": {
+    "epistemic_tag": "DERIVED",
+    "source_code_locator": "src/training/losses.py:L185-L286 (SOPFocusedPairwiseRankHuberLoss)",
+    "exact_formulation": {
+      "total_loss": "L(z, y) = L_reg(z, y) + rank_weight * L_rank(z, y)",
+      "early_warning_weight": "w_eff_i = sample_weight_i * (1 + early_warning_boost * I(pos_threshold < y_i <= sop_early_cap))",
+      "regression_term": "L_reg = sum_i(w_eff_i * AsymmetricFocalHuber_i) / clamp(sum_i(w_eff_i), min=1e-6)",
+      "pairwise_rank_term": "L_rank = I(rank_weight > 0 and P > 0 and N > 0) * (1 / (P * N)) * sum_{i in P} sum_{j in N} max(0, rank_margin - (z_i - z_j))",
+      "default_phase05_hyperparameters": {
+        "delta": 0.5,
+        "gamma": 1.5,
+        "alpha_fn": 3.0,
+        "alpha_fp": 1.0,
+        "early_warning_boost": 0.75,
+        "sop_early_cap": 0.7,
+        "rank_weight": 0.25,
+        "rank_margin": 1.0,
+        "pos_threshold": 0.0,
+        "from_logits": true
+      }
+    },
+    "exact_subgradient_derivation_and_autograd_receipt": {
+      "dL_rank_dz_pos_i": "-(1 / (P * N)) * sum_{j in N} I(rank_margin - (z_i^+ - z_j^-) > 0)",
+      "dL_rank_dz_neg_j": "+(1 / (P * N)) * sum_{i in P} I(rank_margin - (z_i^+ - z_j^-) > 0)",
+      "autograd_verification_pure_rank_max_abs_diff": 0.0,
+      "autograd_verification_full_loss_max_abs_diff": 0.0,
+      "edge_case_verification": {
+        "empty_pos_P0": {
+          "loss_rank_w025": 0.093004,
+          "loss_rank_w000": 0.093004,
+          "diff_vs_reg_only": 0.0,
+          "grad_finite": true,
+          "grad_max_abs_diff_vs_reg_only": 0.0
+        },
+        "empty_neg_N0": {
+          "loss_rank_w025": 0.005023,
+          "loss_rank_w000": 0.005023,
+          "diff_vs_reg_only": 0.0,
+          "grad_finite": true,
+          "grad_max_abs_diff_vs_reg_only": 0.0
+        },
+        "single_pos_P1_N7": {
+          "loss_rank_w025": 0.449977,
+          "loss_rank_w000": 0.081445,
+          "diff_vs_reg_only": 0.368532434,
+          "grad_finite": true,
+          "grad_max_abs_diff_vs_reg_only": 0.25
+        }
+      },
+      "rank_weight_zero_short_circuit": "Confirmed at src/training/losses.py:L274: `if self.rank_weight > 0.0:` completely skips pairwise [P, N] broadcasting, incurring zero O(P*N) time or memory overhead when rank_weight == 0.0."
+    },
+    "complexity_and_memory_profile": {
+      "asymptotic_time_and_memory": "O(P * N) <= O(B^2 / 4) per minibatch",
+      "minibatch_budgets": {
+        "B_32": {
+          "ratio_2_neg_to_1_pos": {
+            "P": 11,
+            "N": 21,
+            "P_x_N_pairs": 231,
+            "fp32_matrix_bytes": 924
+          },
+          "ratio_1_neg_to_1_pos": {
+            "P": 16,
+            "N": 16,
+            "P_x_N_pairs": 256,
+            "fp32_matrix_bytes": 1024
+          }
+        },
+        "B_64": {
+          "ratio_2_neg_to_1_pos": {
+            "P": 21,
+            "N": 43,
+            "P_x_N_pairs": 903,
+            "fp32_matrix_bytes": 3612
+          },
+          "ratio_1_neg_to_1_pos": {
+            "P": 32,
+            "N": 32,
+            "P_x_N_pairs": 1024,
+            "fp32_matrix_bytes": 4096
+          }
+        },
+        "B_128": {
+          "ratio_2_neg_to_1_pos": {
+            "P": 43,
+            "N": 85,
+            "P_x_N_pairs": 3655,
+            "fp32_matrix_bytes": 14620
+          },
+          "ratio_1_neg_to_1_pos": {
+            "P": 64,
+            "N": 64,
+            "P_x_N_pairs": 4096,
+            "fp32_matrix_bytes": 16384
+          }
+        },
+        "B_256": {
+          "ratio_2_neg_to_1_pos": {
+            "P": 85,
+            "N": 171,
+            "P_x_N_pairs": 14535,
+            "fp32_matrix_bytes": 58140
+          },
+          "ratio_1_neg_to_1_pos": {
+            "P": 128,
+            "N": 128,
+            "P_x_N_pairs": 16384,
+            "fp32_matrix_bytes": 65536
+          }
+        }
+      },
+      "practical_verdict": "At locked Phase 05 minibatch size B=64 (2:1 balanced: P=21, N=43 -> 903 pairs, 3.6 KB FP32), pairwise overhead is negligible (<0.01% of GPU memory/compute). Quadratic scaling only becomes significant if B >> 1000."
+    },
+    "surrogate_alignment_proof_roc_auc_vs_ap": {
+      "theorem_statement": "For every margin m > 0, the indicator of a misordered pair satisfies I(z_i^+ <= z_j^-) <= (1/m) * max(0, m - (z_i^+ - z_j^-)). Averaging uniformly over all P * N pairs yields: 1 - ROC_AUC_hat <= (1 / m) * L_rank(z, y). Thus L_rank is a convex pairwise hinge upper bound on Wilcoxon-Mann-Whitney (1 - ROC-AUC), NOT on Average Precision (AP).",
+      "why_uniform_weighting_diverges_from_ap": "Every violated pair (i, j) receives identical weight 1/(P*N) regardless of rank position. Swapping a negative from rank 90 to rank 89 incurs the exact same pairwise gradient magnitude as placing a false-positive negative at rank 1. By contrast, AP weights top-of-list precision hyperbolically (1 / rank_i), and clinical alarm FAR/h depends exclusively on the upper tail above the operating threshold (Cortes & Mohri 2003; Davis & Goadrich 2006; Gao & Zhou 2015; Boyd et al. 2013; Saito & Rehmsmeier 2015; Flach & Kull 2015).",
+      "constructive_counterexample_verified": {
+        "n_pos": 10,
+        "n_neg": 90,
+        "prevalence": 0.1,
+        "model_A_top5_split": {
+          "roc_auc": 0.5,
+          "average_precision": 0.55,
+          "pairwise_hinge_m1": 0.975,
+          "misordered_pair_fraction": 0.5
+        },
+        "model_B_10_top_fp_then_all_pos": {
+          "roc_auc": 0.888889,
+          "average_precision": 0.5,
+          "pairwise_hinge_m1": 0.611111,
+          "misordered_pair_fraction": 0.111111
+        }
+      },
+      "phase05_empirical_consistency": "Directly explains Phase 05 ABL4 (M2_A1 SOPRankHuber vs ABL4 AsymFocalHuber): SOPRankHuber improved global ROC-AUC by +0.0427 (0.8530 vs 0.8103, halving fold std 0.1794 -> 0.0996) and lowered FAR/h by -26.7% (0.2997 vs 0.4087/h), while not uniformly dominating top-rank recall/AP across every fold."
+    }
+  },
+  "finite_cluster_nested_cv_analysis": {
+    "epistemic_tag": "DERIVED",
+    "chb01_a1_structural_budget": {
+      "total_dependency_clusters": 5,
+      "total_seizure_events": 7,
+      "total_edf_records": 42,
+      "outer_fold_allocation_rule": "1 cluster outer_test, 2 clusters fit_train, 1 cluster inner_validation, 1 cluster calibration",
+      "per_fold_exact_budgets": [
+        {
+          "fold_id": 0,
+          "roles": {
+            "fit_train": {
+              "n_clusters": 2,
+              "clusters": [
+                "chb01_A1_grp_03",
+                "chb01_A1_grp_05"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_05",
+                "chb01_evt_07"
+              ],
+              "n_records": 19,
+              "records": [
+                "chb01_rec_005",
+                "chb01_rec_006",
+                "chb01_rec_007",
+                "chb01_rec_008",
+                "chb01_rec_009",
+                "chb01_rec_010",
+                "chb01_rec_011",
+                "chb01_rec_013",
+                "chb01_rec_017",
+                "chb01_rec_018",
+                "chb01_rec_022",
+                "chb01_rec_024",
+                "chb01_rec_026",
+                "chb01_rec_028",
+                "chb01_rec_030",
+                "chb01_rec_031",
+                "chb01_rec_032",
+                "chb01_rec_033",
+                "chb01_rec_034"
+              ],
+              "n_windows_sph_exclude": 13293,
+              "n_windows_incl_sph": 13317,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 694,
+              "n_interictal_windows": 12599,
+              "interictal_hours_step5s": 17.4986,
+              "preictal_fraction_pct": 5.22
+            },
+            "inner_validation": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_04"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_06"
+              ],
+              "n_records": 5,
+              "records": [
+                "chb01_rec_001",
+                "chb01_rec_002",
+                "chb01_rec_020",
+                "chb01_rec_021",
+                "chb01_rec_037"
+              ],
+              "n_windows_sph_exclude": 3351,
+              "n_windows_incl_sph": 3363,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 298,
+              "n_interictal_windows": 3053,
+              "interictal_hours_step5s": 4.2403,
+              "preictal_fraction_pct": 8.89
+            },
+            "calibration": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_02"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_03",
+                "chb01_evt_04"
+              ],
+              "n_records": 9,
+              "records": [
+                "chb01_rec_012",
+                "chb01_rec_014",
+                "chb01_rec_015",
+                "chb01_rec_016",
+                "chb01_rec_019",
+                "chb01_rec_025",
+                "chb01_rec_038",
+                "chb01_rec_039",
+                "chb01_rec_040"
+              ],
+              "n_windows_sph_exclude": 6377,
+              "n_windows_incl_sph": 6401,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 692,
+              "n_interictal_windows": 5685,
+              "interictal_hours_step5s": 7.8958,
+              "preictal_fraction_pct": 10.85
+            },
+            "outer_test": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_01"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_01",
+                "chb01_evt_02"
+              ],
+              "n_records": 9,
+              "records": [
+                "chb01_rec_003",
+                "chb01_rec_004",
+                "chb01_rec_023",
+                "chb01_rec_027",
+                "chb01_rec_029",
+                "chb01_rec_035",
+                "chb01_rec_036",
+                "chb01_rec_041",
+                "chb01_rec_042"
+              ],
+              "n_windows_sph_exclude": 5782,
+              "n_windows_incl_sph": 5806,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 694,
+              "n_interictal_windows": 5088,
+              "interictal_hours_step5s": 7.0667,
+              "preictal_fraction_pct": 12.0
+            }
+          }
+        },
+        {
+          "fold_id": 1,
+          "roles": {
+            "fit_train": {
+              "n_clusters": 2,
+              "clusters": [
+                "chb01_A1_grp_04",
+                "chb01_A1_grp_05"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_06",
+                "chb01_evt_07"
+              ],
+              "n_records": 19,
+              "records": [
+                "chb01_rec_001",
+                "chb01_rec_007",
+                "chb01_rec_010",
+                "chb01_rec_012",
+                "chb01_rec_019",
+                "chb01_rec_020",
+                "chb01_rec_021",
+                "chb01_rec_025",
+                "chb01_rec_026",
+                "chb01_rec_027",
+                "chb01_rec_029",
+                "chb01_rec_031",
+                "chb01_rec_032",
+                "chb01_rec_035",
+                "chb01_rec_036",
+                "chb01_rec_039",
+                "chb01_rec_040",
+                "chb01_rec_041",
+                "chb01_rec_042"
+              ],
+              "n_windows_sph_exclude": 12504,
+              "n_windows_incl_sph": 12528,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 646,
+              "n_interictal_windows": 11858,
+              "interictal_hours_step5s": 16.4694,
+              "preictal_fraction_pct": 5.17
+            },
+            "inner_validation": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_01"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_01",
+                "chb01_evt_02"
+              ],
+              "n_records": 5,
+              "records": [
+                "chb01_rec_003",
+                "chb01_rec_004",
+                "chb01_rec_023",
+                "chb01_rec_033",
+                "chb01_rec_038"
+              ],
+              "n_windows_sph_exclude": 3506,
+              "n_windows_incl_sph": 3530,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 694,
+              "n_interictal_windows": 2812,
+              "interictal_hours_step5s": 3.9056,
+              "preictal_fraction_pct": 19.79
+            },
+            "calibration": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_03"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_05"
+              ],
+              "n_records": 8,
+              "records": [
+                "chb01_rec_002",
+                "chb01_rec_009",
+                "chb01_rec_013",
+                "chb01_rec_017",
+                "chb01_rec_018",
+                "chb01_rec_024",
+                "chb01_rec_028",
+                "chb01_rec_037"
+              ],
+              "n_windows_sph_exclude": 5697,
+              "n_windows_incl_sph": 5709,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 346,
+              "n_interictal_windows": 5351,
+              "interictal_hours_step5s": 7.4319,
+              "preictal_fraction_pct": 6.07
+            },
+            "outer_test": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_02"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_03",
+                "chb01_evt_04"
+              ],
+              "n_records": 10,
+              "records": [
+                "chb01_rec_005",
+                "chb01_rec_006",
+                "chb01_rec_008",
+                "chb01_rec_011",
+                "chb01_rec_014",
+                "chb01_rec_015",
+                "chb01_rec_016",
+                "chb01_rec_022",
+                "chb01_rec_030",
+                "chb01_rec_034"
+              ],
+              "n_windows_sph_exclude": 7096,
+              "n_windows_incl_sph": 7120,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 692,
+              "n_interictal_windows": 6404,
+              "interictal_hours_step5s": 8.8944,
+              "preictal_fraction_pct": 9.75
+            }
+          }
+        },
+        {
+          "fold_id": 2,
+          "roles": {
+            "fit_train": {
+              "n_clusters": 2,
+              "clusters": [
+                "chb01_A1_grp_01",
+                "chb01_A1_grp_02"
+              ],
+              "n_events": 4,
+              "events": [
+                "chb01_evt_01",
+                "chb01_evt_02",
+                "chb01_evt_03",
+                "chb01_evt_04"
+              ],
+              "n_records": 21,
+              "records": [
+                "chb01_rec_003",
+                "chb01_rec_004",
+                "chb01_rec_005",
+                "chb01_rec_006",
+                "chb01_rec_008",
+                "chb01_rec_009",
+                "chb01_rec_012",
+                "chb01_rec_013",
+                "chb01_rec_014",
+                "chb01_rec_015",
+                "chb01_rec_016",
+                "chb01_rec_022",
+                "chb01_rec_024",
+                "chb01_rec_025",
+                "chb01_rec_028",
+                "chb01_rec_030",
+                "chb01_rec_034",
+                "chb01_rec_037",
+                "chb01_rec_038",
+                "chb01_rec_039",
+                "chb01_rec_040"
+              ],
+              "n_windows_sph_exclude": 14916,
+              "n_windows_incl_sph": 14964,
+              "n_sph_windows": 48,
+              "n_preictal_windows_sph_exclude": 1386,
+              "n_interictal_windows": 13530,
+              "interictal_hours_step5s": 18.7917,
+              "preictal_fraction_pct": 9.29
+            },
+            "inner_validation": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_05"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_07"
+              ],
+              "n_records": 4,
+              "records": [
+                "chb01_rec_002",
+                "chb01_rec_011",
+                "chb01_rec_019",
+                "chb01_rec_026"
+              ],
+              "n_windows_sph_exclude": 2563,
+              "n_windows_incl_sph": 2575,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 348,
+              "n_interictal_windows": 2215,
+              "interictal_hours_step5s": 3.0764,
+              "preictal_fraction_pct": 13.58
+            },
+            "calibration": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_04"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_06"
+              ],
+              "n_records": 9,
+              "records": [
+                "chb01_rec_020",
+                "chb01_rec_021",
+                "chb01_rec_023",
+                "chb01_rec_027",
+                "chb01_rec_029",
+                "chb01_rec_035",
+                "chb01_rec_036",
+                "chb01_rec_041",
+                "chb01_rec_042"
+              ],
+              "n_windows_sph_exclude": 5627,
+              "n_windows_incl_sph": 5639,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 298,
+              "n_interictal_windows": 5329,
+              "interictal_hours_step5s": 7.4014,
+              "preictal_fraction_pct": 5.3
+            },
+            "outer_test": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_03"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_05"
+              ],
+              "n_records": 8,
+              "records": [
+                "chb01_rec_001",
+                "chb01_rec_007",
+                "chb01_rec_010",
+                "chb01_rec_017",
+                "chb01_rec_018",
+                "chb01_rec_031",
+                "chb01_rec_032",
+                "chb01_rec_033"
+              ],
+              "n_windows_sph_exclude": 5697,
+              "n_windows_incl_sph": 5709,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 346,
+              "n_interictal_windows": 5351,
+              "interictal_hours_step5s": 7.4319,
+              "preictal_fraction_pct": 6.07
+            }
+          }
+        },
+        {
+          "fold_id": 3,
+          "roles": {
+            "fit_train": {
+              "n_clusters": 2,
+              "clusters": [
+                "chb01_A1_grp_01",
+                "chb01_A1_grp_02"
+              ],
+              "n_events": 4,
+              "events": [
+                "chb01_evt_01",
+                "chb01_evt_02",
+                "chb01_evt_03",
+                "chb01_evt_04"
+              ],
+              "n_records": 21,
+              "records": [
+                "chb01_rec_001",
+                "chb01_rec_002",
+                "chb01_rec_003",
+                "chb01_rec_004",
+                "chb01_rec_007",
+                "chb01_rec_009",
+                "chb01_rec_010",
+                "chb01_rec_014",
+                "chb01_rec_015",
+                "chb01_rec_016",
+                "chb01_rec_023",
+                "chb01_rec_024",
+                "chb01_rec_027",
+                "chb01_rec_028",
+                "chb01_rec_029",
+                "chb01_rec_031",
+                "chb01_rec_032",
+                "chb01_rec_035",
+                "chb01_rec_037",
+                "chb01_rec_041",
+                "chb01_rec_042"
+              ],
+              "n_windows_sph_exclude": 14316,
+              "n_windows_incl_sph": 14364,
+              "n_sph_windows": 48,
+              "n_preictal_windows_sph_exclude": 1386,
+              "n_interictal_windows": 12930,
+              "interictal_hours_step5s": 17.9583,
+              "preictal_fraction_pct": 9.68
+            },
+            "inner_validation": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_03"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_05"
+              ],
+              "n_records": 5,
+              "records": [
+                "chb01_rec_013",
+                "chb01_rec_017",
+                "chb01_rec_018",
+                "chb01_rec_033",
+                "chb01_rec_036"
+              ],
+              "n_windows_sph_exclude": 3540,
+              "n_windows_incl_sph": 3552,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 346,
+              "n_interictal_windows": 3194,
+              "interictal_hours_step5s": 4.4361,
+              "preictal_fraction_pct": 9.77
+            },
+            "calibration": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_05"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_07"
+              ],
+              "n_records": 8,
+              "records": [
+                "chb01_rec_005",
+                "chb01_rec_006",
+                "chb01_rec_008",
+                "chb01_rec_011",
+                "chb01_rec_022",
+                "chb01_rec_026",
+                "chb01_rec_030",
+                "chb01_rec_034"
+              ],
+              "n_windows_sph_exclude": 5439,
+              "n_windows_incl_sph": 5451,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 348,
+              "n_interictal_windows": 5091,
+              "interictal_hours_step5s": 7.0708,
+              "preictal_fraction_pct": 6.4
+            },
+            "outer_test": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_04"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_06"
+              ],
+              "n_records": 8,
+              "records": [
+                "chb01_rec_012",
+                "chb01_rec_019",
+                "chb01_rec_020",
+                "chb01_rec_021",
+                "chb01_rec_025",
+                "chb01_rec_038",
+                "chb01_rec_039",
+                "chb01_rec_040"
+              ],
+              "n_windows_sph_exclude": 5508,
+              "n_windows_incl_sph": 5520,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 298,
+              "n_interictal_windows": 5210,
+              "interictal_hours_step5s": 7.2361,
+              "preictal_fraction_pct": 5.41
+            }
+          }
+        },
+        {
+          "fold_id": 4,
+          "roles": {
+            "fit_train": {
+              "n_clusters": 2,
+              "clusters": [
+                "chb01_A1_grp_02",
+                "chb01_A1_grp_03"
+              ],
+              "n_events": 3,
+              "events": [
+                "chb01_evt_03",
+                "chb01_evt_04",
+                "chb01_evt_05"
+              ],
+              "n_records": 22,
+              "records": [
+                "chb01_rec_005",
+                "chb01_rec_011",
+                "chb01_rec_012",
+                "chb01_rec_014",
+                "chb01_rec_015",
+                "chb01_rec_016",
+                "chb01_rec_017",
+                "chb01_rec_018",
+                "chb01_rec_019",
+                "chb01_rec_022",
+                "chb01_rec_025",
+                "chb01_rec_027",
+                "chb01_rec_029",
+                "chb01_rec_030",
+                "chb01_rec_034",
+                "chb01_rec_035",
+                "chb01_rec_036",
+                "chb01_rec_038",
+                "chb01_rec_039",
+                "chb01_rec_040",
+                "chb01_rec_041",
+                "chb01_rec_042"
+              ],
+              "n_windows_sph_exclude": 15069,
+              "n_windows_incl_sph": 15105,
+              "n_sph_windows": 36,
+              "n_preictal_windows_sph_exclude": 1038,
+              "n_interictal_windows": 14031,
+              "interictal_hours_step5s": 19.4875,
+              "preictal_fraction_pct": 6.89
+            },
+            "inner_validation": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_04"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_06"
+              ],
+              "n_records": 5,
+              "records": [
+                "chb01_rec_006",
+                "chb01_rec_008",
+                "chb01_rec_020",
+                "chb01_rec_021",
+                "chb01_rec_023"
+              ],
+              "n_windows_sph_exclude": 3351,
+              "n_windows_incl_sph": 3363,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 298,
+              "n_interictal_windows": 3053,
+              "interictal_hours_step5s": 4.2403,
+              "preictal_fraction_pct": 8.89
+            },
+            "calibration": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_01"
+              ],
+              "n_events": 2,
+              "events": [
+                "chb01_evt_01",
+                "chb01_evt_02"
+              ],
+              "n_records": 8,
+              "records": [
+                "chb01_rec_001",
+                "chb01_rec_003",
+                "chb01_rec_004",
+                "chb01_rec_007",
+                "chb01_rec_010",
+                "chb01_rec_031",
+                "chb01_rec_032",
+                "chb01_rec_033"
+              ],
+              "n_windows_sph_exclude": 5663,
+              "n_windows_incl_sph": 5687,
+              "n_sph_windows": 24,
+              "n_preictal_windows_sph_exclude": 694,
+              "n_interictal_windows": 4969,
+              "interictal_hours_step5s": 6.9014,
+              "preictal_fraction_pct": 12.25
+            },
+            "outer_test": {
+              "n_clusters": 1,
+              "clusters": [
+                "chb01_A1_grp_05"
+              ],
+              "n_events": 1,
+              "events": [
+                "chb01_evt_07"
+              ],
+              "n_records": 7,
+              "records": [
+                "chb01_rec_002",
+                "chb01_rec_009",
+                "chb01_rec_013",
+                "chb01_rec_024",
+                "chb01_rec_026",
+                "chb01_rec_028",
+                "chb01_rec_037"
+              ],
+              "n_windows_sph_exclude": 4720,
+              "n_windows_incl_sph": 4732,
+              "n_sph_windows": 12,
+              "n_preictal_windows_sph_exclude": 348,
+              "n_interictal_windows": 4372,
+              "interictal_hours_step5s": 6.0722,
+              "preictal_fraction_pct": 7.37
+            }
+          }
+        }
+      ]
+    },
+    "discrete_event_sensitivity_granularity_and_clopper_pearson_ci95": {
+      "0_of_1": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.975
+        ],
+        "ci95_width": 0.975
+      },
+      "1_of_1": {
+        "point": 1.0,
+        "ci95": [
+          0.025,
+          1.0
+        ],
+        "ci95_width": 0.975
+      },
+      "0_of_2": {
+        "point": 0.0,
+        "ci95": [
+          0.0,
+          0.8419
+        ],
+        "ci95_width": 0.8419
+      },
+      "1_of_2": {
+        "point": 0.5,
+        "ci95": [
+          0.0126,
+          0.9874
+        ],
+        "ci95_width": 0.9748
+      },
+      "2_of_2": {
+        "point": 1.0,
+        "ci95": [
+          0.1581,
+          1.0
+        ],
+        "ci95_width": 0.8419
+      },
+      "3_of_7": {
+        "point": 0.4286,
+        "ci95": [
+          0.099,
+          0.8159
+        ],
+        "ci95_width": 0.7169
+      },
+      "4_of_7": {
+        "point": 0.5714,
+        "ci95": [
+          0.1841,
+          0.901
+        ],
+        "ci95_width": 0.7169
+      },
+      "5_of_7": {
+        "point": 0.7143,
+        "ci95": [
+          0.2904,
+          0.9633
+        ],
+        "ci95_width": 0.6729
+      },
+      "6_of_7": {
+        "point": 0.8571,
+        "ci95": [
+          0.4213,
+          0.9964
+        ],
+        "ci95_width": 0.5751
+      },
+      "7_of_7": {
+        "point": 1.0,
+        "ci95": [
+          0.5904,
+          1.0
+        ],
+        "ci95_width": 0.4096
+      }
+    },
+    "selection_variance_mechanics": {
+      "inner_val_seizure_count_range": [
+        1,
+        2
+      ],
+      "calibration_seizure_count_range": [
+        1,
+        2
+      ],
+      "inner_val_interictal_hours_range": [
+        3.0764,
+        4.4361
+      ],
+      "calibration_interictal_hours_range": [
+        6.9014,
+        7.8958
+      ],
+      "cawley_talbot_2010_implication": "With only 1-2 seizures per inner_validation or calibration cluster, event-level sensitivity jumps in 50%-100% discrete steps with Clopper-Pearson 95% CI widths of 84.19%-97.50%, and even continuous window-level calibration AP varies strongly with single-cluster morphology. Per Cawley & Talbot (2010, Sec. 4.1 & 4.4, p. 2094, Figs. 5-8), selecting among many high-variance candidates on such small inner splits induces severe 'over-fitting in model selection'."
+    },
+    "protocol_decision_matrix": {
+      "when_fold_local_nested_cv_is_informative": [
+        "Evaluating an automated model-selection or policy-selection pipeline honestly with zero automated cross-fold test-cluster leakage (Varma & Simon 2006; Cawley & Talbot 2010 Sec. 5.1).",
+        "Restricted to a small, pre-registered, low-DoF candidate pool (2-4 discrete candidates max) ranked by continuous fold-local inner/calibration criteria (e.g., calibration AP + inner_val AP, NOT noisy 1-seizure event sensitivity alone), while auditing winner stability across the 5 outer folds."
+      ],
+      "when_pre_specified_fixed_configurations_are_preferable": [
+        "Primary scientific paired hypothesis tests / single-factor ablations on chb01 (e.g., use_entropy=True vs False, R1 128 Hz vs R2 256 Hz, Loss A vs Loss B), where fixing a single pre-specified configuration across all 5 folds eliminates inner-selection variance (Cawley & Talbot 2010 Sec. 4.4, p. 2094).",
+        "Phase 06 multi-patient scaling: lock low-DoF canonical configurations before touching unseen CHB-MIT patients, or run strictly fold-local/patient-local nested selection with multi-patient inner validation budgets."
+      ]
+    }
+  }
+}

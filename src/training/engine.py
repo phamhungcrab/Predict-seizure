@@ -66,14 +66,20 @@ from src.training.datasets import (
 from src.training.identity import (
     TRAINING_IDENTITY_AXES,
     ArtifactIdentityContract,
+    build_preprocessing_semantic_spec,
     build_training_identity_contract,
+    compute_preprocessing_semantic_fingerprint,
 )
 from src.training.losses import (
     SUPPORTED_LOSS_NAMES,
     AsymmetricFocalHuberLoss,
     build_loss_from_config,
 )
-from src.training.split_reader import CanonicalSplitFold, fit_fold_entropy_normalizer
+from src.training.split_reader import (
+    CanonicalSplitFold,
+    compute_fit_train_window_ids_sha256,
+    fit_fold_entropy_normalizer,
+)
 
 PRECISION_MODES: frozenset[str] = frozenset({"fp32", "amp_fp16", "amp_bf16"})
 OPTIMIZER_NAMES: frozenset[str] = frozenset({"adam", "adamw"})
@@ -271,7 +277,12 @@ class TrainingEngineConfig:
     branch_mode: str = BranchMode.BRANCH_A_OFFLINE.value
     per_window_zscore_on_raw_256hz: bool = True
     on_the_fly_256hz_multiband: bool = False
+    broadband_decimate_256_to_128hz: bool = False
+    temporal_sfreq_hz: float | None = None
     use_entropy: bool = True
+    entropy_iqr_clip: float | None = None
+    filter_causality: str | None = None
+    filter_family: str | None = None
 
     def resolved_loss_config(self) -> dict[str, Any]:
         cfg: dict[str, Any] = {
@@ -397,7 +408,7 @@ class TrainingEngine:
         config: TrainingEngineConfig,
         fold: CanonicalSplitFold,
         temporal_layer_dir: Path | str,
-        entropy_layer_dir: Path | str,
+        entropy_layer_dir: Path | str | None = None,
         output_dir: Path | str,
         seed_manager: SeedManager,
         device: str | torch.device = "cpu",
@@ -409,8 +420,9 @@ class TrainingEngine:
         config.validate()
         self.config = config
         self.fold = fold
+        self.effective_use_entropy: bool = bool(config.model_cfg.get("use_entropy", config.use_entropy))
         self.temporal_layer_dir = Path(temporal_layer_dir)
-        self.entropy_layer_dir = Path(entropy_layer_dir)
+        self.entropy_layer_dir: Path | None = None if entropy_layer_dir is None else Path(entropy_layer_dir)
         self.output_dir = Path(output_dir)
         self.seed_manager = seed_manager
         self.device = torch.device(device)
@@ -434,15 +446,39 @@ class TrainingEngine:
         else:
             self.durable_sync = None
 
-        # Fit or verify fit_train-only RobustEntropyNormalizer.
-        if normalizer is None:
+        # True zero-entropy bypass when effective_use_entropy == False:
+        #   - ZERO Layer-3 SE/SPE/PE .npy reads, ZERO normalizer fitting,
+        #   - Bit-exact canonical fit_train window_ids SHA-256 preserved in memory!
+        self.entropy_normalizer_fitted: bool = False
+        self.entropy_cache_bytes_read: int = 0
+        self.entropy_h2d_tensors_transferred: int = 0
+        if not self.effective_use_entropy:
+            self.normalizer: RobustEntropyNormalizer | None = None
+            norm_sha, norm_n = compute_fit_train_window_ids_sha256(
+                self.fold,
+                sph_mode=self.config.sph_mode,
+            )
+            self.normalizer_fitted_window_ids_sha256: str = norm_sha
+            self.normalizer_n_windows: int = norm_n
+        elif normalizer is None:
+            if self.entropy_layer_dir is None:
+                raise ValueError(
+                    "entropy_layer_dir must be provided when use_entropy=True and normalizer is None."
+                )
             self.normalizer = fit_fold_entropy_normalizer(
                 self.fold,
                 self.entropy_layer_dir,
                 sph_mode=self.config.sph_mode,
+                iqr_clip=self.config.entropy_iqr_clip,
             )
+            self.entropy_normalizer_fitted = True
+            self.normalizer_fitted_window_ids_sha256 = self.normalizer.fitted_window_ids_sha256_
+            self.normalizer_n_windows = self.normalizer.fitted_n_samples_
         else:
             self.normalizer = normalizer
+            self.entropy_normalizer_fitted = True
+            self.normalizer_fitted_window_ids_sha256 = self.normalizer.fitted_window_ids_sha256_
+            self.normalizer_n_windows = self.normalizer.fitted_n_samples_
 
         self.hardware_provenance: HardwareProvenance = (
             current_hardware_provenance
@@ -464,22 +500,30 @@ class TrainingEngine:
         )
 
         # Compute canonical config fingerprint binding representation, protocol, split, model, seed, opt & loss.
-        effective_use_entropy = bool(config.model_cfg.get("use_entropy", config.use_entropy))
+        effective_use_entropy = self.effective_use_entropy
         feat_repr_payload: dict[str, Any] = {
             "branch_mode": config.branch_mode,
             "representation_mode": config.representation_mode,
             "temporal_array_name": config.temporal_array_name,
-            "normalizer_sha256": self.normalizer.fitted_window_ids_sha256_,
+            "normalizer_sha256": self.normalizer_fitted_window_ids_sha256,
         }
         if (
             config.representation_mode in (RepresentationMode.RAW_256HZ.value, RepresentationMode.MULTIBAND_256HZ.value)
             or not config.per_window_zscore_on_raw_256hz
             or config.on_the_fly_256hz_multiband
+            or config.broadband_decimate_256_to_128hz
             or not effective_use_entropy
+            or config.entropy_iqr_clip is not None
         ):
             feat_repr_payload["per_window_zscore_on_raw_256hz"] = bool(config.per_window_zscore_on_raw_256hz)
             feat_repr_payload["on_the_fly_256hz_multiband"] = bool(config.on_the_fly_256hz_multiband)
             feat_repr_payload["use_entropy"] = effective_use_entropy
+        if config.broadband_decimate_256_to_128hz:
+            feat_repr_payload["broadband_decimate_256_to_128hz"] = True
+        if config.entropy_iqr_clip is not None:
+            feat_repr_payload["entropy_iqr_clip"] = float(config.entropy_iqr_clip)
+        if config.temporal_sfreq_hz is not None:
+            feat_repr_payload["temporal_sfreq_hz"] = float(config.temporal_sfreq_hz)
 
         opt_cfg_payload: dict[str, Any] = {
             "optimizer_name": config.optimizer_name,
@@ -524,11 +568,29 @@ class TrainingEngine:
             if seed_manager.config.split_seed is not None
             else fold.split_seed
         )
+        # Fold-invariant cryptographic preprocessing semantic contract (Phase 05.1+)
+        self.preprocessing_semantic_spec: dict[str, Any] = build_preprocessing_semantic_spec(
+            branch_mode=config.branch_mode,
+            filter_causality=config.filter_causality,
+            filter_family=config.filter_family,
+            temporal_sfreq_hz=config.temporal_sfreq_hz,
+            representation_mode=config.representation_mode,
+            temporal_array_name=config.temporal_array_name,
+            n_bands=int(config.model_cfg.get("n_bands", 5)),
+            per_window_zscore_on_raw_256hz=config.per_window_zscore_on_raw_256hz,
+            on_the_fly_256hz_multiband=config.on_the_fly_256hz_multiband,
+            broadband_decimate_256_to_128hz=config.broadband_decimate_256_to_128hz,
+            use_entropy=effective_use_entropy,
+            entropy_iqr_clip=config.entropy_iqr_clip,
+        )
+        self.preprocessing_semantic_fingerprint: str = compute_preprocessing_semantic_fingerprint(
+            self.preprocessing_semantic_spec
+        )
         self.artifact_identity: ArtifactIdentityContract = build_training_identity_contract(
             fold=self.fold,
             config=self.config,
             temporal_layer_dir=self.temporal_layer_dir,
-            entropy_layer_dir=self.entropy_layer_dir,
+            entropy_layer_dir=self.entropy_layer_dir if effective_use_entropy else None,
             train_seed=self.train_seed,
             split_seed=self.split_seed,
             config_fingerprint=self.config_fingerprint,
@@ -596,7 +658,8 @@ class TrainingEngine:
                 f"Fold {self.fold.fold_id} has zero inner_validation samples after sph_mode='{self.config.sph_mode}'."
             )
 
-        effective_use_entropy = bool(self.config.model_cfg.get("use_entropy", self.config.use_entropy))
+        effective_use_entropy = self.effective_use_entropy
+        effective_entropy_dir = self.entropy_layer_dir if effective_use_entropy else None
         aug_fn = resolve_augmentation_fn(self.config.augmentation_version)
         train_ds = EEGWindowDataset(
             train_samples,
@@ -604,7 +667,7 @@ class TrainingEngine:
             branch_mode=BranchMode(self.config.branch_mode),
             representation_mode=RepresentationMode(self.config.representation_mode),
             temporal_array_name=self.config.temporal_array_name,
-            entropy_layer_dir=self.entropy_layer_dir,
+            entropy_layer_dir=effective_entropy_dir,
             entropy_normalizer=self.normalizer,
             seed_manager=self.seed_manager,
             fold_id=self.fold.fold_id,
@@ -614,6 +677,7 @@ class TrainingEngine:
             split_role="fit_train",
             per_window_zscore_on_raw_256hz=self.config.per_window_zscore_on_raw_256hz,
             on_the_fly_256hz_multiband=self.config.on_the_fly_256hz_multiband,
+            broadband_decimate_256_to_128hz=self.config.broadband_decimate_256_to_128hz,
             use_entropy=effective_use_entropy,
         )
         train_sampler = EpochAwareDeterministicSampler(
@@ -634,7 +698,7 @@ class TrainingEngine:
             branch_mode=BranchMode(self.config.branch_mode),
             representation_mode=RepresentationMode(self.config.representation_mode),
             temporal_array_name=self.config.temporal_array_name,
-            entropy_layer_dir=self.entropy_layer_dir,
+            entropy_layer_dir=effective_entropy_dir,
             entropy_normalizer=self.normalizer,
             seed_manager=self.seed_manager,
             fold_id=self.fold.fold_id,
@@ -643,6 +707,7 @@ class TrainingEngine:
             split_role="inner_validation",
             per_window_zscore_on_raw_256hz=self.config.per_window_zscore_on_raw_256hz,
             on_the_fly_256hz_multiband=self.config.on_the_fly_256hz_multiband,
+            broadband_decimate_256_to_128hz=self.config.broadband_decimate_256_to_128hz,
             use_entropy=effective_use_entropy,
         )
         return train_ds, train_sampler, val_ds
@@ -677,11 +742,15 @@ class TrainingEngine:
                 dtype=torch.float32,
                 non_blocking=self.config.non_blocking_h2d,
             )
-            x_ent = batch["inputs"]["entropy"].to(
-                self.device,
-                dtype=torch.float32,
-                non_blocking=self.config.non_blocking_h2d,
-            )
+            if self.effective_use_entropy and "entropy" in batch["inputs"]:
+                x_ent: torch.Tensor | None = batch["inputs"]["entropy"].to(
+                    self.device,
+                    dtype=torch.float32,
+                    non_blocking=self.config.non_blocking_h2d,
+                )
+                self.entropy_h2d_tensors_transferred += 1
+            else:
+                x_ent = None
             y_true = batch["target"].to(
                 self.device,
                 dtype=torch.float32,
@@ -1001,11 +1070,15 @@ class TrainingEngine:
                         dtype=torch.float32,
                         non_blocking=self.config.non_blocking_h2d,
                     )
-                    x_ent = batch["inputs"]["entropy"].to(
-                        self.device,
-                        dtype=torch.float32,
-                        non_blocking=self.config.non_blocking_h2d,
-                    )
+                    if self.effective_use_entropy and "entropy" in batch["inputs"]:
+                        x_ent: torch.Tensor | None = batch["inputs"]["entropy"].to(
+                            self.device,
+                            dtype=torch.float32,
+                            non_blocking=self.config.non_blocking_h2d,
+                        )
+                        self.entropy_h2d_tensors_transferred += 1
+                    else:
+                        x_ent = None
                     y_true = batch["target"].to(
                         self.device,
                         dtype=torch.float32,
@@ -1163,11 +1236,13 @@ class TrainingEngine:
                             training_history=training_history,
                             hardware_provenance=self.hardware_provenance,
                             precision_mode=self.config.precision_mode,
-                            normalizer_state=self.normalizer.to_dict(),
+                            normalizer_state=None if self.normalizer is None else self.normalizer.to_dict(),
                             extra_metadata={
                                 "experiment_id": self.config.experiment_id,
                                 "model_id": model.model_id,
                                 "artifact_identity": self.artifact_identity.to_dict(),
+                                "preprocessing_semantic_spec": self.preprocessing_semantic_spec,
+                                "preprocessing_semantic_fingerprint": self.preprocessing_semantic_fingerprint,
                                 "in_progress_epoch_accum": mid_accum,
                                 "consecutive_skipped_amp_steps": consecutive_skipped_amp_steps,
                                 "epoch_schedule_sha256": schedule_hash,
@@ -1246,7 +1321,7 @@ class TrainingEngine:
                         fold_id=self.fold.fold_id,
                         precision_mode=self.config.precision_mode,
                         hardware_provenance=self.hardware_provenance,
-                        normalizer_state=self.normalizer.to_dict(),
+                        normalizer_state=None if self.normalizer is None else self.normalizer.to_dict(),
                         extra_metadata={
                             "experiment_id": self.config.experiment_id,
                             "branch": self.config.branch,
@@ -1258,10 +1333,15 @@ class TrainingEngine:
                             "loss_config": self.config.resolved_loss_config(),
                             "per_window_zscore_on_raw_256hz": self.config.per_window_zscore_on_raw_256hz,
                             "on_the_fly_256hz_multiband": self.config.on_the_fly_256hz_multiband,
-                            "use_entropy": bool(self.config.model_cfg.get("use_entropy", self.config.use_entropy)),
+                            "broadband_decimate_256_to_128hz": self.config.broadband_decimate_256_to_128hz,
+                            "temporal_sfreq_hz": self.config.temporal_sfreq_hz,
+                            "use_entropy": self.effective_use_entropy,
+                            "entropy_iqr_clip": self.config.entropy_iqr_clip,
                             "early_stopping_monitor": self.config.early_stopping_monitor,
                             "inner_val_roc_auc": val_roc_auc,
                             "inner_val_ap": val_ap,
+                            "preprocessing_semantic_spec": self.preprocessing_semantic_spec,
+                            "preprocessing_semantic_fingerprint": self.preprocessing_semantic_fingerprint,
                             "artifact_identity": self.artifact_identity.to_dict(),
                         },
                     )
@@ -1322,11 +1402,13 @@ class TrainingEngine:
                     training_history=training_history,
                     hardware_provenance=self.hardware_provenance,
                     precision_mode=self.config.precision_mode,
-                    normalizer_state=self.normalizer.to_dict(),
+                    normalizer_state=None if self.normalizer is None else self.normalizer.to_dict(),
                     extra_metadata={
                         "experiment_id": self.config.experiment_id,
                         "model_id": model.model_id,
                         "artifact_identity": self.artifact_identity.to_dict(),
+                        "preprocessing_semantic_spec": self.preprocessing_semantic_spec,
+                        "preprocessing_semantic_fingerprint": self.preprocessing_semantic_fingerprint,
                         "in_progress_epoch_accum": None,
                         "consecutive_skipped_amp_steps": consecutive_skipped_amp_steps,
                         "epoch_schedule_sha256": schedule_hash,
@@ -1389,6 +1471,9 @@ class TrainingEngine:
                         interrupt_reason = f"stop_after_epoch={stop_after_epoch}"
                     break
         finally:
+            self.entropy_cache_bytes_read = int(train_ds.entropy_cache_bytes_read) + int(
+                val_ds.entropy_cache_bytes_read
+            )
             _shutdown_dataloader_workers(train_loader)
             _shutdown_dataloader_workers(val_loader)
             train_ds.close()
@@ -1433,8 +1518,13 @@ class TrainingEngine:
             "dataset_fingerprint": self.fold.dataset_fingerprint,
             "split_fingerprint": self.fold.split_fingerprint,
             "artifact_identity": self.artifact_identity.to_dict(),
-            "normalizer_fitted_window_ids_sha256": self.normalizer.fitted_window_ids_sha256_,
-            "normalizer_n_windows": self.normalizer.fitted_n_samples_,
+            "preprocessing_semantic_spec": self.preprocessing_semantic_spec,
+            "preprocessing_semantic_fingerprint": self.preprocessing_semantic_fingerprint,
+            "normalizer_fitted_window_ids_sha256": self.normalizer_fitted_window_ids_sha256,
+            "normalizer_n_windows": self.normalizer_n_windows,
+            "entropy_normalizer_fitted": self.entropy_normalizer_fitted,
+            "entropy_cache_bytes_read": int(self.entropy_cache_bytes_read),
+            "entropy_h2d_tensors_transferred": int(self.entropy_h2d_tensors_transferred),
             "started_utc": started_utc,
             "completed_utc": datetime.now(timezone.utc).isoformat(),
             "elapsed_s": round(time.perf_counter() - t_run_start, 4),

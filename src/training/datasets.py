@@ -157,10 +157,13 @@ def validate_branch_provenance(
 class RobustEntropyNormalizer:
     """Fold-specific fit_train-only Median/IQR entropy normalizer (fixes LK-02 & AUD-15)."""
 
-    def __init__(self, *, iqr_floor: float = 1e-6) -> None:
+    def __init__(self, *, iqr_floor: float = 1e-6, iqr_clip: float | None = None) -> None:
         if iqr_floor <= 0:
             raise ValueError(f"iqr_floor must be > 0, got {iqr_floor}")
+        if iqr_clip is not None and float(iqr_clip) <= 0.0:
+            raise ValueError(f"iqr_clip must be > 0 or None, got {iqr_clip}")
         self.iqr_floor: float = float(iqr_floor)
+        self.iqr_clip: float | None = None if iqr_clip is None else float(iqr_clip)
         self.median_: np.ndarray | None = None
         self.iqr_: np.ndarray | None = None
         self.safe_iqr_: np.ndarray | None = None
@@ -258,14 +261,17 @@ class RobustEntropyNormalizer:
         out = (arr - self.median_) / self.safe_iqr_
         if np.any(self.zero_iqr_mask_):
             out = np.where(self.zero_iqr_mask_, 0.0, out)
+        if self.iqr_clip is not None:
+            out = np.clip(out, -self.iqr_clip, self.iqr_clip)
         return np.asarray(out, dtype=np.float32)
 
     def to_dict(self) -> dict[str, Any]:
         if not self.is_fitted:
             raise RuntimeError("Cannot serialize unfitted RobustEntropyNormalizer.")
         assert self.median_ is not None and self.iqr_ is not None and self.zero_iqr_mask_ is not None
-        return {
+        payload: dict[str, Any] = {
             "iqr_floor": self.iqr_floor,
+            "iqr_clip": self.iqr_clip,
             "fitted_n_samples": self.fitted_n_samples_,
             "fitted_fold_id": self.fitted_fold_id_,
             "fitted_window_ids": list(self.fitted_window_ids_),
@@ -274,10 +280,15 @@ class RobustEntropyNormalizer:
             "iqr": self.iqr_.tolist(),
             "zero_iqr_mask": self.zero_iqr_mask_.tolist(),
         }
+        return payload
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> RobustEntropyNormalizer:
-        norm = cls(iqr_floor=float(payload["iqr_floor"]))
+        raw_clip = payload.get("iqr_clip")
+        norm = cls(
+            iqr_floor=float(payload["iqr_floor"]),
+            iqr_clip=None if raw_clip is None else float(raw_clip),
+        )
         norm.median_ = np.asarray(payload["median"], dtype=np.float32)
         norm.iqr_ = np.asarray(payload["iqr"], dtype=np.float32)
         norm.zero_iqr_mask_ = np.asarray(payload["zero_iqr_mask"], dtype=bool)
@@ -435,6 +446,17 @@ def aug_v2_raw_256hz(
         gain_high=gain_high,
         max_shift_samples=max_shift_samples,
     )
+
+
+def decimate_broadband_256_to_128hz(window_ct: np.ndarray) -> np.ndarray:
+    """Anti-aliased polyphase decimation (`up=1, down=2`) of `[C, T]` 256 Hz EEG to pure broadband 128 Hz."""
+    from scipy.signal import resample_poly
+
+    arr = np.asarray(window_ct, dtype=np.float64)
+    if arr.ndim != 2:
+        raise ValueError(f"decimate_broadband_256_to_128hz expects 2D [C, T], got shape {arr.shape}.")
+    dec = resample_poly(arr, up=1, down=2, axis=-1)
+    return np.ascontiguousarray(dec, dtype=np.float32)
 
 
 def per_window_zscore_2d(window_ct: np.ndarray, *, eps: float = 1e-6) -> np.ndarray:
@@ -763,6 +785,7 @@ class EEGWindowDataset(Dataset):
         max_open_memmaps: int = 8,
         per_window_zscore_on_raw_256hz: bool | None = None,
         on_the_fly_256hz_multiband: bool = False,
+        broadband_decimate_256_to_128hz: bool = False,
         use_entropy: bool = True,
         zscore_eps: float = 1e-6,
     ) -> None:
@@ -797,11 +820,18 @@ class EEGWindowDataset(Dataset):
             else bool(per_window_zscore_on_raw_256hz)
         )
         self.on_the_fly_256hz_multiband = bool(on_the_fly_256hz_multiband)
+        self.broadband_decimate_256_to_128hz = bool(broadband_decimate_256_to_128hz)
         self.use_entropy = bool(use_entropy)
         self.zscore_eps = float(zscore_eps)
+        self.entropy_cache_bytes_read: int = 0
         self._memmap_pool: _BoundedMemmapPool | None = None
         self._sos_256_cache: list[np.ndarray] | None = None
         self._entropy_dim_inferred: int | None = None
+        # True zero-entropy I/O bypass when use_entropy=False and no existing entropy_layer_dir is bound.
+        self._emit_entropy: bool = bool(
+            self.entropy_layer_dir is not None
+            and (self.use_entropy or self.entropy_layer_dir.exists())
+        )
 
         self._temporal_paths: dict[str, Path] = {}
         self._temporal_is_continuous: dict[str, bool] = {}
@@ -825,7 +855,7 @@ class EEGWindowDataset(Dataset):
             )
             self._shard_provenance[rec_id] = meta.causality_tag
 
-            if self.entropy_layer_dir is not None:
+            if self._emit_entropy and self.entropy_layer_dir is not None:
                 ent_meta = load_shard_metadata(self.entropy_layer_dir, rec_id)
                 validate_branch_provenance(self.branch_mode, ent_meta, require_complete=True)
                 ent_files: list[Path] = []
@@ -883,11 +913,15 @@ class EEGWindowDataset(Dataset):
                     sos_list=self._sos_256_cache,
                 )
                 return mb
+            if self.broadband_decimate_256_to_128hz and arr.ndim == 2:
+                arr = decimate_broadband_256_to_128hz(arr)
             if self.representation_mode == RepresentationMode.RAW_256HZ and self.per_window_zscore_on_raw_256hz:
                 return per_window_zscore_2d(arr, eps=self.zscore_eps)
             return arr
         raw_slice = mm[ref.local_window_idx]
         arr = np.array(raw_slice, dtype=np.float32, copy=True, order="C")
+        if self.broadband_decimate_256_to_128hz and arr.ndim == 2:
+            arr = decimate_broadband_256_to_128hz(arr)
         if (
             self.representation_mode == RepresentationMode.RAW_256HZ
             and arr.ndim == 2
@@ -903,7 +937,9 @@ class EEGWindowDataset(Dataset):
         parts = []
         for path in self._entropy_paths[ref.record_id]:
             mm = self._pool().get(path)
-            parts.append(np.array(mm[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1))
+            part = np.array(mm[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
+            self.entropy_cache_bytes_read += int(part.nbytes)
+            parts.append(part)
         vec = np.concatenate(parts, axis=0).astype(np.float32)
         if self.entropy_normalizer is not None:
             vec = self.entropy_normalizer.transform(vec[None, :])[0]
@@ -944,7 +980,7 @@ class EEGWindowDataset(Dataset):
         inputs: dict[str, Any] = {
             "temporal": torch.from_numpy(np.ascontiguousarray(temporal, dtype=np.float32)),
         }
-        if self.entropy_layer_dir is not None:
+        if self._emit_entropy:
             ent = self._read_entropy_window(ref)
             inputs["entropy"] = torch.from_numpy(np.ascontiguousarray(ent, dtype=np.float32))
 
@@ -1036,6 +1072,7 @@ def iter_streaming_record_windows(
     batch_size: int = 64,
     per_window_zscore_on_raw_256hz: bool | None = None,
     on_the_fly_256hz_multiband: bool = False,
+    broadband_decimate_256_to_128hz: bool = False,
     use_entropy: bool = True,
     zscore_eps: float = 1e-6,
 ) -> Iterator[dict[str, Any]]:
@@ -1048,7 +1085,8 @@ def iter_streaming_record_windows(
         else bool(per_window_zscore_on_raw_256hz)
     )
     t_dir = Path(temporal_layer_dir)
-    e_dir = None if entropy_layer_dir is None else Path(entropy_layer_dir)
+    # True zero-entropy I/O bypass: never open entropy_layer_dir when use_entropy=False!
+    e_dir = None if (entropy_layer_dir is None or not use_entropy) else Path(entropy_layer_dir)
     adp = adapter if adapter is not None else EEGModelInputAdapter(representation_mode)
     sos_256_cache: list[np.ndarray] | None = None
 
@@ -1068,18 +1106,15 @@ def iter_streaming_record_windows(
 
         t_mm = np.load(t_dir / spec.filename, mmap_mode="r", allow_pickle=False)
         e_mms: list[np.ndarray] = []
-        ent_dim_inferred = 0
         try:
-            if e_dir is not None:
+            if e_dir is not None and use_entropy:
                 ent_meta = load_shard_metadata(e_dir, rec_id)
                 validate_branch_provenance(branch_mode, ent_meta, require_complete=True)
                 for name in entropy_array_names:
                     arr_spec = ent_meta.arrays[name]
-                    ent_dim_inferred += int(np.prod(arr_spec.shape[1:])) if len(arr_spec.shape) > 1 else 1
-                    if use_entropy:
-                        e_mms.append(
-                            np.load(e_dir / arr_spec.filename, mmap_mode="r", allow_pickle=False)
-                        )
+                    e_mms.append(
+                        np.load(e_dir / arr_spec.filename, mmap_mode="r", allow_pickle=False)
+                    )
 
             for start in range(0, len(rec_refs_sorted), batch_size):
                 chunk = rec_refs_sorted[start : start + batch_size]
@@ -1104,27 +1139,27 @@ def iter_streaming_record_windows(
                             zscore_eps=float(zscore_eps),
                             sos_list=sos_256_cache,
                         )
-                    elif (
-                        representation_mode == RepresentationMode.RAW_256HZ
-                        and arr_t.ndim == 2
-                        and effective_zscore_raw
-                    ):
-                        arr_t = per_window_zscore_2d(arr_t, eps=float(zscore_eps))
+                    else:
+                        if broadband_decimate_256_to_128hz and arr_t.ndim == 2:
+                            arr_t = decimate_broadband_256_to_128hz(arr_t)
+                        if (
+                            representation_mode == RepresentationMode.RAW_256HZ
+                            and arr_t.ndim == 2
+                            and effective_zscore_raw
+                        ):
+                            arr_t = per_window_zscore_2d(arr_t, eps=float(zscore_eps))
                     t_list.append(adp.adapt_sample(arr_t))
-                    if e_dir is not None:
-                        if use_entropy and e_mms:
-                            vec = np.concatenate(
-                                [
-                                    np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
-                                    for m in e_mms
-                                ],
-                                axis=0,
-                            )
-                            if entropy_normalizer is not None:
-                                vec = entropy_normalizer.transform(vec[None, :])[0]
-                            e_list.append(vec)
-                        else:
-                            e_list.append(np.zeros((ent_dim_inferred,), dtype=np.float32))
+                    if use_entropy and e_mms:
+                        vec = np.concatenate(
+                            [
+                                np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
+                                for m in e_mms
+                            ],
+                            axis=0,
+                        )
+                        if entropy_normalizer is not None:
+                            vec = entropy_normalizer.transform(vec[None, :])[0]
+                        e_list.append(vec)
                     y_list.append(float(ref.label))
                     w_ids.append(ref.window_id)
 

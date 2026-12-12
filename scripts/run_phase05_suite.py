@@ -971,6 +971,435 @@ def _run_locked_experiment_mode(
     return suite_summary
 
 
+def assert_fold_local_dev_outer_disjoint(fold: Any) -> dict[str, Any]:
+    """Fail-closed proof that fold k's development partitions are 100% disjoint from outer_test_k."""
+    dev_roles = ("fit_train", "inner_validation", "calibration")
+    dev_events: set[str] = set()
+    dev_records: set[str] = set()
+    dev_windows: set[str] = set()
+    for role in dev_roles:
+        dev_events.update(str(e) for e in fold.role_event_ids.get(role, ()))
+        dev_records.update(str(r) for r in fold.role_record_ids.get(role, ()))
+        dev_windows.update(str(s.window_id) for s in fold.samples_for_role(role, sph_mode="countdown"))
+
+    outer_events = {str(e) for e in fold.role_event_ids.get(OUTER_TEST_ROLE, ())}
+    outer_records = {str(r) for r in fold.role_record_ids.get(OUTER_TEST_ROLE, ())}
+    outer_windows = {str(s.window_id) for s in fold.samples_for_role(OUTER_TEST_ROLE, sph_mode="countdown")}
+
+    ev_overlap = sorted(dev_events & outer_events)
+    rec_overlap = sorted(dev_records & outer_records)
+    win_overlap = sorted(dev_windows & outer_windows)
+    if ev_overlap or rec_overlap or win_overlap:
+        raise OuterTestLeakageError(
+            f"Fold-local nested disjointness violation on fold {fold.fold_id}: "
+            f"event_overlap={ev_overlap[:5]}, record_overlap={rec_overlap[:5]}, "
+            f"window_overlap={win_overlap[:5]}."
+        )
+
+    n_inner_val_events = len(fold.role_event_ids.get("inner_validation", ()))
+    n_calib_events = len(fold.role_event_ids.get("calibration", ()))
+    n_outer_events = len(outer_events)
+    small_cluster_warning = (
+        f"Small-cluster finite-sample warning on fold {fold.fold_id}: "
+        f"inner_validation has {n_inner_val_events} seizure event(s) and calibration has "
+        f"{n_calib_events} seizure event(s); fold-local nested ranking has high variance."
+        if (n_inner_val_events <= 2 or n_calib_events <= 2)
+        else None
+    )
+    return {
+        "fold_id": int(fold.fold_id),
+        "disjoint_verified": True,
+        "event_overlap_count": 0,
+        "record_overlap_count": 0,
+        "window_overlap_count": 0,
+        "n_dev_events": len(dev_events),
+        "n_outer_test_events": n_outer_events,
+        "n_inner_val_events": n_inner_val_events,
+        "n_calibration_events": n_calib_events,
+        "n_dev_records": len(dev_records),
+        "n_outer_test_records": len(outer_records),
+        "n_dev_windows": len(dev_windows),
+        "n_outer_test_windows": len(outer_windows),
+        "small_cluster_warning": small_cluster_warning,
+    }
+
+
+def _apply_phase05_1_cfg_overrides(cfg: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+    """Apply Phase 05.1 CLI overrides consistently onto resolved experiment config dicts."""
+    ds_cfg = cfg["dataset"]
+    model_cfg = cfg["model"]
+    train_cfg = cfg["training"]
+    loss_cfg = dict(train_cfg.get("loss", {}))
+
+    if getattr(args, "broadband_decimate_128hz", None) is not None:
+        ds_cfg["broadband_decimate_256_to_128hz"] = bool(args.broadband_decimate_128hz)
+        if args.broadband_decimate_128hz and getattr(args, "temporal_sfreq_hz", None) is None:
+            ds_cfg["temporal_sfreq_hz"] = 128.0
+    if getattr(args, "temporal_sfreq_hz", None) is not None:
+        ds_cfg["temporal_sfreq_hz"] = float(args.temporal_sfreq_hz)
+    if str(model_cfg.get("model_id", "")).strip().lower() == "eeg_vit" and ds_cfg.get("temporal_sfreq_hz") is not None:
+        model_cfg["temporal_sfreq_hz"] = float(ds_cfg["temporal_sfreq_hz"])
+    if getattr(args, "loss_rank_weight", None) is not None:
+        loss_cfg["rank_weight"] = float(args.loss_rank_weight)
+    if getattr(args, "loss_early_warning_boost", None) is not None:
+        loss_cfg["early_warning_boost"] = float(args.loss_early_warning_boost)
+    if getattr(args, "entropy_fusion_mode", None) is not None:
+        model_cfg["entropy_fusion_mode"] = str(args.entropy_fusion_mode)
+    if getattr(args, "entropy_iqr_clip", None) is not None:
+        train_cfg["entropy_iqr_clip"] = float(args.entropy_iqr_clip)
+        ds_cfg["entropy_iqr_clip"] = float(args.entropy_iqr_clip)
+    if getattr(args, "stem_stride", None) is not None:
+        model_cfg["stem_stride"] = int(args.stem_stride)
+    train_cfg["loss"] = loss_cfg
+    return cfg
+
+
+def _nested_candidate_sort_key(rec: Mapping[str, Any]) -> tuple[float, float, float, int]:
+    """Deterministic fold-local selection ranking: +calibration_ap, +inner_val_ap, -inner_val_best_loss."""
+    cal_ap_raw = rec.get("calibration_ap")
+    val_ap_raw = rec.get("inner_val_ap")
+    val_loss_raw = rec.get("inner_val_best_loss")
+    cal_ap = float(cal_ap_raw) if (cal_ap_raw is not None and math.isfinite(float(cal_ap_raw))) else -1.0
+    val_ap = float(val_ap_raw) if (val_ap_raw is not None and math.isfinite(float(val_ap_raw))) else -1.0
+    val_loss = float(val_loss_raw) if (val_loss_raw is not None and math.isfinite(float(val_loss_raw))) else 1e9
+    return (cal_ap, val_ap, -val_loss, -int(rec.get("candidate_index", 0)))
+
+
+def _run_fold_local_nested_mode(
+    *,
+    args: argparse.Namespace,
+    candidate_paths: Sequence[Path],
+    base_overrides: Mapping[str, Any],
+    output_dir: Path,
+    durable_root: Path | None,
+    reader: CanonicalSplitReader,
+    target_folds: list[int],
+    cache_root: Path,
+    split_manifest: Path,
+    records_json: Path,
+    events_csv: Path,
+    t0: float,
+) -> dict[str, Any]:
+    """Strict fold-local grouped nested model selection (Varma & Simon 2006 / Cawley & Talbot 2010).
+
+    For each outer fold k independently:
+      1. Proves dev_k ∩ outer_test_k == ∅ across events, records, and windows (fail-closed).
+      2. Screens all candidate configs strictly on fold k's development roles (fit_train_k,
+         inner_validation_k, calibration_k) with ZERO outer_test_k generation or inspection.
+      3. Locks fold k's winner by (+calibration_ap, +inner_val_ap, -inner_val_best_loss).
+      4. Runs outer_test_k inference and 3-method evaluation ONCE for the single locked winner.
+    """
+    if len(candidate_paths) < 2:
+        raise ValueError(
+            f"--mode fold-local-nested requires at least 2 --candidate-configs, got {len(candidate_paths)}."
+        )
+
+    eval_methods = Phase04Evaluator._normalize_methods(args.eval_methods)
+    eval_cfg_path = _resolve_path(args.eval_config, base=REPO_ROOT)
+
+    completed_folds: list[int] = []
+    partial_folds: list[int] = []
+    deferred_folds: list[int] = []
+    selected_fold_eval_dirs: list[Path] = []
+    per_fold_nested_records: list[dict[str, Any]] = []
+    budget_stopped = False
+
+    for idx_f, fid in enumerate(target_folds):
+        rem_s = _remaining_budget_s(t0=t0, max_runtime_seconds=args.max_runtime_seconds)
+        if idx_f > 0 and rem_s is not None and rem_s <= float(args.deadline_safety_margin_s):
+            deferred_folds.extend(target_folds[idx_f:])
+            budget_stopped = True
+            break
+
+        # 1. Fail-closed fold-local disjointness proof BEFORE screening any candidate
+        f_spec = reader.load_fold(fid)
+        disjoint_proof = assert_fold_local_dev_outer_disjoint(f_spec)
+
+        fold_nested_dir = output_dir / f"fold_{fid}_nested"
+        cand_root = fold_nested_dir / "candidates"
+        cand_root.mkdir(parents=True, exist_ok=True)
+        dur_fold_nested = None if durable_root is None else (durable_root / f"fold_{fid}_nested")
+
+        candidate_table: list[dict[str, Any]] = []
+        cand_artifacts: dict[int, dict[str, Any]] = {}
+        fold_budget_hit = False
+
+        # 2. Strictly fold-k-local dev-screen across all candidates (ZERO outer_test_k access!)
+        for c_idx, c_path in enumerate(candidate_paths):
+            rem_c = _remaining_budget_s(t0=t0, max_runtime_seconds=args.max_runtime_seconds)
+            if c_idx > 0 and rem_c is not None and rem_c <= float(args.deadline_safety_margin_s):
+                fold_budget_hit = True
+                break
+
+            cand_ov = dict(base_overrides)
+            # Let each candidate keep its own YAML model_id/experiment_id unless explicitly forced single-model
+            cand_ov["model_id"] = None
+            cand_ov["experiment_id"] = None
+            cand_cfg = ExperimentConfigResolver.resolve_experiment_config(
+                _resolve_path(c_path, base=REPO_ROOT),
+                overrides=cand_ov,
+                repo_root=REPO_ROOT,
+                validate_manifests_on_disk=True,
+            )
+            cand_cfg = _apply_phase05_1_cfg_overrides(cand_cfg, args)
+            cand_slug = f"cand_{c_idx:02d}_{Path(c_path).stem}"
+            cand_out_dir = cand_root / cand_slug
+            cand_out_dir.mkdir(parents=True, exist_ok=True)
+            cand_eff_cfg_path = ExperimentConfigResolver.write_effective_config_yaml(
+                cand_cfg,
+                cand_out_dir / "effective_dev_screen_config.yaml",
+            )
+            cand_dur = None if dur_fold_nested is None else (dur_fold_nested / "candidates" / cand_slug)
+
+            # Force dev-screen roles strictly to inner_validation,calibration
+            dev_args = argparse.Namespace(**vars(args))
+            dev_args.roles = "inner_validation,calibration"
+            sc = _run_dev_screen_mode(
+                args=dev_args,
+                cfg=cand_cfg,
+                effective_cfg_path=cand_eff_cfg_path,
+                output_dir=cand_out_dir,
+                durable_root=cand_dur,
+                reader=reader,
+                target_folds=[fid],
+                cache_root=cache_root,
+                events_csv=events_csv,
+                t0=t0,
+            )
+            if sc.get("status") != "COMPLETE" or not sc.get("folds"):
+                fold_budget_hit = True
+                break
+            if sc.get("outer_test_accessed") is not False:
+                raise OuterTestLeakageError(
+                    f"Nested dev-screen candidate {cand_slug} on fold {fid} reported outer_test_accessed!=False."
+                )
+            f_sc = dict(sc["folds"][0])
+            if int(f_sc.get("outer_test_rows_present", -1)) != 0:
+                raise OuterTestLeakageError(
+                    f"Nested dev-screen candidate {cand_slug} on fold {fid} leaked outer_test rows."
+                )
+
+            seed_c = int(cand_cfg["reproducibility"].get("train_seed", 42))
+            cand_entry = {
+                "candidate_index": int(c_idx),
+                "candidate_slug": cand_slug,
+                "candidate_config_path": str(c_path),
+                "experiment_id": str(cand_cfg.get("experiment_id", cand_slug)),
+                "model_id": str(cand_cfg["model"].get("model_id", "")),
+                "representation_mode": str(cand_cfg["dataset"].get("representation_mode", "")),
+                "effective_config_sha256": str(
+                    cand_cfg.get("_resolved_meta", {}).get("effective_config_sha256", "")
+                ),
+                "inner_val_best_loss": f_sc.get("inner_val_best_loss"),
+                "inner_val_roc_auc": f_sc.get("inner_val_roc_auc"),
+                "inner_val_ap": f_sc.get("inner_val_ap"),
+                "calibration_roc_auc": f_sc.get("calibration_roc_auc"),
+                "calibration_ap": f_sc.get("calibration_ap"),
+                "calibration_apt_far_per_h": f_sc.get("calibration_apt_far_per_h"),
+                "calibration_apt_tiw": f_sc.get("calibration_apt_tiw"),
+                "outer_test_accessed": False,
+                "outer_test_rows_present": 0,
+            }
+            candidate_table.append(cand_entry)
+            cand_artifacts[c_idx] = {
+                "cfg": cand_cfg,
+                "effective_cfg_path": cand_eff_cfg_path,
+                "best_checkpoint_path": cand_out_dir / f"fold_{fid}_seed_{seed_c}" / "checkpoints" / "best_inner_val.pt",
+            }
+
+        if fold_budget_hit or len(candidate_table) < len(candidate_paths):
+            partial_folds.append(fid)
+            deferred_folds.extend(target_folds[idx_f + 1 :])
+            budget_stopped = True
+            break
+
+        # 3. Lock fold-k winner strictly from fold-k development metrics BEFORE touching outer_test_k
+        ranked = sorted(candidate_table, key=_nested_candidate_sort_key, reverse=True)
+        winner = dict(ranked[0])
+        win_idx = int(winner["candidate_index"])
+        win_art = cand_artifacts[win_idx]
+        win_cfg = win_art["cfg"]
+        win_eff_cfg_path: Path = win_art["effective_cfg_path"]
+        win_ckpt_path: Path = win_art["best_checkpoint_path"]
+
+        selection_lock_payload = sanitize_json_value(
+            {
+                "schema_version": SUITE_SCHEMA_VERSION,
+                "fold_id": int(fid),
+                "selection_criterion": "lexicographic(+calibration_ap, +inner_val_ap, -inner_val_best_loss)",
+                "disjointness_proof": disjoint_proof,
+                "outer_test_accessed_during_selection": False,
+                "n_candidates_screened": len(candidate_table),
+                "selected_candidate": winner,
+                "candidate_ranking_table": ranked,
+                "locked_utc": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+        lock_path = fold_nested_dir / "fold_selection_lock.json"
+        write_verified_json_artifact(lock_path, selection_lock_payload)
+
+        # 4. Single-shot outer_test_k inference & 3-method evaluation for the locked winner ONLY
+        sel_outer_dir = fold_nested_dir / "selected_outer_eval"
+        sel_pred_dir = sel_outer_dir / "predictions"
+        sel_dur_dir = None if dur_fold_nested is None else (dur_fold_nested / "selected_outer_eval")
+        sel_dur_pred = None if sel_dur_dir is None else (sel_dur_dir / "predictions")
+        sel_dur_eval = None if sel_dur_dir is None else (sel_dur_dir / "evaluation")
+
+        win_ds = win_cfg["dataset"]
+        win_repro = win_cfg["reproducibility"]
+        win_inf = win_cfg["inference"]
+        win_seed = int(win_repro.get("train_seed", 42))
+        win_cublas = str(win_repro.get("cublas_workspace_config", ":4096:8"))
+        win_sph_mode = str(win_inf.get("sph_mode", "countdown"))
+        win_proto = str(win_ds.get("protocol_id", "A1")).upper()
+        win_patient = str(win_ds.get("patient_id", "chb01"))
+        win_branch = str(win_cfg.get("branch", "branch_a"))
+        win_model_id = str(win_cfg["model"].get("model_id", ""))
+        win_exp_id = str(win_cfg.get("experiment_id", winner["candidate_slug"]))
+
+        rem_inf = _remaining_budget_s(t0=t0, max_runtime_seconds=args.max_runtime_seconds)
+        infer_cmd = _build_inference_cmd(
+            effective_cfg_path=win_eff_cfg_path,
+            checkpoint_path=win_ckpt_path,
+            fid=fid,
+            seed=win_seed,
+            cublas_config=win_cublas,
+            roles=("inner_validation", "calibration", "outer_test"),
+            cache_root=cache_root,
+            pred_dir=sel_pred_dir,
+            durable_pred_dir=sel_dur_pred,
+            sync_every_n_records=int(args.sync_every_n_records),
+            remaining_s=rem_inf,
+            deadline_safety_margin_s=float(args.deadline_safety_margin_s),
+            device=str(args.device),
+            resume=bool(args.resume),
+            strict_env=bool(args.strict_env),
+        )
+        inf_out = _run_subprocess_json(infer_cmd, cwd=REPO_ROOT, stage_label=f"nested outer infer fold {fid}")
+        inf_status = (
+            "COMPLETE"
+            if inf_out.get("reused_completed_predictions")
+            else str(inf_out.get("status", "COMPLETE"))
+        )
+        if inf_status in ("PARTIAL_BUDGET_STOP", "PARTIAL_INTERRUPTED"):
+            partial_folds.append(fid)
+            deferred_folds.extend(target_folds[idx_f + 1 :])
+            budget_stopped = True
+            break
+
+        eval_cmd = _build_eval_cmd(
+            eval_config_path=eval_cfg_path,
+            pred_dir=sel_pred_dir,
+            fid=fid,
+            fold_dir=sel_outer_dir,
+            split_manifest=split_manifest,
+            records_json=records_json,
+            events_csv=events_csv,
+            protocol_id=win_proto,
+            eval_methods=eval_methods,
+            sph_mode=win_sph_mode,
+            patient_id=win_patient,
+            branch=win_branch,
+            model_id=win_model_id,
+            experiment_id=win_exp_id,
+            durable_eval_dir=sel_dur_eval,
+            resume=bool(args.resume),
+        )
+        eval_man = _run_subprocess_json(eval_cmd, cwd=REPO_ROOT, stage_label=f"nested outer eval fold {fid}")
+        if dur_fold_nested is not None:
+            _sync_verified_file_pair(lock_path, dur_fold_nested / lock_path.name)
+
+        completed_folds.append(fid)
+        selected_fold_eval_dirs.append(sel_outer_dir)
+        per_fold_nested_records.append(
+            {
+                "fold_id": int(fid),
+                "status": str(eval_man.get("status", "COMPLETE")),
+                "disjointness_proof": disjoint_proof,
+                "selected_candidate": winner,
+                "candidate_ranking_table": ranked,
+                "selected_outer_eval_dir": str(sel_outer_dir),
+                "selection_lock_path": str(lock_path),
+            }
+        )
+
+    # 5. Nested out-of-fold pooling across completed outer folds (allowing heterogeneous per-fold selection!)
+    all_canonical_folds_done = (
+        len(completed_folds) == reader.n_folds and set(completed_folds) == set(range(reader.n_folds))
+    )
+    pooled_summary_path: Path | None = None
+    pooled_payload: dict[str, Any] | None = None
+    if selected_fold_eval_dirs:
+        pooled_dir = output_dir / "pooled_evaluation"
+        pooled_dir.mkdir(parents=True, exist_ok=True)
+        pooled_by_method: dict[str, Any] = {}
+        for m in eval_methods:
+            pooled_by_method[f"{m}_pooled"] = validate_and_aggregate_fold_directories(
+                selected_fold_eval_dirs,
+                split_reader=reader,
+                method=m,
+                allow_partial=not all_canonical_folds_done,
+                require_full_patient=all_canonical_folds_done,
+                compute_pooled_oof_ranking=True,
+                allow_heterogeneous_nested_fold_configs=True,
+            )
+        pooled_payload = sanitize_json_value(
+            {
+                "schema_version": EVALUATION_SCHEMA_VERSION,
+                "mode": "fold_local_nested_pooled_aggregation",
+                "heterogeneous_nested_fold_configs": True,
+                "methods": list(eval_methods),
+                "full_patient_complete": all_canonical_folds_done,
+                "total_protocol_folds": reader.n_folds,
+                "completed_folds": completed_folds,
+                "selected_model_per_fold": {
+                    str(r["fold_id"]): r["selected_candidate"]["model_id"]
+                    for r in per_fold_nested_records
+                },
+                "source_eval_dirs": [str(d) for d in selected_fold_eval_dirs],
+                **pooled_by_method,
+            }
+        )
+        pooled_summary_path = pooled_dir / "nested_pooled_evaluation_summary.json"
+        write_verified_json_artifact(pooled_summary_path, pooled_payload)
+
+    suite_status = "PARTIAL_BUDGET_STOP" if budget_stopped else "COMPLETE"
+    nested_summary = sanitize_json_value(
+        {
+            "schema_version": SUITE_SCHEMA_VERSION,
+            "mode": "fold-local-nested",
+            "status": suite_status,
+            "completed": (suite_status == "COMPLETE" and len(completed_folds) == len(target_folds)),
+            "full_patient_complete": all_canonical_folds_done,
+            "outer_test_accessed_during_model_selection": False,
+            "candidate_configs": [str(p) for p in candidate_paths],
+            "eval_methods": list(eval_methods),
+            "target_folds": target_folds,
+            "completed_folds": completed_folds,
+            "partial_folds": partial_folds,
+            "deferred_folds": deferred_folds,
+            "total_protocol_folds": reader.n_folds,
+            "wall_seconds": round(time.monotonic() - t0, 4),
+            "saved_utc": datetime.now(timezone.utc).isoformat(),
+            "nested_pooled_evaluation_summary_path": (
+                str(pooled_summary_path) if pooled_summary_path is not None else None
+            ),
+            "nested_pooled_evaluation_summary": pooled_payload,
+            "folds": per_fold_nested_records,
+        }
+    )
+    nested_summary_path = output_dir / "nested_suite_summary.json"
+    write_verified_json_artifact(nested_summary_path, nested_summary)
+    if durable_root is not None:
+        if pooled_summary_path is not None:
+            _sync_verified_file_pair(
+                pooled_summary_path,
+                durable_root / "pooled_evaluation" / pooled_summary_path.name,
+            )
+        _sync_verified_file_pair(nested_summary_path, durable_root / nested_summary_path.name)
+    return nested_summary
+
+
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Phase 05 Zero-Leakage Development Screen & Locked Multi-Fold Suite Orchestrator"
@@ -979,8 +1408,15 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--mode",
         type=str,
         required=True,
-        choices=["dev-screen", "locked-experiment"],
-        help="Execution mode: 'dev-screen' (zero outer_test access) or 'locked-experiment' (full multi-fold suite).",
+        choices=["dev-screen", "locked-experiment", "fold-local-nested"],
+        help="Execution mode: 'dev-screen' (zero outer_test access), 'locked-experiment', or 'fold-local-nested'.",
+    )
+    parser.add_argument(
+        "--candidate-configs",
+        type=Path,
+        nargs="+",
+        default=None,
+        help="Candidate experiment YAML paths for --mode fold-local-nested (screened strictly per outer fold).",
     )
     parser.add_argument(
         "--config",
@@ -1082,6 +1518,28 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--optimizer-name", type=str, default=None, choices=["adam", "adamw"])
     parser.add_argument("--lr-init", type=float, default=None)
     parser.add_argument("--weight-decay", type=float, default=None)
+    parser.add_argument("--temporal-sfreq-hz", type=float, default=None)
+    parser.add_argument(
+        "--broadband-decimate-128hz",
+        dest="broadband_decimate_128hz",
+        action="store_true",
+        default=None,
+    )
+    parser.add_argument(
+        "--no-broadband-decimate-128hz",
+        dest="broadband_decimate_128hz",
+        action="store_false",
+    )
+    parser.add_argument("--loss-rank-weight", type=float, default=None)
+    parser.add_argument("--loss-early-warning-boost", type=float, default=None)
+    parser.add_argument(
+        "--entropy-fusion-mode",
+        type=str,
+        default=None,
+        choices=["concat", "layernorm_gated_residual"],
+    )
+    parser.add_argument("--entropy-iqr-clip", type=float, default=None)
+    parser.add_argument("--stem-stride", type=int, default=None)
     parser.add_argument("--num-workers", type=int, default=None)
     parser.add_argument("--persistent-workers", dest="persistent_workers", action="store_true", default=None)
     parser.add_argument("--no-persistent-workers", dest="persistent_workers", action="store_false")
@@ -1132,18 +1590,31 @@ def main(argv: list[str] | None = None) -> int:
         "optimizer_name": args.optimizer_name,
         "lr_init": args.lr_init,
         "weight_decay": args.weight_decay,
+        "temporal_sfreq_hz": args.temporal_sfreq_hz,
+        "broadband_decimate_256_to_128hz": args.broadband_decimate_128hz,
+        "loss_rank_weight": args.loss_rank_weight,
+        "loss_early_warning_boost": args.loss_early_warning_boost,
+        "entropy_fusion_mode": args.entropy_fusion_mode,
+        "entropy_iqr_clip": args.entropy_iqr_clip,
+        "stem_stride": args.stem_stride,
         "num_workers": args.num_workers,
         "persistent_workers": args.persistent_workers,
         "sync_every_n_epochs": args.sync_every_n_epochs,
         "keep_remote_generations": 2,
         "deadline_safety_margin_s": args.deadline_safety_margin_s,
     }
+    base_cfg_source = (
+        args.candidate_configs[0]
+        if (args.mode == "fold-local-nested" and args.candidate_configs)
+        else args.config
+    )
     cfg = ExperimentConfigResolver.resolve_experiment_config(
-        _resolve_path(args.config, base=REPO_ROOT),
+        _resolve_path(base_cfg_source, base=REPO_ROOT),
         overrides=overrides,
         repo_root=REPO_ROOT,
         validate_manifests_on_disk=True,
     )
+    cfg = _apply_phase05_1_cfg_overrides(cfg, args)
 
     paths_cfg = cfg["paths"]
     ds_cfg = cfg["dataset"]
@@ -1153,7 +1624,11 @@ def main(argv: list[str] | None = None) -> int:
     events_csv = _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
     exp_id = str(cfg.get("experiment_id", "phase05_experiment"))
 
-    default_subdir = "dev_screen" if args.mode == "dev-screen" else "locked_experiments"
+    default_subdir = (
+        "dev_screen"
+        if args.mode == "dev-screen"
+        else ("fold_local_nested" if args.mode == "fold-local-nested" else "locked_experiments")
+    )
     output_dir = (
         args.output_dir
         if args.output_dir is not None
@@ -1193,6 +1668,23 @@ def main(argv: list[str] | None = None) -> int:
             reader=reader,
             target_folds=target_folds,
             cache_root=cache_root,
+            events_csv=events_csv,
+            t0=t0,
+        )
+    elif args.mode == "fold-local-nested":
+        if not args.candidate_configs:
+            parser.error("--mode fold-local-nested requires --candidate-configs with >= 2 YAML configs.")
+        result = _run_fold_local_nested_mode(
+            args=args,
+            candidate_paths=list(args.candidate_configs),
+            base_overrides=overrides,
+            output_dir=output_dir,
+            durable_root=durable_root,
+            reader=reader,
+            target_folds=target_folds,
+            cache_root=cache_root,
+            split_manifest=split_manifest,
+            records_json=records_json,
             events_csv=events_csv,
             t0=t0,
         )

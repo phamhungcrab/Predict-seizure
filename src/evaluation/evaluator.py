@@ -40,7 +40,11 @@ from src.evaluation.calibration import (
     split_calibration_rows_contiguous,
 )
 from src.evaluation.ltt import LTTConfig, LTTResult, LearnThenTestThresholdSelector
-from src.evaluation.metrics import evaluate_clinical_predictions, evaluate_legacy_v17_reference
+from src.evaluation.metrics import (
+    evaluate_clinical_predictions,
+    evaluate_legacy_v17_reference,
+    resolve_preprocessing_semantic_fields,
+)
 from src.evaluation.reporting import (
     append_evaluation_log_jsonl,
     can_resume_verified_file_artifact,
@@ -1039,6 +1043,11 @@ class Phase04Evaluator:
             if isinstance(bundle.manifest, Mapping)
             else {}
         )
+        sem_fields = resolve_preprocessing_semantic_fields(
+            bundle.manifest if isinstance(bundle.manifest, Mapping) else None,
+            fallback_branch=bundle.branch,
+            fallback_effective_config=effective_config_dict,
+        )
         manifest_payload = sanitize_json_value(
             {
                 "schema_version": EVALUATION_SCHEMA_VERSION,
@@ -1050,6 +1059,10 @@ class Phase04Evaluator:
                 "model_id": bundle.model_id,
                 "model_fingerprint": pred_art_id.get("model_fingerprint"),
                 "branch": bundle.branch,
+                "branch_mode": sem_fields["branch_mode"],
+                "filter_causality": sem_fields["filter_causality"],
+                "temporal_sfreq_hz": sem_fields["temporal_sfreq_hz"],
+                "broadband_decimate_256_to_128hz": sem_fields["broadband_decimate_256_to_128hz"],
                 "experiment_id": bundle.experiment_id,
                 "seed": int(bundle.seed),
                 "protocol_id": self.config.protocol_id,
@@ -1057,8 +1070,10 @@ class Phase04Evaluator:
                 "dataset_fingerprint": bundle.dataset_fingerprint,
                 "split_fingerprint": bundle.split_fingerprint,
                 "preprocessing_fingerprint": pred_art_id.get("preprocessing_fingerprint"),
+                "preprocessing_semantic_spec": sem_fields["preprocessing_semantic_spec"],
+                "preprocessing_semantic_fingerprint": sem_fields["preprocessing_semantic_fingerprint"],
                 "inference_policy_fingerprint": pred_art_id.get("inference_policy_fingerprint"),
-                "representation_mode": pred_art_id.get("representation_mode"),
+                "representation_mode": sem_fields["representation_mode"],
                 "checkpoint_fingerprint": bundle.checkpoint_fingerprint,
                 "prediction_bundle_fingerprint": bundle.prediction_bundle_fingerprint,
                 "identities": identities_map,

@@ -50,9 +50,15 @@ from src.training.identity import (
     ALL_IDENTITY_AXES,
     ArtifactIdentityContract,
     build_inference_identity_contract,
+    build_preprocessing_semantic_spec,
     compute_inference_chunk_fingerprints,
+    compute_preprocessing_semantic_fingerprint,
 )
-from src.training.split_reader import CanonicalSplitFold, REQUIRED_SPLIT_ROLES
+from src.training.split_reader import (
+    CanonicalSplitFold,
+    REQUIRED_SPLIT_ROLES,
+    compute_fit_train_window_ids_sha256,
+)
 
 PREDICTION_SCHEMA_VERSION: str = "1.0.0"
 
@@ -119,8 +125,12 @@ def _write_json_atomic(path: Path, payload: Mapping[str, Any]) -> tuple[str, int
     return _write_text_atomic(path, json.dumps(payload, indent=2, sort_keys=True) + "\n")
 
 
-def _extract_pure_model_inputs(chunk: Mapping[str, Any]) -> tuple[torch.Tensor, torch.Tensor]:
-    """Extract strictly (temporal, entropy) tensors from chunk['inputs'] with zero target leakage."""
+def _extract_pure_model_inputs(
+    chunk: Mapping[str, Any],
+    *,
+    require_entropy: bool = True,
+) -> tuple[torch.Tensor, torch.Tensor | None]:
+    """Extract strictly (temporal, optional entropy) tensors from chunk['inputs'] with zero target leakage."""
     inputs = chunk.get("inputs")
     if not isinstance(inputs, Mapping):
         raise InferenceContractError("Streaming inference chunk missing 'inputs' mapping.")
@@ -129,15 +139,21 @@ def _extract_pure_model_inputs(chunk: Mapping[str, Any]) -> tuple[torch.Tensor, 
         raise InferenceContractError(
             f"Target/oracle keys leaked into streaming inference model inputs: {leaked}"
         )
-    if "temporal" not in inputs or "entropy" not in inputs:
-        raise InferenceContractError(
-            "Streaming inference chunk['inputs'] missing 'temporal' or 'entropy' tensors."
-        )
+    if "temporal" not in inputs:
+        raise InferenceContractError("Streaming inference chunk['inputs'] missing 'temporal' tensor.")
     x_temp = inputs["temporal"]
-    x_ent = inputs["entropy"]
-    if not isinstance(x_temp, torch.Tensor) or not isinstance(x_ent, torch.Tensor):
-        raise InferenceContractError("Streaming inference inputs must be torch.Tensor instances.")
-    return x_temp, x_ent
+    if not isinstance(x_temp, torch.Tensor):
+        raise InferenceContractError("Streaming inference 'temporal' input must be a torch.Tensor.")
+    if require_entropy:
+        if "entropy" not in inputs:
+            raise InferenceContractError(
+                "Streaming inference chunk['inputs'] missing 'entropy' tensor when use_entropy=True."
+            )
+        x_ent = inputs["entropy"]
+        if not isinstance(x_ent, torch.Tensor):
+            raise InferenceContractError("Streaming inference 'entropy' input must be a torch.Tensor.")
+        return x_temp, x_ent
+    return x_temp, None
 
 
 def _float_or_none(val: Any) -> float | None:
@@ -171,6 +187,14 @@ class StreamingInferenceConfig:
     temporal_array_name: str = "X_multiband"
     representation_mode: str = RepresentationMode.MULTIBAND_128HZ.value
     branch_mode: str = BranchMode.BRANCH_A_OFFLINE.value
+    per_window_zscore_on_raw_256hz: bool | None = None
+    on_the_fly_256hz_multiband: bool = False
+    broadband_decimate_256_to_128hz: bool = False
+    temporal_sfreq_hz: float | None = None
+    use_entropy: bool | None = None
+    entropy_iqr_clip: float | None = None
+    filter_causality: str | None = None
+    filter_family: str | None = None
     seed: int = 42
     sync_every_n_records: int = 1
     max_runtime_seconds: float | None = None
@@ -204,7 +228,7 @@ class StreamingInferenceEngine:
         fold: CanonicalSplitFold,
         checkpoint_path: Path | str,
         temporal_layer_dir: Path | str,
-        entropy_layer_dir: Path | str,
+        entropy_layer_dir: Path | str | None = None,
         output_dir: Path | str,
         device: str | torch.device = "cpu",
         expected_experiment_id: str | None = None,
@@ -216,7 +240,7 @@ class StreamingInferenceEngine:
         self.fold = fold
         self.checkpoint_path = Path(checkpoint_path)
         self.temporal_layer_dir = Path(temporal_layer_dir)
-        self.entropy_layer_dir = Path(entropy_layer_dir)
+        self.entropy_layer_dir: Path | None = None if entropy_layer_dir is None else Path(entropy_layer_dir)
         self.output_dir = Path(output_dir)
         self.chunks_dir = self.output_dir / "chunks"
         self.device = torch.device(device)
@@ -234,10 +258,55 @@ class StreamingInferenceEngine:
 
         self.model: BaseEEGForecastingModel
         self.model_cfg: dict[str, Any]
-        self.normalizer: RobustEntropyNormalizer
+        self.use_entropy: bool = True
+        self.normalizer: RobustEntropyNormalizer | None = None
+        self.normalizer_fitted_window_ids_sha256: str = ""
+        self.entropy_normalizer_loaded: bool = False
+        self.entropy_h2d_tensors_transferred: int = 0
         self.checkpoint_fingerprint: str
         self.checkpoint_meta: dict[str, Any]
         self._load_and_verify_checkpoint()
+
+        if self.use_entropy and self.entropy_layer_dir is None:
+            raise InferenceContractError(
+                "entropy_layer_dir must be provided for StreamingInferenceEngine when use_entropy=True."
+            )
+
+        extra_meta = dict(self.checkpoint_meta.get("extra_metadata") or {})
+        self.preprocessing_semantic_spec: dict[str, Any] = build_preprocessing_semantic_spec(
+            branch_mode=self.config.branch_mode,
+            filter_causality=self.config.filter_causality,
+            filter_family=self.config.filter_family,
+            temporal_sfreq_hz=(
+                self.config.temporal_sfreq_hz
+                if self.config.temporal_sfreq_hz is not None
+                else extra_meta.get("temporal_sfreq_hz")
+            ),
+            representation_mode=self.config.representation_mode,
+            temporal_array_name=self.config.temporal_array_name,
+            n_bands=int(self.model_cfg.get("n_bands", 5)),
+            per_window_zscore_on_raw_256hz=(
+                self.config.per_window_zscore_on_raw_256hz
+                if self.config.per_window_zscore_on_raw_256hz is not None
+                else extra_meta.get("per_window_zscore_on_raw_256hz")
+            ),
+            on_the_fly_256hz_multiband=bool(
+                self.config.on_the_fly_256hz_multiband or extra_meta.get("on_the_fly_256hz_multiband", False)
+            ),
+            broadband_decimate_256_to_128hz=bool(
+                self.config.broadband_decimate_256_to_128hz
+                or extra_meta.get("broadband_decimate_256_to_128hz", False)
+            ),
+            use_entropy=self.use_entropy,
+            entropy_iqr_clip=(
+                self.config.entropy_iqr_clip
+                if self.config.entropy_iqr_clip is not None
+                else extra_meta.get("entropy_iqr_clip")
+            ),
+        )
+        self.preprocessing_semantic_fingerprint: str = compute_preprocessing_semantic_fingerprint(
+            self.preprocessing_semantic_spec
+        )
 
         self._ordered_tasks: list[tuple[str, str, list[WindowSampleRef]]] = self._build_ordered_tasks()
         self.artifact_identity: ArtifactIdentityContract = build_inference_identity_contract(
@@ -246,7 +315,7 @@ class StreamingInferenceEngine:
             checkpoint_meta=self.checkpoint_meta,
             model_cfg=self.model_cfg,
             temporal_layer_dir=self.temporal_layer_dir,
-            entropy_layer_dir=self.entropy_layer_dir,
+            entropy_layer_dir=self.entropy_layer_dir if self.use_entropy else None,
             ordered_role_samples=[(r, recs) for r, _, recs in self._ordered_tasks],
         )
 
@@ -313,17 +382,36 @@ class StreamingInferenceEngine:
                     f"Experiment ID mismatch: checkpoint={ckpt_exp_id!r} != expected={self.expected_experiment_id!r}."
                 )
 
-        norm_state = load_meta.get("normalizer_state")
-        if not isinstance(norm_state, Mapping) or not norm_state:
+        effective_use_entropy = bool(getattr(model, "use_entropy", model_cfg.get("use_entropy", True)))
+        if self.config.use_entropy is not None and bool(self.config.use_entropy) != effective_use_entropy:
             raise InferenceContractError(
-                f"Checkpoint '{self.checkpoint_path.name}' missing persisted fit_train normalizer_state. "
-                "StreamingInferenceEngine NEVER refits normalization on validation/calibration/test."
+                f"use_entropy conflict: config={self.config.use_entropy} != model={effective_use_entropy}."
             )
+        norm_state = load_meta.get("normalizer_state")
+        if effective_use_entropy:
+            if not isinstance(norm_state, Mapping) or not norm_state:
+                raise InferenceContractError(
+                    f"Checkpoint '{self.checkpoint_path.name}' missing persisted fit_train normalizer_state. "
+                    "StreamingInferenceEngine NEVER refits normalization on validation/calibration/test."
+                )
+            self.normalizer = RobustEntropyNormalizer.from_dict(norm_state)
+            self.normalizer_fitted_window_ids_sha256 = self.normalizer.fitted_window_ids_sha256_
+            self.entropy_normalizer_loaded = True
+        else:
+            # True zero-entropy inference bypass: no normalizer required or applied!
+            self.normalizer = None
+            self.entropy_normalizer_loaded = False
+            if isinstance(norm_state, Mapping) and norm_state.get("fitted_window_ids_sha256"):
+                self.normalizer_fitted_window_ids_sha256 = str(norm_state["fitted_window_ids_sha256"])
+            else:
+                train_sph = str(extra_meta.get("sph_mode", "exclude"))
+                sha_mem, _ = compute_fit_train_window_ids_sha256(self.fold, sph_mode=train_sph)
+                self.normalizer_fitted_window_ids_sha256 = sha_mem
 
         self.model = model
         self.model.eval()
         self.model_cfg = dict(model_cfg)
-        self.normalizer = RobustEntropyNormalizer.from_dict(norm_state)
+        self.use_entropy = effective_use_entropy
         self.checkpoint_fingerprint = str(load_meta["payload_sha256"])
         self.checkpoint_meta = load_meta
 
@@ -407,14 +495,22 @@ class StreamingInferenceEngine:
             branch_mode=BranchMode(self.config.branch_mode),
             representation_mode=RepresentationMode(self.config.representation_mode),
             temporal_array_name=self.config.temporal_array_name,
-            entropy_layer_dir=self.entropy_layer_dir,
-            entropy_normalizer=self.normalizer,
+            entropy_layer_dir=self.entropy_layer_dir if self.use_entropy else None,
+            entropy_normalizer=self.normalizer if self.use_entropy else None,
             batch_size=self.config.batch_size,
+            per_window_zscore_on_raw_256hz=self.preprocessing_semantic_spec["per_window_zscore_on_raw_256hz"],
+            on_the_fly_256hz_multiband=self.preprocessing_semantic_spec["on_the_fly_256hz_multiband"],
+            broadband_decimate_256_to_128hz=self.preprocessing_semantic_spec["broadband_decimate_256_to_128hz"],
+            use_entropy=self.use_entropy,
         ):
             # Strict target/oracle stripping before invoking model forward!
-            x_temp_raw, x_ent_raw = _extract_pure_model_inputs(chunk)
+            x_temp_raw, x_ent_raw = _extract_pure_model_inputs(chunk, require_entropy=self.use_entropy)
             x_temp_t = x_temp_raw.to(self.device, dtype=torch.float32)
-            x_ent_t = x_ent_raw.to(self.device, dtype=torch.float32)
+            if self.use_entropy and x_ent_raw is not None:
+                x_ent_t: torch.Tensor | None = x_ent_raw.to(self.device, dtype=torch.float32)
+                self.entropy_h2d_tensors_transferred += 1
+            else:
+                x_ent_t = None
 
             out: ModelForwardOutput = self.model(x_temp_t, x_ent_t)
             logits_np = out.logits.detach().cpu().float().numpy()
@@ -620,7 +716,12 @@ class StreamingInferenceEngine:
             "checkpoint_fingerprint": self.checkpoint_fingerprint,
             "checkpoint_file": self.checkpoint_path.name,
             "artifact_identity": self.artifact_identity.to_dict(),
-            "normalizer_fitted_window_ids_sha256": self.normalizer.fitted_window_ids_sha256_,
+            "preprocessing_semantic_spec": self.preprocessing_semantic_spec,
+            "preprocessing_semantic_fingerprint": self.preprocessing_semantic_fingerprint,
+            "normalizer_fitted_window_ids_sha256": self.normalizer_fitted_window_ids_sha256,
+            "use_entropy": self.use_entropy,
+            "entropy_normalizer_loaded": self.entropy_normalizer_loaded,
+            "entropy_h2d_tensors_transferred": int(self.entropy_h2d_tensors_transferred),
             "files": {
                 "predictions.csv": {"sha256": csv_sha, "byte_size": csv_bytes},
                 "predictions.jsonl": {"sha256": jsonl_sha, "byte_size": jsonl_bytes},

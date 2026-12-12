@@ -183,14 +183,16 @@ class AsymmetricFocalHuberLoss(nn.Module):
 
 
 class SOPFocusedPairwiseRankHuberLoss(nn.Module):
-    """Early-warning SOP-reweighted Asymmetric Focal Huber + all-pairs margin ranking auxiliary loss.
+    """Early-warning SOP-reweighted Asymmetric Focal Huber + pairwise margin ranking surrogate loss.
 
     Addresses two key clinical failure modes on continuous seizure urgency forecasting:
       1. Boosts early preictal windows (`0 < y <= sop_early_cap`, e.g., `[600s..1800s]` before onset)
          by `1.0 + early_warning_boost` so near-SPH `y ~ 0.95` windows do not dominate gradients.
-      2. Adds an explicit all-pairs positive-vs-negative margin ranking loss
-         `rank_weight * mean(relu(rank_margin - (logit_pos - logit_neg)))` computed in `float32`
-         to directly optimize preictal-vs-interictal ordering (`AP` / `PR-AUC` / `ROC-AUC`).
+      2. Adds an optional all-pairs positive-vs-negative margin hinge ranking surrogate
+         `rank_weight * mean(relu(rank_margin - (logit_pos - logit_neg)))` computed in `float32`.
+         Note: this pairwise margin hinge loss is a convex upper-bound surrogate on pairwise 0-1
+         ranking error (`1 - ROC-AUC`), NOT a direct Average Precision (`AP` / `PR-AUC`) optimizer.
+         When `rank_weight == 0.0`, the pairwise term is skipped completely (`O(0)` pair overhead).
     """
 
     def __init__(

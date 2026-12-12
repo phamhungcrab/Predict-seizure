@@ -36,6 +36,7 @@ from src.training.datasets import WindowSampleRef, load_shard_metadata
 from src.training.split_reader import CanonicalSplitFold, REQUIRED_SPLIT_ROLES
 
 IDENTITY_SCHEMA_VERSION: str = "1.0.0"
+PREPROCESSING_CONTRACT_VERSION: str = "5.1.0"
 
 TRAINING_IDENTITY_AXES: tuple[str, ...] = (
     "dataset_fingerprint",
@@ -95,6 +96,89 @@ def _sha256_file(path: Path) -> str:
 def _resolve_path(raw: str | Path, *, base: Path) -> Path:
     p = Path(raw)
     return p if p.is_absolute() else (base / p)
+
+
+def build_preprocessing_semantic_spec(
+    *,
+    branch_mode: str = "branch_a_offline",
+    filter_causality: str | None = None,
+    filter_family: str | None = None,
+    bandpass_hz: Sequence[float] = (0.5, 70.0),
+    notch_hz: Sequence[float] = (50.0, 60.0),
+    temporal_sfreq_hz: float | None = None,
+    representation_mode: str = "multiband_128hz",
+    temporal_array_name: str = "X_multiband",
+    n_bands: int = 5,
+    per_window_zscore_on_raw_256hz: bool | None = None,
+    on_the_fly_256hz_multiband: bool = False,
+    broadband_decimate_256_to_128hz: bool = False,
+    use_entropy: bool = True,
+    entropy_iqr_clip: float | None = None,
+    preprocessing_contract_version: str = PREPROCESSING_CONTRACT_VERSION,
+) -> dict[str, Any]:
+    """Construct canonical fold-invariant DSP & representation semantic spec (Phase 05.1+).
+
+    Unlike per-fold shard SHA-256 hashes (which naturally vary across LOSO fold subsets),
+    this semantic spec is strictly invariant across folds of the same experiment and
+    cryptographically separates Branch A offline vs Branch B causal streaming, 128 Hz vs
+    256 Hz, broadband-decimated 128 Hz vs 5-band 128 Hz, and entropy usage/clipping.
+    """
+    b_mode = str(branch_mode).strip().lower()
+    is_causal = "branch_b" in b_mode or "causal" in b_mode
+    resolved_causality = (
+        str(filter_causality).strip().lower()
+        if filter_causality is not None and str(filter_causality).strip()
+        else ("causal_forward_only" if is_causal else "offline_zero_phase_non_causal")
+    )
+    resolved_family = (
+        str(filter_family).strip().lower()
+        if filter_family is not None and str(filter_family).strip()
+        else ("scipy_sosfilt_stateful_v1" if is_causal else "mne_fir_iir_module3_v17")
+    )
+    rep_mode = str(representation_mode).strip().lower()
+    dec_128 = bool(broadband_decimate_256_to_128hz)
+    if temporal_sfreq_hz is not None:
+        resolved_sfreq = float(temporal_sfreq_hz)
+    elif dec_128 or rep_mode == "multiband_128hz":
+        resolved_sfreq = 128.0
+    else:
+        resolved_sfreq = 256.0
+    resolved_zscore = (
+        (not is_causal) if per_window_zscore_on_raw_256hz is None else bool(per_window_zscore_on_raw_256hz)
+    )
+    return {
+        "branch_mode": b_mode,
+        "filter_causality": resolved_causality,
+        "filter_family": resolved_family,
+        "bandpass_hz": [float(x) for x in bandpass_hz],
+        "notch_hz": [float(x) for x in notch_hz],
+        "temporal_sfreq_hz": float(resolved_sfreq),
+        "representation_mode": rep_mode,
+        "temporal_array_name": str(temporal_array_name),
+        "n_bands": int(n_bands),
+        "per_window_zscore_on_raw_256hz": bool(resolved_zscore),
+        "on_the_fly_256hz_multiband": bool(on_the_fly_256hz_multiband),
+        "broadband_decimate_256_to_128hz": dec_128,
+        "use_entropy": bool(use_entropy),
+        "entropy_iqr_clip": None if entropy_iqr_clip is None else float(entropy_iqr_clip),
+        "preprocessing_contract_version": str(preprocessing_contract_version),
+    }
+
+
+def compute_preprocessing_semantic_fingerprint(
+    spec: Mapping[str, Any] | None = None,
+    **kwargs: Any,
+) -> str:
+    """Compute fold-invariant cryptographic SHA-256 over the canonical preprocessing semantic spec."""
+    if spec is not None and kwargs:
+        merged = dict(spec)
+        merged.update(kwargs)
+        canonical = build_preprocessing_semantic_spec(**merged)
+    elif spec is not None:
+        canonical = build_preprocessing_semantic_spec(**dict(spec))
+    else:
+        canonical = build_preprocessing_semantic_spec(**kwargs)
+    return _sha256_canonical(canonical)
 
 
 def compute_preprocessing_fingerprint(
@@ -273,7 +357,10 @@ def compute_inference_policy_fingerprint(
     roles: Sequence[str],
     per_window_zscore_on_raw_256hz: bool | None = None,
     on_the_fly_256hz_multiband: bool | None = None,
+    broadband_decimate_256_to_128hz: bool | None = None,
+    temporal_sfreq_hz: float | None = None,
     use_entropy: bool | None = None,
+    entropy_iqr_clip: float | None = None,
 ) -> str:
     """Canonical SHA-256 over all inference-time policy settings."""
     payload: dict[str, Any] = {
@@ -288,8 +375,14 @@ def compute_inference_policy_fingerprint(
         payload["per_window_zscore_on_raw_256hz"] = bool(per_window_zscore_on_raw_256hz)
     if on_the_fly_256hz_multiband is not None:
         payload["on_the_fly_256hz_multiband"] = bool(on_the_fly_256hz_multiband)
+    if broadband_decimate_256_to_128hz:
+        payload["broadband_decimate_256_to_128hz"] = True
+    if temporal_sfreq_hz is not None:
+        payload["temporal_sfreq_hz"] = float(temporal_sfreq_hz)
     if use_entropy is not None:
         payload["use_entropy"] = bool(use_entropy)
+    if entropy_iqr_clip is not None:
+        payload["entropy_iqr_clip"] = float(entropy_iqr_clip)
     return _sha256_canonical(payload)
 
 
@@ -519,9 +612,20 @@ def build_inference_identity_contract(
     otf_mb_256 = getattr(config, "on_the_fly_256hz_multiband", None)
     if otf_mb_256 is None and rep_mode_str == "multiband_256hz":
         otf_mb_256 = bool(extra.get("on_the_fly_256hz_multiband", False))
+    dec_128 = bool(
+        getattr(
+            config,
+            "broadband_decimate_256_to_128hz",
+            extra.get("broadband_decimate_256_to_128hz", False),
+        )
+    )
     use_ent = getattr(config, "use_entropy", None)
     if use_ent is None and "use_entropy" in model_cfg:
         use_ent = bool(model_cfg["use_entropy"])
+    iqr_clip = getattr(config, "entropy_iqr_clip", extra.get("entropy_iqr_clip", None))
+    t_sfreq = getattr(config, "temporal_sfreq_hz", None)
+    if t_sfreq is None and dec_128:
+        t_sfreq = 128.0
 
     inf_policy_fp = compute_inference_policy_fingerprint(
         sph_mode=str(config.sph_mode),
@@ -532,7 +636,10 @@ def build_inference_identity_contract(
         roles=config.roles,
         per_window_zscore_on_raw_256hz=zscore_256,
         on_the_fly_256hz_multiband=otf_mb_256,
+        broadband_decimate_256_to_128hz=dec_128 if dec_128 else None,
+        temporal_sfreq_hz=float(t_sfreq) if t_sfreq is not None else None,
         use_entropy=use_ent,
+        entropy_iqr_clip=None if iqr_clip is None else float(iqr_clip),
     )
     overall_win_sha = compute_inference_overall_window_targets_sha256(ordered_role_samples)
 
@@ -731,20 +838,45 @@ class ExperimentConfigResolver:
         if ov.get("use_entropy") is not None:
             cfg["model"]["use_entropy"] = bool(ov["use_entropy"])
             cfg["training"]["use_entropy"] = bool(ov["use_entropy"])
+        if ov.get("entropy_fusion_mode") is not None:
+            cfg["model"]["entropy_fusion_mode"] = str(ov["entropy_fusion_mode"]).strip()
+        if ov.get("stem_stride") is not None:
+            cfg["model"]["stem_stride"] = int(ov["stem_stride"])
 
-        # Dataset representation overrides
+        # Dataset representation & Phase 05.1 DSP semantic overrides
         for ov_k, ds_k in (
             ("representation_mode", "representation_mode"),
             ("temporal_array_name", "temporal_array_name"),
             ("per_window_zscore_on_raw_256hz", "per_window_zscore_on_raw_256hz"),
             ("on_the_fly_256hz_multiband", "on_the_fly_256hz_multiband"),
+            ("broadband_decimate_256_to_128hz", "broadband_decimate_256_to_128hz"),
+            ("temporal_sfreq_hz", "temporal_sfreq_hz"),
+            ("filter_causality", "filter_causality"),
+            ("filter_family", "filter_family"),
         ):
             if ov.get(ov_k) is not None:
                 cfg["dataset"][ds_k] = ov[ov_k]
 
+        if cfg["dataset"].get("broadband_decimate_256_to_128hz"):
+            if ov.get("temporal_sfreq_hz") is None and cfg["dataset"].get("temporal_sfreq_hz") in (None, 256, 256.0):
+                cfg["dataset"]["temporal_sfreq_hz"] = 128.0
+            elif float(cfg["dataset"].get("temporal_sfreq_hz", 128.0)) != 128.0:
+                raise ConfigConflictError(
+                    f"broadband_decimate_256_to_128hz=True contradicts temporal_sfreq_hz="
+                    f"{cfg['dataset'].get('temporal_sfreq_hz')} (expected 128.0)."
+                )
+
         if ov.get("loss_name") is not None:
             cfg["training"].setdefault("loss", {})
             cfg["training"]["loss"]["name"] = str(ov["loss_name"]).strip()
+        if ov.get("loss_rank_weight") is not None:
+            cfg["training"].setdefault("loss", {})
+            cfg["training"]["loss"]["rank_weight"] = float(ov["loss_rank_weight"])
+        if ov.get("loss_early_warning_boost") is not None:
+            cfg["training"].setdefault("loss", {})
+            cfg["training"]["loss"]["early_warning_boost"] = float(ov["loss_early_warning_boost"])
+        if ov.get("entropy_iqr_clip") is not None:
+            cfg["training"]["entropy_iqr_clip"] = float(ov["entropy_iqr_clip"])
         if ov.get("early_stopping_monitor") is not None:
             cfg["training"].setdefault("early_stopping", {})
             cfg["training"]["early_stopping"]["monitor"] = str(ov["early_stopping_monitor"]).strip()
@@ -755,6 +887,23 @@ class ExperimentConfigResolver:
         ):
             if ov.get(ov_k) is not None:
                 cfg["training"][tr_k] = ov[ov_k]
+
+        # Explicit EEG-ViT temporal_sfreq_hz propagation & fail-closed conflict guard
+        resolved_mid = str(cfg["model"].get("model_id", "")).strip().lower()
+        if resolved_mid == "eeg_vit":
+            ds_sfreq = cfg["dataset"].get("temporal_sfreq_hz")
+            mod_sfreq = cfg["model"].get("temporal_sfreq_hz")
+            if ov.get("temporal_sfreq_hz") is not None:
+                cfg["model"]["temporal_sfreq_hz"] = float(ov["temporal_sfreq_hz"])
+            elif ds_sfreq is not None and mod_sfreq is not None:
+                if not math.isclose(float(ds_sfreq), float(mod_sfreq), rel_tol=0.0, abs_tol=1e-6):
+                    raise ConfigConflictError(
+                        f"Sampling-rate conflict for eeg_vit: dataset.temporal_sfreq_hz={ds_sfreq} "
+                        f"!= model.temporal_sfreq_hz={mod_sfreq}."
+                    )
+                cfg["model"]["temporal_sfreq_hz"] = float(ds_sfreq)
+            elif ds_sfreq is not None:
+                cfg["model"]["temporal_sfreq_hz"] = float(ds_sfreq)
 
         if ov.get("seed") is not None:
             seed_val = int(ov["seed"])

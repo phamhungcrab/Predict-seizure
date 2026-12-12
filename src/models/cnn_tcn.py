@@ -35,6 +35,8 @@ import torch.nn.functional as F
 from src.models.cnn_bilstm import compute_tf_same_pad_1d
 from src.models.registry import BaseEEGForecastingModel, ModelForwardOutput, register_model
 
+ENTROPY_FUSION_MODES: frozenset[str] = frozenset({"concat", "layernorm_gated_residual"})
+
 
 class FlexiblePadConv1d(nn.Module):
     """1D convolution supporting either TF/Keras asymmetric `SAME` padding or strict left-only causal padding."""
@@ -150,6 +152,7 @@ class MultiScaleCNNTCNConfig:
     n_channels: int = 22
     entropy_dim: int | None = None
     use_entropy: bool = True
+    entropy_fusion_mode: str = "concat"
     stem_kernels: tuple[int, ...] = (3, 7, 15)
     stem_branch_channels: int = 16
     stem_stride: int = 2
@@ -189,6 +192,20 @@ class MultiScaleCNNTCNConfig:
             raise ValueError(f"dilations must be non-empty positive ints, got {self.dilations}")
         if self.stem_channels < 1 or self.tcn_channels < 1 or self.tcn_kernel < 1:
             raise ValueError("stem_channels, tcn_channels, and tcn_kernel must be >= 1.")
+        if self.entropy_fusion_mode not in ENTROPY_FUSION_MODES:
+            raise ValueError(
+                f"Unknown entropy_fusion_mode={self.entropy_fusion_mode!r}; "
+                f"expected one of {sorted(ENTROPY_FUSION_MODES)}."
+            )
+        if (
+            self.use_entropy
+            and self.entropy_fusion_mode == "layernorm_gated_residual"
+            and int(self.temporal_proj_dim) != int(self.entropy_hidden2)
+        ):
+            raise ValueError(
+                f"layernorm_gated_residual requires temporal_proj_dim ({self.temporal_proj_dim}) "
+                f"== entropy_hidden2 ({self.entropy_hidden2})."
+            )
 
     @classmethod
     def from_mapping(cls, cfg: Mapping[str, Any]) -> MultiScaleCNNTCNConfig:
@@ -273,11 +290,26 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
         self.t_proj = nn.Linear(config.tcn_channels * 2, config.temporal_proj_dim, bias=True)
 
         # ── Optional Entropy MLP Branch ──
+        self.entropy_fusion_mode: str = str(config.entropy_fusion_mode)
+        self.t_norm: nn.LayerNorm | None = None
+        self.e_norm: nn.LayerNorm | None = None
+        self.entropy_gate_proj: nn.Linear | None = None
+
         if self.use_entropy:
             self.e1: nn.Linear | None = nn.Linear(ent_dim, config.entropy_hidden1, bias=True)
             self.drop_entropy: nn.Dropout | None = nn.Dropout(p=config.entropy_dropout)
             self.e2: nn.Linear | None = nn.Linear(config.entropy_hidden1, config.entropy_hidden2, bias=True)
-            fusion_in = config.temporal_proj_dim + config.entropy_hidden2
+            if self.entropy_fusion_mode == "layernorm_gated_residual":
+                self.t_norm = nn.LayerNorm(config.temporal_proj_dim)
+                self.e_norm = nn.LayerNorm(config.entropy_hidden2)
+                self.entropy_gate_proj = nn.Linear(
+                    config.temporal_proj_dim + config.entropy_hidden2,
+                    config.temporal_proj_dim,
+                    bias=True,
+                )
+                fusion_in = config.temporal_proj_dim
+            else:
+                fusion_in = config.temporal_proj_dim + config.entropy_hidden2
         else:
             self.e1 = None
             self.drop_entropy = None
@@ -305,13 +337,23 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
                 mod.reset_running_stats()
                 nn.init.ones_(mod.weight)
                 nn.init.zeros_(mod.bias)
+            elif isinstance(mod, nn.LayerNorm):
+                nn.init.ones_(mod.weight)
+                nn.init.zeros_(mod.bias)
             elif isinstance(mod, nn.Linear):
-                if mod is self.urgency_head:
+                if mod is self.entropy_gate_proj:
+                    # Zero-initialized gate projection so entropy starts as a bounded, smooth residual refinement.
+                    nn.init.zeros_(mod.weight)
+                    if mod.bias is not None:
+                        nn.init.zeros_(mod.bias)
+                elif mod is self.urgency_head:
                     nn.init.xavier_uniform_(mod.weight)
+                    if mod.bias is not None:
+                        nn.init.zeros_(mod.bias)
                 else:
                     nn.init.kaiming_normal_(mod.weight, mode="fan_in", nonlinearity="relu")
-                if mod.bias is not None:
-                    nn.init.zeros_(mod.bias)
+                    if mod.bias is not None:
+                        nn.init.zeros_(mod.bias)
 
     def _prepare_temporal_channels_first(self, x_temporal: torch.Tensor) -> torch.Tensor:
         expected_feat = self.config.temporal_in_features
@@ -415,7 +457,18 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
             e = F.gelu(self.e1(x_entropy))
             e = self.drop_entropy(e)
             e = F.gelu(self.e2(e))
-            m = torch.cat((t, e), dim=-1)
+            if self.entropy_fusion_mode == "layernorm_gated_residual":
+                assert (
+                    self.t_norm is not None
+                    and self.e_norm is not None
+                    and self.entropy_gate_proj is not None
+                )
+                t_n = self.t_norm(t)
+                e_n = self.e_norm(e)
+                gate = torch.sigmoid(self.entropy_gate_proj(torch.cat((t_n, e_n), dim=-1)))
+                m = t_n + gate * e_n
+            else:
+                m = torch.cat((t, e), dim=-1)
         else:
             m = t
 
@@ -451,6 +504,13 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
                 if not self.use_entropy
                 else sum(p.numel() for p in self.e1.parameters() if p.requires_grad)  # type: ignore[union-attr]
                 + sum(p.numel() for p in self.e2.parameters() if p.requires_grad)  # type: ignore[union-attr]
+                + (0 if self.t_norm is None else sum(p.numel() for p in self.t_norm.parameters() if p.requires_grad))
+                + (0 if self.e_norm is None else sum(p.numel() for p in self.e_norm.parameters() if p.requires_grad))
+                + (
+                    0
+                    if self.entropy_gate_proj is None
+                    else sum(p.numel() for p in self.entropy_gate_proj.parameters() if p.requires_grad)
+                )
             ),
             "fusion_head": sum(p.numel() for p in self.h1.parameters() if p.requires_grad)
             + sum(p.numel() for p in self.urgency_head.parameters() if p.requires_grad),
@@ -458,13 +518,14 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
         trainable_total = sum(p.numel() for p in self.parameters() if p.requires_grad)
         fusion_dim = (
             self.config.temporal_proj_dim + self.config.entropy_hidden2
-            if self.use_entropy
+            if (self.use_entropy and self.entropy_fusion_mode == "concat")
             else self.config.temporal_proj_dim
         )
 
         return {
             "model_id": self.model_id,
             "use_entropy": self.use_entropy,
+            "entropy_fusion_mode": self.entropy_fusion_mode,
             "causal_padding": bool(self.config.causal_padding),
             "input_shapes": {
                 "temporal_4d": ["B", nb, nc, int(time_steps)],

@@ -1,0 +1,202 @@
+# ==============================================================================
+# Phase 06 — Matched Branch A (Offline) vs Branch B (Causal Streaming) Baselines
+# Contract Version: 5.1.0
+# Design Rule:
+#   NEVER confound filtering causality with architecture causality or sampling rate!
+#   Explicitly separates TWO strictly controlled experimental stages:
+#     Stage 1 (Pure Filtering Causality Isolation — Window-End Causality):
+#       Holds architecture, sampling rate, loss, split manifest (A1 5-fold),
+#       seed (42/123/456), and entropy setting 100% identical while switching ONLY
+#       Layer-2 filtering from Branch A offline zero-phase MNE (`mne_fir_iir_module3_v17`)
+#       to Branch B forward-only causal stateful `scipy.signal.sosfilt(..., zi=...)`
+#       (`scipy_sosfilt_stateful_v1`) with strict state reset at recording gaps.
+#       Decisions are emitted at `window_end_decision_time` after observing the
+#       causal 10 s buffer `[t - 10s, t]` (zero future samples `t' > t` ever read!).
+#     Stage 2 (Sample-by-Sample Stateful Streaming / Causal Internal Architecture):
+#       Independently evaluates `causal_padding: true` on `MultiScaleCNNTCNModel`
+#       and stateful streaming normalization (causal running mean/std instead of
+#       within-window mean/std) so filtering cost vs architecture/norm cost are
+#       disentangled cleanly without confounding!
+# ==============================================================================
+
+schema_version: "5.1.0"
+phase_scope: "phase06_branch_b_causal_streaming_matched_baselines"
+preprocessing_contract_version: "5.1.0"
+
+shared_protocol:
+  dataset_name: "CHB-MIT"
+  primary_patient_id: "chb01"
+  expansion_patients_planned: ["chb02", "chb03", "chb05"]
+  protocol_id: "A1"
+  split_manifest: "artifacts/phase01/chb01_split_manifest_A1.json"
+  records_json: "data_manifests/chb01_records.json"
+  events_csv: "data_manifests/chb01_seizure_events.csv"
+  window_s: 10.0
+  step_s: 5.0
+  preictal_horizon_s: 1800.0
+  sph_s: 60.0
+  post_ictal_s: 120.0
+  label_smooth: 0.03
+  seeds: [42, 123, 456]
+  evaluation_config: "configs/phase04_evaluation.yaml"
+  evaluation_implementation_version: "4.1.0"
+  cross_branch_aggregation_guard: "fail_closed_on_branch_mode_or_filter_causality_or_semantic_fingerprint_mismatch"
+
+branch_dsp_contracts:
+  branch_a_offline_reference:
+    branch: "branch_a"
+    branch_mode: "branch_a_offline"
+    filter_causality: "offline_zero_phase_non_causal"
+    filter_family: "mne_fir_iir_module3_v17"
+    bandpass_hz: [0.5, 70.0]
+    notch_hz: [50.0, 60.0]
+    layer2_cache_rel: "branch_a/A_offline_original_filter/{patient_id}"
+    layer3_entropy_rel: "branch_a/window_features/{patient_id}"
+    layer4_multiband_rel: "branch_a/model_ready/xds_128hz_bands_channels_time/{patient_id}"
+    causality_tag: "OFFLINE_NON_CAUSAL_REFERENCE"
+  branch_b_causal_streaming:
+    branch: "branch_b"
+    branch_mode: "branch_b_causal_streaming"
+    filter_causality: "causal_forward_only"
+    filter_family: "scipy_sosfilt_stateful_v1"
+    bandpass_hz: [0.5, 70.0]
+    notch_hz: [50.0, 60.0]
+    layer1_shared_raw_rel: "shared_raw/{patient_id}"
+    layer2_cache_rel: "branch_b/B_causal_sosfilt/{patient_id}"
+    layer3_entropy_rel: "branch_b/window_features/{patient_id}"
+    causality_tag: "CAUSAL_ZERO_LOOKAHEAD"
+    state_reset_policy: "reset_sosfilt_zi_and_voter_and_refractory_at_file_boundaries_and_recording_gaps"
+    causal_perturbation_invariance_required: "max_abs_diff == 0.0 for all perturbations at t_prime > t"
+
+# ── Stage 1: Pure Module-3 Filtering Causality Isolation (Window-End Causality) ─
+stage_1_window_end_causality_matched_baselines:
+  causality_scope: "window_end_causality_full_10s_causal_buffer_no_samples_after_t_end"
+  note: "Decisions emitted strictly at t_end using causally filtered samples <= t_end; isolates offline zero-phase MNE vs causal sosfilt cleanly."
+
+  baseline_1_eeg_vit_256hz_r3:
+    experiment_id_branch_a: "phase06_s1_branch_a_eeg_vit_r3_256hz_a1"
+    experiment_id_branch_b: "phase06_s1_branch_b_eeg_vit_r3_256hz_a1"
+    architecture_slot: 4
+    representation_mode: "raw_256hz"
+    temporal_array_name: "filtered_eeg_uv"
+    temporal_sfreq_hz: 256.0
+    per_window_zscore_on_raw_256hz: true
+    broadband_decimate_256_to_128hz: false
+    model:
+      model_id: "eeg_vit"
+      n_bands: 1
+      n_channels: 22
+      entropy_dim: 66
+      use_entropy: true
+      temporal_sfreq_hz: 256.0
+      stft_freq_res_hz: 2.0
+      stft_hop_s: 0.125
+      stft_pad_mode: "reflect"
+      spec_freq_bins: 36
+      spec_time_frames: 80
+      d_model: 64
+      n_layers: 3
+      n_heads: 4
+      ffn_dim: 192
+      dropout: 0.15
+    training:
+      epochs: 20
+      batch_size: 64
+      sph_mode: "exclude"
+      imbalance_policy: "epoch_resampled_2to1"
+      augmentation_version: "aug_v2_raw_256hz"
+      optimizer_name: "adamw"
+      lr_init: 5.0e-4
+      lr_min: 1.0e-5
+      weight_decay: 1.0e-4
+      loss:
+        name: "SOPFocusedPairwiseRankHuberLoss"
+        delta: 0.5
+        gamma: 1.5
+        alpha_fn: 3.0
+        alpha_fp: 1.0
+        early_warning_boost: 0.75
+        sop_early_cap: 0.70
+        rank_weight: 0.25
+        rank_margin: 1.0
+
+  baseline_2_cnn_tcn_temporal_only_256hz_rf_matched:
+    experiment_id_branch_a: "phase06_s1_branch_a_cnn_tcn_temp_only_256hz_a1"
+    experiment_id_branch_b: "phase06_s1_branch_b_cnn_tcn_temp_only_256hz_a1"
+    architecture_slot: 2
+    representation_mode: "raw_256hz"
+    temporal_array_name: "filtered_eeg_uv"
+    temporal_sfreq_hz: 256.0
+    per_window_zscore_on_raw_256hz: true
+    broadband_decimate_256_to_128hz: false
+    zero_entropy_io_bypass: true
+    receptive_field_match_note: "stem_stride=4, stage2_stride=2 -> RF = 3,551 samples = 13.871 s at 256 Hz (matches 128 Hz stem_stride=2 RF 13.930 s within 0.42%) with zero Layer-3 entropy I/O."
+    model:
+      model_id: "cnn_tcn"
+      n_bands: 1
+      n_channels: 22
+      entropy_dim: 66
+      use_entropy: false
+      entropy_fusion_mode: "concat"
+      stem_kernels: [3, 7, 15]
+      stem_branch_channels: 16
+      stem_stride: 4
+      stem_channels: 64
+      stage2_kernel: 5
+      stage2_stride: 2
+      tcn_channels: 64
+      tcn_kernel: 5
+      dilations: [1, 2, 4, 8, 16, 24]
+      dropout: 0.15
+      causal_padding: false
+    training:
+      epochs: 20
+      batch_size: 64
+      sph_mode: "exclude"
+      imbalance_policy: "epoch_resampled_2to1"
+      augmentation_version: "aug_v2_raw_256hz"
+      use_entropy: false
+      optimizer_name: "adamw"
+      lr_init: 5.0e-4
+      lr_min: 1.0e-5
+      weight_decay: 1.0e-4
+      loss:
+        name: "SOPFocusedPairwiseRankHuberLoss"
+        delta: 0.5
+        gamma: 1.5
+        alpha_fn: 3.0
+        alpha_fp: 1.0
+        early_warning_boost: 0.75
+        sop_early_cap: 0.70
+        rank_weight: 0.25
+        rank_margin: 1.0
+
+# ── Stage 2: Sample-by-Sample Stateful Streaming & Causal-Padding Variations ───
+stage_2_sample_by_sample_stateful_streaming_variations:
+  causality_scope: "strict_sample_level_causal_architecture_and_running_normalization"
+  note: "Decoupled from Stage 1 so internal causal padding and running online Z-score effects are measured independently of Layer-2 sosfilt filtering causality."
+
+  variation_2a_cnn_tcn_causal_padding_temporal_only:
+    experiment_id: "phase06_s2_branch_b_cnn_tcn_causal_pad_temp_only_256hz_a1"
+    inherits_from: "stage_1_window_end_causality_matched_baselines.baseline_2_cnn_tcn_temporal_only_256hz_rf_matched"
+    overrides:
+      branch: "branch_b"
+      branch_mode: "branch_b_causal_streaming"
+      per_window_zscore_on_raw_256hz: false
+      online_normalization: "causal_ewma_running_zscore_reset_at_gaps"
+      model:
+        causal_padding: true
+      invariance_assertion: "Strict causal_padding=True: output step t depends strictly on input samples <= 8*t (max_abs_diff == 0.0 for t' > 8*t)."
+
+  variation_2b_eeg_vit_causal_running_norm_256hz:
+    experiment_id: "phase06_s2_branch_b_eeg_vit_causal_norm_256hz_a1"
+    inherits_from: "stage_1_window_end_causality_matched_baselines.baseline_1_eeg_vit_256hz_r3"
+    overrides:
+      branch: "branch_b"
+      branch_mode: "branch_b_causal_streaming"
+      per_window_zscore_on_raw_256hz: false
+      online_normalization: "causal_ewma_running_zscore_reset_at_gaps"
+      model:
+        use_entropy: false
+        stft_pad_mode: "constant"
+      note: "Evaluates true zero-entropy causal-normalized EEG-ViT for low-latency bedside streaming deployment."

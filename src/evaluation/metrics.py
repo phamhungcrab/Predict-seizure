@@ -36,7 +36,7 @@ from sklearn.metrics import auc as sklearn_auc, average_precision_score, precisi
 
 from src.data.schema import LabelClass, SeizureEvent
 from src.evaluation.alarm_policy import AlarmEpisode, AlarmPolicyConfig, AlarmPolicyOutput, DecoupledAlarmPolicy
-from src.evaluation.validator import PredictionRow, sha256_file
+from src.evaluation.validator import PredictionRow, sha256_canonical_json, sha256_file
 
 EXCLUDED_WINDOW_CLASSES: frozenset[str] = frozenset(
     {LabelClass.ICTAL.value, LabelClass.POSTICTAL.value, LabelClass.EXCLUDED.value}
@@ -953,6 +953,131 @@ def _extract_method_config_signature(
     }
 
 
+def resolve_preprocessing_semantic_fields(
+    manifest: Mapping[str, Any] | None,
+    *,
+    fallback_branch: str | None = None,
+    fallback_effective_config: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Extract or deterministically derive fold-invariant preprocessing semantic fields.
+
+    Supports both Phase 05.1 manifests carrying explicit `preprocessing_semantic_spec` /
+    `preprocessing_semantic_fingerprint` and historical Phase 04/05 v4.1.0 manifests so
+    all 67 historical folds remain 100% backward-compatible while still catching cross-branch,
+    cross-causality, cross-sfreq, or cross-decimation mixing fail-closed.
+    """
+    m = dict(manifest) if isinstance(manifest, Mapping) else {}
+    art_id = dict(m.get("artifact_identity") or {}) if isinstance(m.get("artifact_identity"), Mapping) else {}
+    sem_spec = (
+        dict(m.get("preprocessing_semantic_spec") or {})
+        if isinstance(m.get("preprocessing_semantic_spec"), Mapping)
+        else (
+            dict(art_id.get("preprocessing_semantic_spec") or {})
+            if isinstance(art_id.get("preprocessing_semantic_spec"), Mapping)
+            else {}
+        )
+    )
+    eff_ds = (
+        dict(fallback_effective_config.get("dataset") or {})
+        if isinstance(fallback_effective_config, Mapping)
+        and isinstance(fallback_effective_config.get("dataset"), Mapping)
+        else {}
+    )
+
+    branch_raw = str(m.get("branch") or fallback_branch or "").strip().lower()
+    branch_mode_raw = (
+        m.get("branch_mode")
+        or sem_spec.get("branch_mode")
+        or art_id.get("branch_mode")
+        or eff_ds.get("branch_mode")
+    )
+    if branch_mode_raw:
+        branch_mode = str(branch_mode_raw).strip().lower()
+    elif branch_raw == "branch_b":
+        branch_mode = "branch_b_causal_streaming"
+    else:
+        branch_mode = "branch_a_offline"
+
+    causality_raw = (
+        m.get("filter_causality")
+        or sem_spec.get("filter_causality")
+        or art_id.get("filter_causality")
+        or eff_ds.get("filter_causality")
+    )
+    if causality_raw:
+        filter_causality = str(causality_raw).strip().lower()
+    elif branch_mode == "branch_b_causal_streaming" or branch_raw == "branch_b":
+        filter_causality = "causal_forward_only"
+    else:
+        filter_causality = "offline_zero_phase_non_causal"
+
+    rep_raw = (
+        m.get("representation_mode")
+        or sem_spec.get("representation_mode")
+        or art_id.get("representation_mode")
+        or eff_ds.get("representation_mode")
+    )
+    representation_mode = str(rep_raw).strip().lower() if rep_raw not in (None, "") else None
+
+    bb_dec_raw = m.get("broadband_decimate_256_to_128hz")
+    if bb_dec_raw is None:
+        bb_dec_raw = sem_spec.get("broadband_decimate_256_to_128hz")
+    if bb_dec_raw is None:
+        bb_dec_raw = eff_ds.get("broadband_decimate_256_to_128hz")
+    broadband_decimate_256_to_128hz = bool(bb_dec_raw) if bb_dec_raw is not None else False
+
+    sfreq_raw = m.get("temporal_sfreq_hz")
+    if sfreq_raw is None:
+        sfreq_raw = sem_spec.get("temporal_sfreq_hz")
+    if sfreq_raw is None:
+        sfreq_raw = eff_ds.get("temporal_sfreq_hz")
+    if sfreq_raw is not None:
+        temporal_sfreq_hz: float | None = float(sfreq_raw)
+    elif broadband_decimate_256_to_128hz:
+        temporal_sfreq_hz = 128.0
+    elif representation_mode in ("raw_256hz", "multiband_256hz"):
+        temporal_sfreq_hz = 256.0
+    elif representation_mode == "multiband_128hz":
+        temporal_sfreq_hz = 128.0
+    else:
+        temporal_sfreq_hz = None
+
+    explicit_fp = m.get("preprocessing_semantic_fingerprint") or art_id.get(
+        "preprocessing_semantic_fingerprint"
+    )
+    canonical_spec: dict[str, Any] = dict(sem_spec)
+    canonical_spec.setdefault("branch_mode", branch_mode)
+    canonical_spec.setdefault("filter_causality", filter_causality)
+    canonical_spec.setdefault("temporal_sfreq_hz", temporal_sfreq_hz)
+    canonical_spec.setdefault("representation_mode", representation_mode)
+    canonical_spec.setdefault("broadband_decimate_256_to_128hz", broadband_decimate_256_to_128hz)
+
+    semantic_fp = (
+        str(explicit_fp)
+        if explicit_fp not in (None, "")
+        else sha256_canonical_json(
+            {
+                "schema": "preprocessing_semantic_fallback_v5_1",
+                "branch_mode": branch_mode,
+                "filter_causality": filter_causality,
+                "temporal_sfreq_hz": temporal_sfreq_hz,
+                "representation_mode": representation_mode,
+                "broadband_decimate_256_to_128hz": broadband_decimate_256_to_128hz,
+                "spec": canonical_spec,
+            }
+        )
+    )
+    return {
+        "branch_mode": branch_mode,
+        "filter_causality": filter_causality,
+        "temporal_sfreq_hz": temporal_sfreq_hz,
+        "representation_mode": representation_mode,
+        "broadband_decimate_256_to_128hz": broadband_decimate_256_to_128hz,
+        "preprocessing_semantic_spec": canonical_spec,
+        "preprocessing_semantic_fingerprint": semantic_fp,
+    }
+
+
 def validate_and_aggregate_fold_directories(
     eval_dirs: Sequence[Path | str],
     *,
@@ -962,8 +1087,9 @@ def validate_and_aggregate_fold_directories(
     require_full_patient: bool = False,
     expected_experiment_family: str | None = None,
     compute_pooled_oof_ranking: bool = False,
+    allow_heterogeneous_nested_fold_configs: bool = False,
 ) -> dict[str, Any]:
-    """Fail-closed multi-fold aggregation verifying integrity, provenance, disjointness & patient coverage."""
+    """Fail-closed multi-fold aggregation verifying integrity, provenance, semantic DSP parity, disjointness & patient coverage."""
     method_norm = str(method).strip().lower()
     if method_norm not in ("apt", "ltt", "ltt_heuristic"):
         raise AggregationValidationError(
@@ -978,6 +1104,7 @@ def validate_and_aggregate_fold_directories(
     seen_outer_records: dict[str, int] = {}
     seen_outer_windows: dict[str, int] = {}
     baseline_compat: dict[str, Any] | None = None
+    per_fold_selected_configs: dict[str, dict[str, Any]] = {}
     oof_y_chunks: list[np.ndarray] = []
     oof_score_chunks: list[np.ndarray] = []
     oof_available_all = True
@@ -1076,22 +1203,26 @@ def validate_and_aggregate_fold_directories(
                     f"Experiment ID '{exp_id}' in fold {fold_id} does not match expected family '{expected_experiment_family}'."
                 )
 
-        compat_vec = {
-            "patient_id": str(manifest.get("patient_id", "")),
-            "branch": str(manifest.get("branch", "")),
+        sem = resolve_preprocessing_semantic_fields(manifest)
+        per_fold_selected_configs[str(fold_id)] = {
             "model_id": str(manifest.get("model_id", "")),
             "model_fingerprint": manifest.get("model_fingerprint"),
-            "experiment_id": (
-                str(expected_experiment_family) if expected_experiment_family is not None else exp_id
-            ),
+            "experiment_id": exp_id,
+            "representation_mode": sem["representation_mode"],
+            "temporal_sfreq_hz": sem["temporal_sfreq_hz"],
+            "branch_mode": sem["branch_mode"],
+            "filter_causality": sem["filter_causality"],
+            "preprocessing_semantic_fingerprint": sem["preprocessing_semantic_fingerprint"],
+        }
+
+        compat_vec: dict[str, Any] = {
+            "patient_id": str(manifest.get("patient_id", "")),
+            "branch": str(manifest.get("branch", "")),
+            "branch_mode": sem["branch_mode"],
+            "filter_causality": sem["filter_causality"],
             "seed": int(manifest.get("seed", -1)),
             "dataset_fingerprint": str(manifest.get("dataset_fingerprint", "")),
             "protocol_id": str(manifest.get("protocol_id", "")).strip().upper(),
-            # Note: `preprocessing_fingerprint` in streaming inference hashes only the fold's
-            # `inner_validation + calibration + outer_test` record subset, so it legitimately differs
-            # across folds; bind fold-invariant `inference_policy_fingerprint` & `representation_mode` instead.
-            "inference_policy_fingerprint": manifest.get("inference_policy_fingerprint"),
-            "representation_mode": manifest.get("representation_mode"),
             "schema_version": str(manifest.get("schema_version", "")),
             "evaluation_implementation_version": manifest.get("evaluation_implementation_version"),
             "method_config": _extract_method_config_signature(
@@ -1100,6 +1231,23 @@ def validate_and_aggregate_fold_directories(
                 method_payload=method_payload,
             ),
         }
+        if not allow_heterogeneous_nested_fold_configs:
+            compat_vec.update(
+                {
+                    "model_id": str(manifest.get("model_id", "")),
+                    "model_fingerprint": manifest.get("model_fingerprint"),
+                    "experiment_id": (
+                        str(expected_experiment_family)
+                        if expected_experiment_family is not None
+                        else exp_id
+                    ),
+                    "inference_policy_fingerprint": manifest.get("inference_policy_fingerprint"),
+                    "representation_mode": sem["representation_mode"],
+                    "temporal_sfreq_hz": sem["temporal_sfreq_hz"],
+                    "broadband_decimate_256_to_128hz": sem["broadband_decimate_256_to_128hz"],
+                    "preprocessing_semantic_fingerprint": sem["preprocessing_semantic_fingerprint"],
+                }
+            )
         if baseline_compat is None:
             baseline_compat = compat_vec
         else:
@@ -1334,8 +1482,20 @@ def validate_and_aggregate_fold_directories(
         "patient_id": baseline_compat["patient_id"],
         "protocol_id": baseline_compat["protocol_id"],
         "branch": baseline_compat["branch"],
-        "model_id": baseline_compat["model_id"],
-        "experiment_id": baseline_compat["experiment_id"],
+        "branch_mode": baseline_compat["branch_mode"],
+        "filter_causality": baseline_compat["filter_causality"],
+        "model_id": (
+            "HETEROGENEOUS_NESTED_SELECTION"
+            if allow_heterogeneous_nested_fold_configs
+            else baseline_compat["model_id"]
+        ),
+        "experiment_id": (
+            str(expected_experiment_family or "HETEROGENEOUS_NESTED_SELECTION")
+            if allow_heterogeneous_nested_fold_configs
+            else baseline_compat["experiment_id"]
+        ),
+        "heterogeneous_nested_fold_configs": bool(allow_heterogeneous_nested_fold_configs),
+        "per_fold_selected_configs": per_fold_selected_configs,
         "seed": baseline_compat["seed"],
         "dataset_fingerprint": baseline_compat["dataset_fingerprint"],
         "included_fold_ids": included_fold_ids,

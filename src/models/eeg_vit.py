@@ -9,10 +9,18 @@ Paper-grounded design (`Dosovitskiy et al. 2020`, `Xiao et al. 2021` early-conv 
          bins `1..36` = **`2.0–72.0 Hz` (`36` frequency bins)** × **`80` time frames**, log-power
          `log10(|X|^2 + 1e-6)` with per-window per-channel standardization -> `[B, C, 36, 80]`.
       2. Controlled `128 Hz` multiband `[B, 5, C, T=1280]` (`R1` apples-to-apples control):
-         Reconstructs non-overlapping multi-band sum `sum(bands) / sqrt(n_bands)` -> `[B, C, 1280]`,
-         computes deterministic `torch.stft` (`n_fft=64, win_length=64, hop_length=16`) giving the
-         EXACT same physical `df = 2.0 Hz`, `dt = 0.125 s` grid (`bins 1..32` = `2.0–64.0 Hz`, zero-padded
-         with `4` bins for `66–72 Hz` above the `128 Hz` Nyquist ceiling) -> `[B, C, 36, 80]`.
+         Forms an equal-variance band-superposition surrogate `sum(bands) / sqrt(n_bands)` -> `[B, C, 1280]`
+         (NOTE: because each sub-band in `X_multiband` is independently Z-scored per window, this equal-variance
+         sum is a spectral-superposition surrogate rather than an exact physical broadband reconstruction!),
+         then computes deterministic `torch.stft` using explicit `temporal_sfreq_hz` (`n_fft=64, hop=16` at
+         `128 Hz` -> `df = 2.0 Hz`, `dt = 0.125 s`, `bins 1..32` = `2.0–64.0 Hz`, zero-padded with `4` bins
+         above the `64 Hz` Nyquist ceiling).
+      3. Pure Broadband `128 Hz` `[B, C, 1280]` (`broadband_decimate_256_to_128hz=True`) & arbitrary window
+         durations (e.g., `20 s` at `128 Hz` [`T=2560`] or `256 Hz` [`T=5120`]): resolved strictly from
+         explicit `temporal_sfreq_hz` / `sfreq_hz` (NEVER inferred from sample length `T`!), dynamically
+         computing `n_fft = round(sfreq / stft_freq_res_hz)`, `hop = round(sfreq * stft_hop_s)`, and
+         `target_t = max(8, round(T / hop))` (`80` frames / `10` time patches for `10 s`; `160` frames /
+         `20` time patches for `20 s`).
   - **Spatial-Channel 2D Conv Stem + 2D Patch Embedding + 3-Layer Pre-LN ViT:**
       - `Conv2d(C, 24, 3x3, s=1) + BN + GELU` -> `Conv2d(24, 32, 3x3, s=2) + BN + GELU` (`[36, 80] -> [18, 40]`)
       - Patch projection `Conv2d(32, d_model=64, kernel=(3, 4), stride=(3, 4))` -> **`6` frequency patches
@@ -61,14 +69,17 @@ class LightweightEEGViTConfig:
     n_bands: int = 1
     entropy_dim: int | None = None
     use_entropy: bool = True
-    # Native STFT front-end parameters (256 Hz primary & 128 Hz matched resolution)
+    # Explicit physical sampling-rate & STFT resolution parameters (NEVER inferred from sample count T!)
+    temporal_sfreq_hz: float = 256.0
+    stft_freq_res_hz: float = 2.0
+    stft_hop_s: float = 0.125
     stft_n_fft_256hz: int = 128
     stft_hop_256hz: int = 32
     stft_n_fft_128hz: int = 64
     stft_hop_128hz: int = 16
     stft_pad_mode: str = "reflect"
     spec_freq_bins: int = 36   # Physical 2.0..72.0 Hz at df=2.0 Hz (bins 1..36)
-    spec_time_frames: int = 80 # Exact 10.0 s at dt=0.125 s (80 frames)
+    spec_time_frames: int = 80 # Reference 10.0 s frames at dt=0.125 s (dynamic for other durations)
     spec_log_eps: float = 1e-6
     # Early-Conv Stem + 2D Patch Embedding (effective 6x8 patch over 36x80 -> 6x10 = 60 patches!)
     stem_c1: int = 24
@@ -99,6 +110,12 @@ class LightweightEEGViTConfig:
     def validate(self) -> None:
         if self.n_channels < 1 or self.n_bands < 1:
             raise ValueError(f"n_channels ({self.n_channels}) and n_bands ({self.n_bands}) must be >= 1.")
+        if float(self.temporal_sfreq_hz) <= 0.0:
+            raise ValueError(f"temporal_sfreq_hz must be > 0, got {self.temporal_sfreq_hz}")
+        if float(self.stft_freq_res_hz) <= 0.0 or float(self.stft_hop_s) <= 0.0:
+            raise ValueError(
+                f"stft_freq_res_hz ({self.stft_freq_res_hz}) and stft_hop_s ({self.stft_hop_s}) must be > 0."
+            )
         if self.resolved_entropy_dim < 1:
             raise ValueError(f"entropy_dim must be >= 1, got {self.resolved_entropy_dim}")
         if self.d_model < 4 or self.n_heads < 1 or (self.d_model % self.n_heads) != 0:
@@ -238,15 +255,68 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
         nn.init.ones_(self.final_norm.weight)
         nn.init.zeros_(self.final_norm.bias)
 
-    def _compute_native_spectrogram(self, x_temporal: torch.Tensor) -> torch.Tensor:
-        """Compute native physical EEG log-power spectrogram `[B, C, 36, 80]` in float32.
+    def resolve_stft_geometry(
+        self,
+        t_len: int,
+        *,
+        sfreq_hz: float | None = None,
+    ) -> dict[str, Any]:
+        """Resolve exact STFT & patch geometry strictly from explicit `sfreq_hz` (never from `t_len`)."""
+        eff_sfreq = float(sfreq_hz if sfreq_hz is not None else self.config.temporal_sfreq_hz)
+        if not math.isfinite(eff_sfreq) or eff_sfreq <= 0.0:
+            raise ValueError(f"sfreq_hz must be finite and > 0, got {eff_sfreq}")
+        if int(t_len) < 8:
+            raise ValueError(f"Input temporal length t_len must be >= 8, got {t_len}")
+
+        n_fft = max(8, int(round(eff_sfreq / float(self.config.stft_freq_res_hz))))
+        hop = max(1, int(round(eff_sfreq * float(self.config.stft_hop_s))))
+        if int(t_len) < n_fft:
+            # Guard for ultra-short synthetic smoke tensors while preserving deterministic STFT.
+            n_fft = max(8, 1 << (int(t_len).bit_length() - 1))
+            hop = max(2, n_fft // 4)
+
+        target_f = int(self.config.spec_freq_bins)
+        avail_f = max(1, n_fft // 2)  # Non-DC bins 1..(n_fft//2) up to Nyquist eff_sfreq/2
+        valid_f = min(target_f, avail_f)
+        padded_f = target_f - valid_f
+        target_t = max(8, int(round(float(t_len) / float(hop))))
+
+        f_s2 = math.ceil(target_f / 2)
+        t_s2 = math.ceil(target_t / 2)
+        pf, pt = self.config.patch_kernel_after_stem
+        f_p = max(1, f_s2 // pf)
+        t_p = max(1, t_s2 // pt)
+        return {
+            "sfreq_hz": eff_sfreq,
+            "nyquist_hz": 0.5 * eff_sfreq,
+            "n_fft": int(n_fft),
+            "hop_length": int(hop),
+            "freq_res_hz": float(eff_sfreq) / float(n_fft),
+            "hop_s": float(hop) / float(eff_sfreq),
+            "valid_freq_bins": int(valid_f),
+            "padded_freq_bins": int(padded_f),
+            "target_freq_bins": int(target_f),
+            "target_time_frames": int(target_t),
+            "max_represented_freq_hz": float(valid_f) * (float(eff_sfreq) / float(n_fft)),
+            "freq_patches": int(f_p),
+            "time_patches": int(t_p),
+            "n_patches": int(f_p * t_p),
+        }
+
+    def _compute_native_spectrogram(
+        self,
+        x_temporal: torch.Tensor,
+        *,
+        sfreq_hz: float | None = None,
+    ) -> torch.Tensor:
+        """Compute native physical EEG log-power spectrogram `[B, C, F, T_frames]` in float32.
 
         Handles:
-          - 3D `[B, C, T]` (e.g., R3 full-rate 256 Hz `[B, C, 2560]` or 128 Hz `[B, C, 1280]`)
-          - 4D `[B, 1, C, T]` (single-band 256 Hz)
-          - 4D `[B, F, C, T]` (R1 controlled 128 Hz 5-band `[B, 5, C, 1280]`): sums non-overlapping
-            frequency sub-bands `sum(dim=1) / sqrt(F)` to preserve full spectral content at exact
-            `df = 2.0 Hz, dt = 0.125 s` resolution!
+          - 3D `[B, C, T]` (e.g., R3 full-rate 256 Hz `[B, C, 2560]` or pure broadband 128 Hz `[B, C, 1280]`)
+          - 4D `[B, 1, C, T]` (single-band)
+          - 4D `[B, F, C, T]` (R1 controlled 128 Hz 5-band `[B, 5, C, 1280]`): forms an equal-variance
+            band-superposition surrogate `sum(dim=1) / sqrt(F)` (NOT an exact physical broadband
+            reconstruction because individual sub-bands in `X_multiband` are independently Z-scored).
         """
         if x_temporal.ndim == 4:
             bsz, nb, nc, t_len = x_temporal.shape
@@ -257,6 +327,7 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
             if nb == 1:
                 x_bct = x_temporal.squeeze(1)
             else:
+                # Equal-variance band-superposition surrogate across independently Z-scored sub-bands.
                 x_bct = x_temporal.sum(dim=1) / math.sqrt(float(nb))
         elif x_temporal.ndim == 3:
             bsz, d1, d2 = x_temporal.shape
@@ -275,23 +346,23 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
                 f"LightweightEEGViTModel expects 3D [B, C, T] or 4D [B, F, C, T], got {x_temporal.ndim}D."
             )
 
-        # Select matched STFT parameters so both 256 Hz (T~2560) and 128 Hz (T~1280) achieve
-        # exact physical df = 2.0 Hz and dt = 0.125 s.
-        use_256 = int(t_len) >= 1800
-        n_fft = int(self.config.stft_n_fft_256hz if use_256 else self.config.stft_n_fft_128hz)
-        hop = int(self.config.stft_hop_256hz if use_256 else self.config.stft_hop_128hz)
-        win_buf = self.hann_window_256 if use_256 else self.hann_window_128
-        if t_len < n_fft:
-            # Guard for ultra-short synthetic smoke tensors while preserving deterministic STFT.
-            n_fft = max(8, 1 << (int(t_len).bit_length() - 1))
-            hop = max(2, n_fft // 4)
+        geom = self.resolve_stft_geometry(int(t_len), sfreq_hz=sfreq_hz)
+        n_fft = int(geom["n_fft"])
+        hop = int(geom["hop_length"])
+        target_f = int(geom["target_freq_bins"])
+        take_f = int(geom["valid_freq_bins"])
+        target_t = int(geom["target_time_frames"])
+
+        if n_fft == int(self.config.stft_n_fft_256hz):
+            win_buf = self.hann_window_256
+        elif n_fft == int(self.config.stft_n_fft_128hz):
+            win_buf = self.hann_window_128
+        else:
             win_buf = torch.hann_window(n_fft, periodic=True, device=x_bct.device, dtype=torch.float32)
 
         dev_type = x_bct.device.type if x_bct.device.type in {"cuda", "cpu"} else "cpu"
         with torch.amp.autocast(device_type=dev_type, enabled=False):
             x_flat = x_bct.float().reshape(bsz * self.config.n_channels, t_len)
-            # If caller requests input gradients under deterministic algorithms, constant pad avoids
-            # CUDA reflection_pad1d_backward nondeterminism while preserving identical interior frames.
             pad_mode = (
                 "constant"
                 if (x_flat.requires_grad and torch.are_deterministic_algorithms_enabled())
@@ -310,15 +381,10 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
             power = stft_c.real.pow(2) + stft_c.imag.pow(2)
             log_spec = torch.log10(power + float(self.config.spec_log_eps))
 
-            # Select physical non-DC passband bins 1..spec_freq_bins (2.0..72.0 Hz at 256 Hz;
-            # 2.0..64.0 Hz + 4 zero-padded bins above 64 Hz Nyquist at 128 Hz).
-            target_f = int(self.config.spec_freq_bins)
-            target_t = int(self.config.spec_time_frames)
-            avail_f = int(log_spec.shape[1]) - 1
-            take_f = min(target_f, max(1, avail_f))
+            # Select physical non-DC passband bins 1..min(spec_freq_bins, n_fft//2) strictly <= Nyquist!
             spec_f = log_spec[:, 1 : 1 + take_f, :]
 
-            # Align time frames deterministically to target_t (e.g., 81 -> 80 frames).
+            # Align time frames deterministically to dynamic target_t = round(t_len / hop).
             cur_t = int(spec_f.shape[2])
             if cur_t > target_t:
                 spec_f = spec_f[:, :, :target_t]
@@ -339,6 +405,8 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
         self,
         x_temporal: torch.Tensor,
         x_entropy: torch.Tensor | None = None,
+        *,
+        sfreq_hz: float | None = None,
     ) -> ModelForwardOutput:
         if self.use_entropy:
             if x_entropy is None:
@@ -356,8 +424,10 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
                 f"Batch size mismatch: x_temporal B={x_temporal.shape[0]} vs x_entropy B={x_entropy.shape[0]}."
             )
 
-        # Native EEG time-frequency spectrogram [B, C, 36, 80]
-        spec = self._compute_native_spectrogram(x_temporal).to(dtype=self.stem_conv1.weight.dtype)
+        # Native EEG time-frequency spectrogram [B, C, 36, target_t]
+        spec = self._compute_native_spectrogram(x_temporal, sfreq_hz=sfreq_hz).to(
+            dtype=self.stem_conv1.weight.dtype
+        )
 
         # Spatial-channel 2D conv stem + 2D patch embedding
         h = F.gelu(self.stem_bn1(self.stem_conv1(spec)))
@@ -397,21 +467,23 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
 
     def architecture_summary(
         self,
-        time_steps: int = 2560,
+        time_steps: int | None = None,
         n_bands: int | None = None,
         n_channels: int | None = None,
-        sfreq_hz: float = 256.0,
+        sfreq_hz: float | None = None,
     ) -> dict[str, Any]:
         nb = self.config.n_bands if n_bands is None else int(n_bands)
         nc = self.config.n_channels if n_channels is None else int(n_channels)
-        f_bins = int(self.config.spec_freq_bins)
-        t_frames = int(self.config.spec_time_frames)
+        eff_sfreq = float(sfreq_hz if sfreq_hz is not None else self.config.temporal_sfreq_hz)
+        eff_steps = int(time_steps) if time_steps is not None else int(round(10.0 * eff_sfreq))
+        geom = self.resolve_stft_geometry(eff_steps, sfreq_hz=eff_sfreq)
+        f_bins = int(geom["target_freq_bins"])
+        t_frames = int(geom["target_time_frames"])
         f_s2 = math.ceil(f_bins / 2)
         t_s2 = math.ceil(t_frames / 2)
-        pf, pt = self.config.patch_kernel_after_stem
-        f_p = f_s2 // pf
-        t_p = t_s2 // pt
-        n_patches = f_p * t_p
+        f_p = int(geom["freq_patches"])
+        t_p = int(geom["time_patches"])
+        n_patches = int(geom["n_patches"])
 
         layer_params = {
             "stem_2d_conv": (
@@ -450,8 +522,10 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
             "use_entropy": self.use_entropy,
             "native_eeg_stft_frontend": True,
             "imagenet_pretrained": False,
+            "temporal_sfreq_hz": eff_sfreq,
+            "stft_geometry": geom,
             "input_shapes": {
-                "temporal_r3_256hz": ["B", nc, int(time_steps)],
+                "temporal_r3_256hz": ["B", nc, eff_steps],
                 "temporal_r1_128hz_multiband": ["B", nb, nc, 1280],
                 "entropy_2d": ["B", self.config.resolved_entropy_dim] if self.use_entropy else None,
             },
@@ -466,20 +540,12 @@ class LightweightEEGViTModel(BaseEEGForecastingModel):
                 "logits_and_urgency": ["B"],
             },
             "receptive_field": {
-                "stft_frame_duration_s": round(
-                    float(self.config.stft_n_fft_256hz if time_steps >= 1800 else self.config.stft_n_fft_128hz)
-                    / float(sfreq_hz),
-                    4,
-                ),
-                "stft_hop_duration_s": round(
-                    float(self.config.stft_hop_256hz if time_steps >= 1800 else self.config.stft_hop_128hz)
-                    / float(sfreq_hz),
-                    4,
-                ),
+                "stft_frame_duration_s": round(float(geom["n_fft"]) / eff_sfreq, 4),
+                "stft_hop_duration_s": round(float(geom["hop_length"]) / eff_sfreq, 4),
                 "patch_freq_span_hz": 12.0,
                 "patch_time_span_s": 1.0,
-                "global_window_samples": int(time_steps),
-                "global_window_seconds": round(float(time_steps) / float(sfreq_hz), 4),
+                "global_window_samples": eff_steps,
+                "global_window_seconds": round(float(eff_steps) / eff_sfreq, 4),
                 "aggregation_type": "2d_spectro_temporal_vit_global_self_attention",
             },
             "trainable_params_by_layer": layer_params,

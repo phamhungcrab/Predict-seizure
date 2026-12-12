@@ -17,6 +17,7 @@ Example invocation:
 from __future__ import annotations
 
 import argparse
+from dataclasses import fields as dataclass_fields
 import json
 from pathlib import Path
 import sys
@@ -139,6 +140,44 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_false",
         help="Disable Entropy MLP stream fusion (Temporal-only ablation).",
     )
+    parser.add_argument(
+        "--temporal-sfreq-hz",
+        type=float,
+        default=None,
+        help="Override explicit temporal sampling rate in Hz (e.g. 128.0 or 256.0).",
+    )
+    parser.add_argument(
+        "--broadband-decimate-128hz",
+        dest="broadband_decimate_128hz",
+        action="store_true",
+        default=None,
+        help="Enable anti-aliased broadband 256->128 Hz decimation on Layer-2 shards.",
+    )
+    parser.add_argument(
+        "--no-broadband-decimate-128hz",
+        dest="broadband_decimate_128hz",
+        action="store_false",
+        help="Disable broadband 256->128 Hz decimation.",
+    )
+    parser.add_argument(
+        "--entropy-fusion-mode",
+        type=str,
+        default=None,
+        choices=["concat", "layernorm_gated_residual"],
+        help="Override MultiScaleCNNTCN entropy fusion mode.",
+    )
+    parser.add_argument(
+        "--entropy-iqr-clip",
+        type=float,
+        default=None,
+        help="Optional train-only RobustEntropyNormalizer IQR clipping bound.",
+    )
+    parser.add_argument(
+        "--stem-stride",
+        type=int,
+        default=None,
+        help="Override temporal CNN stem stride.",
+    )
     parser.add_argument("--seed", type=int, default=None, help="Seed provenance override.")
     parser.add_argument("--device", type=str, default="auto", help="Execution device ('auto', 'cpu', 'cuda:0').")
     parser.add_argument(
@@ -195,6 +234,11 @@ def main(argv: list[str] | None = None) -> int:
         "temporal_array_name": args.temporal_array_name,
         "temporal_layer_rel": args.temporal_layer_rel,
         "use_entropy": args.use_entropy,
+        "temporal_sfreq_hz": args.temporal_sfreq_hz,
+        "broadband_decimate_256_to_128hz": args.broadband_decimate_128hz,
+        "entropy_fusion_mode": args.entropy_fusion_mode,
+        "entropy_iqr_clip": args.entropy_iqr_clip,
+        "stem_stride": args.stem_stride,
     }
     cfg = ExperimentConfigResolver.resolve_experiment_config(
         args.config,
@@ -208,6 +252,23 @@ def main(argv: list[str] | None = None) -> int:
     repro_cfg = cfg["reproducibility"]
     model_cfg = dict(cfg["model"])
     inf_cfg = cfg["inference"]
+    train_cfg = dict(cfg.get("training") or {})
+
+    if args.broadband_decimate_128hz is not None:
+        ds_cfg["broadband_decimate_256_to_128hz"] = bool(args.broadband_decimate_128hz)
+        if args.broadband_decimate_128hz and args.temporal_sfreq_hz is None:
+            ds_cfg["temporal_sfreq_hz"] = 128.0
+    if args.temporal_sfreq_hz is not None:
+        ds_cfg["temporal_sfreq_hz"] = float(args.temporal_sfreq_hz)
+    if str(model_cfg.get("model_id", "")).strip().lower() == "eeg_vit" and ds_cfg.get("temporal_sfreq_hz") is not None:
+        model_cfg["temporal_sfreq_hz"] = float(ds_cfg["temporal_sfreq_hz"])
+    if args.entropy_fusion_mode is not None:
+        model_cfg["entropy_fusion_mode"] = str(args.entropy_fusion_mode)
+    if args.entropy_iqr_clip is not None:
+        ds_cfg["entropy_iqr_clip"] = float(args.entropy_iqr_clip)
+    if args.stem_stride is not None:
+        model_cfg["stem_stride"] = int(args.stem_stride)
+    cfg["model"] = model_cfg
 
     seed = int(repro_cfg.get("train_seed", 42))
     device = _resolve_device(args.device)
@@ -249,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
         list(inf_cfg.get("roles", ["inner_validation", "calibration", "outer_test"])),
     )
 
+    effective_use_entropy = bool(model_cfg.get("use_entropy", train_cfg.get("use_entropy", True)))
     reader = CanonicalSplitReader(
         split_manifest_path=split_manifest,
         records_manifest_path=records_json,
@@ -257,35 +319,52 @@ def main(argv: list[str] | None = None) -> int:
         step_s=float(ds_cfg.get("step_s", 5.0)),
         label_smooth=float(ds_cfg.get("label_smooth", 0.03)),
     )
+    shard_dirs_check = (temporal_dir, entropy_dir) if effective_use_entropy else (temporal_dir,)
     fold = reader.load_fold(
         args.fold,
-        shard_dirs_to_verify=(temporal_dir, entropy_dir),
+        shard_dirs_to_verify=shard_dirs_check,
         roles_to_verify_on_disk=roles,
     )
 
-    stream_cfg = StreamingInferenceConfig(
-        experiment_id=str(cfg.get("experiment_id", "phase03_cnn_bilstm")),
-        branch=str(cfg.get("branch", "branch_a")),
-        model_cfg=model_cfg if model_cfg else None,
-        roles=roles,
-        batch_size=int(inf_cfg.get("batch_size", 128)),
-        sph_mode=str(inf_cfg.get("sph_mode", "countdown")),
-        use_best_model_state=bool(inf_cfg.get("use_best_model_state", True)),
-        temporal_array_name=str(ds_cfg.get("temporal_array_name", "X_multiband")),
-        representation_mode=str(ds_cfg.get("representation_mode", "multiband_128hz")),
-        branch_mode=str(ds_cfg.get("branch_mode", "branch_a_offline")),
-        seed=seed,
-        sync_every_n_records=int(args.sync_every_n_records),
-        max_runtime_seconds=args.max_runtime_seconds,
-        deadline_safety_margin_s=float(args.deadline_safety_margin_s),
-    )
+    stream_kwargs: dict[str, object] = {
+        "experiment_id": str(cfg.get("experiment_id", "phase03_cnn_bilstm")),
+        "branch": str(cfg.get("branch", "branch_a")),
+        "model_cfg": model_cfg if model_cfg else None,
+        "roles": roles,
+        "batch_size": int(inf_cfg.get("batch_size", 128)),
+        "sph_mode": str(inf_cfg.get("sph_mode", "countdown")),
+        "use_best_model_state": bool(inf_cfg.get("use_best_model_state", True)),
+        "temporal_array_name": str(ds_cfg.get("temporal_array_name", "X_multiband")),
+        "representation_mode": str(ds_cfg.get("representation_mode", "multiband_128hz")),
+        "branch_mode": str(ds_cfg.get("branch_mode", "branch_a_offline")),
+        "seed": seed,
+        "sync_every_n_records": int(args.sync_every_n_records),
+        "max_runtime_seconds": args.max_runtime_seconds,
+        "deadline_safety_margin_s": float(args.deadline_safety_margin_s),
+    }
+    supported_stream_fields = {f.name for f in dataclass_fields(StreamingInferenceConfig)}
+    for opt_k, opt_v in (
+        ("broadband_decimate_256_to_128hz", bool(ds_cfg.get("broadband_decimate_256_to_128hz", False))),
+        ("use_entropy", effective_use_entropy),
+        (
+            "temporal_sfreq_hz",
+            float(ds_cfg["temporal_sfreq_hz"]) if ds_cfg.get("temporal_sfreq_hz") is not None else None,
+        ),
+        (
+            "entropy_iqr_clip",
+            float(ds_cfg["entropy_iqr_clip"]) if ds_cfg.get("entropy_iqr_clip") is not None else None,
+        ),
+    ):
+        if opt_k in supported_stream_fields and opt_v is not None:
+            stream_kwargs[opt_k] = opt_v
+    stream_cfg = StreamingInferenceConfig(**stream_kwargs)
 
     engine = StreamingInferenceEngine(
         config=stream_cfg,
         fold=fold,
         checkpoint_path=args.checkpoint,
         temporal_layer_dir=temporal_dir,
-        entropy_layer_dir=entropy_dir,
+        entropy_layer_dir=entropy_dir if effective_use_entropy else None,
         output_dir=args.output_dir,
         device=device,
         durable_sync_dir=args.durable_sync_dir,

@@ -16,6 +16,7 @@ Recommended invocation via pre-launch determinism wrapper:
 from __future__ import annotations
 
 import argparse
+from dataclasses import fields as dataclass_fields
 import json
 from pathlib import Path
 import sys
@@ -191,6 +192,56 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--lr-init", type=float, default=None, help="Override initial learning rate.")
     parser.add_argument("--weight-decay", type=float, default=None, help="Override optimizer weight decay.")
+    parser.add_argument(
+        "--temporal-sfreq-hz",
+        type=float,
+        default=None,
+        help="Override explicit temporal sampling rate in Hz (e.g. 128.0 or 256.0).",
+    )
+    parser.add_argument(
+        "--broadband-decimate-128hz",
+        dest="broadband_decimate_128hz",
+        action="store_true",
+        default=None,
+        help="Enable anti-aliased broadband 256->128 Hz decimation on Layer-2 shards.",
+    )
+    parser.add_argument(
+        "--no-broadband-decimate-128hz",
+        dest="broadband_decimate_128hz",
+        action="store_false",
+        help="Disable broadband 256->128 Hz decimation.",
+    )
+    parser.add_argument(
+        "--loss-rank-weight",
+        type=float,
+        default=None,
+        help="Override SOPFocusedPairwiseRankHuberLoss rank_weight (0.0 disables pairwise rank term).",
+    )
+    parser.add_argument(
+        "--loss-early-warning-boost",
+        type=float,
+        default=None,
+        help="Override SOPFocusedPairwiseRankHuberLoss early_warning_boost.",
+    )
+    parser.add_argument(
+        "--entropy-fusion-mode",
+        type=str,
+        default=None,
+        choices=["concat", "layernorm_gated_residual"],
+        help="Override MultiScaleCNNTCN entropy fusion mode.",
+    )
+    parser.add_argument(
+        "--entropy-iqr-clip",
+        type=float,
+        default=None,
+        help="Optional train-only RobustEntropyNormalizer IQR clipping bound (e.g. 5.0).",
+    )
+    parser.add_argument(
+        "--stem-stride",
+        type=int,
+        default=None,
+        help="Override temporal CNN stem stride (e.g. 4 for RF-matched 256 Hz CNN-TCN).",
+    )
     parser.add_argument("--device", type=str, default="auto", help="Execution device ('auto', 'cpu', 'cuda:0').")
     parser.add_argument("--resume", action="store_true", help="Resume from latest valid generation checkpoint.")
     parser.add_argument(
@@ -284,6 +335,13 @@ def main(argv: list[str] | None = None) -> int:
         "optimizer_name": args.optimizer_name,
         "lr_init": args.lr_init,
         "weight_decay": args.weight_decay,
+        "temporal_sfreq_hz": args.temporal_sfreq_hz,
+        "broadband_decimate_256_to_128hz": args.broadband_decimate_128hz,
+        "loss_rank_weight": args.loss_rank_weight,
+        "loss_early_warning_boost": args.loss_early_warning_boost,
+        "entropy_fusion_mode": args.entropy_fusion_mode,
+        "entropy_iqr_clip": args.entropy_iqr_clip,
+        "stem_stride": args.stem_stride,
         "num_workers": args.num_workers,
         "prefetch_factor": args.prefetch_factor,
         "persistent_workers": args.persistent_workers,
@@ -305,9 +363,32 @@ def main(argv: list[str] | None = None) -> int:
     repro_cfg = cfg["reproducibility"]
     model_cfg = dict(cfg["model"])
     train_cfg = cfg["training"]
-    loss_cfg = train_cfg.get("loss", {})
+    loss_cfg = dict(train_cfg.get("loss", {}))
     es_cfg = train_cfg.get("early_stopping", {})
     dl_cfg = cfg["dataloader"]
+
+    # Ensure Phase 05.1 CLI overrides take effect even if base resolver leaves extra keys untouched.
+    if args.broadband_decimate_128hz is not None:
+        ds_cfg["broadband_decimate_256_to_128hz"] = bool(args.broadband_decimate_128hz)
+        if args.broadband_decimate_128hz and args.temporal_sfreq_hz is None:
+            ds_cfg["temporal_sfreq_hz"] = 128.0
+    if args.temporal_sfreq_hz is not None:
+        ds_cfg["temporal_sfreq_hz"] = float(args.temporal_sfreq_hz)
+    if str(model_cfg.get("model_id", "")).strip().lower() == "eeg_vit" and ds_cfg.get("temporal_sfreq_hz") is not None:
+        model_cfg["temporal_sfreq_hz"] = float(ds_cfg["temporal_sfreq_hz"])
+    if args.loss_rank_weight is not None:
+        loss_cfg["rank_weight"] = float(args.loss_rank_weight)
+    if args.loss_early_warning_boost is not None:
+        loss_cfg["early_warning_boost"] = float(args.loss_early_warning_boost)
+    if args.entropy_fusion_mode is not None:
+        model_cfg["entropy_fusion_mode"] = str(args.entropy_fusion_mode)
+    if args.entropy_iqr_clip is not None:
+        train_cfg["entropy_iqr_clip"] = float(args.entropy_iqr_clip)
+        ds_cfg["entropy_iqr_clip"] = float(args.entropy_iqr_clip)
+    if args.stem_stride is not None:
+        model_cfg["stem_stride"] = int(args.stem_stride)
+    train_cfg["loss"] = loss_cfg
+    cfg["model"] = model_cfg
 
     train_seed = int(repro_cfg.get("train_seed", 42))
     split_seed = int(repro_cfg.get("split_seed", 42))
@@ -357,6 +438,7 @@ def main(argv: list[str] | None = None) -> int:
         / f"fold_{args.fold}_seed_{train_seed}"
     )
 
+    effective_use_entropy = bool(model_cfg.get("use_entropy", train_cfg.get("use_entropy", True)))
     reader = CanonicalSplitReader(
         split_manifest_path=split_manifest,
         records_manifest_path=records_json,
@@ -365,75 +447,93 @@ def main(argv: list[str] | None = None) -> int:
         step_s=float(ds_cfg.get("step_s", 5.0)),
         label_smooth=float(ds_cfg.get("label_smooth", 0.03)),
     )
+    shard_dirs_check = (temporal_dir, entropy_dir) if effective_use_entropy else (temporal_dir,)
     fold = reader.load_fold(
         args.fold,
-        shard_dirs_to_verify=(temporal_dir, entropy_dir),
+        shard_dirs_to_verify=shard_dirs_check,
         roles_to_verify_on_disk=("fit_train", "inner_validation"),
     )
 
     betas_raw = train_cfg.get("adam_betas", [0.9, 0.999])
-    engine_cfg = TrainingEngineConfig(
-        experiment_id=exp_id,
-        branch=str(cfg.get("branch", "branch_a")),
-        model_cfg=model_cfg,
-        epochs=int(train_cfg.get("epochs", 20)),
-        batch_size=int(train_cfg.get("batch_size", 64)),
-        eval_batch_size=int(train_cfg.get("eval_batch_size", 64)),
-        sph_mode=str(train_cfg.get("sph_mode", "exclude")),
-        imbalance_policy=str(train_cfg.get("imbalance_policy", "epoch_resampled_2to1")),
-        neg_to_pos_ratio=float(train_cfg.get("neg_to_pos_ratio", 2.0)),
-        augmentation_version=train_cfg.get("augmentation_version", "aug_v1_xds_post_decimate"),
-        augmentation_positive_only=bool(train_cfg.get("augmentation_positive_only", True)),
-        optimizer_name=str(train_cfg.get("optimizer_name", "adam")),
-        lr_init=float(train_cfg.get("lr_init", 5e-4)),
-        lr_min=float(train_cfg.get("lr_min", 1e-5)),
-        adam_betas=(float(betas_raw[0]), float(betas_raw[1])),
-        adam_eps=float(train_cfg.get("adam_eps", 1e-7)),
-        weight_decay=float(train_cfg.get("weight_decay", 0.0)),
-        clip_grad_norm=float(train_cfg.get("clip_grad_norm", 1.0)),
-        loss_name=str(loss_cfg.get("name", loss_cfg.get("loss_name", "AsymmetricFocalHuberLoss"))),
-        loss_delta=float(loss_cfg.get("delta", 0.5)),
-        loss_gamma=float(loss_cfg.get("gamma", 1.5)),
-        loss_alpha_fn=float(loss_cfg.get("alpha_fn", 3.0)),
-        loss_alpha_fp=float(loss_cfg.get("alpha_fp", 1.0)),
-        loss_early_warning_boost=float(loss_cfg.get("early_warning_boost", 0.75)),
-        loss_sop_early_cap=float(loss_cfg.get("sop_early_cap", 0.70)),
-        loss_rank_weight=float(loss_cfg.get("rank_weight", 0.25)),
-        loss_rank_margin=float(loss_cfg.get("rank_margin", 1.0)),
-        loss_alpha_pos=float(loss_cfg.get("alpha_pos", 0.75)),
-        early_stopping_monitor=str(es_cfg.get("monitor", "inner_validation_loss")),
-        early_stopping_patience=int(es_cfg.get("patience", 8)),
-        early_stopping_min_delta=float(es_cfg.get("min_delta", 0.0)),
-        precision_mode=str(train_cfg.get("precision_mode", "fp32")),
-        num_workers=int(dl_cfg.get("num_workers", 2)),
-        prefetch_factor=int(dl_cfg.get("prefetch_factor", 2)),
-        persistent_workers=bool(dl_cfg.get("persistent_workers", True)),
-        pin_memory=bool(dl_cfg.get("pin_memory", True)),
-        non_blocking_h2d=bool(dl_cfg.get("non_blocking_h2d", False)),
-        drop_last=bool(dl_cfg.get("drop_last", False)),
-        keep_generations=int(train_cfg.get("keep_generations", 2)),
-        keep_remote_generations=int(train_cfg.get("keep_remote_generations", 2)),
-        checkpoint_every_n_steps=args.checkpoint_every_n_steps,
-        sync_every_n_epochs=int(train_cfg.get("sync_every_n_epochs", 1)),
-        sync_every_n_steps=(
+    engine_kwargs: dict[str, object] = {
+        "experiment_id": exp_id,
+        "branch": str(cfg.get("branch", "branch_a")),
+        "model_cfg": model_cfg,
+        "epochs": int(train_cfg.get("epochs", 20)),
+        "batch_size": int(train_cfg.get("batch_size", 64)),
+        "eval_batch_size": int(train_cfg.get("eval_batch_size", 64)),
+        "sph_mode": str(train_cfg.get("sph_mode", "exclude")),
+        "imbalance_policy": str(train_cfg.get("imbalance_policy", "epoch_resampled_2to1")),
+        "neg_to_pos_ratio": float(train_cfg.get("neg_to_pos_ratio", 2.0)),
+        "augmentation_version": train_cfg.get("augmentation_version", "aug_v1_xds_post_decimate"),
+        "augmentation_positive_only": bool(train_cfg.get("augmentation_positive_only", True)),
+        "optimizer_name": str(train_cfg.get("optimizer_name", "adam")),
+        "lr_init": float(train_cfg.get("lr_init", 5e-4)),
+        "lr_min": float(train_cfg.get("lr_min", 1e-5)),
+        "adam_betas": (float(betas_raw[0]), float(betas_raw[1])),
+        "adam_eps": float(train_cfg.get("adam_eps", 1e-7)),
+        "weight_decay": float(train_cfg.get("weight_decay", 0.0)),
+        "clip_grad_norm": float(train_cfg.get("clip_grad_norm", 1.0)),
+        "loss_name": str(loss_cfg.get("name", loss_cfg.get("loss_name", "AsymmetricFocalHuberLoss"))),
+        "loss_delta": float(loss_cfg.get("delta", 0.5)),
+        "loss_gamma": float(loss_cfg.get("gamma", 1.5)),
+        "loss_alpha_fn": float(loss_cfg.get("alpha_fn", 3.0)),
+        "loss_alpha_fp": float(loss_cfg.get("alpha_fp", 1.0)),
+        "loss_early_warning_boost": float(loss_cfg.get("early_warning_boost", 0.75)),
+        "loss_sop_early_cap": float(loss_cfg.get("sop_early_cap", 0.70)),
+        "loss_rank_weight": float(loss_cfg.get("rank_weight", 0.25)),
+        "loss_rank_margin": float(loss_cfg.get("rank_margin", 1.0)),
+        "loss_alpha_pos": float(loss_cfg.get("alpha_pos", 0.75)),
+        "early_stopping_monitor": str(es_cfg.get("monitor", "inner_validation_loss")),
+        "early_stopping_patience": int(es_cfg.get("patience", 8)),
+        "early_stopping_min_delta": float(es_cfg.get("min_delta", 0.0)),
+        "precision_mode": str(train_cfg.get("precision_mode", "fp32")),
+        "num_workers": int(dl_cfg.get("num_workers", 2)),
+        "prefetch_factor": int(dl_cfg.get("prefetch_factor", 2)),
+        "persistent_workers": bool(dl_cfg.get("persistent_workers", True)),
+        "pin_memory": bool(dl_cfg.get("pin_memory", True)),
+        "non_blocking_h2d": bool(dl_cfg.get("non_blocking_h2d", False)),
+        "drop_last": bool(dl_cfg.get("drop_last", False)),
+        "keep_generations": int(train_cfg.get("keep_generations", 2)),
+        "keep_remote_generations": int(train_cfg.get("keep_remote_generations", 2)),
+        "checkpoint_every_n_steps": args.checkpoint_every_n_steps,
+        "sync_every_n_epochs": int(train_cfg.get("sync_every_n_epochs", 1)),
+        "sync_every_n_steps": (
             int(train_cfg["sync_every_n_steps"])
             if train_cfg.get("sync_every_n_steps") is not None
             else None
         ),
-        max_runtime_seconds=(
+        "max_runtime_seconds": (
             float(train_cfg["max_runtime_seconds"])
             if train_cfg.get("max_runtime_seconds") is not None
             else None
         ),
-        deadline_safety_margin_s=float(train_cfg.get("deadline_safety_margin_s", 45.0)),
-        record_step_telemetry=not args.no_step_telemetry and bool(train_cfg.get("record_step_telemetry", True)),
-        temporal_array_name=str(ds_cfg.get("temporal_array_name", "X_multiband")),
-        representation_mode=str(ds_cfg.get("representation_mode", "multiband_128hz")),
-        branch_mode=str(ds_cfg.get("branch_mode", "branch_a_offline")),
-        per_window_zscore_on_raw_256hz=bool(ds_cfg.get("per_window_zscore_on_raw_256hz", True)),
-        on_the_fly_256hz_multiband=bool(ds_cfg.get("on_the_fly_256hz_multiband", False)),
-        use_entropy=bool(model_cfg.get("use_entropy", train_cfg.get("use_entropy", True))),
-    )
+        "deadline_safety_margin_s": float(train_cfg.get("deadline_safety_margin_s", 45.0)),
+        "record_step_telemetry": not args.no_step_telemetry and bool(train_cfg.get("record_step_telemetry", True)),
+        "temporal_array_name": str(ds_cfg.get("temporal_array_name", "X_multiband")),
+        "representation_mode": str(ds_cfg.get("representation_mode", "multiband_128hz")),
+        "branch_mode": str(ds_cfg.get("branch_mode", "branch_a_offline")),
+        "per_window_zscore_on_raw_256hz": bool(ds_cfg.get("per_window_zscore_on_raw_256hz", True)),
+        "on_the_fly_256hz_multiband": bool(ds_cfg.get("on_the_fly_256hz_multiband", False)),
+        "use_entropy": effective_use_entropy,
+    }
+    supported_engine_fields = {f.name for f in dataclass_fields(TrainingEngineConfig)}
+    for opt_k, opt_v in (
+        ("broadband_decimate_256_to_128hz", bool(ds_cfg.get("broadband_decimate_256_to_128hz", False))),
+        (
+            "entropy_iqr_clip",
+            float(train_cfg["entropy_iqr_clip"])
+            if train_cfg.get("entropy_iqr_clip") is not None
+            else (float(ds_cfg["entropy_iqr_clip"]) if ds_cfg.get("entropy_iqr_clip") is not None else None),
+        ),
+        (
+            "temporal_sfreq_hz",
+            float(ds_cfg["temporal_sfreq_hz"]) if ds_cfg.get("temporal_sfreq_hz") is not None else None,
+        ),
+    ):
+        if opt_k in supported_engine_fields and opt_v is not None:
+            engine_kwargs[opt_k] = opt_v
+    engine_cfg = TrainingEngineConfig(**engine_kwargs)
 
     seed_mgr = SeedManager.from_master_seed(
         train_seed,
@@ -444,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
         config=engine_cfg,
         fold=fold,
         temporal_layer_dir=temporal_dir,
-        entropy_layer_dir=entropy_dir,
+        entropy_layer_dir=entropy_dir if effective_use_entropy else None,
         output_dir=output_dir,
         seed_manager=seed_mgr,
         device=device,

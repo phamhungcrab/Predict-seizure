@@ -437,7 +437,7 @@ class CanonicalSplitReader:
         self,
         fold_id: int,
         *,
-        shard_dirs_to_verify: Sequence[Path | str] = (),
+        shard_dirs_to_verify: Sequence[Path | str | None] = (),
         roles_to_verify_on_disk: Sequence[SplitRole | str] | None = None,
         check_manifest_counts: bool = True,
     ) -> CanonicalSplitFold:
@@ -465,7 +465,7 @@ class CanonicalSplitReader:
         if missing_roles:
             raise SplitIntegrityError(f"Fold {fold_id} missing mandatory roles: {missing_roles}")
 
-        verify_dirs = [Path(d) for d in shard_dirs_to_verify]
+        verify_dirs = [Path(d) for d in shard_dirs_to_verify if d is not None]
         verify_role_set = (
             set(REQUIRED_SPLIT_ROLES)
             if roles_to_verify_on_disk is None
@@ -625,6 +625,26 @@ class CanonicalSplitReader:
         return fold
 
 
+def compute_fit_train_window_ids_sha256(
+    fold: CanonicalSplitFold,
+    *,
+    sph_mode: str = "exclude",
+) -> tuple[str, int]:
+    """Compute canonical `fit_train` window-ID SHA-256 directly in memory with ZERO disk I/O.
+
+    Produces the exact same digest as `RobustEntropyNormalizer.fitted_window_ids_sha256_`
+    so `use_entropy=False` runs preserve 100% fingerprint compatibility with historical
+    checkpoints while eliminating all Layer-3 entropy `.npy` reads.
+    """
+    from src.training.datasets import _sha256_window_ids
+
+    fit_samples = fold.samples_for_role(SplitRole.FIT_TRAIN, sph_mode=sph_mode)
+    if not fit_samples:
+        raise SplitIntegrityError(f"Fold {fold.fold_id} fit_train has 0 windows for sph_mode={sph_mode!r}.")
+    sorted_ids = tuple(sorted(str(s.window_id) for s in fit_samples))
+    return _sha256_window_ids(sorted_ids), len(sorted_ids)
+
+
 def fit_fold_entropy_normalizer(
     fold: CanonicalSplitFold,
     entropy_layer_dir: Path | str,
@@ -632,6 +652,7 @@ def fit_fold_entropy_normalizer(
     sph_mode: str = "exclude",
     entropy_array_names: Sequence[str] = ("SE", "SPE", "PE"),
     iqr_floor: float = 1e-6,
+    iqr_clip: float | None = None,
 ) -> Any:
     """Fit RobustEntropyNormalizer strictly on fold.fit_train windows with window_id provenance."""
     from src.training.datasets import RobustEntropyNormalizer
@@ -667,7 +688,7 @@ def fit_fold_entropy_normalizer(
         window_ids.extend(r.window_id for r in recs)
 
     fit_matrix = np.concatenate(chunks, axis=0)
-    norm = RobustEntropyNormalizer(iqr_floor=iqr_floor)
+    norm = RobustEntropyNormalizer(iqr_floor=iqr_floor, iqr_clip=iqr_clip)
     norm.fit(
         fit_matrix,
         split_role=SplitRole.FIT_TRAIN,
