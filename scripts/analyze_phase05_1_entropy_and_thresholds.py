@@ -68,7 +68,7 @@ from src.evaluation.validator import (
     write_verified_json_artifact,
 )
 from src.models import build_model_from_config
-from src.preprocessing.storage import open_verified_shard_array
+from src.preprocessing.storage import load_shard_metadata, open_verified_shard_array
 from src.training.checkpoints import (
     CheckpointMode,
     load_checkpoint_with_mode,
@@ -1341,26 +1341,44 @@ def _stage_artifacts_from_drive(
     ent_dir.mkdir(parents=True, exist_ok=True)
     for rec in records:
         rid = str(rec.record_id)
-        for ext in (".meta.json", ".SE.npy", ".SPE.npy", ".PE.npy"):
-            dst = ent_dir / f"{rid}{ext}"
-            if not dst.is_file():
-                backend.download_and_verify_file(
-                    f"cache/branch_a/window_features/{patient_id}/{rid}{ext}",
-                    dst,
-                )
+        meta_dst = ent_dir / f"{rid}.meta.json"
+        if not meta_dst.is_file():
+            backend.download_and_verify_file(
+                f"cache/branch_a/window_features/{patient_id}/{rid}.meta.json",
+                meta_dst,
+            )
+        ent_meta = load_shard_metadata(ent_dir, rid)
+        for arr_key in ("SE", "SPE", "PE", "start_samples", "end_samples"):
+            if arr_key in ent_meta.arrays:
+                fname = ent_meta.arrays[arr_key].filename
+                dst = ent_dir / fname
+                if not dst.is_file():
+                    backend.download_and_verify_file(
+                        f"cache/branch_a/window_features/{patient_id}/{fname}",
+                        dst,
+                    )
 
     if need_temporal_layer:
         tmp_dir = cache_root / "branch_a" / "model_ready" / "xds_128hz_bands_channels_time" / patient_id
         tmp_dir.mkdir(parents=True, exist_ok=True)
         for rec in records:
             rid = str(rec.record_id)
-            for ext in (".meta.json", ".X_multiband.npy"):
-                dst = tmp_dir / f"{rid}{ext}"
-                if not dst.is_file():
-                    backend.download_and_verify_file(
-                        f"cache/branch_a/model_ready/xds_128hz_bands_channels_time/{patient_id}/{rid}{ext}",
-                        dst,
-                    )
+            meta_dst = tmp_dir / f"{rid}.meta.json"
+            if not meta_dst.is_file():
+                backend.download_and_verify_file(
+                    f"cache/branch_a/model_ready/xds_128hz_bands_channels_time/{patient_id}/{rid}.meta.json",
+                    meta_dst,
+                )
+            tmp_meta = load_shard_metadata(tmp_dir, rid)
+            for arr_key in ("X_multiband", "start_samples", "end_samples"):
+                if arr_key in tmp_meta.arrays:
+                    fname = tmp_meta.arrays[arr_key].filename
+                    dst = tmp_dir / fname
+                    if not dst.is_file():
+                        backend.download_and_verify_file(
+                            f"cache/branch_a/model_ready/xds_128hz_bands_channels_time/{patient_id}/{fname}",
+                            dst,
+                        )
 
     # 2. Stage existing experiment predictions & checkpoints (M2_A1 needs best_inner_val.pt too)
     for label, meta in DEFAULT_PHASE05_DRIVE_EXPERIMENTS.items():
