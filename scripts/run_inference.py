@@ -22,6 +22,8 @@ import json
 from pathlib import Path
 import sys
 
+from typing import Any
+
 import torch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +31,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.repro.runtime import RuntimeConfig, configure_deterministic_runtime, verify_prelaunch_env
+from src.training.datasets import SharedRecordTensorCache
 from src.training.identity import (
     ExperimentConfigResolver,
     can_reuse_completed_predictions,
@@ -112,8 +115,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--representation-mode",
         type=str,
         default=None,
-        choices=["multiband_128hz", "raw_256hz", "multiband_256hz"],
-        help="Override temporal input representation mode (R1/R2/R3).",
+        choices=["multiband_128hz", "raw_128hz", "raw_256hz", "multiband_256hz"],
+        help="Override temporal input representation mode (R1/R2/R3/Branch-B raw_128hz).",
+    )
+    parser.add_argument(
+        "--filter-family",
+        type=str,
+        default=None,
+        help="Override canonical DSP filter_family for preprocessing_semantic_spec.",
+    )
+    parser.add_argument(
+        "--filter-causality",
+        type=str,
+        default=None,
+        help="Override canonical DSP filter_causality for preprocessing_semantic_spec.",
     )
     parser.add_argument(
         "--temporal-array-name",
@@ -205,6 +220,19 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Interrupt after computing N records (for resumable inference verification).",
     )
     parser.add_argument(
+        "--preload-to-ram",
+        dest="preload_records_to_ram",
+        action="store_true",
+        default=None,
+        help="Preload shard .npy arrays into bounded RAM cache (default: enabled).",
+    )
+    parser.add_argument(
+        "--no-preload-to-ram",
+        dest="preload_records_to_ram",
+        action="store_false",
+        help="Disable RAM preloading and use read-only memmap.",
+    )
+    parser.add_argument(
         "--strict-env",
         dest="strict_env",
         action="store_true",
@@ -214,7 +242,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def execute_inference_cli(
+    argv: list[str] | None = None,
+    *,
+    shared_record_cache: SharedRecordTensorCache | None = None,
+    print_json: bool = True,
+) -> tuple[int, dict[str, Any]]:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
@@ -260,6 +293,10 @@ def main(argv: list[str] | None = None) -> int:
             ds_cfg["temporal_sfreq_hz"] = 128.0
     if args.temporal_sfreq_hz is not None:
         ds_cfg["temporal_sfreq_hz"] = float(args.temporal_sfreq_hz)
+    if args.filter_family is not None:
+        ds_cfg["filter_family"] = str(args.filter_family)
+    if args.filter_causality is not None:
+        ds_cfg["filter_causality"] = str(args.filter_causality)
     if str(model_cfg.get("model_id", "")).strip().lower() == "eeg_vit" and ds_cfg.get("temporal_sfreq_hz") is not None:
         model_cfg["temporal_sfreq_hz"] = float(ds_cfg["temporal_sfreq_hz"])
     if args.entropy_fusion_mode is not None:
@@ -298,9 +335,13 @@ def main(argv: list[str] | None = None) -> int:
             f"branch_a/model_ready/xds_128hz_bands_channels_time/{ds_cfg.get('patient_id', 'chb01')}",
         )
     )
-    entropy_dir = cache_root / str(
-        paths_cfg.get("entropy_layer_rel", f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}")
-    )
+    raw_entropy_rel = paths_cfg.get("entropy_layer_rel")
+    if raw_entropy_rel is not None and str(raw_entropy_rel).strip().lower() not in ("", "none", "null"):
+        entropy_dir: Path | None = cache_root / str(raw_entropy_rel)
+    elif "entropy_layer_rel" in paths_cfg:
+        entropy_dir = None
+    else:
+        entropy_dir = cache_root / f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}"
     split_manifest = _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
     records_json = _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
     events_csv = _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
@@ -311,6 +352,11 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     effective_use_entropy = bool(model_cfg.get("use_entropy", train_cfg.get("use_entropy", True)))
+    if effective_use_entropy and entropy_dir is None:
+        raise ValueError(
+            "paths.entropy_layer_rel is null/empty while use_entropy=True; "
+            "provide a valid entropy_layer_rel or disable use_entropy."
+        )
     reader = CanonicalSplitReader(
         split_manifest_path=split_manifest,
         records_manifest_path=records_json,
@@ -319,7 +365,9 @@ def main(argv: list[str] | None = None) -> int:
         step_s=float(ds_cfg.get("step_s", 5.0)),
         label_smooth=float(ds_cfg.get("label_smooth", 0.03)),
     )
-    shard_dirs_check = (temporal_dir, entropy_dir) if effective_use_entropy else (temporal_dir,)
+    shard_dirs_check = (
+        (temporal_dir, entropy_dir) if (effective_use_entropy and entropy_dir is not None) else (temporal_dir,)
+    )
     fold = reader.load_fold(
         args.fold,
         shard_dirs_to_verify=shard_dirs_check,
@@ -338,6 +386,11 @@ def main(argv: list[str] | None = None) -> int:
         "representation_mode": str(ds_cfg.get("representation_mode", "multiband_128hz")),
         "branch_mode": str(ds_cfg.get("branch_mode", "branch_a_offline")),
         "seed": seed,
+        "preload_records_to_ram": (
+            bool(inf_cfg.get("preload_records_to_ram", True))
+            if args.preload_records_to_ram is None
+            else bool(args.preload_records_to_ram)
+        ),
         "sync_every_n_records": int(args.sync_every_n_records),
         "max_runtime_seconds": args.max_runtime_seconds,
         "deadline_safety_margin_s": float(args.deadline_safety_margin_s),
@@ -345,6 +398,13 @@ def main(argv: list[str] | None = None) -> int:
     supported_stream_fields = {f.name for f in dataclass_fields(StreamingInferenceConfig)}
     for opt_k, opt_v in (
         ("broadband_decimate_256_to_128hz", bool(ds_cfg.get("broadband_decimate_256_to_128hz", False))),
+        (
+            "per_window_zscore_on_raw_256hz",
+            bool(ds_cfg["per_window_zscore_on_raw_256hz"])
+            if ds_cfg.get("per_window_zscore_on_raw_256hz") is not None
+            else None,
+        ),
+        ("on_the_fly_256hz_multiband", bool(ds_cfg.get("on_the_fly_256hz_multiband", False))),
         ("use_entropy", effective_use_entropy),
         (
             "temporal_sfreq_hz",
@@ -353,6 +413,14 @@ def main(argv: list[str] | None = None) -> int:
         (
             "entropy_iqr_clip",
             float(ds_cfg["entropy_iqr_clip"]) if ds_cfg.get("entropy_iqr_clip") is not None else None,
+        ),
+        (
+            "filter_family",
+            str(ds_cfg["filter_family"]) if ds_cfg.get("filter_family") is not None else None,
+        ),
+        (
+            "filter_causality",
+            str(ds_cfg["filter_causality"]) if ds_cfg.get("filter_causality") is not None else None,
         ),
     ):
         if opt_k in supported_stream_fields and opt_v is not None:
@@ -368,6 +436,7 @@ def main(argv: list[str] | None = None) -> int:
         output_dir=args.output_dir,
         device=device,
         durable_sync_dir=args.durable_sync_dir,
+        shared_record_cache=shared_record_cache,
     )
 
     if args.skip_if_complete:
@@ -377,8 +446,10 @@ def main(argv: list[str] | None = None) -> int:
             expected_checkpoint_fingerprint=engine.checkpoint_fingerprint,
         )
         if can_reuse:
-            print(json.dumps({"reused_completed_predictions": True, "details": reuse_details}, indent=2, sort_keys=True))
-            return 0
+            reuse_payload = {"reused_completed_predictions": True, "details": reuse_details}
+            if print_json:
+                print(json.dumps(reuse_payload, indent=2, sort_keys=True))
+            return 0, reuse_payload
 
     ExperimentConfigResolver.write_effective_config_yaml(cfg, args.output_dir / "effective_config.yaml")
 
@@ -386,8 +457,14 @@ def main(argv: list[str] | None = None) -> int:
         resume=bool(args.resume),
         stop_after_records=args.stop_after_records,
     )
-    print(json.dumps(result, indent=2, sort_keys=True))
-    return 0
+    if print_json:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    return 0, result
+
+
+def main(argv: list[str] | None = None) -> int:
+    rc, _ = execute_inference_cli(argv, print_json=True)
+    return rc
 
 
 if __name__ == "__main__":

@@ -25,8 +25,10 @@ Supports two strict scientific execution modes:
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stdout
 from dataclasses import replace
 from datetime import datetime, timezone
+import io
 import json
 import math
 import os
@@ -38,6 +40,7 @@ import time
 from typing import Any, Mapping, Sequence
 
 import numpy as np
+import torch
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +69,7 @@ from src.evaluation.validator import (
     sanitize_json_value,
     write_verified_json_artifact,
 )
+from src.training.datasets import SharedRecordTensorCache
 from src.training.identity import ExperimentConfigResolver
 from src.training.split_reader import CanonicalSplitReader
 
@@ -234,6 +238,19 @@ def _fit_dev_calibrator(eval_cfg: Phase04EvaluationConfig, fit_rows: Sequence[An
     return cal
 
 
+def _parse_json_stdout(out_text: str) -> dict[str, Any]:
+    out = out_text.strip()
+    if not out:
+        return {}
+    try:
+        return json.loads(out)
+    except json.JSONDecodeError:
+        start = out.find("{")
+        if start >= 0:
+            return json.loads(out[start:])
+        raise
+
+
 def _run_subprocess_json(cmd: list[str], *, cwd: Path, stage_label: str) -> dict[str, Any]:
     proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
@@ -243,17 +260,7 @@ def _run_subprocess_json(cmd: list[str], *, cwd: Path, stage_label: str) -> dict
             f"STDOUT:\n{proc.stdout[-2000:]}\n"
             f"STDERR:\n{proc.stderr[-2000:]}"
         )
-    out = proc.stdout.strip()
-    if not out:
-        return {}
-    try:
-        return json.loads(out)
-    except json.JSONDecodeError:
-        # Handle occasional leading log lines before final JSON object.
-        start = out.find("{")
-        if start >= 0:
-            return json.loads(out[start:])
-        raise
+    return _parse_json_stdout(proc.stdout)
 
 
 def _remaining_budget_s(
@@ -273,12 +280,11 @@ def _mean_finite(values: Sequence[float | None]) -> float | None:
     return float(np.mean(valid))
 
 
-def _build_training_cmd(
+def _build_training_argv(
     *,
     effective_cfg_path: Path,
     fid: int,
     seed: int,
-    cublas_config: str,
     cache_root: Path,
     fold_dir: Path,
     durable_fold_dir: Path | None,
@@ -288,16 +294,12 @@ def _build_training_cmd(
     device: str,
     resume: bool,
     strict_env: bool,
+    preload_records_to_ram: bool = True,
+    step_telemetry: bool = False,
+    filter_family: str | None = None,
+    filter_causality: str | None = None,
 ) -> list[str]:
-    cmd = [
-        sys.executable,
-        str(REPO_ROOT / "scripts" / "run_deterministic.py"),
-        "--seed",
-        str(seed),
-        "--cublas-config",
-        str(cublas_config),
-        "--",
-        str(REPO_ROOT / "scripts" / "run_training.py"),
+    argv = [
         "--config",
         str(effective_cfg_path),
         "--fold",
@@ -317,25 +319,81 @@ def _build_training_cmd(
         "--device",
         str(device),
         "--skip-if-complete",
+        "--preload-to-ram" if preload_records_to_ram else "--no-preload-to-ram",
+        "--step-telemetry" if step_telemetry else "--no-step-telemetry",
     ]
+    if filter_family is not None:
+        argv.extend(["--filter-family", str(filter_family)])
+    if filter_causality is not None:
+        argv.extend(["--filter-causality", str(filter_causality)])
     if durable_fold_dir is not None:
-        cmd.extend(["--durable-sync-dir", str(durable_fold_dir)])
+        argv.extend(["--durable-sync-dir", str(durable_fold_dir)])
     if remaining_s is not None:
-        cmd.extend(["--max-runtime-seconds", str(max(0.1, round(remaining_s, 3)))])
+        argv.extend(["--max-runtime-seconds", str(max(0.1, round(remaining_s, 3)))])
     if resume:
-        cmd.append("--resume")
+        argv.append("--resume")
     if not strict_env:
-        cmd.append("--no-strict-env")
-    return cmd
+        argv.append("--no-strict-env")
+    return argv
 
 
-def _build_inference_cmd(
+def _build_training_cmd(
+    *,
+    effective_cfg_path: Path,
+    fid: int,
+    seed: int,
+    cublas_config: str,
+    cache_root: Path,
+    fold_dir: Path,
+    durable_fold_dir: Path | None,
+    sync_every_n_epochs: int,
+    remaining_s: float | None,
+    deadline_safety_margin_s: float,
+    device: str,
+    resume: bool,
+    strict_env: bool,
+    preload_records_to_ram: bool = True,
+    step_telemetry: bool = False,
+    filter_family: str | None = None,
+    filter_causality: str | None = None,
+) -> list[str]:
+    argv = _build_training_argv(
+        effective_cfg_path=effective_cfg_path,
+        fid=fid,
+        seed=seed,
+        cache_root=cache_root,
+        fold_dir=fold_dir,
+        durable_fold_dir=durable_fold_dir,
+        sync_every_n_epochs=sync_every_n_epochs,
+        remaining_s=remaining_s,
+        deadline_safety_margin_s=deadline_safety_margin_s,
+        device=device,
+        resume=resume,
+        strict_env=strict_env,
+        preload_records_to_ram=preload_records_to_ram,
+        step_telemetry=step_telemetry,
+        filter_family=filter_family,
+        filter_causality=filter_causality,
+    )
+    return [
+        sys.executable,
+        str(REPO_ROOT / "scripts" / "run_deterministic.py"),
+        "--seed",
+        str(seed),
+        "--cublas-config",
+        str(cublas_config),
+        "--",
+        str(REPO_ROOT / "scripts" / "run_training.py"),
+        *argv,
+    ]
+
+
+def _build_inference_argv(
     *,
     effective_cfg_path: Path,
     checkpoint_path: Path,
     fid: int,
     seed: int,
-    cublas_config: str,
     roles: Sequence[str],
     cache_root: Path,
     pred_dir: Path,
@@ -346,16 +404,11 @@ def _build_inference_cmd(
     device: str,
     resume: bool,
     strict_env: bool,
+    preload_records_to_ram: bool = True,
+    filter_family: str | None = None,
+    filter_causality: str | None = None,
 ) -> list[str]:
-    cmd = [
-        sys.executable,
-        str(REPO_ROOT / "scripts" / "run_deterministic.py"),
-        "--seed",
-        str(seed),
-        "--cublas-config",
-        str(cublas_config),
-        "--",
-        str(REPO_ROOT / "scripts" / "run_inference.py"),
+    argv = [
         "--checkpoint",
         str(checkpoint_path),
         "--config",
@@ -377,18 +430,76 @@ def _build_inference_cmd(
         "--device",
         str(device),
         "--skip-if-complete",
+        "--preload-to-ram" if preload_records_to_ram else "--no-preload-to-ram",
     ]
+    if filter_family is not None:
+        argv.extend(["--filter-family", str(filter_family)])
+    if filter_causality is not None:
+        argv.extend(["--filter-causality", str(filter_causality)])
     if durable_pred_dir is not None:
-        cmd.extend(["--durable-sync-dir", str(durable_pred_dir)])
+        argv.extend(["--durable-sync-dir", str(durable_pred_dir)])
     if remaining_s is not None:
-        cmd.extend(["--max-runtime-seconds", str(max(0.1, round(remaining_s, 3)))])
-    cmd.append("--resume" if resume else "--no-resume")
+        argv.extend(["--max-runtime-seconds", str(max(0.1, round(remaining_s, 3)))])
+    argv.append("--resume" if resume else "--no-resume")
     if strict_env:
-        cmd.append("--strict-env")
-    return cmd
+        argv.append("--strict-env")
+    return argv
 
 
-def _build_eval_cmd(
+def _build_inference_cmd(
+    *,
+    effective_cfg_path: Path,
+    checkpoint_path: Path,
+    fid: int,
+    seed: int,
+    cublas_config: str,
+    roles: Sequence[str],
+    cache_root: Path,
+    pred_dir: Path,
+    durable_pred_dir: Path | None,
+    sync_every_n_records: int,
+    remaining_s: float | None,
+    deadline_safety_margin_s: float,
+    device: str,
+    resume: bool,
+    strict_env: bool,
+    preload_records_to_ram: bool = True,
+    filter_family: str | None = None,
+    filter_causality: str | None = None,
+) -> list[str]:
+    argv = _build_inference_argv(
+        effective_cfg_path=effective_cfg_path,
+        checkpoint_path=checkpoint_path,
+        fid=fid,
+        seed=seed,
+        roles=roles,
+        cache_root=cache_root,
+        pred_dir=pred_dir,
+        durable_pred_dir=durable_pred_dir,
+        sync_every_n_records=sync_every_n_records,
+        remaining_s=remaining_s,
+        deadline_safety_margin_s=deadline_safety_margin_s,
+        device=device,
+        resume=resume,
+        strict_env=strict_env,
+        preload_records_to_ram=preload_records_to_ram,
+        filter_family=filter_family,
+        filter_causality=filter_causality,
+    )
+    return [
+        sys.executable,
+        str(REPO_ROOT / "scripts" / "run_deterministic.py"),
+        "--seed",
+        str(seed),
+        "--cublas-config",
+        str(cublas_config),
+        "--",
+        str(REPO_ROOT / "scripts" / "run_inference.py"),
+        *argv,
+    ]
+
+
+def _build_eval_argv(
     *,
     eval_config_path: Path,
     pred_dir: Path,
@@ -408,9 +519,7 @@ def _build_eval_cmd(
     resume: bool,
 ) -> list[str]:
     md_out = fold_dir / "evaluation" / "summary_tables.md"
-    cmd = [
-        sys.executable,
-        str(REPO_ROOT / "scripts" / "run_evaluation.py"),
+    argv = [
         "--config",
         str(eval_config_path),
         "--predictions-dir",
@@ -443,9 +552,121 @@ def _build_eval_cmd(
         str(md_out),
     ]
     if durable_eval_dir is not None:
-        cmd.extend(["--durable-sync-dir", str(durable_eval_dir)])
-    cmd.append("--resume" if resume else "--no-resume")
-    return cmd
+        argv.extend(["--durable-sync-dir", str(durable_eval_dir)])
+    argv.append("--resume" if resume else "--no-resume")
+    return argv
+
+
+def _build_eval_cmd(
+    *,
+    eval_config_path: Path,
+    pred_dir: Path,
+    fid: int,
+    fold_dir: Path,
+    split_manifest: Path,
+    records_json: Path,
+    events_csv: Path,
+    protocol_id: str,
+    eval_methods: Sequence[str],
+    sph_mode: str,
+    patient_id: str,
+    branch: str,
+    model_id: str,
+    experiment_id: str,
+    durable_eval_dir: Path | None,
+    resume: bool,
+) -> list[str]:
+    argv = _build_eval_argv(
+        eval_config_path=eval_config_path,
+        pred_dir=pred_dir,
+        fid=fid,
+        fold_dir=fold_dir,
+        split_manifest=split_manifest,
+        records_json=records_json,
+        events_csv=events_csv,
+        protocol_id=protocol_id,
+        eval_methods=eval_methods,
+        sph_mode=sph_mode,
+        patient_id=patient_id,
+        branch=branch,
+        model_id=model_id,
+        experiment_id=experiment_id,
+        durable_eval_dir=durable_eval_dir,
+        resume=resume,
+    )
+    return [sys.executable, str(REPO_ROOT / "scripts" / "run_evaluation.py"), *argv]
+
+
+def _execute_training_stage(
+    *,
+    in_process: bool,
+    shared_record_cache: SharedRecordTensorCache | None,
+    stage_label: str,
+    cublas_config: str,
+    **kwargs: Any,
+) -> dict[str, Any]:
+    if in_process:
+        from scripts.run_training import execute_training_cli
+
+        argv = _build_training_argv(**kwargs)
+        rc, payload = execute_training_cli(
+            argv,
+            shared_record_cache=shared_record_cache,
+            print_json=False,
+        )
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        if rc != 0:
+            raise RuntimeError(f"{stage_label} (in-process) failed with rc={rc}")
+        return payload
+    cmd = _build_training_cmd(cublas_config=cublas_config, **kwargs)
+    return _run_subprocess_json(cmd, cwd=REPO_ROOT, stage_label=stage_label)
+
+
+def _execute_inference_stage(
+    *,
+    in_process: bool,
+    shared_record_cache: SharedRecordTensorCache | None,
+    stage_label: str,
+    cublas_config: str,
+    **kwargs: Any,
+) -> dict[str, Any]:
+    if in_process:
+        from scripts.run_inference import execute_inference_cli
+
+        argv = _build_inference_argv(**kwargs)
+        rc, payload = execute_inference_cli(
+            argv,
+            shared_record_cache=shared_record_cache,
+            print_json=False,
+        )
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        if rc != 0:
+            raise RuntimeError(f"{stage_label} (in-process) failed with rc={rc}")
+        return payload
+    cmd = _build_inference_cmd(cublas_config=cublas_config, **kwargs)
+    return _run_subprocess_json(cmd, cwd=REPO_ROOT, stage_label=stage_label)
+
+
+def _execute_evaluation_stage(
+    *,
+    in_process: bool,
+    stage_label: str,
+    **kwargs: Any,
+) -> dict[str, Any]:
+    if in_process:
+        from scripts.run_evaluation import main as run_evaluation_main
+
+        argv = _build_eval_argv(**kwargs)
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = int(run_evaluation_main(argv))
+        if rc != 0:
+            raise RuntimeError(f"{stage_label} (in-process) failed with rc={rc}")
+        return _parse_json_stdout(buf.getvalue())
+    cmd = _build_eval_cmd(**kwargs)
+    return _run_subprocess_json(cmd, cwd=REPO_ROOT, stage_label=stage_label)
 
 
 def _run_dev_screen_mode(
@@ -460,6 +681,7 @@ def _run_dev_screen_mode(
     cache_root: Path,
     events_csv: Path,
     t0: float,
+    shared_record_cache: SharedRecordTensorCache | None = None,
 ) -> dict[str, Any]:
     raw_roles = (
         [r.strip() for r in str(args.roles).split(",") if r.strip()]
@@ -505,7 +727,10 @@ def _run_dev_screen_mode(
         dur_pred = None if dur_fold is None else (dur_fold / "predictions")
 
         # 1. Train on fit_train + inner_validation ONLY
-        train_cmd = _build_training_cmd(
+        _execute_training_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            shared_record_cache=shared_record_cache,
+            stage_label=f"dev-screen train fold {fid}",
             effective_cfg_path=effective_cfg_path,
             fid=fid,
             seed=seed,
@@ -519,8 +744,11 @@ def _run_dev_screen_mode(
             device=str(args.device),
             resume=bool(args.resume),
             strict_env=bool(args.strict_env),
+            preload_records_to_ram=bool(getattr(args, "preload_records_to_ram", True)),
+            step_telemetry=bool(getattr(args, "step_telemetry", False)),
+            filter_family=getattr(args, "filter_family", None),
+            filter_causality=getattr(args, "filter_causality", None),
         )
-        _run_subprocess_json(train_cmd, cwd=REPO_ROOT, stage_label=f"dev-screen train fold {fid}")
         train_summ = json.loads((fold_dir / "training_summary.json").read_text(encoding="utf-8"))
         tr_status = str(train_summ.get("status", "FAILED"))
         if tr_status in ("PARTIAL_BUDGET_STOP", "PARTIAL_INTERRUPTED"):
@@ -540,7 +768,10 @@ def _run_dev_screen_mode(
             break
 
         best_ckpt = fold_dir / "checkpoints" / "best_inner_val.pt"
-        infer_cmd = _build_inference_cmd(
+        inf_out = _execute_inference_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            shared_record_cache=shared_record_cache,
+            stage_label=f"dev-screen infer fold {fid}",
             effective_cfg_path=effective_cfg_path,
             checkpoint_path=best_ckpt,
             fid=fid,
@@ -556,8 +787,10 @@ def _run_dev_screen_mode(
             device=str(args.device),
             resume=bool(args.resume),
             strict_env=bool(args.strict_env),
+            preload_records_to_ram=bool(getattr(args, "preload_records_to_ram", True)),
+            filter_family=getattr(args, "filter_family", None),
+            filter_causality=getattr(args, "filter_causality", None),
         )
-        inf_out = _run_subprocess_json(infer_cmd, cwd=REPO_ROOT, stage_label=f"dev-screen infer fold {fid}")
         inf_status = (
             "COMPLETE"
             if inf_out.get("reused_completed_predictions")
@@ -751,6 +984,7 @@ def _run_locked_experiment_mode(
     records_json: Path,
     events_csv: Path,
     t0: float,
+    shared_record_cache: SharedRecordTensorCache | None = None,
 ) -> dict[str, Any]:
     ds_cfg = cfg["dataset"]
     repro_cfg = cfg["reproducibility"]
@@ -787,7 +1021,10 @@ def _run_locked_experiment_mode(
         dur_eval = None if dur_fold is None else (dur_fold / "evaluation")
 
         # 1. Deterministic training (skip-if-complete + resume + in-loop durable sync)
-        train_cmd = _build_training_cmd(
+        _execute_training_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            shared_record_cache=shared_record_cache,
+            stage_label=f"locked train fold {fid}",
             effective_cfg_path=effective_cfg_path,
             fid=fid,
             seed=seed,
@@ -801,8 +1038,11 @@ def _run_locked_experiment_mode(
             device=str(args.device),
             resume=bool(args.resume),
             strict_env=bool(args.strict_env),
+            preload_records_to_ram=bool(getattr(args, "preload_records_to_ram", True)),
+            step_telemetry=bool(getattr(args, "step_telemetry", False)),
+            filter_family=getattr(args, "filter_family", None),
+            filter_causality=getattr(args, "filter_causality", None),
         )
-        _run_subprocess_json(train_cmd, cwd=REPO_ROOT, stage_label=f"locked train fold {fid}")
         train_summ = json.loads((fold_dir / "training_summary.json").read_text(encoding="utf-8"))
         tr_status = str(train_summ.get("status", "FAILED"))
         if tr_status in ("PARTIAL_BUDGET_STOP", "PARTIAL_INTERRUPTED"):
@@ -824,7 +1064,10 @@ def _run_locked_experiment_mode(
             break
 
         best_ckpt = fold_dir / "checkpoints" / "best_inner_val.pt"
-        infer_cmd = _build_inference_cmd(
+        inf_out = _execute_inference_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            shared_record_cache=shared_record_cache,
+            stage_label=f"locked inference fold {fid}",
             effective_cfg_path=effective_cfg_path,
             checkpoint_path=best_ckpt,
             fid=fid,
@@ -840,8 +1083,10 @@ def _run_locked_experiment_mode(
             device=str(args.device),
             resume=bool(args.resume),
             strict_env=bool(args.strict_env),
+            preload_records_to_ram=bool(getattr(args, "preload_records_to_ram", True)),
+            filter_family=getattr(args, "filter_family", None),
+            filter_causality=getattr(args, "filter_causality", None),
         )
-        inf_out = _run_subprocess_json(infer_cmd, cwd=REPO_ROOT, stage_label=f"locked inference fold {fid}")
         inf_status = (
             "COMPLETE"
             if inf_out.get("reused_completed_predictions")
@@ -855,7 +1100,9 @@ def _run_locked_experiment_mode(
             break
 
         # 3. Locked 3-method clinical evaluation (apt, ltt, ltt_heuristic)
-        eval_cmd = _build_eval_cmd(
+        eval_man = _execute_evaluation_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            stage_label=f"locked evaluation fold {fid}",
             eval_config_path=eval_cfg_path,
             pred_dir=pred_dir,
             fid=fid,
@@ -873,7 +1120,6 @@ def _run_locked_experiment_mode(
             durable_eval_dir=dur_eval,
             resume=bool(args.resume),
         )
-        eval_man = _run_subprocess_json(eval_cmd, cwd=REPO_ROOT, stage_label=f"locked evaluation fold {fid}")
         completed_folds.append(fid)
         fold_eval_dirs.append(fold_dir)
         fold_records.append(
@@ -936,6 +1182,10 @@ def _run_locked_experiment_mode(
             "status": suite_status,
             "completed": (suite_status == "COMPLETE" and len(completed_folds) == len(target_folds)),
             "full_patient_complete": all_canonical_folds_done,
+            "in_process": bool(getattr(args, "in_process", False)),
+            "shared_cache_stats": (
+                shared_record_cache.stats() if shared_record_cache is not None else None
+            ),
             "experiment_id": experiment_id,
             "patient_id": patient_id,
             "branch": branch,
@@ -1037,6 +1287,10 @@ def _apply_phase05_1_cfg_overrides(cfg: dict[str, Any], args: argparse.Namespace
             ds_cfg["temporal_sfreq_hz"] = 128.0
     if getattr(args, "temporal_sfreq_hz", None) is not None:
         ds_cfg["temporal_sfreq_hz"] = float(args.temporal_sfreq_hz)
+    if getattr(args, "filter_family", None) is not None:
+        ds_cfg["filter_family"] = str(args.filter_family)
+    if getattr(args, "filter_causality", None) is not None:
+        ds_cfg["filter_causality"] = str(args.filter_causality)
     if str(model_cfg.get("model_id", "")).strip().lower() == "eeg_vit" and ds_cfg.get("temporal_sfreq_hz") is not None:
         model_cfg["temporal_sfreq_hz"] = float(ds_cfg["temporal_sfreq_hz"])
     if getattr(args, "loss_rank_weight", None) is not None:
@@ -1079,6 +1333,7 @@ def _run_fold_local_nested_mode(
     records_json: Path,
     events_csv: Path,
     t0: float,
+    shared_record_cache: SharedRecordTensorCache | None = None,
 ) -> dict[str, Any]:
     """Strict fold-local grouped nested model selection (Varma & Simon 2006 / Cawley & Talbot 2010).
 
@@ -1165,6 +1420,7 @@ def _run_fold_local_nested_mode(
                 cache_root=cache_root,
                 events_csv=events_csv,
                 t0=t0,
+                shared_record_cache=shared_record_cache,
             )
             if sc.get("status") != "COMPLETE" or not sc.get("folds"):
                 fold_budget_hit = True
@@ -1258,7 +1514,10 @@ def _run_fold_local_nested_mode(
         win_exp_id = str(win_cfg.get("experiment_id", winner["candidate_slug"]))
 
         rem_inf = _remaining_budget_s(t0=t0, max_runtime_seconds=args.max_runtime_seconds)
-        infer_cmd = _build_inference_cmd(
+        inf_out = _execute_inference_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            shared_record_cache=shared_record_cache,
+            stage_label=f"nested outer infer fold {fid}",
             effective_cfg_path=win_eff_cfg_path,
             checkpoint_path=win_ckpt_path,
             fid=fid,
@@ -1274,8 +1533,10 @@ def _run_fold_local_nested_mode(
             device=str(args.device),
             resume=bool(args.resume),
             strict_env=bool(args.strict_env),
+            preload_records_to_ram=bool(getattr(args, "preload_records_to_ram", True)),
+            filter_family=getattr(args, "filter_family", None),
+            filter_causality=getattr(args, "filter_causality", None),
         )
-        inf_out = _run_subprocess_json(infer_cmd, cwd=REPO_ROOT, stage_label=f"nested outer infer fold {fid}")
         inf_status = (
             "COMPLETE"
             if inf_out.get("reused_completed_predictions")
@@ -1287,7 +1548,9 @@ def _run_fold_local_nested_mode(
             budget_stopped = True
             break
 
-        eval_cmd = _build_eval_cmd(
+        eval_man = _execute_evaluation_stage(
+            in_process=bool(getattr(args, "in_process", False)),
+            stage_label=f"nested outer eval fold {fid}",
             eval_config_path=eval_cfg_path,
             pred_dir=sel_pred_dir,
             fid=fid,
@@ -1305,7 +1568,6 @@ def _run_fold_local_nested_mode(
             durable_eval_dir=sel_dur_eval,
             resume=bool(args.resume),
         )
-        eval_man = _run_subprocess_json(eval_cmd, cwd=REPO_ROOT, stage_label=f"nested outer eval fold {fid}")
         if dur_fold_nested is not None:
             _sync_verified_file_pair(lock_path, dur_fold_nested / lock_path.name)
 
@@ -1420,6 +1682,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--config",
+        "--train-config",
+        dest="config",
         type=Path,
         default=REPO_ROOT / "configs" / "phase05_cnn_bilstm_a1.yaml",
         help="Experiment YAML configuration path.",
@@ -1450,6 +1714,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--eval-methods",
+        "--methods",
+        dest="eval_methods",
         type=str,
         default="apt,ltt,ltt_heuristic",
         help="Comma-separated evaluation methods for locked-experiment (default: 'apt,ltt,ltt_heuristic').",
@@ -1508,8 +1774,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--representation-mode",
         type=str,
         default=None,
-        choices=["multiband_128hz", "raw_256hz", "multiband_256hz"],
-        help="Override temporal input representation mode (R1/R2/R3).",
+        choices=["multiband_128hz", "raw_128hz", "raw_256hz", "multiband_256hz"],
+        help="Override temporal input representation mode (R1/R2/R3/Branch-B raw_128hz).",
+    )
+    parser.add_argument(
+        "--filter-family",
+        type=str,
+        default=None,
+        help="Override canonical DSP filter_family for preprocessing_semantic_spec.",
+    )
+    parser.add_argument(
+        "--filter-causality",
+        type=str,
+        default=None,
+        help="Override canonical DSP filter_causality for preprocessing_semantic_spec.",
     )
     parser.add_argument("--temporal-array-name", type=str, default=None, help="Override temporal array name.")
     parser.add_argument("--temporal-layer-rel", type=str, default=None, help="Override relative temporal cache path.")
@@ -1552,6 +1830,38 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-resume", dest="resume", action="store_false")
     parser.add_argument("--strict-env", dest="strict_env", action="store_true", default=True)
     parser.add_argument("--no-strict-env", dest="strict_env", action="store_false")
+    parser.add_argument(
+        "--preload-to-ram",
+        dest="preload_records_to_ram",
+        action="store_true",
+        default=True,
+        help="Preload fold shard .npy arrays into bounded RAM cache (default: enabled).",
+    )
+    parser.add_argument(
+        "--no-preload-to-ram",
+        dest="preload_records_to_ram",
+        action="store_false",
+        help="Disable RAM preloading and use read-only memmap pool.",
+    )
+    parser.add_argument(
+        "--step-telemetry",
+        dest="step_telemetry",
+        action="store_true",
+        default=False,
+        help="Enable per-step JSONL telemetry during multi-fold suite runs (default: disabled).",
+    )
+    parser.add_argument(
+        "--no-step-telemetry",
+        dest="step_telemetry",
+        action="store_false",
+        help="Disable per-step JSONL telemetry (default in multi-fold suite runs).",
+    )
+    parser.add_argument(
+        "--in-process",
+        action="store_true",
+        default=False,
+        help="Execute folds in a single warm Python/PyTorch process sharing one SharedRecordTensorCache.",
+    )
     return parser
 
 
@@ -1657,6 +1967,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     target_folds = _parse_folds_arg(args.folds, total_protocol_folds=reader.n_folds)
     durable_root = args.durable_sync_dir.resolve() if args.durable_sync_dir is not None else None
+    shared_record_cache: SharedRecordTensorCache | None = (
+        SharedRecordTensorCache()
+        if (bool(args.in_process) and bool(args.preload_records_to_ram))
+        else None
+    )
 
     if args.mode == "dev-screen":
         result = _run_dev_screen_mode(
@@ -1670,6 +1985,7 @@ def main(argv: list[str] | None = None) -> int:
             cache_root=cache_root,
             events_csv=events_csv,
             t0=t0,
+            shared_record_cache=shared_record_cache,
         )
     elif args.mode == "fold-local-nested":
         if not args.candidate_configs:
@@ -1687,6 +2003,7 @@ def main(argv: list[str] | None = None) -> int:
             records_json=records_json,
             events_csv=events_csv,
             t0=t0,
+            shared_record_cache=shared_record_cache,
         )
     else:
         result = _run_locked_experiment_mode(
@@ -1702,6 +2019,7 @@ def main(argv: list[str] | None = None) -> int:
             records_json=records_json,
             events_csv=events_csv,
             t0=t0,
+            shared_record_cache=shared_record_cache,
         )
 
     print(json.dumps(result, indent=2, sort_keys=True))

@@ -21,6 +21,8 @@ import json
 from pathlib import Path
 import sys
 
+from typing import Any
+
 import torch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +32,7 @@ if str(REPO_ROOT) not in sys.path:
 from src.repro.runtime import RuntimeConfig, configure_deterministic_runtime, verify_prelaunch_env
 from src.repro.seed import SeedManager
 from src.training.checkpoints import CheckpointMode
+from src.training.datasets import SharedRecordTensorCache
 from src.training.engine import TrainingEngine, TrainingEngineConfig
 from src.training.identity import (
     ExperimentConfigResolver,
@@ -155,8 +158,20 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--representation-mode",
         type=str,
         default=None,
-        choices=["multiband_128hz", "raw_256hz", "multiband_256hz"],
-        help="Override temporal input representation mode (R1/R2/R3).",
+        choices=["multiband_128hz", "raw_128hz", "raw_256hz", "multiband_256hz"],
+        help="Override temporal input representation mode (R1/R2/R3/Branch-B raw_128hz).",
+    )
+    parser.add_argument(
+        "--filter-family",
+        type=str,
+        default=None,
+        help="Override canonical DSP filter_family for preprocessing_semantic_spec.",
+    )
+    parser.add_argument(
+        "--filter-causality",
+        type=str,
+        default=None,
+        help="Override canonical DSP filter_causality for preprocessing_semantic_spec.",
     )
     parser.add_argument(
         "--temporal-array-name",
@@ -284,9 +299,30 @@ def build_arg_parser() -> argparse.ArgumentParser:
         help="Interrupt cleanly after completing this epoch index.",
     )
     parser.add_argument(
-        "--no-step-telemetry",
+        "--step-telemetry",
+        dest="step_telemetry",
         action="store_true",
+        default=None,
+        help="Enable per-step JSONL telemetry logging.",
+    )
+    parser.add_argument(
+        "--no-step-telemetry",
+        dest="step_telemetry",
+        action="store_false",
         help="Disable per-step JSONL telemetry logging.",
+    )
+    parser.add_argument(
+        "--preload-to-ram",
+        dest="preload_records_to_ram",
+        action="store_true",
+        default=None,
+        help="Preload fold shard .npy arrays into bounded RAM cache (default: enabled).",
+    )
+    parser.add_argument(
+        "--no-preload-to-ram",
+        dest="preload_records_to_ram",
+        action="store_false",
+        help="Disable RAM preloading and use read-only memmap pool.",
     )
     parser.add_argument(
         "--strict-env",
@@ -304,7 +340,12 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def execute_training_cli(
+    argv: list[str] | None = None,
+    *,
+    shared_record_cache: SharedRecordTensorCache | None = None,
+    print_json: bool = True,
+) -> tuple[int, dict[str, Any]]:
     parser = build_arg_parser()
     args = parser.parse_args(argv)
 
@@ -367,13 +408,17 @@ def main(argv: list[str] | None = None) -> int:
     es_cfg = train_cfg.get("early_stopping", {})
     dl_cfg = cfg["dataloader"]
 
-    # Ensure Phase 05.1 CLI overrides take effect even if base resolver leaves extra keys untouched.
+    # Ensure Phase 05.1/06 CLI overrides take effect even if base resolver leaves extra keys untouched.
     if args.broadband_decimate_128hz is not None:
         ds_cfg["broadband_decimate_256_to_128hz"] = bool(args.broadband_decimate_128hz)
         if args.broadband_decimate_128hz and args.temporal_sfreq_hz is None:
             ds_cfg["temporal_sfreq_hz"] = 128.0
     if args.temporal_sfreq_hz is not None:
         ds_cfg["temporal_sfreq_hz"] = float(args.temporal_sfreq_hz)
+    if args.filter_family is not None:
+        ds_cfg["filter_family"] = str(args.filter_family)
+    if args.filter_causality is not None:
+        ds_cfg["filter_causality"] = str(args.filter_causality)
     if str(model_cfg.get("model_id", "")).strip().lower() == "eeg_vit" and ds_cfg.get("temporal_sfreq_hz") is not None:
         model_cfg["temporal_sfreq_hz"] = float(ds_cfg["temporal_sfreq_hz"])
     if args.loss_rank_weight is not None:
@@ -422,9 +467,13 @@ def main(argv: list[str] | None = None) -> int:
             f"branch_a/model_ready/xds_128hz_bands_channels_time/{ds_cfg.get('patient_id', 'chb01')}",
         )
     )
-    entropy_dir = cache_root / str(
-        paths_cfg.get("entropy_layer_rel", f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}")
-    )
+    raw_entropy_rel = paths_cfg.get("entropy_layer_rel")
+    if raw_entropy_rel is not None and str(raw_entropy_rel).strip().lower() not in ("", "none", "null"):
+        entropy_dir: Path | None = cache_root / str(raw_entropy_rel)
+    elif "entropy_layer_rel" in paths_cfg:
+        entropy_dir = None
+    else:
+        entropy_dir = cache_root / f"branch_a/window_features/{ds_cfg.get('patient_id', 'chb01')}"
     split_manifest = _resolve_path(paths_cfg["split_manifest"], base=REPO_ROOT)
     records_json = _resolve_path(paths_cfg["records_json"], base=REPO_ROOT)
     events_csv = _resolve_path(paths_cfg["events_csv"], base=REPO_ROOT)
@@ -439,6 +488,11 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     effective_use_entropy = bool(model_cfg.get("use_entropy", train_cfg.get("use_entropy", True)))
+    if effective_use_entropy and entropy_dir is None:
+        raise ValueError(
+            "paths.entropy_layer_rel is null/empty while use_entropy=True; "
+            "provide a valid entropy_layer_rel or disable use_entropy."
+        )
     reader = CanonicalSplitReader(
         split_manifest_path=split_manifest,
         records_manifest_path=records_json,
@@ -447,7 +501,9 @@ def main(argv: list[str] | None = None) -> int:
         step_s=float(ds_cfg.get("step_s", 5.0)),
         label_smooth=float(ds_cfg.get("label_smooth", 0.03)),
     )
-    shard_dirs_check = (temporal_dir, entropy_dir) if effective_use_entropy else (temporal_dir,)
+    shard_dirs_check = (
+        (temporal_dir, entropy_dir) if (effective_use_entropy and entropy_dir is not None) else (temporal_dir,)
+    )
     fold = reader.load_fold(
         args.fold,
         shard_dirs_to_verify=shard_dirs_check,
@@ -509,7 +565,16 @@ def main(argv: list[str] | None = None) -> int:
             else None
         ),
         "deadline_safety_margin_s": float(train_cfg.get("deadline_safety_margin_s", 45.0)),
-        "record_step_telemetry": not args.no_step_telemetry and bool(train_cfg.get("record_step_telemetry", True)),
+        "record_step_telemetry": (
+            bool(train_cfg.get("record_step_telemetry", True))
+            if args.step_telemetry is None
+            else bool(args.step_telemetry)
+        ),
+        "preload_records_to_ram": (
+            bool(dl_cfg.get("preload_records_to_ram", True))
+            if args.preload_records_to_ram is None
+            else bool(args.preload_records_to_ram)
+        ),
         "temporal_array_name": str(ds_cfg.get("temporal_array_name", "X_multiband")),
         "representation_mode": str(ds_cfg.get("representation_mode", "multiband_128hz")),
         "branch_mode": str(ds_cfg.get("branch_mode", "branch_a_offline")),
@@ -530,6 +595,14 @@ def main(argv: list[str] | None = None) -> int:
             "temporal_sfreq_hz",
             float(ds_cfg["temporal_sfreq_hz"]) if ds_cfg.get("temporal_sfreq_hz") is not None else None,
         ),
+        (
+            "filter_family",
+            str(ds_cfg["filter_family"]) if ds_cfg.get("filter_family") is not None else None,
+        ),
+        (
+            "filter_causality",
+            str(ds_cfg["filter_causality"]) if ds_cfg.get("filter_causality") is not None else None,
+        ),
     ):
         if opt_k in supported_engine_fields and opt_v is not None:
             engine_kwargs[opt_k] = opt_v
@@ -549,6 +622,7 @@ def main(argv: list[str] | None = None) -> int:
         seed_manager=seed_mgr,
         device=device,
         durable_sync_dir=args.durable_sync_dir,
+        shared_record_cache=shared_record_cache,
     )
 
     if args.skip_if_complete:
@@ -558,8 +632,10 @@ def main(argv: list[str] | None = None) -> int:
             require_best_checkpoint=True,
         )
         if can_reuse:
-            print(json.dumps({"reused_completed_fold": True, "details": reuse_details}, indent=2, sort_keys=True))
-            return 0
+            reuse_payload = {"reused_completed_fold": True, "details": reuse_details}
+            if print_json:
+                print(json.dumps(reuse_payload, indent=2, sort_keys=True))
+            return 0, reuse_payload
 
     ExperimentConfigResolver.write_effective_config_yaml(cfg, output_dir / "effective_config.yaml")
 
@@ -570,8 +646,14 @@ def main(argv: list[str] | None = None) -> int:
         stop_after_global_step=args.stop_after_global_step,
         stop_after_epoch=args.stop_after_epoch,
     )
-    print(json.dumps(summary, indent=2, sort_keys=True))
-    return 0
+    if print_json:
+        print(json.dumps(summary, indent=2, sort_keys=True))
+    return 0, summary
+
+
+def main(argv: list[str] | None = None) -> int:
+    rc, _ = execute_training_cli(argv, print_json=True)
+    return rc
 
 
 if __name__ == "__main__":

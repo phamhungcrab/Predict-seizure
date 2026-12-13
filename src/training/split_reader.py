@@ -156,10 +156,17 @@ def _inspect_shard_bounds_or_continuous(
             f"Malformed continuous shard '{record_id}' array '{cont_name}' in '{shard_dir}': "
             f"disk_shape={actual_shape} vs meta_shape={expected_shape}."
         )
+    extra = meta.get("extra", {})
+    raw_sf = extra.get("sfreq_hz") if isinstance(extra, Mapping) else None
+    if raw_sf is None and (
+        "128hz" in str(cont_name).lower() or "128hz" in str(shard_dir.name).lower()
+    ):
+        raw_sf = 128.0
     return "continuous", {
         "array_name": cont_name,
         "n_channels": int(actual_shape[0]),
         "n_samples": int(actual_shape[1]),
+        "sfreq_hz": None if raw_sf is None else float(raw_sf),
         "shard_dir": str(shard_dir),
     }
 
@@ -541,16 +548,30 @@ class CanonicalSplitReader:
                     if continuous_specs:
                         idx_min_start = min(int(w.window_start_sample) for w in win_rows)
                         idx_max_end = max(int(w.window_end_sample) for w in win_rows)
+                        ref_sf = (
+                            float(win_rows[0].sampling_rate)
+                            if float(win_rows[0].sampling_rate) > 0.0
+                            else 256.0
+                        )
                         if shard_bounds is not None and len(shard_bounds[1]) > 0:
                             idx_min_start = min(idx_min_start, int(np.min(shard_bounds[0])))
                             idx_max_end = max(idx_max_end, int(np.max(shard_bounds[1])))
                         for cspec in continuous_specs:
                             n_cont = int(cspec["n_samples"])
-                            if idx_min_start < 0 or idx_max_end > n_cont:
+                            shard_sf = cspec.get("sfreq_hz")
+                            if shard_sf is not None and abs(float(shard_sf) - ref_sf) > 1e-3:
+                                scale = float(shard_sf) / ref_sf
+                                eff_min_start = int(round(idx_min_start * scale))
+                                eff_max_end = int(round(idx_max_end * scale))
+                            else:
+                                eff_min_start = idx_min_start
+                                eff_max_end = idx_max_end
+                            if eff_min_start < 0 or eff_max_end > n_cont:
                                 raise SplitIntegrityError(
                                     f"Continuous shard '{rid}' ({cspec['array_name']} in {cspec['shard_dir']}) "
                                     f"sample span [0, {n_cont}] cannot cover indexed window bounds "
-                                    f"[{idx_min_start}, {idx_max_end}]."
+                                    f"[{eff_min_start}, {eff_max_end}] (ref=[{idx_min_start}, {idx_max_end}], "
+                                    f"shard_sf={shard_sf}, ref_sf={ref_sf})."
                                 )
 
                 for local_idx, w in enumerate(win_rows):

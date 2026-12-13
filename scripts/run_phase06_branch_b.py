@@ -31,6 +31,7 @@ Unified CLI supporting all 6 Phase 06 Branch B workflows:
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from datetime import datetime, timezone
 import importlib
 import json
@@ -50,13 +51,13 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.data.manifest import read_records_json, read_seizure_events_csv
-from src.data.schema import LabelClass, RecordMetadata, SeizureEvent
+from src.data.schema import BranchMode, LabelClass, RecordMetadata, SeizureEvent
 from src.data.timeline import build_patient_timeline
 from src.evaluation.alarm_policy import AlarmPolicyConfig
 from src.evaluation.apt import APTConfig, AdaptivePercentileThresholdSelector
-from src.evaluation.calibration import build_calibrator
-from src.evaluation.evaluator import Phase04EvaluationConfig
-from src.evaluation.ltt import LTTConfig
+from src.evaluation.calibration import PARAMETRIC_CALIBRATION_METHODS, build_calibrator
+from src.evaluation.evaluator import Phase04EvaluationConfig, Phase04Evaluator
+from src.evaluation.ltt import LTTConfig, LearnThenTestThresholdSelector
 from src.evaluation.metrics import (
     aggregate_fold_evaluations,
     evaluate_clinical_predictions,
@@ -83,7 +84,14 @@ from src.training.checkpoints import (
     load_checkpoint_with_mode,
     verify_checkpoint_integrity,
 )
-from src.training.datasets import RobustEntropyNormalizer
+from src.training.datasets import (
+    RobustEntropyNormalizer,
+    SharedRecordTensorCache,
+    load_shard_metadata,
+    per_window_zscore_2d,
+    per_window_zscore_batch_3d,
+    validate_branch_provenance,
+)
 from src.training.split_reader import CanonicalSplitReader
 
 PHASE06_CLI_SCHEMA_VERSION: str = "6.0.0"
@@ -135,8 +143,8 @@ def _load_eval_cfg(
         calibration_t_max=float(cal.get("t_max", 20.0)),
         apt=APTConfig(
             interictal_fa_pct=float(apt_y.get("interictal_fa_pct", 3.0)),
-            min_interictal_samples=int(apt_y.get("min_interictal_samples", 100)),
-            tie_policy=str(apt_y.get("tie_policy", "conservative_strict_gt")),
+            min_interictal_samples=int(apt_y.get("min_interictal_samples", 30)),
+            tie_policy=str(apt_y.get("tie_policy", "abstain_on_upper_ceiling_collapse")),
             fp_thr_on=float(pol.get("fp_thr_on", 0.50)),
             fp_thr_off=float(pol.get("fp_thr_off", 0.25)),
             fp_window_s=float(pol.get("fp_window_s", 60.0)),
@@ -150,10 +158,25 @@ def _load_eval_cfg(
         ltt=LTTConfig(
             alpha=float(ltt_y.get("alpha", 0.03)),
             delta=float(ltt_y.get("delta", 0.10)),
-            pvalue_mode=str(ltt_y.get("pvalue_mode", "hb")),
-            observation_unit=str(ltt_y.get("observation_unit", "disjoint_blocks")),
-            block_duration_s=float(ltt_y.get("block_duration_s", 600.0)),
+            pvalue_mode=str(ltt_y.get("pvalue_mode", "exact_binomial_tail")),
+            observation_unit=str(ltt_y.get("observation_unit", "contiguous_block")),
+            block_duration_s=float(ltt_y.get("block_duration_s", 900.0)),
+            block_loss_aggregation=str(
+                ltt_y.get("block_loss_aggregation", ltt_y.get("block_aggregation", "auto"))
+            ),
+            partial_block_policy=str(ltt_y.get("partial_block_policy", "drop_under_min_fraction")),
+            min_block_duration_fraction=float(
+                ltt_y.get("min_block_duration_fraction", ltt_y.get("min_block_fraction", 0.5))
+            ),
+            grid_mode=str(ltt_y.get("grid_mode", "fixed_uniform")),
+            grid_size=int(ltt_y.get("grid_size", 201)),
+            window_s=float(window_s),
             step_s=float(step_s),
+            allow_heuristic_fallback=bool(ltt_y.get("allow_heuristic_fallback", False)),
+            assume_verified_exchangeable_sampling=bool(
+                ltt_y.get("assume_verified_exchangeable_sampling", False)
+            ),
+            ljung_box_alpha=float(ltt_y.get("ljung_box_alpha", 0.05)),
             fp_thr_on=float(pol.get("fp_thr_on", 0.50)),
             fp_thr_off=float(pol.get("fp_thr_off", 0.25)),
             fp_window_s=float(pol.get("fp_window_s", 60.0)),
@@ -471,6 +494,8 @@ def _locate_fold_dir(exp_root: Path, fold_id: int) -> Path | None:
     cands = [
         exp_root / f"fold_{fold_id}",
         exp_root / f"fold_{fold_id:02d}",
+        *sorted(exp_root.glob(f"fold_{fold_id}_seed_*")),
+        *sorted(exp_root.glob(f"fold_{fold_id:02d}_seed_*")),
     ]
     for c in cands:
         if (c / "checkpoints" / "best_inner_val.pt").is_file():
@@ -509,12 +534,89 @@ def action_zero_shot_a_to_b(args: argparse.Namespace) -> dict[str, Any]:
         sph_s=f0.sph_s,
     )
 
-    dev = torch.device(str(args.device))
-    fold_clins: list[dict[str, Any]] = []
-    per_fold_rows: list[dict[str, Any]] = []
-    array_name = str(args.temporal_array_name)
+    eval_methods = Phase04Evaluator._normalize_methods(str(getattr(args, "methods", "apt,ltt,ltt_heuristic")))
+    raw_folds = str(getattr(args, "folds", "all")).strip()
+    if not raw_folds or raw_folds.lower() == "all":
+        target_folds = list(range(reader.n_folds))
+    else:
+        target_folds = [int(tok.strip()) for tok in raw_folds.split(",") if tok.strip()]
 
-    for fid in range(reader.n_folds):
+    dev = torch.device(str(args.device))
+    array_name = str(args.temporal_array_name)
+    apply_zscore = bool(getattr(args, "per_window_zscore", True))
+
+    fold_clins_by_method: dict[str, list[dict[str, Any]]] = {m: [] for m in eval_methods}
+    per_fold_by_method: dict[str, list[dict[str, Any]]] = {m: [] for m in eval_methods}
+
+    # Share RAM-cached read-only record tensors & validated shard metadata across all folds.
+    shared_cache = (
+        SharedRecordTensorCache()
+        if bool(getattr(args, "preload_records_to_ram", True))
+        else None
+    )
+    temp_sfreq_by_rec: dict[str, float | None] = {}
+    temp_path_by_rec: dict[str, Path] = {}
+    ent_paths_by_rec: dict[str, tuple[Path, Path, Path]] = {}
+
+    def _get_temporal_record(rid: str) -> tuple[np.ndarray, float | None]:
+        if rid not in temp_path_by_rec:
+            t_meta = load_shard_metadata(temporal_dir, rid)
+            validate_branch_provenance(
+                BranchMode.BRANCH_B_CAUSAL_STREAMING,
+                t_meta,
+                require_complete=True,
+                is_entropy_layer=False,
+            )
+            if array_name not in t_meta.arrays:
+                raise KeyError(
+                    f"Temporal array '{array_name}' missing in shard '{t_meta.shard_id}'. "
+                    f"Available: {sorted(t_meta.arrays.keys())}"
+                )
+            raw_sf = t_meta.extra.get("sfreq_hz")
+            if raw_sf is None and (
+                "128hz" in array_name.lower() or "128hz" in temporal_dir.name.lower()
+            ):
+                raw_sf = 128.0
+            temp_sfreq_by_rec[rid] = None if raw_sf is None else float(raw_sf)
+            temp_path_by_rec[rid] = temporal_dir / t_meta.arrays[array_name].filename
+
+        t_path = temp_path_by_rec[rid]
+        if shared_cache is not None:
+            cached = shared_cache.get(t_path)
+            if cached is not None:
+                return cached, temp_sfreq_by_rec[rid]
+        arr_t = open_verified_shard_array(temporal_dir, rid, array_name)
+        return np.asarray(arr_t, dtype=np.float32), temp_sfreq_by_rec[rid]
+
+    def _get_entropy_record(rid: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        assert entropy_dir is not None
+        if rid not in ent_paths_by_rec:
+            e_meta = load_shard_metadata(entropy_dir, rid)
+            validate_branch_provenance(
+                BranchMode.BRANCH_B_CAUSAL_STREAMING,
+                e_meta,
+                require_complete=True,
+                is_entropy_layer=True,
+            )
+            ent_paths_by_rec[rid] = (
+                entropy_dir / e_meta.arrays["SE"].filename,
+                entropy_dir / e_meta.arrays["SPE"].filename,
+                entropy_dir / e_meta.arrays["PE"].filename,
+            )
+        p_se, p_spe, p_pe = ent_paths_by_rec[rid]
+        if shared_cache is not None:
+            se_c = shared_cache.get(p_se)
+            spe_c = shared_cache.get(p_spe)
+            pe_c = shared_cache.get(p_pe)
+            if se_c is not None and spe_c is not None and pe_c is not None:
+                return se_c, spe_c, pe_c
+        return (
+            np.asarray(open_verified_shard_array(entropy_dir, rid, "SE"), dtype=np.float32),
+            np.asarray(open_verified_shard_array(entropy_dir, rid, "SPE"), dtype=np.float32),
+            np.asarray(open_verified_shard_array(entropy_dir, rid, "PE"), dtype=np.float32),
+        )
+
+    for fid in target_folds:
         f_spec = reader.load_fold(fid)
         f_dir = _locate_fold_dir(exp_dir, fid)
         if f_dir is None:
@@ -547,9 +649,6 @@ def action_zero_shot_a_to_b(args: argparse.Namespace) -> dict[str, Any]:
             else None
         )
 
-        temp_cache: dict[str, np.ndarray] = {}
-        ent_cache: dict[str, np.ndarray] = {}
-
         def _predict_role(role_name: str) -> tuple[PredictionRow, ...]:
             samples = f_spec.samples_for_role(role_name, sph_mode="countdown")
             rows_out: list[PredictionRow] = []
@@ -557,38 +656,96 @@ def action_zero_shot_a_to_b(args: argparse.Namespace) -> dict[str, Any]:
             with torch.inference_mode():
                 for start in range(0, len(samples), bsz):
                     batch = samples[start : start + bsz]
-                    xt_list: list[np.ndarray] = []
-                    xe_list: list[np.ndarray] = []
-                    for s in batch:
-                        rid = str(s.record_id)
-                        if rid not in temp_cache:
-                            arr_t = open_verified_shard_array(temporal_dir, rid, array_name)
-                            temp_cache[rid] = np.asarray(arr_t, dtype=np.float32)
-                        arr_rec = temp_cache[rid]
+                    # Fast vectorized path when entire batch comes from one record
+                    same_rec = len({str(s.record_id) for s in batch}) == 1
+                    if same_rec:
+                        rid0 = str(batch[0].record_id)
+                        arr_rec, shard_sf = _get_temporal_record(rid0)
                         if arr_rec.ndim == 2:
-                            # Continuous [C, N] shard -> slice [start_sample:end_sample] & per-window z-score
-                            sl = arr_rec[:, int(s.start_sample) : int(s.end_sample)].astype(np.float64)
-                            mu = np.mean(sl, axis=-1, keepdims=True)
-                            sd = np.std(sl, axis=-1, ddof=0, keepdims=True)
-                            xt_list.append(((sl - mu) / (sd + 1e-6)).astype(np.float32))
+                            bounds: list[tuple[int, int]] = []
+                            for s in batch:
+                                ref_sf = float(s.sampling_rate) if float(s.sampling_rate) > 0.0 else 256.0
+                                if shard_sf is not None and abs(shard_sf - ref_sf) > 1e-3:
+                                    scale = shard_sf / ref_sf
+                                    s0 = int(round(s.start_sample * scale))
+                                    s1 = s0 + int(round((s.end_sample - s.start_sample) * scale))
+                                else:
+                                    s0 = int(s.start_sample)
+                                    s1 = int(s.end_sample)
+                                if s0 < 0 or s1 > int(arr_rec.shape[1]) or s1 <= s0:
+                                    raise IndexError(
+                                        f"Continuous slice [{s0}:{s1}] out of bounds for record '{rid0}' "
+                                        f"with shape {arr_rec.shape} (shard_sf={shard_sf}, ref_sf={ref_sf})."
+                                    )
+                                bounds.append((s0, s1))
+                            win_len = bounds[0][1] - bounds[0][0]
+                            raw_b = np.empty((len(batch), int(arr_rec.shape[0]), win_len), dtype=np.float32)
+                            for bi, (s0, s1) in enumerate(bounds):
+                                raw_b[bi] = arr_rec[:, s0:s1]
+                            xt_np = per_window_zscore_batch_3d(raw_b, eps=1e-6) if apply_zscore else raw_b
                         else:
-                            xt_list.append(arr_rec[int(s.local_window_idx)])
-
+                            lidxs = [int(s.local_window_idx) for s in batch]
+                            xt_np = np.array(arr_rec[lidxs], dtype=np.float32, copy=True, order="C")
+                        xt_t = torch.from_numpy(xt_np).to(dev)
+                        xe_t = None
                         if use_ent and entropy_dir is not None:
-                            if rid not in ent_cache:
-                                se = np.asarray(open_verified_shard_array(entropy_dir, rid, "SE"), dtype=np.float32)
-                                spe = np.asarray(open_verified_shard_array(entropy_dir, rid, "SPE"), dtype=np.float32)
-                                pe = np.asarray(open_verified_shard_array(entropy_dir, rid, "PE"), dtype=np.float32)
-                                ent_cache[rid] = np.concatenate([se, spe, pe], axis=1)
-                            xe_list.append(ent_cache[rid][int(s.local_window_idx)])
-
-                    xt_t = torch.from_numpy(np.stack(xt_list, axis=0)).to(dev)
-                    xe_t = None
-                    if use_ent:
-                        xe_np = np.stack(xe_list, axis=0)
-                        if normalizer is not None:
-                            xe_np = normalizer.transform(xe_np).astype(np.float32)
-                        xe_t = torch.from_numpy(xe_np).to(dev)
+                            se_a, spe_a, pe_a = _get_entropy_record(rid0)
+                            lidxs = [int(s.local_window_idx) for s in batch]
+                            xe_np = np.concatenate(
+                                [
+                                    np.array(se_a[lidxs], dtype=np.float32).reshape(len(batch), -1),
+                                    np.array(spe_a[lidxs], dtype=np.float32).reshape(len(batch), -1),
+                                    np.array(pe_a[lidxs], dtype=np.float32).reshape(len(batch), -1),
+                                ],
+                                axis=1,
+                            )
+                            if normalizer is not None:
+                                xe_np = normalizer.transform(xe_np).astype(np.float32)
+                            xe_t = torch.from_numpy(np.ascontiguousarray(xe_np, dtype=np.float32)).to(dev)
+                    else:
+                        xt_list: list[np.ndarray] = []
+                        xe_list: list[np.ndarray] = []
+                        for s in batch:
+                            rid = str(s.record_id)
+                            arr_rec, shard_sf = _get_temporal_record(rid)
+                            if arr_rec.ndim == 2:
+                                ref_sf = float(s.sampling_rate) if float(s.sampling_rate) > 0.0 else 256.0
+                                if shard_sf is not None and abs(shard_sf - ref_sf) > 1e-3:
+                                    scale = shard_sf / ref_sf
+                                    s0 = int(round(s.start_sample * scale))
+                                    s1 = s0 + int(round((s.end_sample - s.start_sample) * scale))
+                                else:
+                                    s0 = int(s.start_sample)
+                                    s1 = int(s.end_sample)
+                                if s0 < 0 or s1 > int(arr_rec.shape[1]) or s1 <= s0:
+                                    raise IndexError(
+                                        f"Continuous slice [{s0}:{s1}] out of bounds for record '{rid}' "
+                                        f"with shape {arr_rec.shape} (shard_sf={shard_sf}, ref_sf={ref_sf})."
+                                    )
+                                sl = np.array(arr_rec[:, s0:s1], dtype=np.float32, copy=True)
+                                xt_list.append(per_window_zscore_2d(sl, eps=1e-6) if apply_zscore else sl)
+                            else:
+                                xt_list.append(np.array(arr_rec[int(s.local_window_idx)], dtype=np.float32, copy=True))
+                            if use_ent and entropy_dir is not None:
+                                se_a, spe_a, pe_a = _get_entropy_record(rid)
+                                li = int(s.local_window_idx)
+                                xe_list.append(
+                                    np.concatenate(
+                                        [
+                                            np.asarray(se_a[li], dtype=np.float32).reshape(-1),
+                                            np.asarray(spe_a[li], dtype=np.float32).reshape(-1),
+                                            np.asarray(pe_a[li], dtype=np.float32).reshape(-1),
+                                        ],
+                                        axis=0,
+                                    )
+                                )
+                        xt_t = torch.from_numpy(np.stack(xt_list, axis=0)).to(dev)
+                        xe_t = None
+                        if use_ent:
+                            xe_np = np.stack(xe_list, axis=0)
+                            if normalizer is not None:
+                                xe_np = normalizer.transform(xe_np).astype(np.float32)
+                            xe_t = torch.from_numpy(np.ascontiguousarray(xe_np, dtype=np.float32)).to(dev)
 
                     out = model(xt_t, xe_t)
                     logits = out.logits.detach().cpu().numpy().reshape(-1).astype(np.float64)
@@ -602,20 +759,21 @@ def action_zero_shot_a_to_b(args: argparse.Namespace) -> dict[str, Any]:
                                 experiment_id=f"zero_shot_a_to_b_{exp_dir.name}",
                                 fold_id=int(fid),
                                 split_role=role_name,
+                                seed=int(extra_meta.get("seed", args.seed)),
+                                dataset_fingerprint=str(f_spec.dataset_fingerprint),
+                                split_fingerprint=str(f_spec.split_fingerprint),
+                                checkpoint_fingerprint=str(load_meta.get("payload_sha256", "")),
+                                window_id=str(s.window_id),
                                 record_id=str(s.record_id),
                                 segment_id=str(s.segment_id),
-                                window_id=str(s.window_id),
-                                local_window_idx=int(s.local_window_idx),
-                                start_sample=int(s.start_sample),
-                                end_sample=int(s.end_sample),
-                                sampling_rate=float(s.sampling_rate),
+                                event_id=s.event_id,
+                                window_start_sample=int(s.start_sample),
+                                window_end_sample=int(s.end_sample),
                                 patient_start_time=float(s.patient_start_time),
-                                patient_end_time=float(s.patient_end_time),
                                 window_end_decision_time=float(s.patient_end_time),
-                                label_target=float(s.label),
+                                continuous_target=float(s.label),
                                 label_class=str(s.label_class),
                                 tts=float(s.tts),
-                                event_id=s.event_id,
                                 raw_logit=float(lg),
                                 raw_prediction=float(ur),
                             )
@@ -635,48 +793,118 @@ def action_zero_shot_a_to_b(args: argparse.Namespace) -> dict[str, Any]:
             t_max=eval_cfg.calibration_t_max,
         )
         calibrator.fit(val_rows, fit_role="inner_validation", sph_mode=eval_cfg.calibration_sph_mode)
+        val_scores = calibrator.transform_rows(val_rows)
         cal_scores = calibrator.transform_rows(cal_rows)
         outer_scores = calibrator.transform_rows(outer_rows)
-        apt_res = AdaptivePercentileThresholdSelector(eval_cfg.apt).select(
-            cal_rows, scores=cal_scores, selection_role="calibration"
+
+        cal_fit_wids = (
+            calibrator.fitted_window_ids
+            if calibrator.method in PARAMETRIC_CALIBRATION_METHODS
+            else ()
         )
-        clin = evaluate_clinical_predictions(
-            outer_rows,
-            outer_scores,
-            events=outer_events,
-            alarm_policy_config=apt_res.alarm_policy_config,
-            protocol_id=eval_cfg.protocol_id,
-            preictal_horizon_s=eval_cfg.preictal_horizon_s,
-            sph_s=eval_cfg.sph_s,
-            window_ranking_sph_mode=eval_cfg.window_ranking_sph_mode,
-            multi_seizure_horizon_policy=eval_cfg.multi_seizure_horizon_policy,
+        ref_scores_grid = (
+            val_scores if eval_cfg.ltt.grid_mode == "disjoint_reference_quantiles" else None
         )
-        fold_clins.append(clin)
-        per_fold_rows.append(
-            {
-                "fold_id": int(fid),
-                "tp": int(clin["tp"]),
-                "n_events": int(clin["n_events"]),
-                "fa_episodes": int(clin["fa_episodes"]),
-                "far_per_h": clin["far_per_h"],
-                "roc_auc": clin["roc_auc"],
-                "average_precision": clin["average_precision"],
-                "pr_auc_trapezoidal": clin["pr_auc_trapezoidal"],
-                "apt_threshold": apt_res.selected_score_threshold,
-            }
+        ref_wids_grid = (
+            [r.window_id for r in val_rows]
+            if eval_cfg.ltt.grid_mode == "disjoint_reference_quantiles"
+            else ()
         )
 
-    agg = aggregate_fold_evaluations(fold_clins)
+        for method_name in eval_methods:
+            if method_name == "apt":
+                sel_res = AdaptivePercentileThresholdSelector(eval_cfg.apt).select(
+                    cal_rows, scores=cal_scores, selection_role="calibration"
+                )
+            elif method_name == "ltt":
+                sel_res = LearnThenTestThresholdSelector(eval_cfg.ltt).select(
+                    cal_rows,
+                    scores=cal_scores,
+                    selection_role="calibration",
+                    calibrator_method=calibrator.method,
+                    calibrator_fit_window_ids=cal_fit_wids,
+                    disjoint_reference_scores=ref_scores_grid,
+                    disjoint_reference_window_ids=ref_wids_grid,
+                )
+            elif method_name == "ltt_heuristic":
+                ltt_heur_cfg = replace(
+                    eval_cfg.ltt,
+                    allow_heuristic_fallback=True,
+                    assume_verified_exchangeable_sampling=False,
+                )
+                sel_res = LearnThenTestThresholdSelector(ltt_heur_cfg).select(
+                    cal_rows,
+                    scores=cal_scores,
+                    selection_role="calibration",
+                    calibrator_method=calibrator.method,
+                    calibrator_fit_window_ids=cal_fit_wids,
+                    disjoint_reference_scores=ref_scores_grid,
+                    disjoint_reference_window_ids=ref_wids_grid,
+                )
+            else:
+                raise ValueError(f"Unsupported zero-shot evaluation method: {method_name!r}")
+
+            clin = evaluate_clinical_predictions(
+                outer_rows,
+                outer_scores,
+                events=outer_events,
+                alarm_policy_config=sel_res.alarm_policy_config,
+                protocol_id=eval_cfg.protocol_id,
+                preictal_horizon_s=eval_cfg.preictal_horizon_s,
+                sph_s=eval_cfg.sph_s,
+                window_ranking_sph_mode=eval_cfg.window_ranking_sph_mode,
+                multi_seizure_horizon_policy=eval_cfg.multi_seizure_horizon_policy,
+            )
+            fold_clins_by_method[method_name].append(clin)
+            thr_val = sel_res.selected_score_threshold
+            per_fold_by_method[method_name].append(
+                {
+                    "fold_id": int(fid),
+                    "method": method_name,
+                    "selector_status": str(sel_res.status),
+                    "guarantee_status": getattr(sel_res, "guarantee_status", None),
+                    "selected_threshold": None if math.isinf(float(thr_val)) else float(thr_val),
+                    "tp": int(clin["tp"]),
+                    "n_events": int(clin["n_events"]),
+                    "fa_episodes": int(clin["fa_episodes"]),
+                    "far_per_h": clin["far_per_h"],
+                    "roc_auc": clin["roc_auc"],
+                    "average_precision": clin["average_precision"],
+                    "pr_auc_trapezoidal": clin["pr_auc_trapezoidal"],
+                    "apt_threshold": (
+                        None if math.isinf(float(thr_val)) else float(thr_val)
+                    )
+                    if method_name == "apt"
+                    else None,
+                }
+            )
+
+    by_method: dict[str, Any] = {}
+    for method_name in eval_methods:
+        agg_m = aggregate_fold_evaluations(fold_clins_by_method[method_name])
+        by_method[method_name] = {
+            "pooled": agg_m["pooled"],
+            "per_fold_distributions": agg_m["per_fold_distributions"],
+            "per_fold": per_fold_by_method[method_name],
+        }
+
+    primary_method = "apt" if "apt" in by_method else eval_methods[0]
     receipt = {
         "schema_version": PHASE06_CLI_SCHEMA_VERSION,
         "action": "zero-shot-a-to-b",
         "branch_a_exp_dir": str(exp_dir),
         "branch_b_temporal_dir": str(temporal_dir),
         "branch_b_entropy_dir": None if entropy_dir is None else str(entropy_dir),
+        "temporal_array_name": array_name,
+        "per_window_zscore": apply_zscore,
+        "methods": list(eval_methods),
+        "target_folds": target_folds,
         "zero_retraining_verified": True,
-        "pooled": agg["pooled"],
-        "per_fold_distributions": agg["per_fold_distributions"],
-        "per_fold": per_fold_rows,
+        "branch_b_provenance_verified": True,
+        "by_method": by_method,
+        "pooled": by_method[primary_method]["pooled"],
+        "per_fold_distributions": by_method[primary_method]["per_fold_distributions"],
+        "per_fold": by_method[primary_method]["per_fold"],
         "generated_utc": datetime.now(timezone.utc).isoformat(),
     }
     out_dir = _resolve_path(args.output_dir, base=REPO_ROOT)
@@ -708,12 +936,11 @@ def action_train_eval_b(args: argparse.Namespace) -> dict[str, Any]:
     for seed in seeds:
         exp_id = f"{args.experiment_prefix}_seed{seed}"
         seed_out = out_root / f"seed_{seed}"
-        cmd = [
-            sys.executable,
+        suite_args = [
             str(REPO_ROOT / "scripts" / "run_phase05_suite.py"),
             "--mode",
             "locked-experiment",
-            "--train-config",
+            "--config",
             str(cfg_path),
             "--eval-config",
             str(_resolve_path(args.eval_config, base=REPO_ROOT)),
@@ -725,17 +952,36 @@ def action_train_eval_b(args: argparse.Namespace) -> dict[str, Any]:
             str(seed),
             "--output-dir",
             str(seed_out),
-            "--methods",
+            "--eval-methods",
             str(args.methods),
             "--device",
             str(args.device),
+            "--preload-to-ram" if bool(getattr(args, "preload_records_to_ram", True)) else "--no-preload-to-ram",
+            "--step-telemetry" if bool(getattr(args, "step_telemetry", False)) else "--no-step-telemetry",
         ]
+        if not bool(getattr(args, "strict_env", True)):
+            suite_args.append("--no-strict-env")
         if args.cache_root:
-            cmd.extend(["--cache-root", str(_resolve_path(args.cache_root, base=REPO_ROOT))])
+            suite_args.extend(["--cache-root", str(_resolve_path(args.cache_root, base=REPO_ROOT))])
         if args.durable_sync_dir:
-            cmd.extend(["--durable-sync-dir", str(_resolve_path(args.durable_sync_dir, base=REPO_ROOT) / f"seed_{seed}")])
+            suite_args.extend(
+                ["--durable-sync-dir", str(_resolve_path(args.durable_sync_dir, base=REPO_ROOT) / f"seed_{seed}")]
+            )
         if args.max_runtime_seconds is not None:
-            cmd.extend(["--max-runtime-seconds", str(int(args.max_runtime_seconds))])
+            suite_args.extend(["--max-runtime-seconds", str(int(args.max_runtime_seconds))])
+
+        if bool(getattr(args, "in_process", False)):
+            suite_args.append("--in-process")
+            cmd = [
+                sys.executable,
+                str(REPO_ROOT / "scripts" / "run_deterministic.py"),
+                "--seed",
+                str(seed),
+                "--",
+                *suite_args,
+            ]
+        else:
+            cmd = [sys.executable, *suite_args]
 
         if args.dry_run:
             run_records.append({"seed": seed, "experiment_id": exp_id, "dry_run_cmd": cmd})
@@ -1000,12 +1246,11 @@ def action_walk_forward_chrono(args: argparse.Namespace) -> dict[str, Any]:
             else PHASE06_BASELINE_CONFIGS[str(args.baseline_id).upper()]
         )
         suite_out = out_dir / f"walk_forward_{args.baseline_id.lower()}_seed{args.seed}"
-        cmd = [
-            sys.executable,
+        suite_args = [
             str(REPO_ROOT / "scripts" / "run_phase05_suite.py"),
             "--mode",
             "locked-experiment",
-            "--train-config",
+            "--config",
             str(cfg_path),
             "--eval-config",
             str(_resolve_path(args.eval_config, base=REPO_ROOT)),
@@ -1019,13 +1264,31 @@ def action_walk_forward_chrono(args: argparse.Namespace) -> dict[str, Any]:
             str(int(args.seed)),
             "--output-dir",
             str(suite_out),
-            "--methods",
+            "--eval-methods",
             str(args.methods),
             "--device",
             str(args.device),
+            "--preload-to-ram" if bool(getattr(args, "preload_records_to_ram", True)) else "--no-preload-to-ram",
+            "--step-telemetry" if bool(getattr(args, "step_telemetry", False)) else "--no-step-telemetry",
         ]
+        if not bool(getattr(args, "strict_env", True)):
+            suite_args.append("--no-strict-env")
         if args.cache_root:
-            cmd.extend(["--cache-root", str(_resolve_path(args.cache_root, base=REPO_ROOT))])
+            suite_args.extend(["--cache-root", str(_resolve_path(args.cache_root, base=REPO_ROOT))])
+        if args.durable_sync_dir:
+            suite_args.extend(["--durable-sync-dir", str(_resolve_path(args.durable_sync_dir, base=REPO_ROOT))])
+        if bool(getattr(args, "in_process", False)):
+            suite_args.append("--in-process")
+            cmd = [
+                sys.executable,
+                str(REPO_ROOT / "scripts" / "run_deterministic.py"),
+                "--seed",
+                str(int(args.seed)),
+                "--",
+                *suite_args,
+            ]
+        else:
+            cmd = [sys.executable, *suite_args]
         proc = subprocess.run(cmd, cwd=REPO_ROOT, check=False)
         if proc.returncode != 0:
             raise RuntimeError(f"Walk-forward suite execution failed with exit code {proc.returncode}")
@@ -1243,6 +1506,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--branch-b-entropy-dir", type=Path, default=None)
     parser.add_argument("--temporal-array-name", type=str, default="X_multiband")
     parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--per-window-zscore", dest="per_window_zscore", action="store_true", default=True)
+    parser.add_argument("--no-per-window-zscore", dest="per_window_zscore", action="store_false")
 
     # train-eval-b & walk-forward-chrono args
     parser.add_argument("--baseline-id", type=str, default="B3", choices=("B1", "B2", "B3"))
@@ -1250,6 +1515,13 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--experiment-prefix", type=str, default="phase06_b3_tcn")
     parser.add_argument("--durable-sync-dir", type=Path, default=None)
     parser.add_argument("--max-runtime-seconds", type=int, default=None)
+    parser.add_argument("--in-process", action="store_true", default=False)
+    parser.add_argument("--preload-to-ram", dest="preload_records_to_ram", action="store_true", default=True)
+    parser.add_argument("--no-preload-to-ram", dest="preload_records_to_ram", action="store_false")
+    parser.add_argument("--step-telemetry", dest="step_telemetry", action="store_true", default=False)
+    parser.add_argument("--no-step-telemetry", dest="step_telemetry", action="store_false")
+    parser.add_argument("--strict-env", dest="strict_env", action="store_true", default=True)
+    parser.add_argument("--no-strict-env", dest="strict_env", action="store_false")
     parser.add_argument("--dry-run", action="store_true", default=False)
     parser.add_argument("--execute-suite", action="store_true", default=False)
     parser.add_argument("--preictal-horizon-s", type=float, default=1800.0)

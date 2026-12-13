@@ -43,6 +43,7 @@ from src.training.datasets import (
     BranchMode,
     RepresentationMode,
     RobustEntropyNormalizer,
+    SharedRecordTensorCache,
     WindowSampleRef,
     iter_streaming_record_windows,
 )
@@ -195,6 +196,7 @@ class StreamingInferenceConfig:
     entropy_iqr_clip: float | None = None
     filter_causality: str | None = None
     filter_family: str | None = None
+    preload_records_to_ram: bool = True
     seed: int = 42
     sync_every_n_records: int = 1
     max_runtime_seconds: float | None = None
@@ -234,6 +236,7 @@ class StreamingInferenceEngine:
         expected_experiment_id: str | None = None,
         durable_sync_manager: DurableCloudSyncManager | None = None,
         durable_sync_dir: Path | str | None = None,
+        shared_record_cache: SharedRecordTensorCache | None = None,
     ) -> None:
         config.validate()
         self.config = config
@@ -245,6 +248,12 @@ class StreamingInferenceEngine:
         self.chunks_dir = self.output_dir / "chunks"
         self.device = torch.device(device)
         self.expected_experiment_id = expected_experiment_id
+        self.shared_record_cache: SharedRecordTensorCache | None = shared_record_cache
+        self._effective_record_cache: SharedRecordTensorCache | None = (
+            shared_record_cache
+            if shared_record_cache is not None
+            else (SharedRecordTensorCache() if config.preload_records_to_ram else None)
+        )
 
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.chunks_dir.mkdir(parents=True, exist_ok=True)
@@ -273,10 +282,20 @@ class StreamingInferenceEngine:
             )
 
         extra_meta = dict(self.checkpoint_meta.get("extra_metadata") or {})
+        ckpt_prep_raw = extra_meta.get("preprocessing_semantic_spec")
+        ckpt_prep_spec = ckpt_prep_raw if isinstance(ckpt_prep_raw, Mapping) else {}
         self.preprocessing_semantic_spec: dict[str, Any] = build_preprocessing_semantic_spec(
             branch_mode=self.config.branch_mode,
-            filter_causality=self.config.filter_causality,
-            filter_family=self.config.filter_family,
+            filter_causality=(
+                self.config.filter_causality
+                if self.config.filter_causality is not None
+                else ckpt_prep_spec.get("filter_causality")
+            ),
+            filter_family=(
+                self.config.filter_family
+                if self.config.filter_family is not None
+                else ckpt_prep_spec.get("filter_family")
+            ),
             temporal_sfreq_hz=(
                 self.config.temporal_sfreq_hz
                 if self.config.temporal_sfreq_hz is not None
@@ -502,6 +521,8 @@ class StreamingInferenceEngine:
             on_the_fly_256hz_multiband=self.preprocessing_semantic_spec["on_the_fly_256hz_multiband"],
             broadband_decimate_256_to_128hz=self.preprocessing_semantic_spec["broadband_decimate_256_to_128hz"],
             use_entropy=self.use_entropy,
+            shared_cache=self._effective_record_cache,
+            preload_to_ram=self.config.preload_records_to_ram,
         ):
             # Strict target/oracle stripping before invoking model forward!
             x_temp_raw, x_ent_raw = _extract_pure_model_inputs(chunk, require_entropy=self.use_entropy)

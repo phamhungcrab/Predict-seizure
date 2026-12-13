@@ -502,6 +502,16 @@ def per_window_zscore_2d(window_ct: np.ndarray, *, eps: float = 1e-6) -> np.ndar
     return np.ascontiguousarray((arr - mean) / (std + np.float32(eps)), dtype=np.float32)
 
 
+def per_window_zscore_batch_3d(batch_bct: np.ndarray, *, eps: float = 1e-6) -> np.ndarray:
+    """Vectorized zero-leakage per-window, per-channel Z-score on `[B, C, T]` EEG (bit-exact with 2D)."""
+    arr = np.asarray(batch_bct, dtype=np.float32)
+    if arr.ndim != 3:
+        raise ValueError(f"per_window_zscore_batch_3d expects 3D [B, C, T], got shape {arr.shape}.")
+    mean = arr.mean(axis=-1, keepdims=True)
+    std = arr.std(axis=-1, keepdims=True)
+    return np.ascontiguousarray((arr - mean) / (std + np.float32(eps)), dtype=np.float32)
+
+
 def _compute_on_the_fly_multiband_256hz(
     window_ct: np.ndarray,
     *,
@@ -757,6 +767,103 @@ class _BoundedMemmapPool:
         return len(self._pool)
 
 
+class SharedRecordTensorCache:
+    """RAM-budgeted, read-only, process-wide cache of C-contiguous shard `.npy` arrays.
+
+    Eliminates per-window OS page-fault and disk-seek overhead during random-access training
+    and streaming inference across multi-fold runs while capping memory usage and gracefully
+    falling back to read-only memory maps when the RAM budget is reached.
+    """
+
+    DEFAULT_MAX_CAP_BYTES: int = 18 * 1024 * 1024 * 1024
+    DEFAULT_FALLBACK_BYTES: int = 4 * 1024 * 1024 * 1024
+
+    def __init__(self, max_ram_bytes: int | None = None) -> None:
+        if max_ram_bytes is None:
+            resolved_budget = self._detect_default_budget_bytes()
+        else:
+            if int(max_ram_bytes) < 0:
+                raise ValueError(f"max_ram_bytes must be >= 0, got {max_ram_bytes}")
+            resolved_budget = int(max_ram_bytes)
+        self.max_ram_bytes: int = resolved_budget
+        self._arrays: dict[Path, np.ndarray] = {}
+        self._current_bytes: int = 0
+        self._hits: int = 0
+        self._misses: int = 0
+        self._budget_fallbacks: int = 0
+
+    @classmethod
+    def _detect_default_budget_bytes(cls) -> int:
+        try:
+            import psutil
+
+            avail = int(psutil.virtual_memory().available)
+            return min(int(avail * 0.55), cls.DEFAULT_MAX_CAP_BYTES)
+        except Exception:
+            return cls.DEFAULT_FALLBACK_BYTES
+
+    def contains(self, npy_path: Path | str) -> bool:
+        return Path(npy_path).resolve() in self._arrays
+
+    def get(self, npy_path: Path | str) -> np.ndarray | None:
+        """Return a read-only C-contiguous RAM array if cached or within budget, else None."""
+        key = Path(npy_path).resolve()
+        cached = self._arrays.get(key)
+        if cached is not None:
+            self._hits += 1
+            return cached
+
+        self._misses += 1
+        if self.max_ram_bytes <= 0:
+            self._budget_fallbacks += 1
+            return None
+
+        mm = np.load(key, mmap_mode="r", allow_pickle=False)
+        try:
+            nbytes = int(mm.nbytes)
+            if self._current_bytes + nbytes > self.max_ram_bytes:
+                self._budget_fallbacks += 1
+                return None
+            # Always force an independent RAM copy so closing the mmap handle never invalidates `arr`.
+            arr = np.array(mm, copy=True, order="C")
+        finally:
+            _close_mmap_handle(mm)
+
+        arr.flags.writeable = False
+        self._arrays[key] = arr
+        self._current_bytes += int(arr.nbytes)
+        return arr
+
+    def preload_paths(self, paths: Sequence[Path | str]) -> dict[str, int]:
+        loaded = 0
+        skipped = 0
+        for p in paths:
+            if self.get(p) is not None:
+                loaded += 1
+            else:
+                skipped += 1
+        return {
+            "loaded": loaded,
+            "skipped": skipped,
+            "current_bytes": self._current_bytes,
+            "max_ram_bytes": self.max_ram_bytes,
+        }
+
+    def stats(self) -> dict[str, int]:
+        return {
+            "max_ram_bytes": int(self.max_ram_bytes),
+            "current_bytes": int(self._current_bytes),
+            "n_arrays": len(self._arrays),
+            "hits": int(self._hits),
+            "misses": int(self._misses),
+            "budget_fallbacks": int(self._budget_fallbacks),
+        }
+
+    def clear(self) -> None:
+        self._arrays.clear()
+        self._current_bytes = 0
+
+
 class EEGModelInputAdapter:
     """Adapts canonical memmap window tensors into Phase 03-06 PyTorch model layouts."""
 
@@ -789,6 +896,30 @@ class EEGModelInputAdapter:
         if arr.ndim == 2:
             return np.ascontiguousarray(arr, dtype=np.float32)
         raise ValueError(f"Unsupported temporal tensor rank {arr.ndim} with shape {arr.shape}")
+
+    def adapt_batch(self, temporal_batch: np.ndarray) -> np.ndarray:
+        """Vectorized batch layout adapter bit-exact with stacking `adapt_sample`."""
+        arr = np.asarray(temporal_batch, dtype=np.float32)
+        if self.representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ):
+            if arr.ndim != 3:
+                raise ValueError(
+                    f"{self.representation_mode.value} batch expects 3D [B, C, T], got shape {arr.shape}"
+                )
+            if self.time_first:
+                return np.ascontiguousarray(np.swapaxes(arr, 1, 2), dtype=np.float32)
+            return np.ascontiguousarray(arr, dtype=np.float32)
+
+        if arr.ndim == 4:
+            if self.flatten_bands_channels:
+                b_dim, f_dim, c_dim, t_dim = arr.shape
+                flat = arr.reshape(b_dim, f_dim * c_dim, t_dim)
+                if self.time_first:
+                    return np.ascontiguousarray(np.swapaxes(flat, 1, 2), dtype=np.float32)
+                return np.ascontiguousarray(flat, dtype=np.float32)
+            return np.ascontiguousarray(arr, dtype=np.float32)
+        if arr.ndim == 3:
+            return np.ascontiguousarray(arr, dtype=np.float32)
+        raise ValueError(f"Unsupported temporal batch rank {arr.ndim} with shape {arr.shape}")
 
 
 class EEGWindowDataset(Dataset):
@@ -823,6 +954,8 @@ class EEGWindowDataset(Dataset):
         broadband_decimate_256_to_128hz: bool = False,
         use_entropy: bool = True,
         zscore_eps: float = 1e-6,
+        shared_cache: SharedRecordTensorCache | None = None,
+        preload_to_ram: bool | None = None,
     ) -> None:
         role_val = split_role.value if isinstance(split_role, SplitRole) else str(split_role).strip()
         if augment_fn is not None and role_val != SplitRole.FIT_TRAIN.value:
@@ -885,6 +1018,12 @@ class EEGWindowDataset(Dataset):
         self._temporal_sfreq_hz: dict[str, float | None] = {}
         self._entropy_paths: dict[str, tuple[Path, ...]] = {}
         self._shard_provenance: dict[str, str] = {}
+        self._shared_cache: SharedRecordTensorCache | None = shared_cache
+        self.preload_to_ram: bool = (
+            (shared_cache is not None) if preload_to_ram is None else bool(preload_to_ram)
+        )
+        self._ram_arrays: dict[Path, np.ndarray] = {}
+        self._all_records_ram_resident: bool = False
 
         unique_records = sorted({s.record_id for s in self.samples})
         for rec_id in unique_records:
@@ -934,6 +1073,39 @@ class EEGWindowDataset(Dataset):
                 if self._entropy_dim_inferred is None:
                     self._entropy_dim_inferred = dim_sum
 
+        if self.preload_to_ram and unique_records:
+            cache = (
+                self._shared_cache
+                if self._shared_cache is not None
+                else SharedRecordTensorCache()
+            )
+            all_loaded = True
+            for rec_id in unique_records:
+                t_path = self._temporal_paths[rec_id]
+                t_arr = cache.get(t_path)
+                if t_arr is not None:
+                    self._ram_arrays[t_path] = t_arr
+                else:
+                    all_loaded = False
+                if self._emit_entropy and self.use_entropy:
+                    for e_path in self._entropy_paths.get(rec_id, ()):
+                        e_arr = cache.get(e_path)
+                        if e_arr is not None:
+                            self._ram_arrays[e_path] = e_arr
+                        else:
+                            all_loaded = False
+            self._all_records_ram_resident = all_loaded
+
+    @property
+    def all_records_ram_resident(self) -> bool:
+        return bool(self._all_records_ram_resident)
+
+    def _get_array(self, path: Path) -> np.ndarray:
+        ram_arr = self._ram_arrays.get(path)
+        if ram_arr is not None:
+            return ram_arr
+        return self._pool().get(path)
+
     def _pool(self) -> _BoundedMemmapPool:
         if self._memmap_pool is None:
             self._memmap_pool = _BoundedMemmapPool(max_open=self._max_open_memmaps)
@@ -956,13 +1128,15 @@ class EEGWindowDataset(Dataset):
         state = self.__dict__.copy()
         state["_memmap_pool"] = None
         state["_sos_256_cache"] = None
+        state["_ram_arrays"] = {}
+        state["_shared_cache"] = None
         return state
 
     def __len__(self) -> int:
         return len(self.samples)
 
     def _read_temporal_window(self, ref: WindowSampleRef) -> np.ndarray:
-        mm = self._pool().get(self._temporal_paths[ref.record_id])
+        mm = self._get_array(self._temporal_paths[ref.record_id])
         if self._temporal_is_continuous[ref.record_id]:
             shard_sf = self._temporal_sfreq_hz.get(ref.record_id)
             ref_sf = float(ref.sampling_rate) if float(ref.sampling_rate) > 0.0 else 256.0
@@ -1009,7 +1183,7 @@ class EEGWindowDataset(Dataset):
             return np.zeros((dim,), dtype=np.float32)
         parts = []
         for path in self._entropy_paths[ref.record_id]:
-            mm = self._pool().get(path)
+            mm = self._get_array(path)
             part = np.array(mm[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
             self.entropy_cache_bytes_read += int(part.nbytes)
             parts.append(part)
@@ -1131,6 +1305,19 @@ def create_eeg_dataloader(
     )
 
 
+def _is_contiguous_indices(indices: Sequence[int]) -> bool:
+    n = len(indices)
+    if n == 0:
+        return False
+    first = indices[0]
+    if indices[-1] - first + 1 != n:
+        return False
+    for k in range(1, n):
+        if indices[k] != first + k:
+            return False
+    return True
+
+
 def iter_streaming_record_windows(
     samples: Sequence[WindowSampleRef],
     *,
@@ -1148,8 +1335,10 @@ def iter_streaming_record_windows(
     broadband_decimate_256_to_128hz: bool = False,
     use_entropy: bool = True,
     zscore_eps: float = 1e-6,
+    shared_cache: SharedRecordTensorCache | None = None,
+    preload_to_ram: bool | None = None,
 ) -> Iterator[dict[str, Any]]:
-    """Chronological streaming validation/inference iterator opening at most 1 record at a time."""
+    """Chronological streaming validation/inference iterator with vectorized batch gather."""
     if batch_size < 1:
         raise ValueError(f"batch_size must be >= 1, got {batch_size}")
     if branch_mode == BranchMode.BRANCH_B_CAUSAL_STREAMING:
@@ -1167,6 +1356,12 @@ def iter_streaming_record_windows(
         bool(branch_mode == BranchMode.BRANCH_A_OFFLINE)
         if per_window_zscore_on_raw_256hz is None
         else bool(per_window_zscore_on_raw_256hz)
+    )
+    eff_preload = (shared_cache is not None) if preload_to_ram is None else bool(preload_to_ram)
+    local_cache: SharedRecordTensorCache | None = (
+        shared_cache
+        if shared_cache is not None
+        else (SharedRecordTensorCache() if eff_preload else None)
     )
     t_dir = Path(temporal_layer_dir)
     # True zero-entropy I/O bypass: never open entropy_layer_dir when use_entropy=False!
@@ -1197,26 +1392,61 @@ def iter_streaming_record_windows(
             raw_sf = 128.0
         shard_sf: float | None = None if raw_sf is None else float(raw_sf)
 
-        t_mm = np.load(t_dir / spec.filename, mmap_mode="r", allow_pickle=False)
-        e_mms: list[np.ndarray] = []
+        t_path = t_dir / spec.filename
+        opened_mmaps: list[np.ndarray] = []
+        t_src: np.ndarray | None = local_cache.get(t_path) if (eff_preload and local_cache is not None) else None
+        if t_src is None:
+            t_src = np.load(t_path, mmap_mode="r", allow_pickle=False)
+            opened_mmaps.append(t_src)
+
+        e_srcs: list[np.ndarray] = []
         try:
             if e_dir is not None and use_entropy:
                 ent_meta = load_shard_metadata(e_dir, rec_id)
                 validate_branch_provenance(branch_mode, ent_meta, require_complete=True, is_entropy_layer=True)
                 for name in entropy_array_names:
                     arr_spec = ent_meta.arrays[name]
-                    e_mms.append(
-                        np.load(e_dir / arr_spec.filename, mmap_mode="r", allow_pickle=False)
+                    e_path = e_dir / arr_spec.filename
+                    e_arr: np.ndarray | None = (
+                        local_cache.get(e_path) if (eff_preload and local_cache is not None) else None
                     )
+                    if e_arr is None:
+                        e_arr = np.load(e_path, mmap_mode="r", allow_pickle=False)
+                        opened_mmaps.append(e_arr)
+                    e_srcs.append(e_arr)
+
+            use_per_sample_temporal = bool(
+                on_the_fly_256hz_multiband
+                or representation_mode == RepresentationMode.MULTIBAND_256HZ
+                or broadband_decimate_256_to_128hz
+            )
 
             for start in range(0, len(rec_refs_sorted), batch_size):
                 chunk = rec_refs_sorted[start : start + batch_size]
-                t_list = []
-                e_list = []
-                y_list = []
-                w_ids = []
-                for ref in chunk:
-                    if is_cont:
+                n_chunk = len(chunk)
+                local_idxs = [int(ref.local_window_idx) for ref in chunk]
+                contig_idxs = _is_contiguous_indices(local_idxs)
+
+                if not is_cont and not use_per_sample_temporal:
+                    if contig_idxs:
+                        i0 = local_idxs[0]
+                        raw_batch = np.array(
+                            t_src[i0 : i0 + n_chunk], dtype=np.float32, copy=True, order="C"
+                        )
+                    else:
+                        raw_batch = np.array(
+                            t_src[local_idxs], dtype=np.float32, copy=True, order="C"
+                        )
+                    if (
+                        representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
+                        and raw_batch.ndim == 3
+                        and effective_zscore_raw
+                    ):
+                        raw_batch = per_window_zscore_batch_3d(raw_batch, eps=float(zscore_eps))
+                    temporal_np = adp.adapt_batch(raw_batch)
+                elif is_cont and not use_per_sample_temporal:
+                    bounds: list[tuple[int, int]] = []
+                    for ref in chunk:
                         ref_sf = float(ref.sampling_rate) if float(ref.sampling_rate) > 0.0 else 256.0
                         if shard_sf is not None and abs(shard_sf - ref_sf) > 1e-3:
                             scale = shard_sf / ref_sf
@@ -1225,49 +1455,87 @@ def iter_streaming_record_windows(
                         else:
                             s0 = int(ref.start_sample)
                             s1 = int(ref.end_sample)
-                        raw_slice = t_mm[:, s0:s1]
-                    else:
-                        raw_slice = t_mm[ref.local_window_idx]
-                    arr_t = np.array(raw_slice, dtype=np.float32, copy=True)
-                    if is_cont and (
-                        on_the_fly_256hz_multiband
-                        or representation_mode == RepresentationMode.MULTIBAND_256HZ
-                    ):
-                        arr_t, sos_256_cache = _compute_on_the_fly_multiband_256hz(
-                            arr_t,
-                            sfreq=float(ref.sampling_rate) if ref.sampling_rate > 0 else 256.0,
-                            zscore_eps=float(zscore_eps),
-                            sos_list=sos_256_cache,
-                        )
-                    else:
-                        if broadband_decimate_256_to_128hz and arr_t.ndim == 2:
-                            arr_t = decimate_broadband_256_to_128hz(arr_t)
+                        bounds.append((s0, s1))
+                    win_len = bounds[0][1] - bounds[0][0]
+                    if all((b1 - b0) == win_len for b0, b1 in bounds):
+                        raw_batch = np.empty((n_chunk, int(t_src.shape[0]), win_len), dtype=np.float32)
+                        for idx_i, (s0, s1) in enumerate(bounds):
+                            raw_batch[idx_i] = t_src[:, s0:s1]
                         if (
                             representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
-                            and arr_t.ndim == 2
                             and effective_zscore_raw
                         ):
-                            arr_t = per_window_zscore_2d(arr_t, eps=float(zscore_eps))
-                    t_list.append(adp.adapt_sample(arr_t))
-                    if use_entropy and e_mms:
-                        vec = np.concatenate(
-                            [
-                                np.array(m[ref.local_window_idx], dtype=np.float32, copy=True).reshape(-1)
-                                for m in e_mms
-                            ],
-                            axis=0,
-                        )
-                        if entropy_normalizer is not None:
-                            vec = entropy_normalizer.transform(vec[None, :])[0]
-                        e_list.append(vec)
-                    y_list.append(float(ref.label))
-                    w_ids.append(ref.window_id)
+                            raw_batch = per_window_zscore_batch_3d(raw_batch, eps=float(zscore_eps))
+                        temporal_np = adp.adapt_batch(raw_batch)
+                    else:
+                        t_list_var = []
+                        for s0, s1 in bounds:
+                            arr_t = np.array(t_src[:, s0:s1], dtype=np.float32, copy=True)
+                            if (
+                                representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
+                                and effective_zscore_raw
+                            ):
+                                arr_t = per_window_zscore_2d(arr_t, eps=float(zscore_eps))
+                            t_list_var.append(adp.adapt_sample(arr_t))
+                        temporal_np = np.stack(t_list_var, axis=0).astype(np.float32)
+                else:
+                    t_list = []
+                    for ref in chunk:
+                        if is_cont:
+                            ref_sf = float(ref.sampling_rate) if float(ref.sampling_rate) > 0.0 else 256.0
+                            if shard_sf is not None and abs(shard_sf - ref_sf) > 1e-3:
+                                scale = shard_sf / ref_sf
+                                s0 = int(round(ref.start_sample * scale))
+                                s1 = s0 + int(round((ref.end_sample - ref.start_sample) * scale))
+                            else:
+                                s0 = int(ref.start_sample)
+                                s1 = int(ref.end_sample)
+                            raw_slice = t_src[:, s0:s1]
+                        else:
+                            raw_slice = t_src[ref.local_window_idx]
+                        arr_t = np.array(raw_slice, dtype=np.float32, copy=True)
+                        if is_cont and (
+                            on_the_fly_256hz_multiband
+                            or representation_mode == RepresentationMode.MULTIBAND_256HZ
+                        ):
+                            arr_t, sos_256_cache = _compute_on_the_fly_multiband_256hz(
+                                arr_t,
+                                sfreq=float(ref.sampling_rate) if ref.sampling_rate > 0 else 256.0,
+                                zscore_eps=float(zscore_eps),
+                                sos_list=sos_256_cache,
+                            )
+                        else:
+                            if broadband_decimate_256_to_128hz and arr_t.ndim == 2:
+                                arr_t = decimate_broadband_256_to_128hz(arr_t)
+                            if (
+                                representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
+                                and arr_t.ndim == 2
+                                and effective_zscore_raw
+                            ):
+                                arr_t = per_window_zscore_2d(arr_t, eps=float(zscore_eps))
+                        t_list.append(adp.adapt_sample(arr_t))
+                    temporal_np = np.stack(t_list, axis=0).astype(np.float32)
 
                 inputs: dict[str, Any] = {
-                    "temporal": torch.from_numpy(np.stack(t_list, axis=0).astype(np.float32)),
+                    "temporal": torch.from_numpy(np.ascontiguousarray(temporal_np, dtype=np.float32)),
                 }
-                if e_list:
-                    inputs["entropy"] = torch.from_numpy(np.stack(e_list, axis=0).astype(np.float32))
+
+                if use_entropy and e_srcs:
+                    e_parts: list[np.ndarray] = []
+                    for m in e_srcs:
+                        if contig_idxs:
+                            i0 = local_idxs[0]
+                            part_b = np.array(m[i0 : i0 + n_chunk], dtype=np.float32, copy=True)
+                        else:
+                            part_b = np.array(m[local_idxs], dtype=np.float32, copy=True)
+                        e_parts.append(part_b.reshape(n_chunk, -1))
+                    e_batch = np.concatenate(e_parts, axis=1).astype(np.float32, copy=False)
+                    if entropy_normalizer is not None:
+                        e_batch = entropy_normalizer.transform(e_batch)
+                    inputs["entropy"] = torch.from_numpy(np.ascontiguousarray(e_batch, dtype=np.float32))
+
+                w_ids = [ref.window_id for ref in chunk]
+                y_list = [float(ref.label) for ref in chunk]
                 validate_no_target_leakage_in_inputs(inputs.keys())
                 yield {
                     "record_id": rec_id,
@@ -1277,6 +1545,5 @@ def iter_streaming_record_windows(
                     "targets": torch.tensor(y_list, dtype=torch.float32),
                 }
         finally:
-            _close_mmap_handle(t_mm)
-            for mm in e_mms:
+            for mm in opened_mmaps:
                 _close_mmap_handle(mm)

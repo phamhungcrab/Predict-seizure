@@ -60,6 +60,7 @@ from src.training.datasets import (
     EpochAwareDeterministicSampler,
     RepresentationMode,
     RobustEntropyNormalizer,
+    SharedRecordTensorCache,
     create_eeg_dataloader,
     resolve_augmentation_fn,
 )
@@ -177,11 +178,18 @@ def _batch_tensor_sha256(tensor: torch.Tensor) -> str:
     return hashlib.sha256(arr.tobytes()).hexdigest()
 
 
+@torch.no_grad()
 def _flatten_model_param_norm(model: torch.nn.Module) -> float:
-    total_sq = 0.0
-    for p in model.parameters():
-        total_sq += float(p.detach().float().pow(2).sum().item())
-    return math.sqrt(total_sq)
+    """Compute global parameter L2 norm with a single device-to-host synchronization."""
+    params = [p.detach().float() for p in model.parameters()]
+    if not params:
+        return 0.0
+    first_dev = params[0].device
+    if all(p.device == first_dev for p in params) and hasattr(torch, "_foreach_norm"):
+        norms = torch._foreach_norm(params, 2.0)
+        return float(torch.linalg.vector_norm(torch.stack(norms).to(dtype=torch.float64)).item())
+    norms = [torch.linalg.vector_norm(p).to(device=first_dev, dtype=torch.float64) for p in params]
+    return float(torch.linalg.vector_norm(torch.stack(norms)).item())
 
 
 class CosineDecayLR(LRScheduler):
@@ -272,6 +280,7 @@ class TrainingEngineConfig:
     max_consecutive_skipped_amp_steps: int = 16
     min_grad_scale: float = 1.0
     record_step_telemetry: bool = True
+    preload_records_to_ram: bool = True
     temporal_array_name: str = "X_multiband"
     representation_mode: str = RepresentationMode.MULTIBAND_128HZ.value
     branch_mode: str = BranchMode.BRANCH_A_OFFLINE.value
@@ -416,6 +425,7 @@ class TrainingEngine:
         current_hardware_provenance: HardwareProvenance | Mapping[str, Any] | None = None,
         durable_sync_manager: DurableCloudSyncManager | None = None,
         durable_sync_dir: Path | str | None = None,
+        shared_record_cache: SharedRecordTensorCache | None = None,
     ) -> None:
         config.validate()
         self.config = config
@@ -426,6 +436,12 @@ class TrainingEngine:
         self.output_dir = Path(output_dir)
         self.seed_manager = seed_manager
         self.device = torch.device(device)
+        self.shared_record_cache: SharedRecordTensorCache | None = shared_record_cache
+        self._effective_record_cache: SharedRecordTensorCache | None = (
+            shared_record_cache
+            if shared_record_cache is not None
+            else (SharedRecordTensorCache() if config.preload_records_to_ram else None)
+        )
 
         self.checkpoints_dir = self.output_dir / "checkpoints"
         self.telemetry_dir = self.output_dir / "telemetry"
@@ -679,6 +695,8 @@ class TrainingEngine:
             on_the_fly_256hz_multiband=self.config.on_the_fly_256hz_multiband,
             broadband_decimate_256_to_128hz=self.config.broadband_decimate_256_to_128hz,
             use_entropy=effective_use_entropy,
+            shared_cache=self._effective_record_cache,
+            preload_to_ram=self.config.preload_records_to_ram,
         )
         train_sampler = EpochAwareDeterministicSampler(
             train_samples,
@@ -709,6 +727,8 @@ class TrainingEngine:
             on_the_fly_256hz_multiband=self.config.on_the_fly_256hz_multiband,
             broadband_decimate_256_to_128hz=self.config.broadband_decimate_256_to_128hz,
             use_entropy=effective_use_entropy,
+            shared_cache=self._effective_record_cache,
+            preload_to_ram=self.config.preload_records_to_ram,
         )
         return train_ds, train_sampler, val_ds
 
@@ -949,16 +969,23 @@ class TrainingEngine:
         else:
             self._seed_training_loop_rng()
 
+        eff_train_workers = 0 if train_ds.all_records_ram_resident else int(self.config.num_workers)
+        eff_val_workers = (
+            0
+            if (val_ds.all_records_ram_resident or (self.device.type == "cpu" and len(val_ds) <= 256))
+            else int(self.config.num_workers)
+        )
         pin_mem = bool(self.config.pin_memory and self.device.type == "cuda")
-        use_persistent = bool(self.config.persistent_workers and self.config.num_workers > 0)
-        prefetch = int(self.config.prefetch_factor) if self.config.num_workers > 0 else None
+        use_persistent = bool(self.config.persistent_workers and eff_train_workers > 0)
+        train_prefetch = int(self.config.prefetch_factor) if eff_train_workers > 0 else None
+        val_prefetch = int(self.config.prefetch_factor) if eff_val_workers > 0 else None
 
         train_loader = create_eeg_dataloader(
             train_ds,
             batch_sampler=train_sampler,
-            num_workers=self.config.num_workers,
+            num_workers=eff_train_workers,
             pin_memory=pin_mem,
-            prefetch_factor=prefetch,
+            prefetch_factor=train_prefetch,
             persistent_workers=use_persistent,
             seed_manager=self.seed_manager,
             patient_id=self.fold.patient_id,
@@ -970,13 +997,9 @@ class TrainingEngine:
             batch_size=self.config.eval_batch_size,
             shuffle=False,
             drop_last=False,
-            num_workers=0 if (self.device.type == "cpu" and len(val_ds) <= 256) else self.config.num_workers,
+            num_workers=eff_val_workers,
             pin_memory=pin_mem,
-            prefetch_factor=(
-                None
-                if (self.device.type == "cpu" and len(val_ds) <= 256)
-                else prefetch
-            ),
+            prefetch_factor=val_prefetch,
             persistent_workers=False,
             seed_manager=self.seed_manager,
             patient_id=self.fold.patient_id,

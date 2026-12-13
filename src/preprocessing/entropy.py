@@ -24,14 +24,16 @@ from __future__ import annotations
 
 import logging
 import math
+import os
 import traceback
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
 import antropy as ant
+import numba
 import numpy as np
-from numba import njit
+from numba import njit, prange
 from scipy.signal import periodogram
 
 log = logging.getLogger("eeg.entropy")
@@ -71,6 +73,7 @@ class EntropyConfig:
     spe_normalize: bool = True
     replace_math_edge_cases_with_zero: bool = True
     fail_on_corrupt_input: bool = True
+    parallel_channels: bool = True
 
     def validate(self) -> None:
         if self.sfreq <= 0:
@@ -117,6 +120,7 @@ class EntropyConfig:
             spe_normalize=bool(payload.get("spe_normalize", True)),
             replace_math_edge_cases_with_zero=bool(payload.get("replace_math_edge_cases_with_zero", True)),
             fail_on_corrupt_input=bool(payload.get("fail_on_corrupt_input", True)),
+            parallel_channels=bool(payload.get("parallel_channels", True)),
         )
         cfg.validate()
         return cfg
@@ -272,6 +276,16 @@ def _numba_sampen_batch_m2(signals_2d_f64: np.ndarray, radii: np.ndarray) -> np.
     return out
 
 
+@njit(parallel=True)
+def _numba_sampen_batch_m2_parallel(signals_2d_f64: np.ndarray, radii: np.ndarray) -> np.ndarray:
+    """Multi-core channel-parallel exact order=2 Sample Entropy over (M, T) float64 batch (`max_abs_diff == 0.0`)."""
+    n_rows = signals_2d_f64.shape[0]
+    out = np.empty(n_rows, dtype=np.float64)
+    for row in prange(n_rows):
+        out[row] = _numba_sampen_sorted_m2(signals_2d_f64[row], radii[row])
+    return out
+
+
 @njit
 def _numba_sampen_batch_general(signals_2d_f64: np.ndarray, order: int, radii: np.ndarray) -> np.ndarray:
     """Run exact general-order Sample Entropy over (M, T) float64 batch."""
@@ -282,63 +296,116 @@ def _numba_sampen_batch_general(signals_2d_f64: np.ndarray, order: int, radii: n
     return out
 
 
-@njit
-def _numba_perm_entropy_order3_batch(signals_2d: np.ndarray, delay: int, normalize: bool) -> np.ndarray:
-    """Exact Bandt & Pompe (2002) order-3 Permutation Entropy with antropy <= tie-breaking."""
-    n_rows, n_times = signals_2d.shape
-    n_embed = n_times - 2 * delay
+@njit(parallel=True)
+def _numba_sampen_batch_general_parallel(signals_2d_f64: np.ndarray, order: int, radii: np.ndarray) -> np.ndarray:
+    """Multi-core channel-parallel exact general-order Sample Entropy over (M, T) float64 batch."""
+    n_rows = signals_2d_f64.shape[0]
     out = np.empty(n_rows, dtype=np.float64)
-    inv_norm = 1.0 / math.log2(6.0)
-
-    for row in range(n_rows):
-        c0 = 0
-        c1 = 0
-        c2 = 0
-        c3 = 0
-        c4 = 0
-        c5 = 0
-        c6 = 0
-        c7 = 0
-        for i in range(n_embed):
-            a = signals_2d[row, i]
-            b = signals_2d[row, i + delay]
-            c = signals_2d[row, i + 2 * delay]
-            key = (4 if a <= b else 0) + (2 if a <= c else 0) + (1 if b <= c else 0)
-            if key == 0:
-                c0 += 1
-            elif key == 1:
-                c1 += 1
-            elif key == 2:
-                c2 += 1
-            elif key == 3:
-                c3 += 1
-            elif key == 4:
-                c4 += 1
-            elif key == 5:
-                c5 += 1
-            elif key == 6:
-                c6 += 1
-            else:
-                c7 += 1
-
-        h = 0.0
-        inv_n = 1.0 / n_embed
-        for cnt in (c0, c1, c2, c3, c4, c5, c6, c7):
-            if cnt > 0:
-                p = cnt * inv_n
-                h -= p * math.log2(p)
-        if normalize:
-            h *= inv_norm
-            if h < 0.0:
-                h = 0.0
-            elif h > 1.0:
-                h = 1.0
-        out[row] = h
+    for row in prange(n_rows):
+        out[row] = _numba_sampen_sorted_general(signals_2d_f64[row], order, radii[row])
     return out
 
 
-def warmup_entropy_jit() -> None:
-    """Pre-compile Numba entropy kernels once inside a worker process on tiny dummy data."""
+@njit
+def _numba_perm_entropy_order3_row(row_sig: np.ndarray, delay: int, normalize: bool) -> float:
+    """Exact single-row Bandt & Pompe (2002) order-3 Permutation Entropy with antropy <= tie-breaking."""
+    n_embed = row_sig.shape[0] - 2 * delay
+    inv_norm = 1.0 / math.log2(6.0)
+    c0 = 0
+    c1 = 0
+    c2 = 0
+    c3 = 0
+    c4 = 0
+    c5 = 0
+    c6 = 0
+    c7 = 0
+    for i in range(n_embed):
+        a = row_sig[i]
+        b = row_sig[i + delay]
+        c = row_sig[i + 2 * delay]
+        key = (4 if a <= b else 0) + (2 if a <= c else 0) + (1 if b <= c else 0)
+        if key == 0:
+            c0 += 1
+        elif key == 1:
+            c1 += 1
+        elif key == 2:
+            c2 += 1
+        elif key == 3:
+            c3 += 1
+        elif key == 4:
+            c4 += 1
+        elif key == 5:
+            c5 += 1
+        elif key == 6:
+            c6 += 1
+        else:
+            c7 += 1
+
+    h = 0.0
+    inv_n = 1.0 / n_embed
+    for cnt in (c0, c1, c2, c3, c4, c5, c6, c7):
+        if cnt > 0:
+            p = cnt * inv_n
+            h -= p * math.log2(p)
+    if normalize:
+        h *= inv_norm
+        if h < 0.0:
+            h = 0.0
+        elif h > 1.0:
+            h = 1.0
+    return h
+
+
+@njit
+def _numba_perm_entropy_order3_batch(signals_2d: np.ndarray, delay: int, normalize: bool) -> np.ndarray:
+    """Exact Bandt & Pompe (2002) order-3 Permutation Entropy with antropy <= tie-breaking."""
+    n_rows = signals_2d.shape[0]
+    out = np.empty(n_rows, dtype=np.float64)
+    for row in range(n_rows):
+        out[row] = _numba_perm_entropy_order3_row(signals_2d[row], delay, normalize)
+    return out
+
+
+@njit(parallel=True)
+def _numba_perm_entropy_order3_batch_parallel(signals_2d: np.ndarray, delay: int, normalize: bool) -> np.ndarray:
+    """Multi-core channel-parallel exact order-3 Permutation Entropy (`max_abs_diff == 0.0`)."""
+    n_rows = signals_2d.shape[0]
+    out = np.empty(n_rows, dtype=np.float64)
+    for row in prange(n_rows):
+        out[row] = _numba_perm_entropy_order3_row(signals_2d[row], delay, normalize)
+    return out
+
+
+_ENTROPY_JIT_WARMED: bool = False
+
+
+def _should_use_parallel_entropy(
+    n_rows: int,
+    *,
+    cfg_parallel: bool = True,
+    explicit_parallel: bool | None = None,
+) -> bool:
+    """Resolve whether to dispatch channel-parallel `@njit(parallel=True)` kernels without oversubscription."""
+    if explicit_parallel is False:
+        return False
+    if explicit_parallel is None and not cfg_parallel:
+        return False
+    if n_rows < 4:
+        return False
+    # Never oversubscribe inside single-thread pinned ProcessPoolExecutor shard-builder workers.
+    if explicit_parallel is None and os.environ.get("NUMBA_NUM_THREADS") == "1":
+        return False
+    try:
+        return int(numba.get_num_threads()) > 1
+    except Exception:
+        return False
+
+
+def warmup_entropy_jit(*, include_parallel: bool = True) -> None:
+    """Pre-compile Numba serial & parallel entropy kernels once per process on tiny dummy data."""
+    global _ENTROPY_JIT_WARMED
+    if _ENTROPY_JIT_WARMED:
+        return
     dummy64 = np.linspace(0.0, 1.0, 32, dtype=np.float64).reshape(1, 32)
     dummy32 = dummy64.astype(np.float32)
     radii = np.array([0.05], dtype=np.float64)
@@ -346,6 +413,15 @@ def warmup_entropy_jit() -> None:
     _numba_sampen_batch_general(dummy64, 2, radii)
     _numba_perm_entropy_order3_batch(dummy32, 1, True)
     _numba_perm_entropy_order3_batch(dummy64, 1, True)
+    if include_parallel and os.environ.get("NUMBA_NUM_THREADS") != "1":
+        dummy64_4 = np.ascontiguousarray(np.repeat(dummy64, 4, axis=0))
+        dummy32_4 = np.ascontiguousarray(np.repeat(dummy32, 4, axis=0))
+        radii_4 = np.repeat(radii, 4)
+        _numba_sampen_batch_m2_parallel(dummy64_4, radii_4)
+        _numba_sampen_batch_general_parallel(dummy64_4, 2, radii_4)
+        _numba_perm_entropy_order3_batch_parallel(dummy32_4, 1, True)
+        _numba_perm_entropy_order3_batch_parallel(dummy64_4, 1, True)
+    _ENTROPY_JIT_WARMED = True
 
 
 def sample_entropy_fast(
@@ -406,6 +482,7 @@ def perm_entropy_batch_fast(
     order: int = 3,
     delay: int = 1,
     normalize: bool = True,
+    parallel: bool | None = None,
 ) -> np.ndarray:
     """Batched exact Permutation Entropy matching antropy.perm_entropy."""
     arr = np.ascontiguousarray(signals_2d)
@@ -414,6 +491,9 @@ def perm_entropy_batch_fast(
     if arr.shape[0] == 0:
         return np.zeros((0,), dtype=np.float64)
     if order == 3:
+        use_par = _should_use_parallel_entropy(arr.shape[0], cfg_parallel=True, explicit_parallel=parallel)
+        if use_par:
+            return _numba_perm_entropy_order3_batch_parallel(arr, int(delay), bool(normalize))
         return _numba_perm_entropy_order3_batch(arr, int(delay), bool(normalize))
     if order == 4:
         return np.asarray(ant.perm_entropy(arr, order=4, delay=delay, normalize=normalize), dtype=np.float64)
@@ -476,6 +556,7 @@ def compute_entropy_batch_fast(
     *,
     record_id: str = "unknown_record",
     window_id_offset: int = 0,
+    parallel: bool | None = None,
 ) -> EntropyBatchResult:
     """Compute raw SE, SPE, PE on (N, C, T) windows with strict NaN/Inf rejection and zero silent failures."""
     cfg.validate()
@@ -507,14 +588,25 @@ def compute_entropy_batch_fast(
             raise CorruptSignalError(msg)
 
     flat_2d = np.ascontiguousarray(arr.reshape(n_win * n_ch, n_time))
+    use_par = _should_use_parallel_entropy(
+        flat_2d.shape[0],
+        cfg_parallel=bool(cfg.parallel_channels),
+        explicit_parallel=parallel,
+    )
     try:
         # Sample Entropy (r computed in input dtype matching antropy.sample_entropy verbatim)
         radii = (cfg.sampen_tolerance_factor * np.std(flat_2d, axis=-1, ddof=cfg.sampen_ddof)).astype(np.float64)
         flat_2d_f64 = np.ascontiguousarray(flat_2d, dtype=np.float64)
         if cfg.sampen_order == 2:
-            se_raw = _numba_sampen_batch_m2(flat_2d_f64, radii).reshape(n_win, n_ch)
+            if use_par:
+                se_raw = _numba_sampen_batch_m2_parallel(flat_2d_f64, radii).reshape(n_win, n_ch)
+            else:
+                se_raw = _numba_sampen_batch_m2(flat_2d_f64, radii).reshape(n_win, n_ch)
         else:
-            se_raw = _numba_sampen_batch_general(flat_2d_f64, cfg.sampen_order, radii).reshape(n_win, n_ch)
+            if use_par:
+                se_raw = _numba_sampen_batch_general_parallel(flat_2d_f64, cfg.sampen_order, radii).reshape(n_win, n_ch)
+            else:
+                se_raw = _numba_sampen_batch_general(flat_2d_f64, cfg.sampen_order, radii).reshape(n_win, n_ch)
 
         # Spectral Entropy (batched FFT periodogram)
         spe_raw, _zero_pow = spectral_entropy_batch_fast(flat_2d, sfreq=cfg.sfreq, normalize=cfg.spe_normalize)
@@ -526,6 +618,7 @@ def compute_entropy_batch_fast(
             order=cfg.perm_order,
             delay=cfg.perm_delay,
             normalize=cfg.perm_normalize,
+            parallel=use_par,
         ).reshape(n_win, n_ch)
     except CorruptSignalError:
         raise

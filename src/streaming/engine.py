@@ -41,7 +41,7 @@ from src.data.schema import ChannelMappingSpec, TARGET_AND_ORACLE_FIELDS
 from src.evaluation.alarm_policy import AlarmPolicyConfig
 from src.evaluation.calibration import BaseScoreCalibrator, IdentityCalibrator
 from src.evaluation.validator import TimelineOrderError
-from src.preprocessing.entropy import EntropyConfig, compute_entropy_batch_fast
+from src.preprocessing.entropy import EntropyConfig, compute_entropy_batch_fast, warmup_entropy_jit
 from src.streaming.online_threshold import (
     OnlineThresholdConfig,
     PastOnlyAdaptiveThresholdController,
@@ -496,6 +496,8 @@ class CausalStreamingEngine:
         self.entropy_normalizer = entropy_normalizer
         self.channel_mapping_spec = channel_mapping_spec
         self._entropy_cfg = EntropyConfig(sfreq=float(config.sfreq_hz))
+        if bool(config.use_entropy):
+            warmup_entropy_jit()
 
         # ── Build deterministic causal DSP kernels (float64) ──────────────────
         self._sos_main: np.ndarray = _build_causal_sos_cascade(
