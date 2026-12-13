@@ -54,13 +54,21 @@ IMBALANCE_POLICIES: frozenset[str] = frozenset(
     }
 )
 
-BRANCH_B_ALLOWED_CAUSALITY_TAGS: frozenset[str] = frozenset(
+BRANCH_B_STRICT_CAUSAL_TAGS: frozenset[str] = frozenset(
+    {
+        "CAUSAL_ZERO_LOOKAHEAD",
+    }
+)
+
+BRANCH_B_RAW_NEUTRAL_TAGS: frozenset[str] = frozenset(
     {
         "SHARED_RAW_UNFILTERED",
         "BRANCH_NEUTRAL_RAW",
-        "CAUSAL_ZERO_LOOKAHEAD",
-        "CAUSAL_STREAMING",
     }
+)
+
+BRANCH_B_ALLOWED_CAUSALITY_TAGS: frozenset[str] = (
+    BRANCH_B_STRICT_CAUSAL_TAGS | BRANCH_B_RAW_NEUTRAL_TAGS | frozenset({"CAUSAL_STREAMING"})
 )
 
 NON_CAUSAL_CAUSALITY_TAGS: frozenset[str] = frozenset(
@@ -72,14 +80,15 @@ NON_CAUSAL_CAUSALITY_TAGS: frozenset[str] = frozenset(
 )
 
 
-class BranchProvenanceError(ValueError):
-    """Raised when a causal Branch B consumer is handed a non-causal Branch A cache."""
+class BranchProvenanceError(DataLeakageError):
+    """Raised (as a DataLeakageError subclass) when a causal Branch B consumer is handed a non-causal Branch A cache."""
 
 
 class RepresentationMode(str, Enum):
     """Supported temporal input representations for Phase 03-06 PyTorch models."""
 
     RAW_256HZ = "raw_256hz"
+    RAW_128HZ = "raw_128hz"
     MULTIBAND_128HZ = "multiband_128hz"
     MULTIBAND_256HZ = "multiband_256hz"
 
@@ -129,8 +138,18 @@ def validate_branch_provenance(
     shard_meta: ShardMetadata,
     *,
     require_complete: bool = True,
+    is_entropy_layer: bool = False,
 ) -> None:
-    """Reject non-causal Branch A caches when loading for Branch B causal pipelines."""
+    """Reject non-causal Branch A caches when loading for Branch B causal pipelines (`P06-E`).
+
+    For `BranchMode.BRANCH_B_CAUSAL_STREAMING`:
+      - Any shard carrying `branch_a` layer provenance or a non-causal tag is hard-rejected
+        with `BranchProvenanceError` (subclass of `DataLeakageError`).
+      - Entropy layers (`is_entropy_layer=True`) and all filtered/derived Branch B temporal
+        layers STRICTLY require `causality_tag == "CAUSAL_ZERO_LOOKAHEAD"`.
+      - Unfiltered branch-neutral Layer-1 shards (`layer1_shared_raw` with
+        `SHARED_RAW_UNFILTERED`) remain permitted exclusively as raw temporal inputs.
+    """
     if require_complete and shard_meta.state != ShardState.COMPLETE:
         raise RuntimeError(
             f"Refusing to load non-COMPLETE shard '{shard_meta.shard_id}' "
@@ -141,17 +160,31 @@ def validate_branch_provenance(
     layer_norm = shard_meta.layer.strip().lower()
 
     if branch_mode == BranchMode.BRANCH_B_CAUSAL_STREAMING:
-        if (
-            tag in NON_CAUSAL_CAUSALITY_TAGS
-            or tag not in BRANCH_B_ALLOWED_CAUSALITY_TAGS
-            or layer_norm.startswith("branch_a")
-        ):
+        if tag in NON_CAUSAL_CAUSALITY_TAGS or layer_norm.startswith("branch_a"):
             raise BranchProvenanceError(
-                f"Branch mixing rejected: Branch B consumer requires causal/branch-neutral "
-                f"provenance in {sorted(BRANCH_B_ALLOWED_CAUSALITY_TAGS)}, but shard "
-                f"'{shard_meta.shard_id}' has layer='{shard_meta.layer}', "
-                f"causality_tag='{shard_meta.causality_tag}'."
+                f"Branch mixing rejected: Branch B consumer requires causal provenance "
+                f"('CAUSAL_ZERO_LOOKAHEAD'), but shard '{shard_meta.shard_id}' has "
+                f"layer='{shard_meta.layer}', causality_tag='{shard_meta.causality_tag}'."
             )
+        if is_entropy_layer:
+            if tag not in BRANCH_B_STRICT_CAUSAL_TAGS:
+                raise BranchProvenanceError(
+                    f"Branch mixing rejected: Branch B causal entropy layer MUST carry "
+                    f"causality_tag='CAUSAL_ZERO_LOOKAHEAD', but shard '{shard_meta.shard_id}' "
+                    f"has layer='{shard_meta.layer}', causality_tag='{shard_meta.causality_tag}'."
+                )
+        else:
+            is_shared_raw = (
+                tag in BRANCH_B_RAW_NEUTRAL_TAGS
+                and ("shared_raw" in layer_norm or "layer1" in layer_norm or layer_norm == "raw")
+            )
+            if not is_shared_raw and tag not in BRANCH_B_STRICT_CAUSAL_TAGS:
+                raise BranchProvenanceError(
+                    f"Branch mixing rejected: Branch B temporal consumer requires "
+                    f"causality_tag='CAUSAL_ZERO_LOOKAHEAD' (or branch-neutral Layer-1 "
+                    f"'SHARED_RAW_UNFILTERED'), but shard '{shard_meta.shard_id}' has "
+                    f"layer='{shard_meta.layer}', causality_tag='{shard_meta.causality_tag}'."
+                )
 
 
 class RobustEntropyNormalizer:
@@ -740,9 +773,11 @@ class EEGModelInputAdapter:
 
     def adapt_sample(self, temporal: np.ndarray) -> np.ndarray:
         arr = np.asarray(temporal, dtype=np.float32)
-        if self.representation_mode == RepresentationMode.RAW_256HZ:
+        if self.representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ):
             if arr.ndim != 2:
-                raise ValueError(f"RAW_256HZ expects 2D [C, T] window, got shape {arr.shape}")
+                raise ValueError(
+                    f"{self.representation_mode.value} expects 2D [C, T] window, got shape {arr.shape}"
+                )
             return np.ascontiguousarray(arr.T if self.time_first else arr, dtype=np.float32)
 
         if arr.ndim == 3:
@@ -821,6 +856,18 @@ class EEGWindowDataset(Dataset):
         )
         self.on_the_fly_256hz_multiband = bool(on_the_fly_256hz_multiband)
         self.broadband_decimate_256_to_128hz = bool(broadband_decimate_256_to_128hz)
+        if self.branch_mode == BranchMode.BRANCH_B_CAUSAL_STREAMING:
+            if self.broadband_decimate_256_to_128hz:
+                raise BranchProvenanceError(
+                    "Branch mixing rejected: on-the-fly scipy.signal.resample_poly decimation is non-causal "
+                    "and forbidden under BranchMode.BRANCH_B_CAUSAL_STREAMING; use precomputed causal "
+                    "branch_b/B_causal_broadband_128hz shards instead."
+                )
+            if self.on_the_fly_256hz_multiband or self.representation_mode == RepresentationMode.MULTIBAND_256HZ:
+                raise BranchProvenanceError(
+                    "Branch mixing rejected: on-the-fly sosfiltfilt multiband extraction is non-causal "
+                    "and forbidden under BranchMode.BRANCH_B_CAUSAL_STREAMING; use CausalMultibandFilterbank shards."
+                )
         self.use_entropy = bool(use_entropy)
         self.zscore_eps = float(zscore_eps)
         self.entropy_cache_bytes_read: int = 0
@@ -835,13 +882,16 @@ class EEGWindowDataset(Dataset):
 
         self._temporal_paths: dict[str, Path] = {}
         self._temporal_is_continuous: dict[str, bool] = {}
+        self._temporal_sfreq_hz: dict[str, float | None] = {}
         self._entropy_paths: dict[str, tuple[Path, ...]] = {}
         self._shard_provenance: dict[str, str] = {}
 
         unique_records = sorted({s.record_id for s in self.samples})
         for rec_id in unique_records:
             meta = load_shard_metadata(self.temporal_layer_dir, rec_id)
-            validate_branch_provenance(self.branch_mode, meta, require_complete=True)
+            validate_branch_provenance(
+                self.branch_mode, meta, require_complete=True, is_entropy_layer=False
+            )
             if self.temporal_array_name not in meta.arrays:
                 raise KeyError(
                     f"Logical array '{self.temporal_array_name}' missing in shard '{meta.shard_id}'. "
@@ -850,14 +900,25 @@ class EEGWindowDataset(Dataset):
             spec = meta.arrays[self.temporal_array_name]
             self._temporal_paths[rec_id] = self.temporal_layer_dir / spec.filename
             self._temporal_is_continuous[rec_id] = (
-                self.representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.MULTIBAND_256HZ)
+                self.representation_mode
+                in (
+                    RepresentationMode.RAW_256HZ,
+                    RepresentationMode.RAW_128HZ,
+                    RepresentationMode.MULTIBAND_256HZ,
+                )
                 and len(spec.shape) == 2
             )
+            raw_sf = meta.extra.get("sfreq_hz")
+            if raw_sf is None and self.representation_mode == RepresentationMode.RAW_128HZ:
+                raw_sf = 128.0
+            self._temporal_sfreq_hz[rec_id] = None if raw_sf is None else float(raw_sf)
             self._shard_provenance[rec_id] = meta.causality_tag
 
             if self._emit_entropy and self.entropy_layer_dir is not None:
                 ent_meta = load_shard_metadata(self.entropy_layer_dir, rec_id)
-                validate_branch_provenance(self.branch_mode, ent_meta, require_complete=True)
+                validate_branch_provenance(
+                    self.branch_mode, ent_meta, require_complete=True, is_entropy_layer=True
+                )
                 ent_files: list[Path] = []
                 dim_sum = 0
                 for name in self.entropy_array_names:
@@ -903,19 +964,31 @@ class EEGWindowDataset(Dataset):
     def _read_temporal_window(self, ref: WindowSampleRef) -> np.ndarray:
         mm = self._pool().get(self._temporal_paths[ref.record_id])
         if self._temporal_is_continuous[ref.record_id]:
-            raw_slice = mm[:, ref.start_sample : ref.end_sample]
+            shard_sf = self._temporal_sfreq_hz.get(ref.record_id)
+            ref_sf = float(ref.sampling_rate) if float(ref.sampling_rate) > 0.0 else 256.0
+            if shard_sf is not None and abs(shard_sf - ref_sf) > 1e-3:
+                scale = shard_sf / ref_sf
+                s0 = int(round(ref.start_sample * scale))
+                s1 = s0 + int(round((ref.end_sample - ref.start_sample) * scale))
+            else:
+                s0 = int(ref.start_sample)
+                s1 = int(ref.end_sample)
+            raw_slice = mm[:, s0:s1]
             arr = np.array(raw_slice, dtype=np.float32, copy=True, order="C")
             if self.on_the_fly_256hz_multiband or self.representation_mode == RepresentationMode.MULTIBAND_256HZ:
                 mb, self._sos_256_cache = _compute_on_the_fly_multiband_256hz(
                     arr,
-                    sfreq=float(ref.sampling_rate) if ref.sampling_rate > 0 else 256.0,
+                    sfreq=ref_sf,
                     zscore_eps=self.zscore_eps,
                     sos_list=self._sos_256_cache,
                 )
                 return mb
             if self.broadband_decimate_256_to_128hz and arr.ndim == 2:
                 arr = decimate_broadband_256_to_128hz(arr)
-            if self.representation_mode == RepresentationMode.RAW_256HZ and self.per_window_zscore_on_raw_256hz:
+            if (
+                self.representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
+                and self.per_window_zscore_on_raw_256hz
+            ):
                 return per_window_zscore_2d(arr, eps=self.zscore_eps)
             return arr
         raw_slice = mm[ref.local_window_idx]
@@ -923,7 +996,7 @@ class EEGWindowDataset(Dataset):
         if self.broadband_decimate_256_to_128hz and arr.ndim == 2:
             arr = decimate_broadband_256_to_128hz(arr)
         if (
-            self.representation_mode == RepresentationMode.RAW_256HZ
+            self.representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
             and arr.ndim == 2
             and self.per_window_zscore_on_raw_256hz
         ):
@@ -1079,6 +1152,17 @@ def iter_streaming_record_windows(
     """Chronological streaming validation/inference iterator opening at most 1 record at a time."""
     if batch_size < 1:
         raise ValueError(f"batch_size must be >= 1, got {batch_size}")
+    if branch_mode == BranchMode.BRANCH_B_CAUSAL_STREAMING:
+        if broadband_decimate_256_to_128hz:
+            raise BranchProvenanceError(
+                "Branch mixing rejected: on-the-fly scipy.signal.resample_poly decimation is non-causal "
+                "and forbidden under BranchMode.BRANCH_B_CAUSAL_STREAMING."
+            )
+        if on_the_fly_256hz_multiband or representation_mode == RepresentationMode.MULTIBAND_256HZ:
+            raise BranchProvenanceError(
+                "Branch mixing rejected: on-the-fly sosfiltfilt multiband extraction is non-causal "
+                "and forbidden under BranchMode.BRANCH_B_CAUSAL_STREAMING."
+            )
     effective_zscore_raw = (
         bool(branch_mode == BranchMode.BRANCH_A_OFFLINE)
         if per_window_zscore_on_raw_256hz is None
@@ -1097,19 +1181,28 @@ def iter_streaming_record_windows(
     for rec_id, rec_refs in grouped.items():
         rec_refs_sorted = sorted(rec_refs, key=lambda r: (r.start_sample, r.local_window_idx))
         meta = load_shard_metadata(t_dir, rec_id)
-        validate_branch_provenance(branch_mode, meta, require_complete=True)
+        validate_branch_provenance(branch_mode, meta, require_complete=True, is_entropy_layer=False)
         spec = meta.arrays[temporal_array_name]
         is_cont = (
-            representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.MULTIBAND_256HZ)
+            representation_mode
+            in (
+                RepresentationMode.RAW_256HZ,
+                RepresentationMode.RAW_128HZ,
+                RepresentationMode.MULTIBAND_256HZ,
+            )
             and len(spec.shape) == 2
         )
+        raw_sf = meta.extra.get("sfreq_hz")
+        if raw_sf is None and representation_mode == RepresentationMode.RAW_128HZ:
+            raw_sf = 128.0
+        shard_sf: float | None = None if raw_sf is None else float(raw_sf)
 
         t_mm = np.load(t_dir / spec.filename, mmap_mode="r", allow_pickle=False)
         e_mms: list[np.ndarray] = []
         try:
             if e_dir is not None and use_entropy:
                 ent_meta = load_shard_metadata(e_dir, rec_id)
-                validate_branch_provenance(branch_mode, ent_meta, require_complete=True)
+                validate_branch_provenance(branch_mode, ent_meta, require_complete=True, is_entropy_layer=True)
                 for name in entropy_array_names:
                     arr_spec = ent_meta.arrays[name]
                     e_mms.append(
@@ -1123,11 +1216,18 @@ def iter_streaming_record_windows(
                 y_list = []
                 w_ids = []
                 for ref in chunk:
-                    raw_slice = (
-                        t_mm[:, ref.start_sample : ref.end_sample]
-                        if is_cont
-                        else t_mm[ref.local_window_idx]
-                    )
+                    if is_cont:
+                        ref_sf = float(ref.sampling_rate) if float(ref.sampling_rate) > 0.0 else 256.0
+                        if shard_sf is not None and abs(shard_sf - ref_sf) > 1e-3:
+                            scale = shard_sf / ref_sf
+                            s0 = int(round(ref.start_sample * scale))
+                            s1 = s0 + int(round((ref.end_sample - ref.start_sample) * scale))
+                        else:
+                            s0 = int(ref.start_sample)
+                            s1 = int(ref.end_sample)
+                        raw_slice = t_mm[:, s0:s1]
+                    else:
+                        raw_slice = t_mm[ref.local_window_idx]
                     arr_t = np.array(raw_slice, dtype=np.float32, copy=True)
                     if is_cont and (
                         on_the_fly_256hz_multiband
@@ -1143,7 +1243,7 @@ def iter_streaming_record_windows(
                         if broadband_decimate_256_to_128hz and arr_t.ndim == 2:
                             arr_t = decimate_broadband_256_to_128hz(arr_t)
                         if (
-                            representation_mode == RepresentationMode.RAW_256HZ
+                            representation_mode in (RepresentationMode.RAW_256HZ, RepresentationMode.RAW_128HZ)
                             and arr_t.ndim == 2
                             and effective_zscore_raw
                         ):

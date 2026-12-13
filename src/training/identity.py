@@ -37,6 +37,7 @@ from src.training.split_reader import CanonicalSplitFold, REQUIRED_SPLIT_ROLES
 
 IDENTITY_SCHEMA_VERSION: str = "1.0.0"
 PREPROCESSING_CONTRACT_VERSION: str = "5.1.0"
+PREPROCESSING_CONTRACT_VERSION_V6: str = "6.0.0"
 
 TRAINING_IDENTITY_AXES: tuple[str, ...] = (
     "dataset_fingerprint",
@@ -103,6 +104,14 @@ def build_preprocessing_semantic_spec(
     branch_mode: str = "branch_a_offline",
     filter_causality: str | None = None,
     filter_family: str | None = None,
+    filter_coefficients_sha256: str | None = None,
+    filtering_scope: str | None = None,
+    filter_state_policy: str | None = None,
+    warmup_policy: str | None = None,
+    resampling_semantics: str | None = None,
+    normalization_semantics: str | None = None,
+    entropy_algorithm_and_input_causality: str | None = None,
+    channel_mapping_sha256: str | None = None,
     bandpass_hz: Sequence[float] = (0.5, 70.0),
     notch_hz: Sequence[float] = (50.0, 60.0),
     temporal_sfreq_hz: float | None = None,
@@ -114,17 +123,44 @@ def build_preprocessing_semantic_spec(
     broadband_decimate_256_to_128hz: bool = False,
     use_entropy: bool = True,
     entropy_iqr_clip: float | None = None,
-    preprocessing_contract_version: str = PREPROCESSING_CONTRACT_VERSION,
+    preprocessing_contract_version: str | None = None,
 ) -> dict[str, Any]:
-    """Construct canonical fold-invariant DSP & representation semantic spec (Phase 05.1+).
+    """Construct canonical fold-invariant DSP & representation semantic spec (`v5.1.0` & `v6.0.0`).
 
-    Unlike per-fold shard SHA-256 hashes (which naturally vary across LOSO fold subsets),
-    this semantic spec is strictly invariant across folds of the same experiment and
-    cryptographically separates Branch A offline vs Branch B causal streaming, 128 Hz vs
-    256 Hz, broadband-decimated 128 Hz vs 5-band 128 Hz, and entropy usage/clipping.
+    Backward-compatibility guarantee:
+      - Historical Branch A calls omitting Phase 06 v6 fields keep exact `v5.1.0` schema and
+        identical SHA-256 digests.
+      - Any Branch B (`branch_b_causal_streaming`), explicit `preprocessing_contract_version="6.0.0"`,
+        or call supplying v6 causal metadata emits the full `v6.0.0` contract binding:
+        `filter_coefficients_sha256`, `filter_family`, `filter_causality`, `filtering_scope`,
+        `filter_state_policy`, `warmup_policy`, `resampling_semantics`, `normalization_semantics`,
+        `representation_mode`, `entropy_algorithm_and_input_causality`, `temporal_sfreq_hz`,
+        `channel_mapping_sha256`, and `preprocessing_contract_version`.
     """
     b_mode = str(branch_mode).strip().lower()
     is_causal = "branch_b" in b_mode or "causal" in b_mode
+    has_v6_fields = any(
+        x is not None
+        for x in (
+            filter_coefficients_sha256,
+            filtering_scope,
+            filter_state_policy,
+            warmup_policy,
+            resampling_semantics,
+            normalization_semantics,
+            entropy_algorithm_and_input_causality,
+            channel_mapping_sha256,
+        )
+    )
+    if preprocessing_contract_version is not None:
+        resolved_contract_ver = str(preprocessing_contract_version).strip()
+    elif is_causal or has_v6_fields:
+        resolved_contract_ver = PREPROCESSING_CONTRACT_VERSION_V6
+    else:
+        resolved_contract_ver = PREPROCESSING_CONTRACT_VERSION
+
+    emit_v6 = resolved_contract_ver >= "6.0.0" or has_v6_fields
+
     resolved_causality = (
         str(filter_causality).strip().lower()
         if filter_causality is not None and str(filter_causality).strip()
@@ -133,20 +169,25 @@ def build_preprocessing_semantic_spec(
     resolved_family = (
         str(filter_family).strip().lower()
         if filter_family is not None and str(filter_family).strip()
-        else ("scipy_sosfilt_stateful_v1" if is_causal else "mne_fir_iir_module3_v17")
+        else (
+            "scipy_sosfilt_iir_butter4_notch_v1"
+            if (is_causal and emit_v6)
+            else ("scipy_sosfilt_stateful_v1" if is_causal else "mne_fir_iir_module3_v17")
+        )
     )
     rep_mode = str(representation_mode).strip().lower()
     dec_128 = bool(broadband_decimate_256_to_128hz)
     if temporal_sfreq_hz is not None:
         resolved_sfreq = float(temporal_sfreq_hz)
-    elif dec_128 or rep_mode == "multiband_128hz":
+    elif dec_128 or rep_mode in ("multiband_128hz", "raw_128hz"):
         resolved_sfreq = 128.0
     else:
         resolved_sfreq = 256.0
     resolved_zscore = (
         (not is_causal) if per_window_zscore_on_raw_256hz is None else bool(per_window_zscore_on_raw_256hz)
     )
-    return {
+
+    spec: dict[str, Any] = {
         "branch_mode": b_mode,
         "filter_causality": resolved_causality,
         "filter_family": resolved_family,
@@ -161,8 +202,77 @@ def build_preprocessing_semantic_spec(
         "broadband_decimate_256_to_128hz": dec_128,
         "use_entropy": bool(use_entropy),
         "entropy_iqr_clip": None if entropy_iqr_clip is None else float(entropy_iqr_clip),
-        "preprocessing_contract_version": str(preprocessing_contract_version),
+        "preprocessing_contract_version": resolved_contract_ver,
     }
+
+    if emit_v6:
+        resolved_scope = (
+            str(filtering_scope).strip().lower()
+            if filtering_scope is not None and str(filtering_scope).strip()
+            else (
+                "continuous_causal_stream_stateful"
+                if is_causal
+                else "full_edf_zero_phase_offline"
+            )
+        )
+        resolved_state_policy = (
+            str(filter_state_policy).strip().lower()
+            if filter_state_policy is not None and str(filter_state_policy).strip()
+            else (
+                "split_isolated_physical_continuity"
+                if is_causal
+                else "per_edf_independent_zero_phase"
+            )
+        )
+        resolved_warmup = (
+            str(warmup_policy).strip().lower()
+            if warmup_policy is not None and str(warmup_policy).strip()
+            else ("first_sample_step_free_2s_warmup" if is_causal else "none_offline_reflect_pad")
+        )
+        if resampling_semantics is not None and str(resampling_semantics).strip():
+            resolved_resamp = str(resampling_semantics).strip().lower()
+        elif is_causal and resolved_sfreq <= 128.0 + 1e-6:
+            resolved_resamp = "causal_fir_hamming41_56hz_stateful_polyphase_2x"
+        elif dec_128:
+            resolved_resamp = "offline_resample_poly_up1_down2"
+        elif rep_mode == "multiband_128hz":
+            resolved_resamp = "offline_decimate_fir_zero_phase_2x"
+        else:
+            resolved_resamp = "none_native_256hz"
+
+        if normalization_semantics is not None and str(normalization_semantics).strip():
+            resolved_norm = str(normalization_semantics).strip().lower()
+        elif resolved_zscore:
+            resolved_norm = "window_end_zscore_observed_10s_buffer" if is_causal else "per_window_zscore_offline"
+        else:
+            resolved_norm = "raw_passthrough_no_window_zscore"
+
+        if entropy_algorithm_and_input_causality is not None and str(entropy_algorithm_and_input_causality).strip():
+            resolved_ent_caus = str(entropy_algorithm_and_input_causality).strip().lower()
+        elif not bool(use_entropy):
+            resolved_ent_caus = "disabled_true_zero_entropy_bypass"
+        elif is_causal:
+            resolved_ent_caus = "antropy_numba_se_spe_pe_on_causal_256hz_windows"
+        else:
+            resolved_ent_caus = "antropy_numba_se_spe_pe_on_offline_256hz_windows"
+
+        spec.update(
+            {
+                "filter_coefficients_sha256": (
+                    "" if filter_coefficients_sha256 is None else str(filter_coefficients_sha256).strip().lower()
+                ),
+                "filtering_scope": resolved_scope,
+                "filter_state_policy": resolved_state_policy,
+                "warmup_policy": resolved_warmup,
+                "resampling_semantics": resolved_resamp,
+                "normalization_semantics": resolved_norm,
+                "entropy_algorithm_and_input_causality": resolved_ent_caus,
+                "channel_mapping_sha256": (
+                    "" if channel_mapping_sha256 is None else str(channel_mapping_sha256).strip().lower()
+                ),
+            }
+        )
+    return spec
 
 
 def compute_preprocessing_semantic_fingerprint(
@@ -607,7 +717,7 @@ def build_inference_identity_contract(
     model_fp = compute_model_fingerprint(model_cfg)
     rep_mode_str = str(config.representation_mode)
     zscore_256 = getattr(config, "per_window_zscore_on_raw_256hz", None)
-    if zscore_256 is None and rep_mode_str == "raw_256hz":
+    if zscore_256 is None and rep_mode_str in ("raw_256hz", "raw_128hz"):
         zscore_256 = bool(extra.get("per_window_zscore_on_raw_256hz", True))
     otf_mb_256 = getattr(config, "on_the_fly_256hz_multiband", None)
     if otf_mb_256 is None and rep_mode_str == "multiband_256hz":
@@ -633,7 +743,9 @@ def build_inference_identity_contract(
             t_sfreq = 128.0
         elif extra.get("temporal_sfreq_hz") is not None:
             t_sfreq = float(extra["temporal_sfreq_hz"])
-    canonical_default_sfreq = 128.0 if rep_mode_str.strip().lower() == "multiband_128hz" else 256.0
+    canonical_default_sfreq = (
+        128.0 if rep_mode_str.strip().lower() in ("multiband_128hz", "raw_128hz") else 256.0
+    )
     effective_t_sfreq = (
         float(t_sfreq)
         if (
@@ -863,8 +975,10 @@ class ExperimentConfigResolver:
             cfg["model"]["entropy_fusion_mode"] = str(ov["entropy_fusion_mode"]).strip()
         if ov.get("stem_stride") is not None:
             cfg["model"]["stem_stride"] = int(ov["stem_stride"])
+        if ov.get("causal_padding") is not None:
+            cfg["model"]["causal_padding"] = bool(ov["causal_padding"])
 
-        # Dataset representation & Phase 05.1 DSP semantic overrides
+        # Dataset representation & Phase 05.1/06 DSP semantic overrides
         for ov_k, ds_k in (
             ("representation_mode", "representation_mode"),
             ("temporal_array_name", "temporal_array_name"),
@@ -874,6 +988,14 @@ class ExperimentConfigResolver:
             ("temporal_sfreq_hz", "temporal_sfreq_hz"),
             ("filter_causality", "filter_causality"),
             ("filter_family", "filter_family"),
+            ("filter_coefficients_sha256", "filter_coefficients_sha256"),
+            ("filtering_scope", "filtering_scope"),
+            ("filter_state_policy", "filter_state_policy"),
+            ("warmup_policy", "warmup_policy"),
+            ("resampling_semantics", "resampling_semantics"),
+            ("normalization_semantics", "normalization_semantics"),
+            ("channel_mapping_sha256", "channel_mapping_sha256"),
+            ("branch_mode", "branch_mode"),
         ):
             if ov.get(ov_k) is not None:
                 cfg["dataset"][ds_k] = ov[ov_k]
@@ -1026,7 +1148,15 @@ class ExperimentConfigResolver:
                 raise ConfigConflictError(
                     f"Patient conflict: dataset.patient_id='{patient_id}' contradicts temporal_layer_rel='{temp_rel}'."
                 )
-        if ent_rel:
+        if ent_rel and ent_rel.lower() != "none":
+            if branch == "branch_b" and "branch_a/" in ent_rel:
+                raise ConfigConflictError(
+                    f"Branch conflict: branch='branch_b' cannot point entropy_layer_rel to Branch A path '{ent_rel}'."
+                )
+            if branch == "branch_a" and "branch_b/" in ent_rel:
+                raise ConfigConflictError(
+                    f"Branch conflict: branch='branch_a' contradicts Branch B entropy_layer_rel '{ent_rel}'."
+                )
             ent_parts = [p for p in ent_rel.split("/") if p]
             if ent_parts and ent_parts[-1].startswith("chb") and ent_parts[-1] != patient_id:
                 raise ConfigConflictError(

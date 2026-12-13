@@ -438,17 +438,28 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
             )
 
         x = self._prepare_temporal_channels_first(x_temporal)
-        branch_outs = [branch(x) for branch in self.stem_branches]
+        h = self.forward_temporal_features(x)
+        return self.forward_head_from_temporal_features(h, x_entropy=x_entropy)
+
+    def forward_temporal_features(self, x_channels_first: torch.Tensor) -> torch.Tensor:
+        """Compute post-TCN temporal feature map `[B, tcn_channels, T_out]` from `[B, F*C, T]`."""
+        branch_outs = [branch(x_channels_first) for branch in self.stem_branches]
         h = torch.cat(branch_outs, dim=1)
         h = F.gelu(self.stem_bn(self.stem_proj(h)))
         h = F.gelu(self.stage2_bn(self.stage2_conv(h)))
-
         for blk in self.tcn_blocks:
             h = blk(h)
+        return h
 
-        # Dual global pooling (avg + max): strictly deterministic on CPU and CUDA!
-        avg_pool = h.mean(dim=-1)
-        max_pool = h.amax(dim=-1)
+    def forward_head_from_temporal_features(
+        self,
+        h_tcn: torch.Tensor,
+        *,
+        x_entropy: torch.Tensor | None = None,
+    ) -> ModelForwardOutput:
+        """Apply dual global pooling (avg + max), optional entropy fusion, and urgency head."""
+        avg_pool = h_tcn.mean(dim=-1)
+        max_pool = h_tcn.amax(dim=-1)
         t = F.gelu(self.t_proj(torch.cat((avg_pool, max_pool), dim=-1)))
 
         if self.use_entropy:
@@ -551,3 +562,183 @@ class MultiScaleCNNTCNModel(BaseEEGForecastingModel):
                 "asymptotic_temporal_cost": f"O(L * K * C) with L={t2}, K={self.config.tcn_kernel}, C={self.config.tcn_channels}",
             },
         }
+
+
+class CausalIncrementalTCNStreamer:
+    """Exact stateful ring-buffer causal convolution streamer for `MultiScaleCNNTCNModel(causal_padding=True)` (`P06-G`).
+
+    Maintains per-layer causal left-context buffers of width `(kernel_size - 1) * dilation` across
+    the multi-scale stem, Stage-2 strided conv, and all dilated separable TCN residual blocks, plus
+    a trailing `window_tcn_steps` feature ring buffer for dual global pooling (`avg + max`).
+
+    Mathematical guarantees (in `model.eval()` mode):
+      1. Streaming an input sequence chunk-by-chunk (chunk length multiple of `output_stride`)
+         produces the exact same causal TCN feature map as running `model.forward_temporal_features`
+         on the entire sequence (`max_abs_diff < 1e-5` in float32).
+      2. Feeding an isolated `window_samples` window after `reset()` (in 1 or multiple chunks)
+         produces the exact same `(urgency, logits)` as `model(x_window, x_entropy)`.
+      3. `get_state()` / `set_state()` yields bit-exact (`max_abs_diff == 0.0`) mid-stream resume.
+    """
+
+    def __init__(
+        self,
+        model: MultiScaleCNNTCNModel,
+        *,
+        window_samples: int = 1280,
+    ) -> None:
+        if not model.config.causal_padding:
+            raise ValueError(
+                "CausalIncrementalTCNStreamer requires MultiScaleCNNTCNModel with causal_padding=True."
+            )
+        self.model: MultiScaleCNNTCNModel = model
+        self.stem_stride: int = int(model.config.stem_stride)
+        self.stage2_stride: int = int(model.config.stage2_stride)
+        self.output_stride: int = self.stem_stride * self.stage2_stride
+        if window_samples < self.output_stride or window_samples % self.output_stride != 0:
+            raise ValueError(
+                f"window_samples ({window_samples}) must be a positive multiple of output_stride ({self.output_stride})."
+            )
+        self.window_samples: int = int(window_samples)
+        self.window_tcn_steps: int = self.window_samples // self.output_stride
+
+        self._stem_bufs: list[torch.Tensor] = []
+        self._stage2_buf: torch.Tensor | None = None
+        self._tcn_dw1_bufs: list[torch.Tensor] = []
+        self._tcn_dw2_bufs: list[torch.Tensor] = []
+        self._feature_ring: torch.Tensor | None = None
+        self.input_samples_seen: int = 0
+        self.feature_steps_seen: int = 0
+        self.reset()
+
+    def _device_and_dtype(self) -> tuple[torch.device, torch.dtype]:
+        p = next(self.model.parameters())
+        return p.device, p.dtype
+
+    def reset(self) -> None:
+        """Zero all layer-wise causal ring buffers (called at start and physical recording gaps)."""
+        dev, dt = self._device_and_dtype()
+        feat_in = self.model.config.temporal_in_features
+        stem_ch = self.model.config.stem_channels
+        tcn_ch = self.model.config.tcn_channels
+
+        self._stem_bufs = [
+            torch.zeros((1, feat_in, (br.kernel_size - 1) * br.dilation), device=dev, dtype=dt)
+            for br in self.model.stem_branches
+        ]
+        s2 = self.model.stage2_conv
+        self._stage2_buf = torch.zeros(
+            (1, stem_ch, (s2.kernel_size - 1) * s2.dilation), device=dev, dtype=dt
+        )
+        self._tcn_dw1_bufs = [
+            torch.zeros((1, tcn_ch, (blk.dw1.kernel_size - 1) * blk.dw1.dilation), device=dev, dtype=dt)
+            for blk in self.model.tcn_blocks
+        ]
+        self._tcn_dw2_bufs = [
+            torch.zeros((1, tcn_ch, (blk.dw2.kernel_size - 1) * blk.dw2.dilation), device=dev, dtype=dt)
+            for blk in self.model.tcn_blocks
+        ]
+        self._feature_ring = torch.zeros((1, tcn_ch, 0), device=dev, dtype=dt)
+        self.input_samples_seen = 0
+        self.feature_steps_seen = 0
+
+    @staticmethod
+    def _step_causal_conv(
+        layer: FlexiblePadConv1d,
+        x_new: torch.Tensor,
+        buf: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        pad_len = int(buf.shape[-1])
+        x_cat = torch.cat((buf, x_new), dim=-1) if pad_len > 0 else x_new
+        y = layer.conv(x_cat)
+        next_buf = x_cat[:, :, -pad_len:].detach().clone() if pad_len > 0 else buf
+        return y, next_buf
+
+    @torch.inference_mode()
+    def step_features(self, x_chunk: torch.Tensor) -> torch.Tensor:
+        """Advance causal conv ring buffers by one chunk (`T % output_stride == 0`) and return new TCN features."""
+        self.model.eval()
+        dev, dt = self._device_and_dtype()
+        x_t = x_chunk.to(device=dev, dtype=dt)
+        if x_t.ndim == 2:
+            x_t = x_t.unsqueeze(0)
+        elif x_t.ndim == 3 and x_t.shape[0] == self.model.config.n_bands and x_t.shape[1] == self.model.config.n_channels:
+            x_t = x_t.unsqueeze(0)
+        x_cf = self.model._prepare_temporal_channels_first(x_t)
+        if x_cf.shape[0] != 1:
+            raise ValueError(f"CausalIncrementalTCNStreamer expects batch_size=1, got B={x_cf.shape[0]}.")
+        n_t = int(x_cf.shape[-1])
+        if n_t == 0:
+            return torch.zeros((1, self.model.config.tcn_channels, 0), device=dev, dtype=dt)
+        if n_t % self.output_stride != 0:
+            raise ValueError(
+                f"Chunk length ({n_t}) must be a multiple of output_stride ({self.output_stride})."
+            )
+
+        branch_outs: list[torch.Tensor] = []
+        for idx, br in enumerate(self.model.stem_branches):
+            y_br, self._stem_bufs[idx] = self._step_causal_conv(br, x_cf, self._stem_bufs[idx])
+            branch_outs.append(y_br)
+        h = torch.cat(branch_outs, dim=1)
+        h = F.gelu(self.model.stem_bn(self.model.stem_proj(h)))
+
+        assert self._stage2_buf is not None
+        h, self._stage2_buf = self._step_causal_conv(self.model.stage2_conv, h, self._stage2_buf)
+        h = F.gelu(self.model.stage2_bn(h))
+
+        for idx, blk in enumerate(self.model.tcn_blocks):
+            h1, self._tcn_dw1_bufs[idx] = self._step_causal_conv(blk.dw1, h, self._tcn_dw1_bufs[idx])
+            h1 = F.gelu(blk.bn1(blk.pw1(h1)))
+            h2, self._tcn_dw2_bufs[idx] = self._step_causal_conv(blk.dw2, h1, self._tcn_dw2_bufs[idx])
+            h2 = F.gelu(blk.bn2(blk.pw2(h2)))
+            h = h + h2
+
+        assert self._feature_ring is not None
+        ring_cat = torch.cat((self._feature_ring, h), dim=-1)
+        if ring_cat.shape[-1] > self.window_tcn_steps:
+            ring_cat = ring_cat[:, :, -self.window_tcn_steps :]
+        self._feature_ring = ring_cat.detach().clone()
+        self.input_samples_seen += n_t
+        self.feature_steps_seen += int(h.shape[-1])
+        return h
+
+    @torch.inference_mode()
+    def predict_current_window(self, x_entropy: torch.Tensor | None = None) -> ModelForwardOutput:
+        """Emit `(urgency, logits)` from the current trailing `window_tcn_steps` feature ring buffer."""
+        self.model.eval()
+        assert self._feature_ring is not None
+        if self._feature_ring.shape[-1] == 0:
+            raise RuntimeError("No chunks have been pushed into CausalIncrementalTCNStreamer yet.")
+        dev, dt = self._device_and_dtype()
+        ent = None if x_entropy is None else x_entropy.to(device=dev, dtype=dt)
+        if ent is not None and ent.ndim == 1:
+            ent = ent.unsqueeze(0)
+        return self.model.forward_head_from_temporal_features(self._feature_ring, x_entropy=ent)
+
+    def get_state(self) -> dict[str, Any]:
+        """Serialize exact ring-buffer tensors for bit-exact mid-stream checkpointing."""
+        assert self._stage2_buf is not None and self._feature_ring is not None
+        return {
+            "kind": "CausalIncrementalTCNStreamer",
+            "window_samples": self.window_samples,
+            "output_stride": self.output_stride,
+            "input_samples_seen": int(self.input_samples_seen),
+            "feature_steps_seen": int(self.feature_steps_seen),
+            "stem_bufs": [b.detach().cpu().numpy().tolist() for b in self._stem_bufs],
+            "stage2_buf": self._stage2_buf.detach().cpu().numpy().tolist(),
+            "tcn_dw1_bufs": [b.detach().cpu().numpy().tolist() for b in self._tcn_dw1_bufs],
+            "tcn_dw2_bufs": [b.detach().cpu().numpy().tolist() for b in self._tcn_dw2_bufs],
+            "feature_ring": self._feature_ring.detach().cpu().numpy().tolist(),
+        }
+
+    def set_state(self, state: Mapping[str, Any]) -> None:
+        if str(state.get("kind", "")) != "CausalIncrementalTCNStreamer":
+            raise ValueError(f"Unexpected state kind: {state.get('kind')!r}")
+        dev, dt = self._device_and_dtype()
+        self.input_samples_seen = int(state["input_samples_seen"])
+        self.feature_steps_seen = int(state["feature_steps_seen"])
+        self._stem_bufs = [torch.tensor(b, device=dev, dtype=dt) for b in state["stem_bufs"]]
+        self._stage2_buf = torch.tensor(state["stage2_buf"], device=dev, dtype=dt)
+        self._tcn_dw1_bufs = [torch.tensor(b, device=dev, dtype=dt) for b in state["tcn_dw1_bufs"]]
+        self._tcn_dw2_bufs = [torch.tensor(b, device=dev, dtype=dt) for b in state["tcn_dw2_bufs"]]
+        self._feature_ring = torch.tensor(state["feature_ring"], device=dev, dtype=dt)
+
