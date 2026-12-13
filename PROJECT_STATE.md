@@ -1,9 +1,9 @@
 # PROJECT_STATE.md — Current Research & Engineering State (`Predict-seizure`)
 
-> **Updated:** 2026-12-12  
-> **Active Phase:** **Phase 05 / 06 — Branch A Four Paper-Driven Architectures, Controlled Ablations, Multi-Seed Stability & Full 42-EDF `chb01` (`67`-Fold) Experiments**  
-> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 05 Milestones `05-A`–`05-L` independently verified; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off to unlock Phase 06 Branch B)*  
-> **Clinical Boundary:** Strictly retrospective biomedical EEG research software — NOT a certified clinical diagnostic, alarm, or warning device.
+> **Updated:** 2026-12-13  
+> **Active Phase:** **Phase 05.1 / 06 — Targeted Scientific Corrections, Selection-Bias Audit, True Zero-Entropy `CNN–TCN`, Confound-Free `SR1–SR3` Sampling-Rate Controls, Fold-Local Nested CV & Frozen Two-Stage Phase 06 Branch B Baselines**  
+> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 05 & 05.1 acceptance criteria independently verified; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off to unlock Phase 06 Branch B)*  
+> **Clinical Boundary:** Strictly retrospective single-patient biomedical EEG research software — NOT a certified clinical diagnostic, alarm, or warning device.
 
 ---
 
@@ -12,46 +12,44 @@
 | Attribute | Verified Value |
 | :--- | :--- |
 | **Published Git Branches (`origin`)** | `main` & `research/chb01` fast-forward synced on `https://github.com/phamhungcrab/Predict-seizure` *(`upstream` PND1605 strictly untouched)* |
-| **Commit Lineage** | Phase 01 `1d12d57` $\to$ Phase 02.1 `7ec65f7` $\to$ Phase 03 / 03.1 `cf08c09` $\to$ Phase 04 `54e20eb` $\to$ Phase 04.1 `c09c400` $\to$ **Phase 05 `05-F` Protocol Lock `f4c87af22ccd3214f9717c43e3f3820c113bbb95`** $\to$ **Wave 3 Clean Colab `Tesla T4` Executed SHA `bb0cadf18b5e17d0823c75cc850003153cf5bd37`** $\to$ **Wave 3/4 Evidence, Figures, Receipt, `PHASE05_REPORT` & Phase 06 `PROJECT_SPEC` `a8ba24d26f353260d2bd1c65c5b31da756c53cc5`** |
+| **Commit Lineage** | Phase 01 `1d12d57` $\to$ Phase 02.1 `7ec65f7` $\to$ Phase 03 / 03.1 `cf08c09` $\to$ Phase 04 `54e20eb` $\to$ Phase 04.1 `c09c400` $\to$ Phase 05 `cee78b5` $\to$ **Phase 05.1 Wave 1 Code & Audit `57d5a28`** $\to$ **Wave 2 Clean Colab T4 Executed SHA `b32594d9deec27b0e2c1c86e7813f7ac741c0f45`** $\to$ **Wave 3 Pre-Merge Fixes `9c12269` / `4bd891088f9faf2e7da69bbc963a8fe545ba8fdd`** $\to$ **Wave 2/3 Evidence, Figures, Receipt, `PHASE05_REPORT` & Phase 06 `PROJECT_SPEC` `64c4bb89c37d9fc161f83179c2d3effbaf1a6e05`** |
 | **Legacy `pipeline_3e_v17` Blob SHA-1** | `2f12a62c40518fa9da7c7af423e68a71f1c0493a` (**untouched**, `git diff` empty) |
 | **Root `README.md` & `requirements.txt`** | **Untouched** (`git diff` empty; `README.md` frozen at legacy `3E v4`) |
-| **Locked Evaluation Contract** | [configs/phase04_evaluation.yaml](configs/phase04_evaluation.yaml) (`EVALUATION_IMPLEMENTATION_VERSION = "4.1.0"`, `APT` primary `interictal_fa_pct=3.0`, standalone `Strict LTT` & `Heuristic LTT` locked at `alpha=0.03, delta=0.10`, fail-closed `validate_and_aggregate_fold_directories(..., require_full_patient=True)`) |
+| **Historical Phase 05 Preservation** | `artifacts/phase05/*` **untouched** (`git diff cee78b5` empty); `13` historical suites (`67` folds, `3,722` files) preserved on `32.985 TB` Drive (`3/3` master summaries LF-MD5 verified) |
+| **Locked Phase 05.1 / 06 Configs** | [configs/phase05_1_cnn_tcn_temporal_only_a1.yaml](configs/phase05_1_cnn_tcn_temporal_only_a1.yaml) | [configs/phase06_branch_b_matched_baselines.yaml](configs/phase06_branch_b_matched_baselines.yaml) | [configs/phase04_evaluation.yaml](configs/phase04_evaluation.yaml) (`v4.1.0`) |
 | **Master Specification & Entry Points** | [PROJECT_SPEC.md](PROJECT_SPEC.md) | [docs/PHASE05_REPORT.md](docs/PHASE05_REPORT.md) | [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) |
 
 ---
 
-## 2. Verified Phase 05 Experiments, Ablations, Reproducibility & Drive Artifacts
+## 2. Verified Phase 05 & 05.1 Experiments, Audits & Scientific Corrections
 
-- **Canonical `CHB-MIT / chb01` Data (`COMPLETE`):** `42 / 42` PhysioNet SHA-256 verified EDFs (`97d2c234...`, `C = 22`) + `168 / 168` 4-layer `.npy` memmap shards (`24.73 GB` live on `gdrive://EEG_Research/`).
-- **Development-Only Protocol Lock (`05-F`, `f4c87af`) & GPU Benchmarks (`05-G`):** `11` candidates × `2` dev folds (`22 / 22` verified `outer_test_accessed == False`, `outer_test_rows_present == 0`); locked `SOPFocusedPairwiseRankHuberLoss`, `2:1` sampling, `sph_mode=exclude`, `fp32`, and `R3` `256 Hz` native STFT for `EEG-ViT`.
-- **Full 42-EDF Locked Main Suite (`27` Folds, `seed=42`, `7/7` Seizures, `40.1208 h` Monitored):**
-  - **`M4_A1` (`Lightweight EEG-ViT R3 256 Hz STFT`, `176,481` params) — LOCKED WINNER:** **`5/7` (`71.43%`, CI `[29.0, 96.3]`), `15 FA`, `FAR = 0.4087/h` (`eligible 0.4779`), `TIW = 6.19%`, `Median WT = 1,685.0 s`, `Snyder p_Pois = 0.00281`, `ROC = 0.8910 ± 0.0239`, `AP = 0.3374 ± 0.0949`**, AND fastest T4 epoch (`6.89 s/ep`, `391.2 MiB` VRAM, `0.912 ms/window`).
-  - **`M2_A1` (`Multi-Scale CNN–TCN R1`, `136,001` params):** `3/7` (`42.86%`), `11 FA`, `FAR = 0.2997/h`, `TIW = 5.65%`, `p_Pois = 0.0563`, `ROC = 0.8530`, `AP = 0.3000`.
-  - **`M1_A1` (`CNN–BiLSTM R1`, `72,001` params):** `3/7` (`42.86%`), `13 FA`, `FAR = 0.3542/h`, `TIW = 5.06%`, `p_Pois = 0.0831`, `ROC = 0.8564`, `AP = 0.2882` (outperforming `M1_A0` `7`-fold: `3/7`, `20 FA`, `FAR = 0.5349/h`, `TIW = 9.51%`, `AP = 0.2544`).
-  - **`M3_A1` (`CNN–Transformer R1`, `170,465` params):** `2/7` (`28.57%`), `7 FA`, `FAR = 0.1907/h`, `TIW = 4.46%`, `p_Pois = 0.1209`, `ROC = 0.7947`, `AP = 0.2716`.
-- **`6` Controlled Single-Factor Ablations (`ABL1`–`ABL6` = `30` Folds):** Confirmed `R3` `256 Hz` STFT (`+14.3%` Sens vs `ABL1` `R1`), `SOPRankHuber` (`+0.0427` ROC, `-26.7%` `FAR/h` vs `ABL4`), `2:1` sampling (dominates `ABL6` `full_unbalanced`), and uncovered `ABL3` (`CNN–TCN` Entropy OFF: `6/7 = 85.71%`, `FAR = 0.3815/h`, `p = 0.00014`, `AP` drops `-0.0437` to `0.2563` — **NOT promoted post-hoc**, logged as Phase 06 circadian-normalization hypothesis).
-- **`LTT` Empirical Behavior (`67 / 67` Folds):** Both `Strict LTT` and `Heuristic LTT` (`alpha = 0.03, delta = 0.10`) abstained on **`67 / 67` folds** (`~24–33` `900 s` blocks `< B_min = 76`).
-- **Reproducibility (`10` Multi-Seed Folds + `2`-Run Bitwise GPU):** `M4_A1` 3-seed (`42, 123, 2026`): `ROC 0.8808 ± 0.0077`, `AP 0.3040 ± 0.0236`, `Sens 61.90% ± 13.47%`, `FAR 0.3724 ± 0.0514/h` (`< 0.50/h` all `3` seeds). `2`-run GPU determinism on Fold 0 (`seed=42`, `Tesla T4`): **`PASS_BITWISE_IDENTICAL`** (`max_abs_weight_diff == 0.0` across `65` tensors, `max_abs_logit_diff == 0.0` across `15,570` rows).
+- **Cross-Fold Selection-Bias & Epistemic Scope (`Varma & Simon 2006`; `Cawley & Talbot 2010`):** Proven `F0_dev ∪ F1_dev` overlapped `100%` of all `5` `A1` outer folds (`5/5` clusters, `7/7` seizures, `42/42` EDFs, `28,887/28,887` windows). Phase 05's `67` folds are strictly framed as a **historical locked retrospective exploratory benchmark**; multi-suite event totals (`91`/`140`) are **repeated evaluations of the same `7` physical `chb01` seizures**; `DOCX` `29/42`-EDF scope is an **inferred historical reconstruction hypothesis**; `A0 vs A1` and historical `ABL1`/`ABL2` are multi-factor comparisons.
+- **Interface & Zero-Entropy Hardening (`57d5a28` $\to$ `4bd8910`):** Eliminated `EEG-ViT` `t_len >= 1800` heuristic (`20 s @ 128 Hz` `T=2560 -> n_fft=64` probed); implemented true zero-entropy bypass (`0` disk bytes / `0` H2D copies / `+7.84%` GPU epoch speedup / **`361.052 ms/window` CPU `antropy` DSP eliminated**); added fold-invariant `preprocessing_semantic_fingerprint` Branch A/B guard.
+- **Zero-Retraining `2A` Mechanism & Drift Audits:** Verified `PE` chronological drift (`r = +0.4751, p = 0.00148`; anonymized CHB-MIT clock caveat explicit), `9.21 IQR` excursions shifting `M2_A1` logits (`r = 0.4027`), counterfactual `f_M2(x_temp, x_ent)` at `M2_zero` threshold jumping `3/7 -> 5/7`, **`0` monotone quantile window diffs** across `5/5` suites, and disjoint dev-pooled `ABL3` (`6/7`, `FAR 0.2997/h`, `TIW 1.15%`).
+- **Confound-Free `SR1–SR3` (`2D`, `15` New Folds):** **`SR1` (`128 Hz` pure broadband `EEG-ViT`)** reached **`5/7 (71.43%)`, `FAR 0.3815/h`, `TIW 4.65%`, nominal `Snyder p = 0.00210`, `Mean Fold AP = 0.3918` (`Trap 0.3907`), `OOF AP = 0.3759` (`Trap 0.3757`)** — beating both `M4_A1` (`256 Hz`, `Fold AP 0.3374`) and `ABL1` (`4/7`). `RF`-matched `1`-band `TCN` (`SR2` `13.93 s` vs `SR3` `13.87 s`, both `2/7`) proved 1D `CNN–TCN` depends primarily on explicit 5-band decomposition.
+- **Paired 3-Seed `CNN–TCN` Robustness (`2C`, `20` New Folds) & Fold-Local Nested CV (`2E`, `5` Outer Folds):**
+  - `2C` (follow-up exploratory robustness study): `Temporal-Only` (`61.90% ± 24.28%` [`6/7, 5/7, 2/7`], `FAR 0.2816 ± 0.0715/h`, `Fold AP 0.2534 ± 0.0075` [`Trap 0.2520`], `OOF AP 0.2462 ± 0.0026` [`Trap 0.2458`]) vs `With-Entropy` (`38.10% ± 6.73%`, `FAR 0.2906/h`, `Fold AP 0.2935 ± 0.0187` [`Trap 0.2925`], `OOF AP 0.2405 ± 0.0281` [`Trap 0.2402`]).
+  - `2E` (`25/25` dev scorecards `outer_test_accessed == False`, `dev_k ∩ outer_test_k == ∅`): **`4/7 (57.14%, CI [18.4, 90.1]), FAR 0.3542/h, TIW 3.94%, Fold AP 0.3120 ± 0.1252 (Trap 0.3109), OOF AP 0.3177 (Trap 0.3174)`**; `LTT` (`alpha=0.03, delta=0.10`) abstained `100%` (`67/67` Phase 05 + `40/40` Phase 05.1 folds).
 
 ---
 
-## 3. Phase 05 Verification Gates & Current Health
+## 3. Phase 05.1 Verification Gates & Current Health
 
 | Gate | Status | Evidence |
 | :--- | :---: | :--- |
-| **Full Regression Test Suite (`pytest tests -v`)** | **PASS (`112 / 112`, `1,676.88 s`)** | `24` P01 + `25` P02/02.1 + `22` P03 + `9` P03.1 + `20` P04 + `4` P04.1 + `8` P05 ([independent_verification_receipt.json](artifacts/phase05/independent_verification_receipt.json)) |
-| **Milestone `05-K` Zero-Import 67-Fold Recalculation** | **PASS (`1,099` invariants)** | `13` locked suites × `3` methods (`67` folds), `0` imports from `src.evaluation.*`, **`max_abs_diff = 5.551e-17`** (`< 1e-12`) |
-| **Zero `outer_test` Development Leakage Audit** | **PASS (`22 / 22` + `05-G`)** | All `22` Milestone `05-F` dev folds & `05-G` GPU benchmarks: `outer_test_accessed == False`, `0` rows loaded |
-| **Live Colab Notebooks (`Milestone 05-L`)** | **PASS (`6 / 6` `nbclient`)** | `03_train`, `04_inference`, `05_evaluate` active & `verify_only` ([p05_l_live_notebooks_and_drive_inventory.json](artifacts/phase05/p05_l_live_notebooks_and_drive_inventory.json)) |
-| **Independent Live Google Drive v3 Audit** | **PASS (`3,722` files / `1.588 GB`)** | `13` experiments (`67` folds) mirrored on `32.985 TB` Drive; `3/3` master summaries + `13/13` Fold-0 manifests MD5-verified live |
-| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`45`), `scripts/` (`20`), `colab/` (`5`), `tests/` (`19`) — `0` OS drive paths |
-| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`73` DOIs, `0` placeholders)** | [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) & `docs/` (`14` arXiv, `66` PMID/PMC) |
+| **Full Regression Test Suite (`pytest tests -v` on `4bd8910`)** | **PASS (`119 / 119`, `1,380.67 s`)** | `24` P01 + `25` P02/02.1 + `22` P03 + `9` P03.1 + `20` P04 + `4` P04.1 + `8` P05 + `7` P05.1 ([independent_verification_receipt.json](artifacts/phase05_1/independent_verification_receipt.json)) |
+| **Zero-Import Recalculation (Phase 05 + Phase 05.1)** | **PASS (`1,099` + `691` invariants)** | `0` imports from `src.evaluation.*`; Phase 05 `5.551e-17`; Phase 05.1 `654` exact **`5.551e-17`** + `37` rounded-6 **`0.0`** |
+| **Pre-Merge Adversarial Bugs Caught & Fixed** | **PASS (`3 / 3` remediated)** | `9c12269` (`analyze` import), `fig06` Panel B visual fix (`48352bee...`), `4bd8910` (`identity` legacy parity) |
+| **Zero `outer_test` Leakage (`05-F` + `2E` Nested CV)** | **PASS (`22/22` + `25/25`)** | All `25/25` `2E` dev scorecards: `outer_test_accessed == False`, `dev_k ∩ outer_test_k == ∅`, `5/5` winners verified |
+| **Live `32.985 TB` Google Drive v3 Preservation** | **PASS (`1,590` P05.1 + `3,722` P05)** | `14/14` Phase 05.1 JSONs/sidecars/figures MD5 match + `3/3` historical Phase 05 master LF-MD5 match |
+| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`45`), `scripts/` (`21`), `tests/` (`21`) — `0` OS drive paths |
+| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`76` DOIs, `0` placeholders)** | [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) & `docs/` (`15` arXiv, `70` PMID/PMC) |
 | **Colab Active Session Cleanup** | **PASS (`0` active)** | `[colab] No active sessions found on server.` |
 
 ---
 
-## 4. Next Phase Gate (Phase 06 — Branch B Causal `256 Hz` Streaming & Multi-Patient Generalization)
+## 4. Next Phase Gate (Phase 06 — Two-Stage Branch B Causal Streaming & Multi-Patient Generalization)
 
-Awaiting user & ChatGPT sign-off on [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) to accept Phase 05 (`READY_FOR_REVIEW` $\to$ `ACCEPTED`) and unlock **Phase 06**:
-1. **Strict Branch-A vs Branch-B Causal A/B Study** on Layer-1 `shared_raw/chb01` (`256 Hz` unfiltered raw `float32`) using stateful `scipy.signal.sosfilt(..., zi=state)` (`max_abs_diff == 0.0` CI perturbation gate for $t' > t$) with the top two matched candidates: **`Lightweight EEG-ViT` (`R3` `256 Hz` Causal-Window Native STFT)** and **`Multi-Scale CNN–TCN` (`causal_padding=True`)**.
-2. **Circadian / Online Causal Interictal Baseline Normalization** (`ABL3` follow-up) & **Multi-Patient Generalization** (`chb02`+ on `CHB-MIT` with strict per-patient `A1` splits and `v4.1.0` fail-closed aggregation).
+Awaiting user & ChatGPT sign-off on [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) to accept Phase 05.1 (`READY_FOR_REVIEW` $\to$ `ACCEPTED`) and unlock **Phase 06** under [`configs/phase06_branch_b_matched_baselines.yaml`](configs/phase06_branch_b_matched_baselines.yaml):
+1. **Stage 1 (Pure Filtering Causality — Window-End Causality):** Matched Branch-A vs Branch-B stateful `scipy.signal.sosfilt(..., zi=state)` + gap reset (`max_abs_diff == 0.0` for $t' > t$) on Layer-1 `shared_raw/chb01` across **`Lightweight EEG-ViT` (`256 Hz` `M4_A1` & `128 Hz` `SR1` broadband)** and **`CNN–TCN Temporal-Only` (`use_entropy=False`, saving `361.052 ms/win` CPU `antropy` DSP)**.
+2. **Stage 2 (Sample-by-Sample Stateful Streaming & Multi-Patient Expansion):** Independently isolate `MultiScaleCNNTCNModel(causal_padding=True)` (intra-window tensor causality) + causal EWMA online normalization reset at gaps, and validate multi-patient generalization on unseen CHB-MIT patients (`chb02`, `chb03`, `chb05`+).
