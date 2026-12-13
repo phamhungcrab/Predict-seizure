@@ -1,0 +1,293 @@
+{
+  "schema_version": "phase06_independent_verification_receipt_v1.0",
+  "phase": "06",
+  "verifier_role": "lead-verifier",
+  "generated_utc": "2026-12-13T17:53:12.690679+00:00",
+  "base_git_head_sha": "86c6e5e23fb6759e17bf822855cb6e7cccded00e",
+  "gate_status": "READY_FOR_REVIEW",
+  "accepted_tasks_count": 0,
+  "clinical_boundary": "Strictly retrospective single-patient biomedical EEG research software on CHB-MIT chb01 (7 physical seizures). NOT a certified medical device, clinical alarm, or diagnostic system.",
+  "zero_src_import_constraint": {
+    "enforced": true,
+    "src_modules_imported_during_recalculation": [],
+    "independent_math_libraries_only": [
+      "json",
+      "math",
+      "statistics",
+      "scipy.stats",
+      "scipy.signal",
+      "numpy",
+      "hashlib"
+    ],
+    "three_seed_sd_convention_verified": "ddof=0 (population SD over N=3 seeds: 42, 123, 2026)"
+  },
+  "recalculated_invariants_summary": {
+    "total_invariants_checked": 1490,
+    "total_invariants_passed": 1490,
+    "total_invariants_failed": 0,
+    "exact_invariants_count": 1452,
+    "exact_invariants_max_abs_diff": 1.7763568394002505e-15,
+    "exact_invariants_tolerance": 1e-12,
+    "exact_clinical_and_statistical_invariants_count": 1432,
+    "exact_clinical_and_statistical_max_abs_diff": 5.551115123125783e-17,
+    "exact_14_stage_latency_sum_invariants_count": 20,
+    "exact_14_stage_latency_sum_max_abs_diff": 1.7763568394002505e-15,
+    "rounded_invariants_count": 38,
+    "rounded_invariants_max_abs_diff": 0.0,
+    "bottleneck_fp32_foreach_norm_reduction_diff_verified": {
+      "metric": "opt3_single_sync_param_norm_and_telemetry_off.flatten_param_norm_200_calls.abs_norm_diff",
+      "abs_norm_diff": 1.447802688403499e-06,
+      "tolerance": 1e-05,
+      "training_engine_weight_diff": 0.0
+    },
+    "recalculated_domains": [
+      "P06-A exact MNE 1691+1691=3381-tap 6.6015625s cascade look-ahead & 41-tap decimator odd-index 74.219ms pre-ringing",
+      "P06-B/C/D/E three-filter characterizations, 41 physical gaps (>0.050s, 0 carries), 5-EDF x 4-perturbation exact 0.0 pre-cutoff diffs, 6/6 NoOracleViolationError, 7 Drive caches (1,015 files, 38.2536 GiB)",
+      "P06-F 110 Stage-1 folds: sensitivity, FAR/h, FAR_eligible/h, TIW, Snyder Poisson & TIW binomial tail p-values, Clopper-Pearson 95% CIs, 3-seed Mean+-SD (ddof=0), paired Delta(B-A), common A intersect B coverage, Min-Phase FIR vs SOS IIR control, 100% LTT abstention",
+      "P06-G/H Stage-2 B2_S2 (7/7, FAR 0.5722/h > 0.50/h disclosed, TIW 2.95%, p_Pois=4.81e-5, p_TIW=1.93e-11), B3_S2 (4/7, FAR 0.3815/h), CausalIncrementalTCNStreamer 1.658x CPU speedup, 5-suite Frozen vs dev_pooled vs PastOnlyAdaptiveThreshold comparison",
+      "P06-I 20/20 batch_size=1 runs 14-stage mean-sum additivity (0 misses vs 5,000 ms, VRAM <= 11.28 MiB) & 40.55 h (29,155 decisions, 0 oracle fields) chronological replay speedup 333.58x (437.65 s)",
+      "P06-J/K/L 3-future-seizure expanding walk-forward (0.0 h future dev data, strictly separate from A1 LOSO), GPU 2-run & step-15 local-SSD determinism (0.0), live 4/4-mode colab/06_branch_b_causal_streaming.ipynb PASS"
+    ]
+  },
+  "adversarial_discrepancies_caught_and_reconciled": [
+    {
+      "id": "ADV-P06-01",
+      "category": "interim_board_prose_vs_json_correction",
+      "detail": "B1 Colab Tesla T4 GPU batch_size=1 accelerated latency exact JSON value is 56.16 ms median / 75.03 ms p99 (matching fig03 label 56.2), correcting interim prose 55.66 / 74.34."
+    },
+    {
+      "id": "ADV-P06-02",
+      "category": "pooled_vs_per_fold_mean_far_clarification",
+      "detail": "B2_minphase_fir_seed42 pooled FAR/h is 0.3270/h (12 FA / 36.7014 h), whereas 0.3265/h cited in interim prose is the unweighted 5-fold mean per_fold_distributions.far_per_h.mean."
+    },
+    {
+      "id": "ADV-P06-03",
+      "category": "p06_k_drive_only_resume_scope_honesty",
+      "detail": "p06_j_k_l receipt records local_checkpoints_deleted_and_drive_only_restored=false (drive_checkpoint_rel_dir=null): exact 0.0 step-15 interrupt/resume was executed on local Colab SSD rather than destructive local-wipe Drive-only cold restore; explicitly disclosed in PHASE06_REPORT.md, REVIEW_FOR_CHATGPT.md, and PROJECT_STATE.md."
+    },
+    {
+      "id": "ADV-P06-04",
+      "category": "p06_a_vs_p06_b_tap_count_reconciliation",
+      "detail": "Reconciled actual 2-stage MNE runtime cascade (3,381 taps, 6.6015625 s one-sided look-ahead verified in P06-A & P06-D) vs P06-B 3-stage factored matched-magnitude control (5,073 causal min-phase taps paired against 5,071-tap / 9.9023 s analytical zero-phase reference)."
+    },
+    {
+      "id": "ADV-P06-05",
+      "category": "target_threshold_disclosure",
+      "detail": "B2_S2_eeg_vit_zero_entropy_ewma achieves 7/7 (100.0%, 95% CI [59.04%, 100.0%]) and TIW=2.95%, but FAR/h=0.5722 (21 FA) exceeds the <=0.50/h project target by +0.0722/h; explicitly disclosed without inflation."
+    }
+  ],
+  "sha256_sidecar_verification": {
+    "total_sidecars": 6,
+    "matched_sidecars": 6,
+    "all_match": true,
+    "details": {
+      "p06_b_c_d_e_causal_dsp_perturbation_and_cache_receipt.json": {
+        "expected_sha256": "c4644c270fbf0d7d8f603202015bb056aa830e6da023b36c0eca7ab6687b9704",
+        "actual_sha256": "c4644c270fbf0d7d8f603202015bb056aa830e6da023b36c0eca7ab6687b9704",
+        "match": true
+      },
+      "p06_bottleneck_optimization_benchmark.json": {
+        "expected_sha256": "079d148503abdce75b975fa1e4c0c9bffedc7a5a2e520f5c99929d0c9680c137",
+        "actual_sha256": "079d148503abdce75b975fa1e4c0c9bffedc7a5a2e520f5c99929d0c9680c137",
+        "match": true
+      },
+      "p06_f_stage1_matched_ab_45folds_summary.json": {
+        "expected_sha256": "16643ef32f63ec38680f32f13782e02bf7184af8388988f2b347ad3771a9d0b9",
+        "actual_sha256": "16643ef32f63ec38680f32f13782e02bf7184af8388988f2b347ad3771a9d0b9",
+        "match": true
+      },
+      "p06_g_h_stage2_streaming_and_online_threshold_summary.json": {
+        "expected_sha256": "ff0579497eefd214289d9607a7f85ee0f22027c649c695034e97f90889c000ec",
+        "actual_sha256": "ff0579497eefd214289d9607a7f85ee0f22027c649c695034e97f90889c000ec",
+        "match": true
+      },
+      "p06_i_end_to_end_realtime_latency_benchmark.json": {
+        "expected_sha256": "c15437f68d7653c0a78ca115f1d0382c38e48e48e5c5cde0f096b87c52f5c86f",
+        "actual_sha256": "c15437f68d7653c0a78ca115f1d0382c38e48e48e5c5cde0f096b87c52f5c86f",
+        "match": true
+      },
+      "p06_j_k_l_walkforward_repro_and_notebook_receipt.json": {
+        "expected_sha256": "5b263b9d96db20743b41c00b4aadd97787d8f7f3f860dc88365a281176d4b19d",
+        "actual_sha256": "5b263b9d96db20743b41c00b4aadd97787d8f7f3f860dc88365a281176d4b19d",
+        "match": true
+      }
+    }
+  },
+  "visual_figure_verification": {
+    "all_four_figures_visually_inspected": true,
+    "all_under_200kb": true,
+    "fig04_retrospective_overlay_banner_verified": true,
+    "figures": {
+      "figures/fig01_filter_response_group_delay_and_perturbation.png": {
+        "bytes": 191009,
+        "sha256": "926957d69ab819e8fbefcebb805a48f14d345b6086094a71e3751f4bc4eb1b15"
+      },
+      "figures/fig02_matched_ab_multiseed_comparison.png": {
+        "bytes": 100793,
+        "sha256": "5a3b160bb396a7445f4a2a73d375cf17b6d48bc91111305f6c889636dd47ea6e"
+      },
+      "figures/fig03_realtime_batch1_stage_latency_breakdown.png": {
+        "bytes": 105831,
+        "sha256": "6c4ed4212bc5f99eff66d8618f336872d40aad7e8c9269f190b31637485c4046"
+      },
+      "figures/fig04_streaming_replay_demo_chb01.png": {
+        "bytes": 67462,
+        "sha256": "2af90b8d20c60073bca2ae99e3754cd46dd19375dc5fec9cc648b4dacc0678e2"
+      }
+    }
+  },
+  "full_regression_pytest": {
+    "command": "python -m pytest tests -v",
+    "status": "PASS",
+    "passed": 140,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "wall_seconds": 2327.8,
+    "test_modules_count": 24,
+    "phase06_new_tests_count": 21,
+    "phase01_to_05_1_regression_tests_count": 119,
+    "per_module_passed_counts": {
+      "tests/test_annotations.py": 5,
+      "tests/test_channel_mapping.py": 5,
+      "tests/test_cnn_bilstm_and_loss.py": 7,
+      "tests/test_colab_notebook_modes.py": 5,
+      "tests/test_future_dependency.py": 5,
+      "tests/test_label_boundaries.py": 2,
+      "tests/test_phase03_1_durability_identity_and_a0.py": 5,
+      "tests/test_phase03_notebooks.py": 12,
+      "tests/test_phase04_1_hardening_and_aggregation.py": 4,
+      "tests/test_phase04_evaluation_synthetic.py": 16,
+      "tests/test_phase04_notebook.py": 4,
+      "tests/test_phase05_1_interfaces_and_semantics.py": 4,
+      "tests/test_phase05_1_nested_and_aggregation.py": 3,
+      "tests/test_phase05_models_representations_and_losses.py": 4,
+      "tests/test_phase05_orchestration_and_notebooks.py": 4,
+      "tests/test_phase06_bottleneck_optimizations.py": 5,
+      "tests/test_phase06_causal_dsp_and_invariance.py": 8,
+      "tests/test_phase06_streaming_no_oracle_and_resume.py": 8,
+      "tests/test_preprocessing_parity_and_recovery.py": 7,
+      "tests/test_repro_seed_and_runtime.py": 4,
+      "tests/test_split_integrity.py": 4,
+      "tests/test_split_reader_and_engine.py": 5,
+      "tests/test_timeline.py": 3,
+      "tests/test_training_interfaces.py": 11
+    }
+  },
+  "static_and_hygiene_gates": {
+    "eeg_ai_audit_src": {
+      "files": 51,
+      "errors": 0,
+      "warnings": 0,
+      "status": "PASS"
+    },
+    "eeg_ai_audit_scripts": {
+      "files": 23,
+      "errors": 0,
+      "warnings": 0,
+      "status": "PASS"
+    },
+    "eeg_ai_audit_tests": {
+      "files": 24,
+      "errors": 0,
+      "warnings": 0,
+      "status": "PASS"
+    },
+    "paper_citation_audit_docs": {
+      "scanned_files": 21,
+      "unique_doi_count": 85,
+      "unique_arxiv_count": 16,
+      "unique_pmid_pmc_count": 85,
+      "placeholder_issues_count": 0,
+      "status": "PASS"
+    },
+    "immutable_baselines": {
+      "pipeline_3e_v17_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
+      "pipeline_3e_v17_matches_canonical": true,
+      "protected_paths_diff_empty": true,
+      "protected_paths": [
+        "pipeline_3e_v17",
+        "README.md",
+        "requirements.txt",
+        "AGENTS.md",
+        ".agents/"
+      ]
+    },
+    "colab_active_sessions_remaining": 0,
+    "top_level_docs_md_count": 8
+  },
+  "verified_phase06_artifacts_inventory": {
+    "figures/fig01_filter_response_group_delay_and_perturbation.png": {
+      "bytes": 191009,
+      "sha256": "926957d69ab819e8fbefcebb805a48f14d345b6086094a71e3751f4bc4eb1b15"
+    },
+    "figures/fig02_matched_ab_multiseed_comparison.png": {
+      "bytes": 100793,
+      "sha256": "5a3b160bb396a7445f4a2a73d375cf17b6d48bc91111305f6c889636dd47ea6e"
+    },
+    "figures/fig03_realtime_batch1_stage_latency_breakdown.png": {
+      "bytes": 105831,
+      "sha256": "6c4ed4212bc5f99eff66d8618f336872d40aad7e8c9269f190b31637485c4046"
+    },
+    "figures/fig04_streaming_replay_demo_chb01.png": {
+      "bytes": 67462,
+      "sha256": "2af90b8d20c60073bca2ae99e3754cd46dd19375dc5fec9cc648b4dacc0678e2"
+    },
+    "p06_a_lookahead_audit_and_filter_math.json": {
+      "bytes": 44290,
+      "sha256": "f1b645566a7bcc231404f9eac319f12cd0695d51e0229ffdd60056eabf84bdb5"
+    },
+    "p06_b_c_d_e_causal_dsp_perturbation_and_cache_receipt.json": {
+      "bytes": 157335,
+      "sha256": "c4644c270fbf0d7d8f603202015bb056aa830e6da023b36c0eca7ab6687b9704"
+    },
+    "p06_b_c_d_e_causal_dsp_perturbation_and_cache_receipt.json.sha256.json": {
+      "bytes": 298,
+      "sha256": "534961aa49ad26272fc1831290224c900017cd485568e6326eb642b218e69eff"
+    },
+    "p06_bottleneck_optimization_benchmark.json": {
+      "bytes": 2619,
+      "sha256": "079d148503abdce75b975fa1e4c0c9bffedc7a5a2e520f5c99929d0c9680c137"
+    },
+    "p06_bottleneck_optimization_benchmark.json.sha256.json": {
+      "bytes": 280,
+      "sha256": "2188427eaea59273ee34a56a66551962c16d884d37614cd05e38b4ab1cf89f36"
+    },
+    "p06_f_stage1_matched_ab_45folds_summary.json": {
+      "bytes": 524206,
+      "sha256": "16643ef32f63ec38680f32f13782e02bf7184af8388988f2b347ad3771a9d0b9"
+    },
+    "p06_f_stage1_matched_ab_45folds_summary.json.sha256.json": {
+      "bytes": 284,
+      "sha256": "eaeb58296361fa1ba84533291f57581fd4e9c70840596c6614c3faf508b2af3a"
+    },
+    "p06_g_h_stage2_streaming_and_online_threshold_summary.json": {
+      "bytes": 118352,
+      "sha256": "ff0579497eefd214289d9607a7f85ee0f22027c649c695034e97f90889c000ec"
+    },
+    "p06_g_h_stage2_streaming_and_online_threshold_summary.json.sha256.json": {
+      "bytes": 298,
+      "sha256": "027f4c624afb50285d9dd00af4e00c48b4850c87999626a6a22478e81f3f7e2c"
+    },
+    "p06_i_end_to_end_realtime_latency_benchmark.json": {
+      "bytes": 119327,
+      "sha256": "c15437f68d7653c0a78ca115f1d0382c38e48e48e5c5cde0f096b87c52f5c86f"
+    },
+    "p06_i_end_to_end_realtime_latency_benchmark.json.sha256.json": {
+      "bytes": 288,
+      "sha256": "9112aa792a1e66ce0f257454aeaa1c9353a8491c2864da7eeb8e5299a435ff4d"
+    },
+    "p06_j_chronological_and_pseudoprospective_audit.json": {
+      "bytes": 65592,
+      "sha256": "8df3fc62c84371ab59c6dd91314f537e5bacb07b1aa60cb6ab2cf5a02bafb97c"
+    },
+    "p06_j_k_l_walkforward_repro_and_notebook_receipt.json": {
+      "bytes": 60380,
+      "sha256": "5b263b9d96db20743b41c00b4aadd97787d8f7f3f860dc88365a281176d4b19d"
+    },
+    "p06_j_k_l_walkforward_repro_and_notebook_receipt.json.sha256.json": {
+      "bytes": 292,
+      "sha256": "f89f7a64f2c6b7da4da398258dd66bdf7b0214a5b2b31b27ce6fc9393ef2f176"
+    }
+  }
+}

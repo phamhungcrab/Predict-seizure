@@ -1,8 +1,8 @@
 # PROJECT_STATE.md — Current Research & Engineering State (`Predict-seizure`)
 
-> **Updated:** 2026-12-13  
-> **Active Phase:** **Phase 05.1 / 06 — Targeted Scientific Corrections, Selection-Bias Audit, True Zero-Entropy `CNN–TCN`, Confound-Free `SR1–SR3` Sampling-Rate Controls, Fold-Local Nested CV & Frozen Two-Stage Phase 06 Branch B Baselines**  
-> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 05 & 05.1 acceptance criteria independently verified; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off to unlock Phase 06 Branch B)*  
+> **Updated:** 2026-12-14  
+> **Active Phase:** **Phase 06 / 06 — Branch B Zero-Lookahead Causal EEG, Matched A/B Experiments (`110` Stage-1 Folds + Stage-2 Streaming), `batch_size=1` Real-Time Latency, Full `40.55 h` Zero-Oracle Replay & Expanding Chronological Walk-Forward (`CHB-MIT / chb01`)**  
+> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 01–06 milestones independently verified; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off)*  
 > **Clinical Boundary:** Strictly retrospective single-patient biomedical EEG research software — NOT a certified clinical diagnostic, alarm, or warning device.
 
 ---
@@ -11,45 +11,41 @@
 
 | Attribute | Verified Value |
 | :--- | :--- |
-| **Published Git Branches (`origin`)** | `main` & `research/chb01` fast-forward synced on `https://github.com/phamhungcrab/Predict-seizure` *(`upstream` PND1605 strictly untouched)* |
-| **Commit Lineage** | Phase 01 `1d12d57` $\to$ Phase 02.1 `7ec65f7` $\to$ Phase 03 / 03.1 `cf08c09` $\to$ Phase 04 `54e20eb` $\to$ Phase 04.1 `c09c400` $\to$ Phase 05 `cee78b5` $\to$ **Phase 05.1 Wave 1 Code & Audit `57d5a28`** $\to$ **Wave 2 Clean Colab T4 Executed SHA `b32594d9deec27b0e2c1c86e7813f7ac741c0f45`** $\to$ **Wave 3 Pre-Merge Fixes `9c12269` / `4bd891088f9faf2e7da69bbc963a8fe545ba8fdd`** $\to$ **Wave 2/3 Evidence, Figures, Receipt, `PHASE05_REPORT` & Phase 06 `PROJECT_SPEC` `64c4bb89c37d9fc161f83179c2d3effbaf1a6e05`** |
+| **Published Git Branches (`origin`)** | `main` & `research/chb01` on `https://github.com/phamhungcrab/Predict-seizure` *(`upstream` PND1605 strictly untouched)* |
+| **Commit Lineage** | Phase 01 `1d12d57` $\to$ Phase 02.1 `7ec65f7` $\to$ Phase 03 / 03.1 `cf08c09` $\to$ Phase 04 `54e20eb` $\to$ Phase 04.1 `c09c400` $\to$ Phase 05 `cee78b5` $\to$ Phase 05.1 `89132a9` $\to$ **Phase 06 Wave 1 Core `e60a9636b01dc75d727fba983f9b77dca277ab49`** $\to$ **Wave 2.1B Optimization & Colab `Tesla T4` Executed SHA `86c6e5e23fb6759e17bf822855cb6e7cccded00e`** *(Wave 2/3 artifacts & capstone docs staged on clean working tree pending final coordinator commit)* |
 | **Legacy `pipeline_3e_v17` Blob SHA-1** | `2f12a62c40518fa9da7c7af423e68a71f1c0493a` (**untouched**, `git diff` empty) |
-| **Root `README.md` & `requirements.txt`** | **Untouched** (`git diff` empty; `README.md` frozen at legacy `3E v4`) |
-| **Historical Phase 05 Preservation** | `artifacts/phase05/*` **untouched** (`git diff cee78b5` empty); `13` historical suites (`67` folds, `3,722` files) preserved on `32.985 TB` Drive (`3/3` master summaries LF-MD5 verified) |
-| **Locked Phase 05.1 / 06 Configs** | [configs/phase05_1_cnn_tcn_temporal_only_a1.yaml](configs/phase05_1_cnn_tcn_temporal_only_a1.yaml) | [configs/phase06_branch_b_matched_baselines.yaml](configs/phase06_branch_b_matched_baselines.yaml) | [configs/phase04_evaluation.yaml](configs/phase04_evaluation.yaml) (`v4.1.0`) |
-| **Master Specification & Entry Points** | [PROJECT_SPEC.md](PROJECT_SPEC.md) | [docs/PHASE05_REPORT.md](docs/PHASE05_REPORT.md) | [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) |
+| **Immutable Baselines (`README.md`, `requirements.txt`, `AGENTS.md`, `.agents/`)** | **Untouched** (`git diff` empty) |
+| **Primary `32.985 TB` Google Drive Preservation** | **`5,968` Phase 06 files (`39.9982 GiB`)** mirrored (`7` Branch B causal caches = `1,015` files / `38.2536 GiB`), plus all historical Phase 01–05.1 artifacts untouched |
+| **Master Specification & Entry Points** | [PROJECT_SPEC.md](PROJECT_SPEC.md) | [docs/PHASE06_REPORT.md](docs/PHASE06_REPORT.md) | [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) | [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) |
 
 ---
 
-## 2. Verified Phase 05 & 05.1 Experiments, Audits & Scientific Corrections
+## 2. Verified Phase 06 Deliverables (`P06-A` through `P06-L`)
 
-- **Cross-Fold Selection-Bias & Epistemic Scope (`Varma & Simon 2006`; `Cawley & Talbot 2010`):** Proven `F0_dev ∪ F1_dev` overlapped `100%` of all `5` `A1` outer folds (`5/5` clusters, `7/7` seizures, `42/42` EDFs, `28,887/28,887` windows). Phase 05's `67` folds are strictly framed as a **historical locked retrospective exploratory benchmark**; multi-suite event totals (`91`/`140`) are **repeated evaluations of the same `7` physical `chb01` seizures**; `DOCX` `29/42`-EDF scope is an **inferred historical reconstruction hypothesis**; `A0 vs A1` and historical `ABL1`/`ABL2` are multi-factor comparisons.
-- **Interface & Zero-Entropy Hardening (`57d5a28` $\to$ `4bd8910`):** Eliminated `EEG-ViT` `t_len >= 1800` heuristic (`20 s @ 128 Hz` `T=2560 -> n_fft=64` probed); implemented true zero-entropy bypass (`0` disk bytes / `0` H2D copies / `+7.84%` GPU epoch speedup / **`361.052 ms/window` CPU `antropy` DSP eliminated**); added fold-invariant `preprocessing_semantic_fingerprint` Branch A/B guard.
-- **Zero-Retraining `2A` Mechanism & Drift Audits:** Verified `PE` chronological drift (`r = +0.4751, p = 0.00148`; anonymized CHB-MIT clock caveat explicit), `9.21 IQR` excursions shifting `M2_A1` logits (`r = 0.4027`), counterfactual `f_M2(x_temp, x_ent)` at `M2_zero` threshold jumping `3/7 -> 5/7`, **`0` monotone quantile window diffs** across `5/5` suites, and disjoint dev-pooled `ABL3` (`6/7`, `FAR 0.2997/h`, `TIW 1.15%`).
-- **Confound-Free `SR1–SR3` (`2D`, `15` New Folds):** **`SR1` (`128 Hz` pure broadband `EEG-ViT`)** reached **`5/7 (71.43%)`, `FAR 0.3815/h`, `TIW 4.65%`, nominal `Snyder p = 0.00210`, `Mean Fold AP = 0.3918` (`Trap 0.3907`), `OOF AP = 0.3759` (`Trap 0.3757`)** — beating both `M4_A1` (`256 Hz`, `Fold AP 0.3374`) and `ABL1` (`4/7`). `RF`-matched `1`-band `TCN` (`SR2` `13.93 s` vs `SR3` `13.87 s`, both `2/7`) proved 1D `CNN–TCN` depends primarily on explicit 5-band decomposition.
-- **Paired 3-Seed `CNN–TCN` Robustness (`2C`, `20` New Folds) & Fold-Local Nested CV (`2E`, `5` Outer Folds):**
-  - `2C` (follow-up exploratory robustness study): `Temporal-Only` (`61.90% ± 24.28%` [`6/7, 5/7, 2/7`], `FAR 0.2816 ± 0.0715/h`, `Fold AP 0.2534 ± 0.0075` [`Trap 0.2520`], `OOF AP 0.2462 ± 0.0026` [`Trap 0.2458`]) vs `With-Entropy` (`38.10% ± 6.73%`, `FAR 0.2906/h`, `Fold AP 0.2935 ± 0.0187` [`Trap 0.2925`], `OOF AP 0.2405 ± 0.0281` [`Trap 0.2402`]).
-  - `2E` (`25/25` dev scorecards `outer_test_accessed == False`, `dev_k ∩ outer_test_k == ∅`): **`4/7 (57.14%, CI [18.4, 90.1]), FAR 0.3542/h, TIW 3.94%, Fold AP 0.3120 ± 0.1252 (Trap 0.3109), OOF AP 0.3177 (Trap 0.3174)`**; `LTT` (`alpha=0.03, delta=0.10`) abstained `100%` (`67/67` Phase 05 + `40/40` Phase 05.1 folds).
+- **`P06-A` / `P06-B` Look-Ahead & Three-Filter Math:** Resolved exact MNE BP+Notch cascade (`3,381` taps, **`6.6015625 s`** one-sided look-ahead; `P06-B` 3-stage factored control `5,071`/`5,073` taps reconciled transparently) and `41`-tap FIR decimator odd-index **`74.219 ms`** pre-ringing (`0.0` for causal polyphase FIR). Verified `6`-section causal SOS IIR (`5.65–58.25 ms` GD, `240 dB` notches, max pole `0.99535`) & `5,073`-tap Min-Phase Matched-Mag FIR (`0.0480 dB` ripple).
+- **`P06-C` / `P06-D` / `P06-E` Zero-Lookahead & Drive Caches:** Proved `41 / 41` physical recording gaps `> 0.050 s` (`41` resets, `0` carry transitions); exact **`0.0`** pre-cutoff DSP/feature/EWMA/logit/Firing-Power/alarm diffs across `5` real EDFs × `4` perturbations, chunk-size invariance (`1, 32, 128, 256, 333`), and mid-stream resume; `6 / 6` forbidden oracle keys rejected (`NoOracleViolationError`); `7` Branch B cache layers (`1,015` files, `38.2536 GiB`) verified on Drive.
+- **`P06-F` Matched Stage-1 A/B (`110` Folds, `ddof = 0`):** Zero-Shot `A -> B` (`15` folds): `M4->B1` `5/7 (FAR 0.3270/h)`, `SR1->B2` `5/7 (0.3815/h)`, `ABL3->B3` `6/7 (0.4087/h)`. Matched `45 vs 45` 3-seed: Mean Fold `ROC` deltas only `-0.0044`, `-0.0037`, `-0.0080`; `B1` halves `TIW` (`2.94%` vs `5.54%`); `B2` cuts `FAR/h` (`0.3542` vs `0.4087/h`). Same-magnitude control (`seed=42`): `B2_sos_iir` beats `B2_minphase_fir` on `Fold AP` (`0.3620` vs `0.2942`) & `OOF AP` (`0.3333` vs `0.2964`), both `5/7` (`FAR 0.3542` vs `0.3270/h`). `LTT` (`alpha=0.03, delta=0.10`): **`100%` abstained (`0/7`)** across all folds.
+- **`P06-G` / `P06-H` Stage-2 Streaming & Adaptive Thresholding:** `B2_S2_eeg_vit_zero_entropy_ewma` achieves **`7/7 (100.0%, CI [59.0%, 100.0%])`**, `TIW = 2.95%`, `WT = 952.0 s`, `p_Pois = 4.81e-5` (**explicitly noting `FAR/h = 0.5722 > 0.50/h` target**; `dev_pooled` yields `5/7, FAR 0.2180/h, TIW 0.64%`). `B3_S2` (`4/7, FAR 0.3815/h, TIW 2.94%`) + `CausalIncrementalTCNStreamer` (`1.658x` CPU speedup, `2.38e-7` diff). `PastOnlyAdaptiveThresholdController` hits `7/7` across `5/5` suites at high `FAR/h = 1.01–1.53/h`.
+- **`P06-I` Real-Time Latency, `40.55 h` Replay & Wave 2.1B Speedups:** `20 / 20` `batch_size=1` runs achieved **`0` misses vs `5,000 ms`** (`VRAM <= 11.28 MiB`; `B2_no_ent` `8.31 ms` Colab CPU / `12.11 ms` T4 GPU / `9.79 ms` Windows CPU; `B1` T4 GPU **`56.16 / 75.03 ms`**). Full `40.55 h` (`29,155`-decision, `0`-oracle) replay finished in **`437.65 s` (`333.58x` real-time, `med 13.27 ms`, `p99 23.68 ms`, `0` misses, `41` gap resets)**. Wave 2.1B speedups (`0.0` drift): `SharedRecordTensorCache` `1,032.36x`, vectorized streaming `1.88x`, `TrainingEngine` `6.82x`, Numba `prange` entropy `3.40x`, `--in-process` suite `5.36x`.
+- **`P06-J` / `P06-K` / `P06-L`:** Supplemental `3`-future-seizure expanding walk-forward (`0.0 h` future dev leakage, strictly separate from `A1` LOSO): `WF_B2` `3/3 (CI [29.2%, 100%]), FAR 0.8296/h, TIW 11.73%, p_Pois 0.0360`; `WF_B3` `3/3, FAR 1.1352/h, TIW 38.50%`. `P06-K`: `0.0` 2-run GPU determinism & step-15 interrupt/resume (`local_checkpoints_deleted_and_drive_only_restored = false` honestly disclosed) + `0.0` GPU mid-stream resume. `P06-L`: live `colab/06_branch_b_causal_streaming.ipynb` **`4/4` modes `PASS` (`122.48 s`)**.
 
 ---
 
-## 3. Phase 05.1 Verification Gates & Current Health
+## 3. Phase 06 Independent Verification Gates & Current Health
 
 | Gate | Status | Evidence |
 | :--- | :---: | :--- |
-| **Full Regression Test Suite (`pytest tests -v` on `4bd8910`)** | **PASS (`119 / 119`, `1,380.67 s`)** | `24` P01 + `25` P02/02.1 + `22` P03 + `9` P03.1 + `20` P04 + `4` P04.1 + `8` P05 + `7` P05.1 ([independent_verification_receipt.json](artifacts/phase05_1/independent_verification_receipt.json)) |
-| **Zero-Import Recalculation (Phase 05 + Phase 05.1)** | **PASS (`1,099` + `691` invariants)** | `0` imports from `src.evaluation.*`; Phase 05 `5.551e-17`; Phase 05.1 `654` exact **`5.551e-17`** + `37` rounded-6 **`0.0`** |
-| **Pre-Merge Adversarial Bugs Caught & Fixed** | **PASS (`3 / 3` remediated)** | `9c12269` (`analyze` import), `fig06` Panel B visual fix (`48352bee...`), `4bd8910` (`identity` legacy parity) |
-| **Zero `outer_test` Leakage (`05-F` + `2E` Nested CV)** | **PASS (`22/22` + `25/25`)** | All `25/25` `2E` dev scorecards: `outer_test_accessed == False`, `dev_k ∩ outer_test_k == ∅`, `5/5` winners verified |
-| **Live `32.985 TB` Google Drive v3 Preservation** | **PASS (`1,590` P05.1 + `3,722` P05)** | `14/14` Phase 05.1 JSONs/sidecars/figures MD5 match + `3/3` historical Phase 05 master LF-MD5 match |
-| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`45`), `scripts/` (`21`), `tests/` (`21`) — `0` OS drive paths |
-| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`76` DOIs, `0` placeholders)** | [docs/RESEARCH_REFERENCES.md](docs/RESEARCH_REFERENCES.md) & `docs/` (`15` arXiv, `70` PMID/PMC) |
-| **Colab Active Session Cleanup** | **PASS (`0` active)** | `[colab] No active sessions found on server.` |
+| **Zero-`src.*`-Import Independent Recalculation** | **PASS (`1,490` invariants)** | `0` imports from `src.*`; `1,452` exact **`max_abs_diff = 1.776e-15`** (`1,432` clinical/stat `5.551e-17`) + `38` rounded `0.0` ([independent_verification_receipt.json](artifacts/phase06/independent_verification_receipt.json)) |
+| **Full Regression Test Suite (`pytest tests -v`)** | **PASS (`140 / 140`, `2,327.80 s`)** | `21` Phase 06 (`5` bottleneck + `8` causal DSP + `8` streaming/no-oracle) + `119` Phase 01–05.1 across `24` test modules (`0` failed, `0` skipped) |
+| **SHA-256 Sidecars & Visual Figure Audit** | **PASS (`6/6` + `4/4`)** | `6/6` `.sha256.json` sidecars match byte-for-byte; `4/4` PNGs (`< 200 KB`) visually verified |
+| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`51`), `scripts/` (`23`), `tests/` (`24`) — `0` OS drive paths |
+| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`85` DOIs, `0` issues)** | `85` unique DOIs, `16` arXiv, `85` PMID/PMC across `docs/` |
+| **Immutable Baselines & Colab Cleanup** | **PASS** | `pipeline_3e_v17` SHA-1 `2f12a62...` untouched; `0` active Colab sessions |
 
 ---
 
-## 4. Next Phase Gate (Phase 06 — Two-Stage Branch B Causal Streaming & Multi-Patient Generalization)
+## 4. Next Research Horizon (Post-Phase 06 Review Gate)
 
-Awaiting user & ChatGPT sign-off on [docs/REVIEW_FOR_CHATGPT.md](docs/REVIEW_FOR_CHATGPT.md) to accept Phase 05.1 (`READY_FOR_REVIEW` $\to$ `ACCEPTED`) and unlock **Phase 06** under [`configs/phase06_branch_b_matched_baselines.yaml`](configs/phase06_branch_b_matched_baselines.yaml):
-1. **Stage 1 (Pure Filtering Causality — Window-End Causality):** Matched Branch-A vs Branch-B stateful `scipy.signal.sosfilt(..., zi=state)` + gap reset (`max_abs_diff == 0.0` for $t' > t$) on Layer-1 `shared_raw/chb01` across **`Lightweight EEG-ViT` (`256 Hz` `M4_A1` & `128 Hz` `SR1` broadband)** and **`CNN–TCN Temporal-Only` (`use_entropy=False`, saving `361.052 ms/win` CPU `antropy` DSP)**.
-2. **Stage 2 (Sample-by-Sample Stateful Streaming & Multi-Patient Expansion):** Independently isolate `MultiScaleCNNTCNModel(causal_padding=True)` (intra-window tensor causality) + causal EWMA online normalization reset at gaps, and validate multi-patient generalization on unseen CHB-MIT patients (`chb02`, `chb03`, `chb05`+).
+All six phases of the `CHB-MIT / chb01` Master Research Queue (`Phase 01`–`Phase 06`) are now complete and capped at **`READY_FOR_REVIEW`** awaiting user & ChatGPT sign-off (`ACCEPTED`). Recommended post-Phase 06 follow-ups:
+1. **Unseen Multi-Patient Generalization (`chb02`, `chb03`, `chb05`+):** Apply the locked Branch B causal streaming pipeline & `A1`/walk-forward protocols to unseen CHB-MIT patients (explicitly keeping `chb21` grouped with `chb01` as the same subject per `Howsawi et al. 2026`, `PMC13807713`) and external multi-day corpora (`Siena`, `EPILEPSIAE`) where `B >= 76` enables formal `LTT` certification.
+2. **Destructive Local-Wipe Drive-Only Resume & Drift-Aware Calibration:** Execute a true local-SSD wipe + Drive-only cold restore test for `P06-K` parity, and develop bounded drift-resilient calibration to bring `B2_S2` (`7/7`, `FAR 0.5722/h`) below `<= 0.50/h` without sacrificing sensitivity.

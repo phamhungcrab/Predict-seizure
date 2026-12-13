@@ -1,0 +1,2789 @@
+{
+  "deliverable": "P06_G_H_stage2_causal_streaming_and_past_only_online_threshold_summary",
+  "generated_utc": "2026-12-13T16:30:24.286370+00:00",
+  "git_commit_sha": "86c6e5e23fb6759e17bf822855cb6e7cccded00e",
+  "p06_g_stage1_vs_stage2_disentanglement": {
+    "B2_S2_stage2_zero_entropy_constant_stft_causal_ewma_128hz": {
+      "apt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 31.77638888888889,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.5903836027749966,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.5903836027749966,
+          1.0
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 21,
+        "far_eligible_per_h": 0.6608680449320338,
+        "far_per_h": 0.5721854304635762,
+        "fn_late": 0,
+        "fn_miss": 0,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": 1580.0,
+        "mean_warning_time_s": 931.4285714285714,
+        "median_warning_time_s": 952.0,
+        "min_warning_time_s": 66.0,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 1.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": true,
+          "beats_chance_tiw_0_05": true,
+          "snyder_poisson_p_sz": 0.24160907294991607,
+          "snyder_poisson_p_value": 4.8060985599320966e-05,
+          "snyder_tiw_p_sz": 0.029479659413434247,
+          "snyder_tiw_p_value": 1.934894240393533e-11,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.029479659413434247,
+        "tiw_overall": 0.04202582476546544,
+        "tp": 7,
+        "warning_times_s": [
+          66.0,
+          952.0,
+          1542.0,
+          585.0,
+          1580.0,
+          1018.0,
+          777.0
+        ]
+      },
+      "heuristic_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "per_fold_distributions_apt": {
+        "average_precision": {
+          "max": 0.4472551924312152,
+          "mean": 0.31531630801332095,
+          "median": 0.32109419351244367,
+          "min": 0.2018474311280385,
+          "n_valid_folds": 5,
+          "std": 0.08073998073555258,
+          "values": [
+            0.27169392436351825,
+            0.4472551924312152,
+            0.2018474311280385,
+            0.33469079863138923,
+            0.32109419351244367
+          ]
+        },
+        "far_per_h": {
+          "max": 1.1055662188099808,
+          "mean": 0.5739047739025427,
+          "median": 0.42452830188679247,
+          "min": 0.32936870997255263,
+          "n_valid_folds": 5,
+          "std": 0.29344050847171743,
+          "values": [
+            0.42452830188679247,
+            0.33728919425359155,
+            0.6727714445897963,
+            1.1055662188099808,
+            0.32936870997255263
+          ]
+        },
+        "pr_auc_trapezoidal": {
+          "max": 0.4462678871385297,
+          "mean": 0.3139489137299432,
+          "median": 0.31943327400379173,
+          "min": 0.2007791010991005,
+          "n_valid_folds": 5,
+          "std": 0.08069088009632078,
+          "values": [
+            0.2707623455316102,
+            0.4462678871385297,
+            0.2007791010991005,
+            0.3325019608766839,
+            0.31943327400379173
+          ]
+        },
+        "roc_auc": {
+          "max": 0.9223757821159463,
+          "mean": 0.8533188701237634,
+          "median": 0.8824833502943488,
+          "min": 0.757290384999632,
+          "n_valid_folds": 5,
+          "std": 0.05876478259239166,
+          "values": [
+            0.8174143716129265,
+            0.9223757821159463,
+            0.8870304615959634,
+            0.8824833502943488,
+            0.757290384999632
+          ]
+        },
+        "sensitivity": {
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "n_valid_folds": 5,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "tiw_interictal": {
+          "max": 0.06410748560460652,
+          "mean": 0.029997129584962257,
+          "median": 0.01738334858188472,
+          "min": 0.006089943785134291,
+          "n_valid_folds": 5,
+          "std": 0.02202818516225934,
+          "values": [
+            0.014937106918238994,
+            0.006089943785134291,
+            0.047467763034946736,
+            0.06410748560460652,
+            0.01738334858188472
+          ]
+        }
+      },
+      "pooled_out_of_fold_ranking": {
+        "average_precision": 0.3126586626521316,
+        "n_negative_windows": 26425,
+        "n_positive_windows": 2378,
+        "n_windows": 28803,
+        "pr_auc_trapezoidal": 0.31227114621178015,
+        "roc_auc": 0.8370563339600707,
+        "score_scale_heterogeneity_warning": "Out-of-fold pooled ranking combines scores from separately trained and calibrated fold models whose score scales may differ; NEVER conflate this diagnostic block with the primary per-fold ranking summary (per_fold_distributions mean +/- std)."
+      },
+      "strict_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "suite_key": "B2_S2_eeg_vit_zero_entropy_ewma"
+    },
+    "B2_stage1_window_end_causal_128hz_with_entropy": {
+      "apt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 32.46666666666667,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.9633074338239145,
+          "ci_low": 0.2904208637373427,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.2904208637373427,
+          0.9633074338239145
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 13,
+        "far_eligible_per_h": 0.4004106776180698,
+        "far_per_h": 0.3542100283822138,
+        "fn_late": 1,
+        "fn_miss": 1,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": 1517.0,
+        "mean_warning_time_s": 993.2,
+        "median_warning_time_s": 777.0,
+        "min_warning_time_s": 623.0,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.7142857142857143,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": true,
+          "beats_chance_tiw_0_05": true,
+          "snyder_poisson_p_sz": 0.15734824952591342,
+          "snyder_poisson_p_value": 0.0015301268509855552,
+          "snyder_tiw_p_sz": 0.05407757805108799,
+          "snyder_tiw_p_value": 8.856885577766275e-06,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.05407757805108799,
+        "tiw_overall": 0.06515041368089453,
+        "tp": 5,
+        "warning_times_s": [
+          682.0,
+          1517.0,
+          1367.0,
+          623.0,
+          777.0
+        ]
+      },
+      "heuristic_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "per_fold_distributions_apt": {
+        "average_precision": {
+          "max": 0.49468945266592285,
+          "mean": 0.3619788259839532,
+          "median": 0.3741195912560474,
+          "min": 0.17827384435368396,
+          "n_valid_folds": 5,
+          "std": 0.10404118621876626,
+          "values": [
+            0.3741195912560474,
+            0.49468945266592285,
+            0.17827384435368396,
+            0.4119098216982119,
+            0.35090141994589963
+          ]
+        },
+        "far_per_h": {
+          "max": 0.8291746641074856,
+          "mean": 0.35416918553798726,
+          "median": 0.2691085778359185,
+          "min": 0.16468435498627632,
+          "n_valid_folds": 5,
+          "std": 0.24106156257052902,
+          "values": [
+            0.2830188679245283,
+            0.2248594628357277,
+            0.2691085778359185,
+            0.8291746641074856,
+            0.16468435498627632
+          ]
+        },
+        "pr_auc_trapezoidal": {
+          "max": 0.49381610554810873,
+          "mean": 0.3608865334232176,
+          "median": 0.3730743118418753,
+          "min": 0.1773983062760198,
+          "n_valid_folds": 5,
+          "std": 0.10409440417252243,
+          "values": [
+            0.3730743118418753,
+            0.49381610554810873,
+            0.1773983062760198,
+            0.41133952859142886,
+            0.3488044148586552
+          ]
+        },
+        "roc_auc": {
+          "max": 0.9336735891224054,
+          "mean": 0.8921232033672857,
+          "median": 0.8895848059739365,
+          "min": 0.8670012519943872,
+          "n_valid_folds": 5,
+          "std": 0.024872559947431705,
+          "values": [
+            0.8895848059739365,
+            0.9336735891224054,
+            0.8670012519943872,
+            0.8673910523129243,
+            0.9029653174327749
+          ]
+        },
+        "sensitivity": {
+          "max": 1.0,
+          "mean": 0.7,
+          "median": 1.0,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.4,
+          "values": [
+            0.5,
+            1.0,
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        "tiw_interictal": {
+          "max": 0.2001919385796545,
+          "mean": 0.05593092098562731,
+          "median": 0.024668286301625864,
+          "min": 0.003435352904434728,
+          "n_valid_folds": 5,
+          "std": 0.07326743135279934,
+          "values": [
+            0.010416666666666666,
+            0.003435352904434728,
+            0.024668286301625864,
+            0.2001919385796545,
+            0.0409423604757548
+          ]
+        }
+      },
+      "pooled_out_of_fold_ranking": {
+        "average_precision": 0.33332619381283446,
+        "n_negative_windows": 26425,
+        "n_positive_windows": 2378,
+        "n_windows": 28803,
+        "pr_auc_trapezoidal": 0.33312772180287903,
+        "roc_auc": 0.8697703563014163,
+        "score_scale_heterogeneity_warning": "Out-of-fold pooled ranking combines scores from separately trained and calibrated fold models whose score scales may differ; NEVER conflate this diagnostic block with the primary per-fold ranking summary (per_fold_distributions mean +/- std)."
+      },
+      "strict_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "suite_key": "B2_seed42"
+    },
+    "B3_S2_stage2_causal_padding_true_causal_ewma_5band_128hz": {
+      "apt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 32.454166666666666,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.9010117215574921,
+          "ci_low": 0.184051567640083,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.184051567640083,
+          0.9010117215574921
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 14,
+        "far_eligible_per_h": 0.43137758377198615,
+        "far_per_h": 0.38145695364238413,
+        "fn_late": 0,
+        "fn_miss": 3,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": 603.0,
+        "mean_warning_time_s": 362.75,
+        "median_warning_time_s": 361.0,
+        "min_warning_time_s": 126.0,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.5714285714285714,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": true,
+          "beats_chance_tiw_0_05": true,
+          "snyder_poisson_p_sz": 0.16837267145261703,
+          "snyder_poisson_p_value": 0.018280389235618116,
+          "snyder_tiw_p_sz": 0.029441816461684013,
+          "snyder_tiw_p_value": 2.4485191792527257e-05,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.029441816461684013,
+        "tiw_overall": 0.03717935403468688,
+        "tp": 4,
+        "warning_times_s": [
+          126.0,
+          332.0,
+          390.0,
+          603.0
+        ]
+      },
+      "heuristic_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "per_fold_distributions_apt": {
+        "average_precision": {
+          "max": 0.3442299125467745,
+          "mean": 0.23398104663223526,
+          "median": 0.220345107566558,
+          "min": 0.12531648238043971,
+          "n_valid_folds": 5,
+          "std": 0.07418910309704663,
+          "values": [
+            0.220345107566558,
+            0.3442299125467745,
+            0.2806193961339222,
+            0.12531648238043971,
+            0.19939433453348193
+          ]
+        },
+        "far_per_h": {
+          "max": 0.9673704414587333,
+          "mean": 0.3934402220259969,
+          "median": 0.2691085778359185,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.3411066142178948,
+          "values": [
+            0.5660377358490566,
+            0.0,
+            0.2691085778359185,
+            0.9673704414587333,
+            0.16468435498627632
+          ]
+        },
+        "pr_auc_trapezoidal": {
+          "max": 0.3432780630831438,
+          "mean": 0.23267894945259324,
+          "median": 0.21925221615596108,
+          "min": 0.12411697814323087,
+          "n_valid_folds": 5,
+          "std": 0.07407427524621726,
+          "values": [
+            0.21925221615596108,
+            0.3432780630831438,
+            0.2781982798246719,
+            0.12411697814323087,
+            0.19854921005595857
+          ]
+        },
+        "roc_auc": {
+          "max": 0.9162470847110853,
+          "mean": 0.8090483406322914,
+          "median": 0.7715937343003259,
+          "min": 0.7288916793540318,
+          "n_valid_folds": 5,
+          "std": 0.07474528256107918,
+          "values": [
+            0.7288916793540318,
+            0.8796784794907806,
+            0.9162470847110853,
+            0.7715937343003259,
+            0.748830725305234
+          ]
+        },
+        "sensitivity": {
+          "max": 1.0,
+          "mean": 0.6,
+          "median": 1.0,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.48989794855663565,
+          "values": [
+            1.0,
+            0.0,
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        "tiw_interictal": {
+          "max": 0.09904030710172745,
+          "mean": 0.03001401639934257,
+          "median": 0.02205195290599888,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.03577301945471227,
+          "values": [
+            0.024174528301886794,
+            0.0,
+            0.02205195290599888,
+            0.09904030710172745,
+            0.004803293687099725
+          ]
+        }
+      },
+      "pooled_out_of_fold_ranking": {
+        "average_precision": 0.22893515956033705,
+        "n_negative_windows": 26425,
+        "n_positive_windows": 2378,
+        "n_windows": 28803,
+        "pr_auc_trapezoidal": 0.22864485060182566,
+        "roc_auc": 0.8077379128927816,
+        "score_scale_heterogeneity_warning": "Out-of-fold pooled ranking combines scores from separately trained and calibrated fold models whose score scales may differ; NEVER conflate this diagnostic block with the primary per-fold ranking summary (per_fold_distributions mean +/- std)."
+      },
+      "strict_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "suite_key": "B3_S2_causal_pad_ewma"
+    },
+    "B3_stage1_window_end_causal_5band_128hz": {
+      "apt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 31.868055555555554,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.9010117215574921,
+          "ci_low": 0.184051567640083,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.184051567640083,
+          0.9010117215574921
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 16,
+        "far_eligible_per_h": 0.5020701677925474,
+        "far_per_h": 0.43595080416272475,
+        "fn_late": 0,
+        "fn_miss": 3,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": 1742.0,
+        "mean_warning_time_s": 860.5,
+        "median_warning_time_s": 704.0,
+        "min_warning_time_s": 292.0,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.5714285714285714,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": true,
+          "beats_chance_tiw_0_05": true,
+          "snyder_poisson_p_sz": 0.18999070441069033,
+          "snyder_poisson_p_value": 0.0279228122492601,
+          "snyder_tiw_p_sz": 0.04582781456953642,
+          "snyder_tiw_p_value": 0.00013803817299511365,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.04582781456953642,
+        "tiw_overall": 0.05542285457126043,
+        "tp": 4,
+        "warning_times_s": [
+          1041.0,
+          367.0,
+          1742.0,
+          292.0
+        ]
+      },
+      "heuristic_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "per_fold_distributions_apt": {
+        "average_precision": {
+          "max": 0.32458393802136737,
+          "mean": 0.251189295398342,
+          "median": 0.27328913301339364,
+          "min": 0.13861636885585643,
+          "n_valid_folds": 5,
+          "std": 0.06268687365386792,
+          "values": [
+            0.28157507205081944,
+            0.32458393802136737,
+            0.27328913301339364,
+            0.13861636885585643,
+            0.237881965050273
+          ]
+        },
+        "far_per_h": {
+          "max": 0.9673704414587333,
+          "mean": 0.4486529666020417,
+          "median": 0.4036628667538778,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.3521493413554016,
+          "values": [
+            0.7075471698113208,
+            0.0,
+            0.4036628667538778,
+            0.9673704414587333,
+            0.16468435498627632
+          ]
+        },
+        "pr_auc_trapezoidal": {
+          "max": 0.32364534013329455,
+          "mean": 0.25004210358895473,
+          "median": 0.27199839320126673,
+          "min": 0.13711658561615833,
+          "n_valid_folds": 5,
+          "std": 0.06288232561131984,
+          "values": [
+            0.2807303016410081,
+            0.32364534013329455,
+            0.27199839320126673,
+            0.13711658561615833,
+            0.23671989735304583
+          ]
+        },
+        "roc_auc": {
+          "max": 0.9179635808983898,
+          "mean": 0.8447884947163946,
+          "median": 0.833943932653984,
+          "min": 0.7683088794136212,
+          "n_valid_folds": 5,
+          "std": 0.05002005033001161,
+          "values": [
+            0.8285328081670381,
+            0.8751932724489392,
+            0.9179635808983898,
+            0.7683088794136212,
+            0.833943932653984
+          ]
+        },
+        "sensitivity": {
+          "max": 1.0,
+          "mean": 0.6,
+          "median": 1.0,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.48989794855663565,
+          "values": [
+            1.0,
+            0.0,
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        "tiw_interictal": {
+          "max": 0.1291746641074856,
+          "mean": 0.046615535853537116,
+          "median": 0.027515723270440252,
+          "min": 0.0,
+          "n_valid_folds": 5,
+          "std": 0.046855001290734284,
+          "values": [
+            0.027515723270440252,
+            0.0,
+            0.06540833489067464,
+            0.1291746641074856,
+            0.010978956999085087
+          ]
+        }
+      },
+      "pooled_out_of_fold_ranking": {
+        "average_precision": 0.23991410173324357,
+        "n_negative_windows": 26425,
+        "n_positive_windows": 2378,
+        "n_windows": 28803,
+        "pr_auc_trapezoidal": 0.23963467688128381,
+        "roc_auc": 0.8302167296719455,
+        "score_scale_heterogeneity_warning": "Out-of-fold pooled ranking combines scores from separately trained and calibrated fold models whose score scales may differ; NEVER conflate this diagnostic block with the primary per-fold ranking summary (per_fold_distributions mean +/- std)."
+      },
+      "strict_ltt_pooled": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 36.39583333333333,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.4096163972250034,
+          "ci_low": 0.0,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.0,
+          0.4096163972250034
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 0,
+        "far_eligible_per_h": 0.0,
+        "far_per_h": 0.0,
+        "fn_late": 0,
+        "fn_miss": 7,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": null,
+        "mean_warning_time_s": null,
+        "median_warning_time_s": null,
+        "min_warning_time_s": null,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": false,
+          "beats_chance_tiw_0_05": false,
+          "snyder_poisson_p_sz": 0.0,
+          "snyder_poisson_p_value": 1.0,
+          "snyder_tiw_p_sz": 0.0,
+          "snyder_tiw_p_value": 1.0,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.0,
+        "tiw_overall": 0.0,
+        "tp": 0,
+        "warning_times_s": []
+      },
+      "suite_key": "B3_seed42"
+    },
+    "causal_incremental_tcn_streamer_benchmark": {
+      "cpu": {
+        "feature_ring_tail_max_abs_diff_vs_full_sequence": 0.0,
+        "full_10s_window_recompute_ms": {
+          "mean": 12.086,
+          "median": 12.0038,
+          "p95": 15.1629,
+          "p99": 16.4103
+        },
+        "incremental_5s_chunk_ms": {
+          "mean": 7.3929,
+          "median": 7.2417,
+          "p95": 8.2525,
+          "p99": 10.3631
+        },
+        "isolated_window_4chunk_max_abs_diff": 2.384185791015625e-07,
+        "median_speedup_ratio": 1.658,
+        "mid_stream_get_set_state_resume_max_abs_diff": 0.0,
+        "n_decisions_benchmarked": 120
+      },
+      "cuda:0": {
+        "feature_ring_tail_max_abs_diff_vs_full_sequence": 2.6226043701171875e-06,
+        "full_10s_window_recompute_ms": {
+          "mean": 4.065,
+          "median": 3.9783,
+          "p95": 4.6417,
+          "p99": 5.6361
+        },
+        "incremental_5s_chunk_ms": {
+          "mean": 4.3647,
+          "median": 4.168,
+          "p95": 5.4283,
+          "p99": 7.2628
+        },
+        "isolated_window_4chunk_max_abs_diff": 0.0,
+        "median_speedup_ratio": 0.954,
+        "mid_stream_get_set_state_resume_max_abs_diff": 0.0,
+        "n_decisions_benchmarked": 120
+      }
+    },
+    "cross_role_contiguous_boundary_reset_vs_physical_carry_audit": {
+      "boundaries": [],
+      "max_steady_state_ge_15s_logit_diff": 0.0,
+      "max_waveform_settling_below_1e3_uv_s": 0.0,
+      "n_unique_cross_role_contiguous_boundaries_audited": 0
+    }
+  },
+  "p06_h_past_only_adaptive_threshold_and_dev_pooled_comparison": {
+    "by_suite": {
+      "B1_seed42": {
+        "dev_pooled_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 34.891666666666666,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.8159484323599169,
+            "ci_low": 0.09898827844250786,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.09898827844250786,
+            0.8159484323599169
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 6,
+          "far_eligible_per_h": 0.1719608311440172,
+          "far_per_h": 0.1634815515610218,
+          "fn_late": 0,
+          "fn_miss": 4,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1312.0,
+          "mean_warning_time_s": 893.0,
+          "median_warning_time_s": 777.0,
+          "min_warning_time_s": 590.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.42857142857142855,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.07597493700466995,
+            "snyder_poisson_p_value": 0.012156261514673696,
+            "snyder_tiw_p_sz": 0.006017029328287606,
+            "snyder_tiw_p_value": 7.4879126838630794e-06,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.006017029328287606,
+          "tiw_overall": 0.009450617925018175,
+          "tp": 3,
+          "warning_times_s": [
+            1312.0,
+            590.0,
+            777.0
+          ]
+        },
+        "fold_3_spotlight": {
+          "dev_pooled_apt_far_per_h": 0.4145873320537428,
+          "dev_pooled_apt_tp": 0,
+          "fold_id": 3,
+          "frozen_apt_far_per_h": 0.9673704414587333,
+          "frozen_apt_tp": 1,
+          "n_adaptive_updates": 3330,
+          "n_quiescent_guard_frozen_steps": 1939,
+          "outer_event_ids": [
+            "chb01_evt_06"
+          ],
+          "past_only_adaptive_far_per_h": 0.6909788867562381,
+          "past_only_adaptive_tp": 1,
+          "tau_dev_pooled_apt": 0.410712,
+          "tau_frozen_calibration_apt": 0.115423,
+          "tau_past_only_adaptive_final": 0.05,
+          "tau_past_only_adaptive_median": 0.05,
+          "tau_past_only_adaptive_min": 0.05
+        },
+        "frozen_calibration_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 32.173611111111114,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.9633074338239145,
+            "ci_low": 0.2904208637373427,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.2904208637373427,
+            0.9633074338239145
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 16,
+          "far_eligible_per_h": 0.49730196417008415,
+          "far_per_h": 0.43595080416272475,
+          "fn_late": 0,
+          "fn_miss": 2,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1665.0,
+          "mean_warning_time_s": 1187.8,
+          "median_warning_time_s": 1357.0,
+          "min_warning_time_s": 618.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.7142857142857143,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.18999070441069033,
+            "snyder_poisson_p_value": 0.0036864483511822544,
+            "snyder_tiw_p_sz": 0.03863765373699148,
+            "snyder_tiw_p_value": 1.6937907217144718e-06,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.03863765373699148,
+          "tiw_overall": 0.06331567833281408,
+          "tp": 5,
+          "warning_times_s": [
+            1522.0,
+            1357.0,
+            1665.0,
+            618.0,
+            777.0
+          ]
+        },
+        "heuristic_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "past_only_adaptive_threshold_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 25.08888888888889,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.5903836027749966,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.5903836027749966,
+            1.0
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 37,
+          "far_eligible_per_h": 1.4747564216120461,
+          "far_per_h": 1.008136234626301,
+          "fn_late": 0,
+          "fn_miss": 0,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1742.0,
+          "mean_warning_time_s": 1059.2857142857142,
+          "median_warning_time_s": 980.0,
+          "min_warning_time_s": 61.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 1.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.385696299398838,
+            "snyder_poisson_p_value": 0.001269750241302617,
+            "snyder_tiw_p_sz": 0.16117313150425736,
+            "snyder_tiw_p_value": 2.8251955184031205e-06,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.16117313150425736,
+          "tiw_overall": 0.20223630006577356,
+          "tp": 7,
+          "warning_times_s": [
+            61.0,
+            672.0,
+            1697.0,
+            980.0,
+            1685.0,
+            578.0,
+            1742.0
+          ]
+        },
+        "per_fold_threshold_diagnostics": [
+          {
+            "dev_pooled_apt_far_per_h": 0.14150943396226415,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 0,
+            "frozen_apt_far_per_h": 0.14150943396226415,
+            "frozen_apt_tp": 0,
+            "n_adaptive_updates": 4031,
+            "n_quiescent_guard_frozen_steps": 1350,
+            "outer_event_ids": [
+              "chb01_evt_01",
+              "chb01_evt_02"
+            ],
+            "past_only_adaptive_far_per_h": 0.8490566037735849,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.533302,
+            "tau_frozen_calibration_apt": 0.539554,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.11242973141786385,
+            "dev_pooled_apt_tp": 2,
+            "fold_id": 1,
+            "frozen_apt_far_per_h": 0.33728919425359155,
+            "frozen_apt_tp": 2,
+            "n_adaptive_updates": 3032,
+            "n_quiescent_guard_frozen_steps": 3663,
+            "outer_event_ids": [
+              "chb01_evt_03",
+              "chb01_evt_04"
+            ],
+            "past_only_adaptive_far_per_h": 1.3491567770143662,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.653357,
+            "tau_frozen_calibration_apt": 0.595259,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.0,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 2,
+            "frozen_apt_far_per_h": 0.4036628667538778,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2594,
+            "n_quiescent_guard_frozen_steps": 2831,
+            "outer_event_ids": [
+              "chb01_evt_05"
+            ],
+            "past_only_adaptive_far_per_h": 1.3455428891795926,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.418002,
+            "tau_frozen_calibration_apt": 0.269225,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.086205,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.4145873320537428,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 3,
+            "frozen_apt_far_per_h": 0.9673704414587333,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 3330,
+            "n_quiescent_guard_frozen_steps": 1939,
+            "outer_event_ids": [
+              "chb01_evt_06"
+            ],
+            "past_only_adaptive_far_per_h": 0.6909788867562381,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.410712,
+            "tau_frozen_calibration_apt": 0.115423,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.16468435498627632,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 4,
+            "frozen_apt_far_per_h": 0.32936870997255263,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2998,
+            "n_quiescent_guard_frozen_steps": 1310,
+            "outer_event_ids": [
+              "chb01_evt_07"
+            ],
+            "past_only_adaptive_far_per_h": 0.6587374199451053,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.323077,
+            "tau_frozen_calibration_apt": 0.299301,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          }
+        ],
+        "strict_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "suite_key": "B1_seed42"
+      },
+      "B2_S2_eeg_vit_zero_entropy_ewma": {
+        "dev_pooled_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 34.55277777777778,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.9633074338239145,
+            "ci_low": 0.2904208637373427,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.2904208637373427,
+            0.9633074338239145
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 8,
+          "far_eligible_per_h": 0.2315298657448348,
+          "far_per_h": 0.21797540208136237,
+          "fn_late": 1,
+          "fn_miss": 1,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1522.0,
+          "mean_warning_time_s": 932.8,
+          "median_warning_time_s": 858.0,
+          "min_warning_time_s": 585.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.7142857142857143,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.09999483579853297,
+            "snyder_poisson_p_value": 0.00017645608275069398,
+            "snyder_tiw_p_sz": 0.0063954588457899725,
+            "snyder_tiw_p_value": 2.2229854846912446e-10,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0063954588457899725,
+          "tiw_overall": 0.014504794544258662,
+          "tp": 5,
+          "warning_times_s": [
+            932.0,
+            1522.0,
+            585.0,
+            858.0,
+            767.0
+          ]
+        },
+        "fold_3_spotlight": {
+          "dev_pooled_apt_far_per_h": 0.2763915547024952,
+          "dev_pooled_apt_tp": 1,
+          "fold_id": 3,
+          "frozen_apt_far_per_h": 1.1055662188099808,
+          "frozen_apt_tp": 1,
+          "n_adaptive_updates": 2676,
+          "n_quiescent_guard_frozen_steps": 2629,
+          "outer_event_ids": [
+            "chb01_evt_06"
+          ],
+          "past_only_adaptive_far_per_h": 0.8291746641074856,
+          "past_only_adaptive_tp": 1,
+          "tau_dev_pooled_apt": 0.426937,
+          "tau_frozen_calibration_apt": 0.174377,
+          "tau_past_only_adaptive_final": 0.05,
+          "tau_past_only_adaptive_median": 0.05,
+          "tau_past_only_adaptive_min": 0.05
+        },
+        "frozen_calibration_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 31.77638888888889,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.5903836027749966,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.5903836027749966,
+            1.0
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 21,
+          "far_eligible_per_h": 0.6608680449320338,
+          "far_per_h": 0.5721854304635762,
+          "fn_late": 0,
+          "fn_miss": 0,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1580.0,
+          "mean_warning_time_s": 931.4285714285714,
+          "median_warning_time_s": 952.0,
+          "min_warning_time_s": 66.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 1.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.24160907294991607,
+            "snyder_poisson_p_value": 4.8060985599320966e-05,
+            "snyder_tiw_p_sz": 0.029479659413434247,
+            "snyder_tiw_p_value": 1.934894240393533e-11,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.029479659413434247,
+          "tiw_overall": 0.04202582476546544,
+          "tp": 7,
+          "warning_times_s": [
+            66.0,
+            952.0,
+            1542.0,
+            585.0,
+            1580.0,
+            1018.0,
+            777.0
+          ]
+        },
+        "heuristic_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "past_only_adaptive_threshold_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 22.334722222222222,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.5903836027749966,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.5903836027749966,
+            1.0
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 44,
+          "far_eligible_per_h": 1.97002673963062,
+          "far_per_h": 1.198864711447493,
+          "fn_late": 0,
+          "fn_miss": 0,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1697.0,
+          "mean_warning_time_s": 1000.5714285714286,
+          "median_warning_time_s": 980.0,
+          "min_warning_time_s": 146.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 1.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.43979432012777064,
+            "snyder_poisson_p_value": 0.0031823453922497466,
+            "snyder_tiw_p_sz": 0.19193945127719964,
+            "snyder_tiw_p_value": 9.597314844146242e-06,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.19193945127719964,
+          "tiw_overall": 0.22522241838889467,
+          "tp": 7,
+          "warning_times_s": [
+            146.0,
+            972.0,
+            1697.0,
+            980.0,
+            1685.0,
+            292.0,
+            1232.0
+          ]
+        },
+        "per_fold_threshold_diagnostics": [
+          {
+            "dev_pooled_apt_far_per_h": 0.42452830188679247,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 0,
+            "frozen_apt_far_per_h": 0.42452830188679247,
+            "frozen_apt_tp": 2,
+            "n_adaptive_updates": 3371,
+            "n_quiescent_guard_frozen_steps": 2058,
+            "outer_event_ids": [
+              "chb01_evt_01",
+              "chb01_evt_02"
+            ],
+            "past_only_adaptive_far_per_h": 1.1320754716981132,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.448612,
+            "tau_frozen_calibration_apt": 0.408325,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.2248594628357277,
+            "dev_pooled_apt_tp": 2,
+            "fold_id": 1,
+            "frozen_apt_far_per_h": 0.33728919425359155,
+            "frozen_apt_tp": 2,
+            "n_adaptive_updates": 2887,
+            "n_quiescent_guard_frozen_steps": 3809,
+            "outer_event_ids": [
+              "chb01_evt_03",
+              "chb01_evt_04"
+            ],
+            "past_only_adaptive_far_per_h": 1.2367270455965023,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.463584,
+            "tau_frozen_calibration_apt": 0.444605,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.0,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 2,
+            "frozen_apt_far_per_h": 0.6727714445897963,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2892,
+            "n_quiescent_guard_frozen_steps": 2534,
+            "outer_event_ids": [
+              "chb01_evt_05"
+            ],
+            "past_only_adaptive_far_per_h": 1.3455428891795926,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.421093,
+            "tau_frozen_calibration_apt": 0.347436,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.139647,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.2763915547024952,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 3,
+            "frozen_apt_far_per_h": 1.1055662188099808,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2676,
+            "n_quiescent_guard_frozen_steps": 2629,
+            "outer_event_ids": [
+              "chb01_evt_06"
+            ],
+            "past_only_adaptive_far_per_h": 0.8291746641074856,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.426937,
+            "tau_frozen_calibration_apt": 0.174377,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.16468435498627632,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 4,
+            "frozen_apt_far_per_h": 0.32936870997255263,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2042,
+            "n_quiescent_guard_frozen_steps": 2203,
+            "outer_event_ids": [
+              "chb01_evt_07"
+            ],
+            "past_only_adaptive_far_per_h": 1.4821591948764867,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.451576,
+            "tau_frozen_calibration_apt": 0.448055,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          }
+        ],
+        "strict_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "suite_key": "B2_S2_eeg_vit_zero_entropy_ewma"
+      },
+      "B2_seed42": {
+        "dev_pooled_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 33.97222222222222,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.8159484323599169,
+            "ci_low": 0.09898827844250786,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.09898827844250786,
+            0.8159484323599169
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 9,
+          "far_eligible_per_h": 0.2649223221586263,
+          "far_per_h": 0.24522232734153265,
+          "fn_late": 1,
+          "fn_miss": 3,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 938.0,
+          "mean_warning_time_s": 792.3333333333334,
+          "median_warning_time_s": 757.0,
+          "min_warning_time_s": 682.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.42857142857142855,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.11176961305472066,
+            "snyder_poisson_p_value": 0.03454783187386719,
+            "snyder_tiw_p_sz": 0.011807000946073794,
+            "snyder_tiw_p_value": 5.559670605331472e-05,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.011807000946073794,
+          "tiw_overall": 0.021393706511579604,
+          "tp": 3,
+          "warning_times_s": [
+            682.0,
+            938.0,
+            757.0
+          ]
+        },
+        "fold_3_spotlight": {
+          "dev_pooled_apt_far_per_h": 0.4145873320537428,
+          "dev_pooled_apt_tp": 1,
+          "fold_id": 3,
+          "frozen_apt_far_per_h": 0.8291746641074856,
+          "frozen_apt_tp": 1,
+          "n_adaptive_updates": 3315,
+          "n_quiescent_guard_frozen_steps": 1969,
+          "outer_event_ids": [
+            "chb01_evt_06"
+          ],
+          "past_only_adaptive_far_per_h": 0.8291746641074856,
+          "past_only_adaptive_tp": 1,
+          "tau_dev_pooled_apt": 0.381181,
+          "tau_frozen_calibration_apt": 0.035242,
+          "tau_past_only_adaptive_final": 0.05,
+          "tau_past_only_adaptive_median": 0.05,
+          "tau_past_only_adaptive_min": 0.05
+        },
+        "frozen_calibration_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 32.46666666666667,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.9633074338239145,
+            "ci_low": 0.2904208637373427,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.2904208637373427,
+            0.9633074338239145
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 13,
+          "far_eligible_per_h": 0.4004106776180698,
+          "far_per_h": 0.3542100283822138,
+          "fn_late": 1,
+          "fn_miss": 1,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1517.0,
+          "mean_warning_time_s": 993.2,
+          "median_warning_time_s": 777.0,
+          "min_warning_time_s": 623.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.7142857142857143,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.15734824952591342,
+            "snyder_poisson_p_value": 0.0015301268509855552,
+            "snyder_tiw_p_sz": 0.05407757805108799,
+            "snyder_tiw_p_value": 8.856885577766275e-06,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.05407757805108799,
+          "tiw_overall": 0.06515041368089453,
+          "tp": 5,
+          "warning_times_s": [
+            682.0,
+            1517.0,
+            1367.0,
+            623.0,
+            777.0
+          ]
+        },
+        "heuristic_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "past_only_adaptive_threshold_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 24.543055555555554,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.5903836027749966,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.5903836027749966,
+            1.0
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 41,
+          "far_eligible_per_h": 1.6705336426914155,
+          "far_per_h": 1.1171239356669822,
+          "fn_late": 0,
+          "fn_miss": 0,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1697.0,
+          "mean_warning_time_s": 984.2857142857143,
+          "median_warning_time_s": 972.0,
+          "min_warning_time_s": 156.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 1.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.4172186673161312,
+            "snyder_poisson_p_value": 0.0022006253962479866,
+            "snyder_tiw_p_sz": 0.1607190160832545,
+            "snyder_tiw_p_value": 2.7699431457486086e-06,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.1607190160832545,
+          "tiw_overall": 0.1986706823138436,
+          "tp": 7,
+          "warning_times_s": [
+            156.0,
+            972.0,
+            1697.0,
+            980.0,
+            1685.0,
+            628.0,
+            772.0
+          ]
+        },
+        "per_fold_threshold_diagnostics": [
+          {
+            "dev_pooled_apt_far_per_h": 0.2830188679245283,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 0,
+            "frozen_apt_far_per_h": 0.2830188679245283,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 4115,
+            "n_quiescent_guard_frozen_steps": 1266,
+            "outer_event_ids": [
+              "chb01_evt_01",
+              "chb01_evt_02"
+            ],
+            "past_only_adaptive_far_per_h": 0.7075471698113208,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.50699,
+            "tau_frozen_calibration_apt": 0.508872,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.11242973141786385,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 1,
+            "frozen_apt_far_per_h": 0.2248594628357277,
+            "frozen_apt_tp": 2,
+            "n_adaptive_updates": 3022,
+            "n_quiescent_guard_frozen_steps": 3673,
+            "outer_event_ids": [
+              "chb01_evt_03",
+              "chb01_evt_04"
+            ],
+            "past_only_adaptive_far_per_h": 1.2367270455965023,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.461691,
+            "tau_frozen_calibration_apt": 0.420809,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.2691085778359185,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 2,
+            "frozen_apt_far_per_h": 0.2691085778359185,
+            "frozen_apt_tp": 0,
+            "n_adaptive_updates": 2808,
+            "n_quiescent_guard_frozen_steps": 2618,
+            "outer_event_ids": [
+              "chb01_evt_05"
+            ],
+            "past_only_adaptive_far_per_h": 1.4800971780975518,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.473345,
+            "tau_frozen_calibration_apt": 0.420568,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.081847,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.4145873320537428,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 3,
+            "frozen_apt_far_per_h": 0.8291746641074856,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 3315,
+            "n_quiescent_guard_frozen_steps": 1969,
+            "outer_event_ids": [
+              "chb01_evt_06"
+            ],
+            "past_only_adaptive_far_per_h": 0.8291746641074856,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.381181,
+            "tau_frozen_calibration_apt": 0.035242,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.16468435498627632,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 4,
+            "frozen_apt_far_per_h": 0.16468435498627632,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2438,
+            "n_quiescent_guard_frozen_steps": 1875,
+            "outer_event_ids": [
+              "chb01_evt_07"
+            ],
+            "past_only_adaptive_far_per_h": 1.3174748398902105,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.355927,
+            "tau_frozen_calibration_apt": 0.293553,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          }
+        ],
+        "strict_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "suite_key": "B2_seed42"
+      },
+      "B3_S2_causal_pad_ewma": {
+        "dev_pooled_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 33.69166666666666,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.8159484323599169,
+            "ci_low": 0.09898827844250786,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.09898827844250786,
+            0.8159484323599169
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 11,
+          "far_eligible_per_h": 0.32649023002720756,
+          "far_per_h": 0.29971617786187327,
+          "fn_late": 0,
+          "fn_miss": 4,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 593.0,
+          "mean_warning_time_s": 297.0,
+          "median_warning_time_s": 222.0,
+          "min_warning_time_s": 76.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.42857142857142855,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.13485903438588986,
+            "snyder_poisson_p_value": 0.05632479705398688,
+            "snyder_tiw_p_sz": 0.008779564806054872,
+            "snyder_tiw_p_value": 2.30684319438777e-05,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.008779564806054872,
+          "tiw_overall": 0.010073735590403988,
+          "tp": 3,
+          "warning_times_s": [
+            76.0,
+            222.0,
+            593.0
+          ]
+        },
+        "fold_3_spotlight": {
+          "dev_pooled_apt_far_per_h": 0.5527831094049904,
+          "dev_pooled_apt_tp": 1,
+          "fold_id": 3,
+          "frozen_apt_far_per_h": 0.9673704414587333,
+          "frozen_apt_tp": 1,
+          "n_adaptive_updates": 3338,
+          "n_quiescent_guard_frozen_steps": 1946,
+          "outer_event_ids": [
+            "chb01_evt_06"
+          ],
+          "past_only_adaptive_far_per_h": 0.6909788867562381,
+          "past_only_adaptive_tp": 1,
+          "tau_dev_pooled_apt": 0.39494,
+          "tau_frozen_calibration_apt": 0.129734,
+          "tau_past_only_adaptive_final": 0.05,
+          "tau_past_only_adaptive_median": 0.05,
+          "tau_past_only_adaptive_min": 0.05
+        },
+        "frozen_calibration_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 32.454166666666666,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.9010117215574921,
+            "ci_low": 0.184051567640083,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.184051567640083,
+            0.9010117215574921
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 14,
+          "far_eligible_per_h": 0.43137758377198615,
+          "far_per_h": 0.38145695364238413,
+          "fn_late": 0,
+          "fn_miss": 3,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 603.0,
+          "mean_warning_time_s": 362.75,
+          "median_warning_time_s": 361.0,
+          "min_warning_time_s": 126.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.5714285714285714,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.16837267145261703,
+            "snyder_poisson_p_value": 0.018280389235618116,
+            "snyder_tiw_p_sz": 0.029441816461684013,
+            "snyder_tiw_p_value": 2.4485191792527257e-05,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.029441816461684013,
+          "tiw_overall": 0.03717935403468688,
+          "tp": 4,
+          "warning_times_s": [
+            126.0,
+            332.0,
+            390.0,
+            603.0
+          ]
+        },
+        "heuristic_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "past_only_adaptive_threshold_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 19.119444444444444,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.5903836027749966,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.5903836027749966,
+            1.0
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 55,
+          "far_eligible_per_h": 2.876652622403022,
+          "far_per_h": 1.4985808893093662,
+          "fn_late": 0,
+          "fn_miss": 0,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1692.0,
+          "mean_warning_time_s": 1102.142857142857,
+          "median_warning_time_s": 1051.0,
+          "min_warning_time_s": 578.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 1.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.5153431171728304,
+            "snyder_poisson_p_value": 0.009653290159465505,
+            "snyder_tiw_p_sz": 0.20711447492904445,
+            "snyder_tiw_p_value": 1.634832132474245e-05,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.20711447492904445,
+          "tiw_overall": 0.2404888011908471,
+          "tp": 7,
+          "warning_times_s": [
+            1051.0,
+            632.0,
+            1692.0,
+            975.0,
+            1685.0,
+            578.0,
+            1102.0
+          ]
+        },
+        "per_fold_threshold_diagnostics": [
+          {
+            "dev_pooled_apt_far_per_h": 0.5660377358490566,
+            "dev_pooled_apt_tp": 2,
+            "fold_id": 0,
+            "frozen_apt_far_per_h": 0.5660377358490566,
+            "frozen_apt_tp": 2,
+            "n_adaptive_updates": 1531,
+            "n_quiescent_guard_frozen_steps": 3932,
+            "outer_event_ids": [
+              "chb01_evt_01",
+              "chb01_evt_02"
+            ],
+            "past_only_adaptive_far_per_h": 1.9811320754716981,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.542722,
+            "tau_frozen_calibration_apt": 0.508476,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.0,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 1,
+            "frozen_apt_far_per_h": 0.0,
+            "frozen_apt_tp": 0,
+            "n_adaptive_updates": 2388,
+            "n_quiescent_guard_frozen_steps": 4240,
+            "outer_event_ids": [
+              "chb01_evt_03",
+              "chb01_evt_04"
+            ],
+            "past_only_adaptive_far_per_h": 1.5740162398500939,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.615367,
+            "tau_frozen_calibration_apt": 0.568897,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.2691085778359185,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 2,
+            "frozen_apt_far_per_h": 0.2691085778359185,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 2029,
+            "n_quiescent_guard_frozen_steps": 3379,
+            "outer_event_ids": [
+              "chb01_evt_05"
+            ],
+            "past_only_adaptive_far_per_h": 1.3455428891795926,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.506666,
+            "tau_frozen_calibration_apt": 0.470014,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.058407,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.5527831094049904,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 3,
+            "frozen_apt_far_per_h": 0.9673704414587333,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 3338,
+            "n_quiescent_guard_frozen_steps": 1946,
+            "outer_event_ids": [
+              "chb01_evt_06"
+            ],
+            "past_only_adaptive_far_per_h": 0.6909788867562381,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.39494,
+            "tau_frozen_calibration_apt": 0.129734,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.16468435498627632,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 4,
+            "frozen_apt_far_per_h": 0.16468435498627632,
+            "frozen_apt_tp": 0,
+            "n_adaptive_updates": 1505,
+            "n_quiescent_guard_frozen_steps": 2747,
+            "outer_event_ids": [
+              "chb01_evt_07"
+            ],
+            "past_only_adaptive_far_per_h": 1.9762122598353158,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.536618,
+            "tau_frozen_calibration_apt": 0.546173,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.054405,
+            "tau_past_only_adaptive_min": 0.05
+          }
+        ],
+        "strict_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "suite_key": "B3_S2_causal_pad_ewma"
+      },
+      "B3_seed42": {
+        "dev_pooled_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 34.21666666666667,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.9010117215574921,
+            "ci_low": 0.184051567640083,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.184051567640083,
+            0.9010117215574921
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 9,
+          "far_eligible_per_h": 0.26302971261568436,
+          "far_per_h": 0.24522232734153265,
+          "fn_late": 0,
+          "fn_miss": 3,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1768.0,
+          "mean_warning_time_s": 825.25,
+          "median_warning_time_s": 664.0,
+          "min_warning_time_s": 205.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.5714285714285714,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.11176961305472066,
+            "snyder_poisson_p_value": 0.004129051800684328,
+            "snyder_tiw_p_sz": 0.008401135288552509,
+            "snyder_tiw_p_value": 1.708583965312618e-07,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.008401135288552509,
+          "tiw_overall": 0.010454529719250875,
+          "tp": 4,
+          "warning_times_s": [
+            1036.0,
+            292.0,
+            205.0,
+            1768.0
+          ]
+        },
+        "fold_3_spotlight": {
+          "dev_pooled_apt_far_per_h": 0.4145873320537428,
+          "dev_pooled_apt_tp": 1,
+          "fold_id": 3,
+          "frozen_apt_far_per_h": 0.9673704414587333,
+          "frozen_apt_tp": 1,
+          "n_adaptive_updates": 3149,
+          "n_quiescent_guard_frozen_steps": 2137,
+          "outer_event_ids": [
+            "chb01_evt_06"
+          ],
+          "past_only_adaptive_far_per_h": 0.6909788867562381,
+          "past_only_adaptive_tp": 1,
+          "tau_dev_pooled_apt": 0.474374,
+          "tau_frozen_calibration_apt": 0.085815,
+          "tau_past_only_adaptive_final": 0.05,
+          "tau_past_only_adaptive_median": 0.05,
+          "tau_past_only_adaptive_min": 0.05
+        },
+        "frozen_calibration_apt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 31.868055555555554,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.9010117215574921,
+            "ci_low": 0.184051567640083,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.184051567640083,
+            0.9010117215574921
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 16,
+          "far_eligible_per_h": 0.5020701677925474,
+          "far_per_h": 0.43595080416272475,
+          "fn_late": 0,
+          "fn_miss": 3,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1742.0,
+          "mean_warning_time_s": 860.5,
+          "median_warning_time_s": 704.0,
+          "min_warning_time_s": 292.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.5714285714285714,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.18999070441069033,
+            "snyder_poisson_p_value": 0.0279228122492601,
+            "snyder_tiw_p_sz": 0.04582781456953642,
+            "snyder_tiw_p_value": 0.00013803817299511365,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.04582781456953642,
+          "tiw_overall": 0.05542285457126043,
+          "tp": 4,
+          "warning_times_s": [
+            1041.0,
+            367.0,
+            1742.0,
+            292.0
+          ]
+        },
+        "heuristic_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "past_only_adaptive_threshold_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 17.018055555555556,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 1.0,
+            "ci_low": 0.5903836027749966,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.5903836027749966,
+            1.0
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 56,
+          "far_eligible_per_h": 3.2906227046437606,
+          "far_per_h": 1.5258278145695365,
+          "fn_late": 0,
+          "fn_miss": 0,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": 1697.0,
+          "mean_warning_time_s": 1186.2857142857142,
+          "median_warning_time_s": 1046.0,
+          "min_warning_time_s": 292.0,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 1.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": true,
+            "beats_chance_tiw_0_05": true,
+            "snyder_poisson_p_sz": 0.5216838883905507,
+            "snyder_poisson_p_value": 0.010516033712171089,
+            "snyder_tiw_p_sz": 0.2560832544938505,
+            "snyder_tiw_p_value": 7.222179256391783e-05,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.2560832544938505,
+          "tiw_overall": 0.28407242011977707,
+          "tp": 7,
+          "warning_times_s": [
+            1046.0,
+            967.0,
+            1697.0,
+            980.0,
+            1685.0,
+            292.0,
+            1637.0
+          ]
+        },
+        "per_fold_threshold_diagnostics": [
+          {
+            "dev_pooled_apt_far_per_h": 0.2830188679245283,
+            "dev_pooled_apt_tp": 2,
+            "fold_id": 0,
+            "frozen_apt_far_per_h": 0.7075471698113208,
+            "frozen_apt_tp": 2,
+            "n_adaptive_updates": 1658,
+            "n_quiescent_guard_frozen_steps": 3721,
+            "outer_event_ids": [
+              "chb01_evt_01",
+              "chb01_evt_02"
+            ],
+            "past_only_adaptive_far_per_h": 1.6981132075471699,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.548465,
+            "tau_frozen_calibration_apt": 0.523854,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.0,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 1,
+            "frozen_apt_far_per_h": 0.0,
+            "frozen_apt_tp": 0,
+            "n_adaptive_updates": 1923,
+            "n_quiescent_guard_frozen_steps": 4787,
+            "outer_event_ids": [
+              "chb01_evt_03",
+              "chb01_evt_04"
+            ],
+            "past_only_adaptive_far_per_h": 1.5740162398500939,
+            "past_only_adaptive_tp": 2,
+            "tau_dev_pooled_apt": 0.481991,
+            "tau_frozen_calibration_apt": 0.449451,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.2691085778359185,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 2,
+            "frozen_apt_far_per_h": 0.4036628667538778,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 697,
+            "n_quiescent_guard_frozen_steps": 4741,
+            "outer_event_ids": [
+              "chb01_evt_05"
+            ],
+            "past_only_adaptive_far_per_h": 2.0183143337693887,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.500635,
+            "tau_frozen_calibration_apt": 0.450911,
+            "tau_past_only_adaptive_final": 0.079341,
+            "tau_past_only_adaptive_median": 0.079341,
+            "tau_past_only_adaptive_min": 0.079341
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.4145873320537428,
+            "dev_pooled_apt_tp": 1,
+            "fold_id": 3,
+            "frozen_apt_far_per_h": 0.9673704414587333,
+            "frozen_apt_tp": 1,
+            "n_adaptive_updates": 3149,
+            "n_quiescent_guard_frozen_steps": 2137,
+            "outer_event_ids": [
+              "chb01_evt_06"
+            ],
+            "past_only_adaptive_far_per_h": 0.6909788867562381,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.474374,
+            "tau_frozen_calibration_apt": 0.085815,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.05,
+            "tau_past_only_adaptive_min": 0.05
+          },
+          {
+            "dev_pooled_apt_far_per_h": 0.32936870997255263,
+            "dev_pooled_apt_tp": 0,
+            "fold_id": 4,
+            "frozen_apt_far_per_h": 0.16468435498627632,
+            "frozen_apt_tp": 0,
+            "n_adaptive_updates": 1671,
+            "n_quiescent_guard_frozen_steps": 2626,
+            "outer_event_ids": [
+              "chb01_evt_07"
+            ],
+            "past_only_adaptive_far_per_h": 1.6468435498627632,
+            "past_only_adaptive_tp": 1,
+            "tau_dev_pooled_apt": 0.565276,
+            "tau_frozen_calibration_apt": 0.585721,
+            "tau_past_only_adaptive_final": 0.05,
+            "tau_past_only_adaptive_median": 0.057717,
+            "tau_past_only_adaptive_min": 0.05
+          }
+        ],
+        "strict_ltt_pooled": {
+          "actual_monitored_hours": 40.12083333333333,
+          "alarm_eligible_interictal_hours": 36.39583333333333,
+          "clopper_pearson": {
+            "alpha": 0.05,
+            "ci_high": 0.4096163972250034,
+            "ci_low": 0.0,
+            "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+          },
+          "clopper_pearson_95_ci": [
+            0.0,
+            0.4096163972250034
+          ],
+          "events_without_eligible_coverage": 0,
+          "fa_episodes": 0,
+          "far_eligible_per_h": 0.0,
+          "far_per_h": 0.0,
+          "fn_late": 0,
+          "fn_miss": 7,
+          "interictal_exposure_hours": 36.701388888888886,
+          "max_warning_time_s": null,
+          "mean_warning_time_s": null,
+          "median_warning_time_s": null,
+          "min_warning_time_s": null,
+          "n_events": 7,
+          "physical_recording_union_hours": 40.18888888888889,
+          "sensitivity": 0.0,
+          "snyder_chance_tests": {
+            "beats_chance_poisson_0_05": false,
+            "beats_chance_tiw_0_05": false,
+            "snyder_poisson_p_sz": 0.0,
+            "snyder_poisson_p_value": 1.0,
+            "snyder_tiw_p_sz": 0.0,
+            "snyder_tiw_p_value": 1.0,
+            "sop_h": 0.48333333333333334,
+            "sop_s": 1740.0,
+            "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+          },
+          "tiw_interictal": 0.0,
+          "tiw_overall": 0.0,
+          "tp": 0,
+          "warning_times_s": []
+        },
+        "suite_key": "B3_seed42"
+      }
+    },
+    "strict_no_oracle_and_zero_future_score_contract_verified": true
+  },
+  "schema_version": "6.0.0",
+  "worktree_dirty": false
+}
