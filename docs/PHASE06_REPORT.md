@@ -1,11 +1,12 @@
-# PHASE06_REPORT.md — Branch B: Zero-Lookahead Causal EEG, Matched A/B Experiments & Real-Time Streaming
+# PHASE06_REPORT.md — Branch B: Zero-Lookahead Causal EEG, Matched A/B Experiments, Real-Time Streaming & Phase 06.1 End-to-End Verification
 
-> **Phase:** **Phase 06 / 06 — Branch B Zero-Lookahead Causal DSP, Matched Branch-A vs Branch-B Multi-Seed Experiments (`110` Stage-1 Folds + Stage-2 Streaming), `batch_size=1` Real-Time Latency, Full `40.55 h` Zero-Oracle Replay & Expanding Chronological Walk-Forward (`CHB-MIT / chb01`)**  
-> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 06 technical milestones `P06-A`–`P06-L` & independent adversarial verification complete; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off)*  
-> **Wave 1 / Wave 2 Executed Git SHAs:** Wave 1 Core `e60a9636b01dc75d727fba983f9b77dca277ab49` (`e60a963`) $\to$ Wave 2.1B Optimization & Colab `Tesla T4` Executed SHA **`86c6e5e23fb6759e17bf822855cb6e7cccded00e`** (`86c6e5e`)  
+> **Phase:** **Phase 06 & 06.1 / 06 — Branch B Zero-Lookahead Causal DSP, Matched Branch-A vs Branch-B Multi-Seed Experiments (`110` Stage-1 Fold Evaluations Over the Same `7` Physical Seizures + Stage-2 Streaming), `batch_size=1` Real-Time Latency, Accelerated `40.55 h` Zero-Oracle Engineering Replay, Expanding Chronological Walk-Forward & Phase 06.1 Trained-Model End-to-End Parity + Cold Drive-Only Restore (`CHB-MIT / chb01`)**  
+> **Gate Status:** **`READY_FOR_REVIEW`** *(All Phase 06 milestones `P06-A`–`P06-L` & Phase 06.1 Sections 1–7 independently verified; **`0` tasks marked `ACCEPTED`** pending user & ChatGPT sign-off)*  
+> **Executed Git Lineage:** Phase 06 Wave 1 `e60a963` $\to$ Wave 2.1B & T4 `86c6e5e` $\to$ Phase 06 Merged `main` `5d5db4a` $\to$ **Phase 06.1 Wave 1 Code Hardening & Colab CPU Executed SHA `152ebf46cc38d7fb99240022332a30a68825af3d`** (`152ebf4`)  
 > **Immutable Legacy & Historical Preservation:** `pipeline_3e_v17` blob SHA-1 `2f12a62c40518fa9da7c7af423e68a71f1c0493a` (**untouched**), root `README.md` & `requirements.txt` (**untouched**), `AGENTS.md` & `.agents/` (**untouched**), and all historical Phase 01–05.1 artifacts (**untouched**)  
-> **Primary `32.985 TB` Google Drive Mirror:** `5,968` Phase 06 files (`39.9982 GiB`, `7` Branch B causal caches = `1,015` files / `38.2536 GiB`, `0` active Colab sessions remaining)  
-> **Clinical & Epistemic Boundary:** Strictly retrospective single-patient biomedical EEG research software — **NOT** a certified medical device, clinical alarm, or diagnostic system. All multi-suite event totals across Phase 06 (`110` Stage-1 folds + Stage-2 + walk-forward) are **repeated evaluations of the SAME `7` physical `chb01` seizures**, NOT independent seizures. Because `chb01` was observed across Phases 01–05.1, every Phase 06 benchmark is strictly a **retrospective causal-isolation & streaming-engineering benchmark on `chb01`** — never untouched prospective clinical validation.
+> **Primary `32.985 TB` Google Drive Mirror:** `5,968` Phase 06 files (`39.9982 GiB`, `7` Branch B causal caches = `1,015` files / `38.2536 GiB`) + `9` Phase 06.1 verification artifacts mirrored to `gdrive://EEG_Research/experiments/branch_b/phase06_1_verification/`; `0` active Colab sessions remaining  
+> **Simultaneous 5-Target `DOCX` Verdict:** **`NOT_FULLY_ACHIEVED`** *(No single Branch B model simultaneously satisfies all 5 original quantitative targets: `B2_S2` achieves `Sens 100% >= 80%`, `ROC 0.853 >= 0.75`, `WT 952 s >= 120 s`, `Snyder p < 0.05` but exceeds `FAR <= 0.50/h` at `0.5722/h` and sits below `AP >= 0.50` at `0.3153`; `B1`/`B2`/`B3` satisfy `FAR <= 0.50/h`, `ROC >= 0.75`, and `WT >= 120 s` but sit below `Sens >= 80%` and `AP >= 0.50`.)*  
+> **Clinical & Epistemic Boundary:** Strictly retrospective single-patient biomedical EEG research software — **NOT** a certified medical device, clinical alarm, or diagnostic system. All multi-suite fold evaluations (`110` Stage-1 fold evaluations across splits/seeds/models + Stage-2 + walk-forward) are **repeated evaluations of the SAME `7` physical `chb01` seizures**, NOT `110` independent models or patient cohorts. Because `chb01` was observed across Phases 01–05.1, every Phase 06/06.1 benchmark is strictly a **retrospective causal-isolation & streaming-engineering benchmark on `chb01`** — never untouched prospective clinical validation.
 
 ---
 
@@ -34,7 +35,8 @@
   - [4. `P06-G/H` Stage-2 True Causal Streaming, Incremental TCN & Past-Only Adaptive Thresholding](#4-p06-gh-stage-2-true-causal-streaming-incremental-tcn--past-only-adaptive-thresholding)
   - [5. `P06-I` 14-Stage `batch_size=1` Latency, `40.55 h` Zero-Oracle Replay & Wave 2.1B Speedups](#5-p06-i-14-stage-batch_size1-latency-4055-h-zero-oracle-replay--wave-21b-speedups)
   - [6. `P06-J/K/L` Chronological Walk-Forward, GPU Determinism/Resume & Live Colab Notebook](#6-p06-jkl-chronological-walk-forward-gpu-determinismresume--live-colab-notebook)
-  - [7. Independent Adversarial Verification Receipt (`1,490` Zero-Import Invariants & Hygiene Gates)](#7-independent-adversarial-verification-receipt-1490-zero-import-invariants--hygiene-gates)
+  - [7. Independent Adversarial Verification Receipt (`1,490` Phase 06 + `388` Phase 06.1 Zero-Import Invariants)](#7-independent-adversarial-verification-receipt-1490-phase-06--388-phase-061-zero-import-invariants)
+  - [8. Phase 06.1 Final End-to-End Verification, Reporting Corrections & Research Handoff](#8-phase-061-final-end-to-end-verification-reporting-corrections--research-handoff)
 - [Part II — Independent Critical Review of ChatGPT's Phase 06 Proposals & Discrepancies Caught](#part-ii--independent-critical-review-of-chatgpts-phase-06-proposals--discrepancies-caught)
 - [Part III — Hướng Dẫn 13 Chủ Đề Dành Cho Người Mới Bắt Đầu (Tiếng Việt)](#part-iii--hướng-dẫn-13-chủ-đề-dành-cho-người-mới-bắt-đầu-tiếng-việt)
 - [Part IV — Explicit Retrospective Non-Clinical Limitation Disclosure](#part-iv--explicit-retrospective-non-clinical-limitation-disclosure)
@@ -110,7 +112,7 @@ Machine-readable proofs reside in [`p06_a_lookahead_audit_and_filter_math.json`]
 
 ## 3. `P06-F` Stage-1 Matched A/B Experiments (`110` Folds), Min-Phase FIR Control & `APT` vs `LTT`
 
-All `110` Stage-1 `A1` folds (`15` Zero-Shot `A -> B` + `45` Branch A + `45` Branch B + `5` Min-Phase FIR Control) were evaluated over full `42`-EDF `chb01` (`36.7014 h` interictal / `40.1208 h` monitored, `7` physical seizures; receipt: [`p06_f_stage1_matched_ab_45folds_summary.json`](../artifacts/phase06/p06_f_stage1_matched_ab_45folds_summary.json)). **Statistical Convention (`VERIFIED`):** All `3`-seed `Mean ± SD` values use **population SD (`ddof = 0`)** over $N = 3$ seeds (`42, 123, 2026`), matching Phases 05 & 05.1.
+All `110` Stage-1 `A1` fold evaluations (`15` Zero-Shot `A -> B` + `45` Branch A + `45` Branch B + `5` Min-Phase FIR Control — testing splits, seeds, and models over the **SAME `7` physical `chb01` seizures**, NOT `110` independent models or patient cohorts) were evaluated over full `42`-EDF `chb01` (`36.7014 h` interictal / `40.1208 h` monitored; receipt: [`p06_f_stage1_matched_ab_45folds_summary.json`](../artifacts/phase06/p06_f_stage1_matched_ab_45folds_summary.json)). **Statistical Convention (`VERIFIED`):** All `3`-seed `Mean ± SD` values use **population SD (`ddof = 0`)** over $N = 3$ seeds (`42, 123, 2026`), matching Phases 05 & 05.1. **DSP Attribution Scope (`VERIFIED`):** Pair 1 (`M4_A1 -> B1`) isolates a **1-factor** causal shift (Stage 2–3 full-EDF filter replacement), Pair 2 (`SR1_A -> B2`) isolates **2 factors** (Stage 2–3 filter + causal `2x` polyphase decimation), and Pair 3 (`ABL3_A -> B3`) represents a **3-factor** causal DSP shift (Layer-2 causal SOS + 5-band causal SOS filterbank + causal Hamming-41 polyphase `2x` decimation).
 
 ### 3.1 `P06-F1` Zero-Shot Transfer (`Frozen Branch A Weights -> Causal Branch B Inputs`, `seed=42`, `15` Folds)
 
@@ -172,11 +174,18 @@ Machine-readable proofs reside in [`p06_g_h_stage2_streaming_and_online_threshol
 
 ---
 
-## 5. `P06-I` 14-Stage `batch_size=1` Latency, `40.55 h` Zero-Oracle Replay & Wave 2.1B Speedups
+## 5. `P06-I` 14-Stage `batch_size=1` Latency, Accelerated `40.55 h` Zero-Oracle Engineering Replay & Wave 2.1B Speedups
 
-Receipts: [`p06_i_end_to_end_realtime_latency_benchmark.json`](../artifacts/phase06/p06_i_end_to_end_realtime_latency_benchmark.json) & [`p06_bottleneck_optimization_benchmark.json`](../artifacts/phase06/p06_bottleneck_optimization_benchmark.json). Every single one of the `20/20` runs verified exact additivity across all 14 stages (`max_abs_diff = 1.776e-15 ms`) and **`0` misses vs `5,000 ms` step deadline** (separating `10 s` initial window acquisition + `6.85 ms` filter group delay + `30 s` Firing Power accumulation from compute latency).
+Receipts: [`p06_i_end_to_end_realtime_latency_benchmark.json`](../artifacts/phase06/p06_i_end_to_end_realtime_latency_benchmark.json) & [`p06_bottleneck_optimization_benchmark.json`](../artifacts/phase06/p06_bottleneck_optimization_benchmark.json). Every single one of the `20/20` runs verified exact additivity across all 14 stages (`max_abs_diff = 1.776e-15 ms`) and **`0` misses vs `5,000 ms` step deadline**.
 
-### 5.1 Real-Time `batch_size = 1` Latency Across 3 Environments (`Accelerated` / `Wall-Clock Paced`)
+> **Mandatory 5-Way Real-Time Latency & Pacing Separation (`VERIFIED`):** Never conflate compute speed with clinical warning time or `1x` wall-clock testing:  
+> 1. **Per-window compute latency:** `8.31–95.14 ms` median (`< 2%` of the `5,000 ms` step budget).  
+> 2. **Initial window acquisition buffer:** `10.0 s` cold-start buffering (`+ 6.85 ms` @ `10 Hz` SOS IIR group delay) before decision #1.  
+> 3. **Firing Power accumulation lag:** minimum **`30.0 s`** (`6` positive consecutive `5 s` steps over the `12`-step `60 s` sliding buffer to cross `fp_thr_on = 0.50`).  
+> 4. **Clinical seizure warning lead time (`WT`):** `361.0–1,161.5 s` median prior to seizure onset (`>= 60 s` SPH).  
+> 5. **Benchmark pacing mode:** All `wall_clock_paced` rows in `p06_i` ran with `pacing_speedup_factor = 20` (**`20x accelerated paced replay`**, NOT `1x` real wall-clock pacing).
+
+### 5.1 Real-Time `batch_size = 1` Latency Across 3 Environments (`Accelerated` / `20x Accelerated Paced Replay`)
 
 | Environment | Streaming Configuration | Mode | Median (`ms`) | `p95` (`ms`) | `p99` (`ms`) | Max (`ms`) | Misses (`>5s`) | Dominant Stage (`mean ms`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -192,18 +201,23 @@ Receipts: [`p06_i_end_to_end_realtime_latency_benchmark.json`](../artifacts/phas
 | **Windows CPU** (`30`-win smoke) | **`B2_no_ent` (`128 Hz` ViT, 0-Ent)** | Smoke | **`9.79`** | `12.28` | **`15.45`** | `16.54` | `0` | `inference_ms` (`5.16`) |
 | **Windows CPU** (`30`-win smoke) | `B3` (`128 Hz` 5B TCN, 0-Ent) | Smoke | `30.39` | `37.50` | `44.72` | `46.69` | `0` | `resample_multiband` (`14.59`) |
 
-*(All `9` `wall_clock_paced` runs on Colab CPU & T4 likewise recorded `0` misses; GPU peak VRAM across all T4 runs stayed strictly between `10.25–11.28 MiB`, `< 0.08%` of T4's `15 GiB` VRAM.)*
+*(All `9` `wall_clock_paced` runs on Colab CPU & T4 — explicitly `20x accelerated paced replay` (`speedup_factor = 20`), NOT `1x` wall-clock — likewise recorded `0` misses; GPU peak VRAM across all T4 runs stayed strictly between `10.25–11.28 MiB`, `< 0.08%` of T4's `15 GiB` VRAM.)*
 
 ![Figure 3: End-to-end 14-stage batch_size=1 streaming latency breakdown across Colab CPU, Tesla T4 GPU, and Windows CPU](../artifacts/phase06/figures/fig03_realtime_batch1_stage_latency_breakdown.png)
 
-### 5.2 Full `40.55 h` Zero-Oracle Chronological Replay & Wave 2.1B Bottleneck Speedups
+### 5.2 Accelerated `40.55 h` Zero-Oracle Engineering Replay, Window Count Reconciliation & Wave 2.1B Speedups
 
-- **Full `42`-EDF (`40.5522 h`) Chronological Streaming Replay (`VERIFIED`):** Replayed all `29,155` `5 s` steps end-to-end with **`0` oracle fields supplied**, completing in **`437.65 s` (`333.58x` real-time)** at `median = 13.27 ms`, `mean = 14.49 ms`, `p95 = 20.76 ms`, `p99 = 23.68 ms`, `max = 314.87 ms`, **`0 / 29,155` deadline misses**, **`41` physical gap resets**, and `57` emitted alarm episode onsets (`[RETROSPECTIVE EVALUATION OVERLAY]` rendered solely after streaming finishes in Figure 4).
-- **Wave 2.1B Zero-Drift Bottleneck Optimizations (`86c6e5e`, `VERIFIED`):**
-  - **Opt 1 (`SharedRecordTensorCache` + auto `workers=0`):** `33.7079 s -> 0.0327 s` (**`1,032.36x`**), `max_abs_diff = 0.0`.
+- **Accelerated `42`-EDF (`40.5522 h`) Zero-Oracle Engineering Replay (`VERIFIED` — `0` Clinical Trial Claims):** Replayed all **`29,155`** `5 s` steps end-to-end with **`0` oracle fields supplied** in **`437.65 s` (`333.58x` accelerated engineering replay)** at `median = 13.27 ms`, `mean = 14.49 ms`, `p95 = 20.76 ms`, `p99 = 23.68 ms`, `max = 314.87 ms`, **`0 / 29,155` deadline misses**, **`41` physical gap resets**, and `57` emitted alarm episode onsets (`[RETROSPECTIVE EVALUATION OVERLAY]` rendered solely after streaming finishes in Figure 4).
+- **Exact 4-Number Window Count Reconciliation (`VERIFIED`):**
+  1. **`29,155`:** Exact total physical sliding-window decisions emitted across all `42` `chb01` EDFs (`p06_i` `n_decisions_emitted = 29155`, confirmed independently by Path B sum `28,887 + 268 = 29,155` in Phase 06.1).
+  2. **`29,129` (Stale Prose String Reconciled):** Stale prose typo inside `p06_i_end_to_end_realtime_latency_benchmark.json` (`line 3099`, `"scientific_scope_note": "...0/29,129 deadline misses..."`), superseded by the machine-verified counter `n_decisions_emitted = 29,155`.
+  3. **`28,887`:** Non-ictal / non-postictal evaluation windows (`29,155 - 268` excised ictal & postictal windows).
+  4. **`28,803`:** SPH-excluded binary ranking windows (`28,887 - 84` SPH windows: `2,378` preictal + `26,425` interictal).
+- **Wave 2.1B Zero-Drift Bottleneck Optimizations (`86c6e5e`, `VERIFIED` — Micro-Benchmark vs Full-Epoch Scope):**
+  - **Opt 1 (`SharedRecordTensorCache` + auto `workers=0`):** `33.7079 s -> 0.0327 s` (**`1,032.36x` — explicitly scoped to synthetic/micro DataLoader process-spawn setup overhead on `59` windows × `2` epochs on Windows!**). On real `42`-EDF `Tesla T4` full-fold training (`p06_f`), actual wall-clock epoch speed is **`5.13–7.05 s/epoch`** (`B2_minphase` `5.13 s/ep`, `B2` `5.26 s/ep` [`503.94 s` / `84` epochs, `768` RAM cache hits, `0` fallbacks], `B1` `7.05 s/ep`), **`16.04 s/epoch`** on 5-band `B3` (`142` RAM budget fallbacks), and `19.95 s/epoch` on `SR1_A`.
   - **Opt 2 (Vectorized streaming & Z-score):** 4D multiband `63.247 -> 33.668 ms` (**`1.88x`**), 2D raw `24.280 -> 21.464 ms` (**`1.13x`**), `max_abs_diff = 0.0`.
   - **Opt 3 (`_foreach_norm` single sync + telemetry-off):** 200 calls `288.995 -> 134.416 ms` (**`2.15x`**, fp32 reduction order `abs_norm_diff = 1.45e-6 < 1e-5`); 2-epoch `TrainingEngine` `3.1886 -> 0.4677 s` (**`6.82x`**), **`max_abs_weight_diff = 0.0`**.
-  - **Opt 4 (Numba `prange` entropy + `--in-process` suite):** 22-ch `10 s` entropy `35.778 -> 10.520 ms` (**`3.40x`**, `SE/SPE/PE` diff `0.0`); 2-fold suite `114.5426 -> 21.3779 s` (**`5.36x`**), `0.0` logit/prediction diff. Real 42-EDF T4 GPU timing (`p06_f`): `B2_seed42` completed all `5` folds (`84` epochs) in **`503.94 s` (`5.26 s/epoch`)** with `768` RAM cache hits (`0` budget fallbacks).
+  - **Opt 4 (Numba `prange` entropy + `--in-process` suite):** 22-ch `10 s` entropy `35.778 -> 10.520 ms` (**`3.40x`**, `SE/SPE/PE` diff `0.0`); 2-fold suite `114.5426 -> 21.3779 s` (**`5.36x`**), `0.0` logit/prediction diff.
 
 ![Figure 4: Full 40.55 h zero-oracle chronological streaming replay on chb01 with post-hoc retrospective seizure overlay](../artifacts/phase06/figures/fig04_streaming_replay_demo_chb01.png)
 
@@ -239,18 +253,53 @@ Because `P06-J` proved **`5/5` `A1` folds (`38.8%–93.8%` future dev hours)** a
 
 ---
 
-## 7. Independent Adversarial Verification Receipt (`1,490` Zero-Import Invariants & Hygiene Gates)
+## 7. Independent Adversarial Verification Receipt (`1,490` Phase 06 + `388` Phase 06.1 Zero-Import Invariants)
 
-Machine-readable receipt: [`independent_verification_receipt.json`](../artifacts/phase06/independent_verification_receipt.json) (sidecar: [`independent_verification_receipt.json.sha256.json`](../artifacts/phase06/independent_verification_receipt.json.sha256.json)).
+Machine-readable receipts: [`artifacts/phase06/independent_verification_receipt.json`](../artifacts/phase06/independent_verification_receipt.json) (+ [`.sha256.json`](../artifacts/phase06/independent_verification_receipt.json.sha256.json)) and [`artifacts/phase06_1/independent_verification_receipt.json`](../artifacts/phase06_1/independent_verification_receipt.json) (+ [`.sha256.json`](../artifacts/phase06_1/independent_verification_receipt.json.sha256.json)).
 
 | Verification Gate | Result | Verified Metric / Evidence |
 | :--- | :---: | :--- |
-| **Zero-`src.*`-Import Independent Math Audit** | **PASS (`1,490` invariants)** | `0` imports from `src.*`; `1,452` exact invariants **`max_abs_diff = 1.776e-15`** (`1,432` clinical/stat invariants **`5.551e-17`**) + `38` rounded invariants **`0.0`** |
-| **SHA-256 Sidecars & Visual Figure Audit** | **PASS (`6/6` + `4/4`)** | All `6/6` `.sha256.json` sidecars match byte-for-byte; all `4/4` PNGs (`67–191 KB`) visually verified (`0` clipping, `[RETROSPECTIVE EVALUATION OVERLAY]` present on `fig04`) |
-| **Full Regression Test Suite (`pytest tests -v`)** | **PASS (`140 / 140`, `2,327.80 s`)** | `21` Phase 06 (`5` bottleneck + `8` causal DSP + `8` streaming/no-oracle) + `119` Phase 01–05.1 across `24` modules (`0` failed, `0` skipped) |
-| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`51` files), `scripts/` (`23` files), `tests/` (`24` files) — `0` OS drive paths, `0` leakage hits |
-| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`85` DOIs, `0` issues)** | `85` unique DOIs, `16` arXiv IDs, `85` PMID/PMCs across `docs/` |
+| **Zero-`src.*`-Import Independent Math Audit (Phase 06 + 06.1)** | **PASS (`1,490` + `388` invariants)** | `0` imports from `src.*`; Phase 06 `1,452` exact `1.776e-15` + `38` rounded `0.0`; Phase 06.1 `378` exact **`5.551e-17`** + `10` rounded **`0.0`** |
+| **SHA-256 Sidecars & Visual Figure Audit** | **PASS (`7/7` + `5/5`, `5/5` PNGs)** | All Phase 06 (`7/7`) & Phase 06.1 (`5/5`) `.sha256.json` sidecars match byte-for-byte; all `5/5` PNGs (`< 200 KB`) visually verified |
+| **Full Regression Test Suite (`pytest tests -v`)** | **PASS (`161 / 161`, `1,613.89 s`)** | `21` Phase 06.1 (`12` parity/ckpt + `9` notebook/CLI) + `21` Phase 06 + `119` Phase 01–05.1 across `26` modules (`0` failed, `0` skipped) |
+| **Static AST & Leakage Audit (`eeg_ai_audit.py`)** | **PASS (`0` err, `0` warn)** | `src/` (`51` files), `scripts/` (`23` files), `tests/` (`26` files) — `0` leakage hits |
+| **Citation & Placeholder Audit (`paper_citation_audit.py`)** | **PASS (`85` DOIs, `0` issues)** | `docs/` (`21` files, `85` DOIs, `16` arXiv, `85` PMID/PMC, `0` issues) & `10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/` (`6` files, `0` issues) |
 | **Baseline Immutability & Colab Session Cleanup** | **PASS** | `pipeline_3e_v17` SHA-1 `2f12a62c40518fa9da7c7af423e68a71f1c0493a` untouched; `README.md`, `requirements.txt`, `AGENTS.md`, `.agents/` untouched; **`0` active Colab sessions** |
+
+---
+
+## 8. Phase 06.1 Final End-to-End Verification, Reporting Corrections & Research Handoff
+
+Following the Phase 06 merge (`5d5db4a`), **Phase 06.1** (code SHA `152ebf46cc38d7fb99240022332a30a68825af3d`, executed purely on Colab Intel Xeon CPU with `0` GPU compute units) closed every remaining engineering verification gap between cached evaluation, trained-model raw-EDF streaming, destructive cold Drive-only recovery, and final research handoff:
+
+### 8.1 Committed Stage-2 Configs & Trained-Model Streaming Factory (`Section 1`)
+- Committed standalone Stage-2 configs: [`configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml`](../configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml) (`B2_S2`) and [`configs/phase06_b3_s2_cnn_tcn_causal_pad_ewma_128hz_a1.yaml`](../configs/phase06_b3_s2_cnn_tcn_causal_pad_ewma_128hz_a1.yaml) (`B3_S2`).
+- Hardened `CausalStreamingEngine.from_trained_fold(...)` (`src/streaming/engine.py`) to delegate directly to canonical `src/preprocessing/causal_dsp.py` operators (`use_canonical_cache_dsp=True`, `firwin(41, cutoff=56.0)`, `CausalOnlineNormalizer(tau=30 s, min_warmup=16, clip_z=10.0)`, `fp32_layer_quantization=True`), eliminating all DSP drift between cache construction and real-time raw-EDF streaming.
+
+### 8.2 Independent Weight-to-Metric Verification (`Section 3`, [`p06_1_b2_s2_and_b3_weight_verification.json`](../artifacts/phase06_1/p06_1_b2_s2_and_b3_weight_verification.json))
+Fresh PyTorch CPU forward passes from trained `checkpoints/best_inner_val.pt` over causal cache shards vs T4 GPU-persisted `predictions.npz`, with scratch recomputation of `TemperatureScaling`, `APT`, `Strict LTT`, and `Heuristic LTT`:
+
+| Suite (`A1` `5/5`, `seed = 42`, Xeon CPU vs T4 GPU) | Cross-Device Max Logit / Prob Diff | `TP/7` (`Sens %`) | `FA` (`FAR/h`, `36.7014 h`) | Mean Fold `ROC` (`|Δ|` vs T4) | Mean Fold `AP` (`Trap PR`) | Med / Min `WT (s)` | `LTT` / `Heuristic LTT` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`B2_S2` (`EEG-ViT 128 Hz`, 0-Ent, EWMA)** | `7.269e-4` / **`7.117e-5`** | **`7/7` (`100.0%`)** | `21` (`0.572185*`) | `0.853320` (`1.44e-6`) | `0.315316` (`0.313948`) | `952.0 / 66.0` | `0/7` (`100%` ABSTAINED) |
+| **`B3` (`CNN–TCN 128 Hz`, 5-Band, 0-Ent)** | `1.526e-5` / **`1.639e-6`** | **`4/7` (`57.14%`)** | `16` (`0.435951`) | `0.844788` (`0.0`) | `0.251189` (`0.250042`) | `704.0 / 292.0` | `0/7` (`100%` ABSTAINED) |
+
+### 8.3 Full 5-Fold (`42` Real Raw `.edf` Files, `13/13` Checkpoints) Path A vs Path B No-Oracle Streaming Equivalence (`Section 2`, [`p06_1_cache_vs_raw_streaming_equivalence.json`](../artifacts/phase06_1/p06_1_cache_vs_raw_streaming_equivalence.json))
+
+| Baseline (`5/5` Folds, `42` Raw `.edf` Files, `0` Layer-1 Fallbacks) | Matched / Total Path B Windows | Max Temporal Diff (`Pre / Post`) | Same-Device Max Score Diff (`Pre / Post`) | Path A vs Path B `TP/7` & `FA` (`FAR/h`) | Path A vs Path B `TIW %` | Med / Min `WT (s)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`B2_S2` (`seed=42`)** | `28,887` (`+268 = 29,155`) | **`0.0 / 0.0` (bit-exact)** | **`1.895e-7 / 1.712e-7`** | `7/7`, `21` (`0.572185`) vs **`7/7`, `21` (`0.572185`)** | `2.95%` vs **`2.78%`** | `952.0 / 66.0` (exact) |
+| **`B3` (`seed=42`)** | `28,887` (`+268 = 29,155`) | **`0.0 / 0.0` (bit-exact)** | **`3.118e-7 / 4.707e-7`** | `4/7`, `16` (`0.435951`) vs **`4/7`, `16` (`0.435951`)** | `4.58%` vs **`4.05%`** | `704.0 / 292.0` (exact) |
+
+- **Exact Root Cause of Slight `TIW` Shift (`VERIFIED`):** On Folds `0, 1, 2, 4`, all alarm onsets match identically (`0.0 s` diff). Exclusively in **Fold 3 — immediately following `chb01_evt_06` in `chb01_21.edf` (`onset = 71,779.0 s`, `offset = 71,872.0 s`, NOT `evt_05` in Fold 2!)** — Path A's oracle ictal/postictal excision creates a `> 7.5 s` gap that resets `DecoupledAlarmPolicy`'s `900 s` refractory timer early (emitting FAs at `72,077 s` & `73,237 s` on `B2_S2`; `72,027 s` on `B3`), whereas zero-oracle Path B traverses the seizure uninterrupted and carries its `900 s` refractory timer naturally (emitting at `72,812 s` & `73,787 s` on `B2_S2`; `72,737 s` on `B3`), lowering `TIW` while preserving exact `TP`, `FA`, `FAR/h`, and warning times.
+- **Visual Audit of Phase 06.1 Figure 1 (`73,033 B < 250 KB`, SHA-256 `748facaf...`):** Banner `[RETROSPECTIVE TRAINED-MODEL REPLAY — NO ORACLE]` verified cleanly on `chb01_03.edf -> chb01_04.edf` (`evt_01` & `evt_02`). **Transparent Visual Audit Notes:** (i) Panel 3 plots exact `12`-step `60 s / 5 s` `Firing Power` (`1/12 = 0.0833` increments where `6` positive steps reach `tau_on = 0.50`), whereas the legend label reads `"Path B Firing Power (6-step window)"`; (ii) Panel 4 displays `|Delta Score|` up to `~1–2e-5` because it plots CPU Path B against persisted T4 GPU `predictions.npz` (`cross-device FP32` parity `<= 7.12e-5`), whereas same-device Xeon CPU Path A vs Path B stays `<= 1.895e-7`.
+
+![Phase 06.1 Figure 1: Trained B2_S2 Fold-0 no-oracle raw-EDF streaming vs cached evaluation on chb01_03 -> chb01_04](../artifacts/phase06_1/figures/fig01_b2_s2_trained_streaming_vs_cache_replay.png)
+
+### 8.4 Live Notebook Verification (`8/8` `PASS`), Cold Drive-Only `shutil.rmtree` Restore & Final Handoff Package (`Sections 4, 5, 7`)
+- **Live [`colab/06_branch_b_causal_streaming.ipynb`](../colab/06_branch_b_causal_streaming.ipynb) Verification ([`p06_1_notebook_workflow_verification.json`](../artifacts/phase06_1/p06_1_notebook_workflow_verification.json), `316.90 s`, `152ebf46`):** All **`8 / 8`** live Colab CPU runs `PASS` (`4/4` `compare_matched_a_vs_b`, `TRAINED_MODEL_REPLAY` `B2_S2`, `ENGINEERING_BENCHMARK_RANDOM_INIT` `B3`, `inference_only` `B2_S2` Fold 0, `evaluate_only` `B2_S2` Fold 0), with **`build_cache`** and **`train_or_resume`** transparently recorded as **`"NOT_RUN"`** in Phase 06.1 (`train_or_resume` CLI/config/4-role shard layout dry-run verified).
+- **Destructive Local-Wipe (`shutil.rmtree`) Cold Google-Drive-Only Restore ([`p06_1_drive_only_checkpoint_restore_receipt.json`](../artifacts/phase06_1/p06_1_drive_only_checkpoint_restore_receipt.json), `166.92 s`):** Resolves Phase 06's `P06-K` local-SSD limitation completely — after `shutil.rmtree` (`local_dir_exists_after_wipe = false`), cold restore strictly from `gdrive://EEG_Research/experiments/branch_b/phase06_1_verification/cold_drive_restore_probe/` achieved **`max_abs_param_diff = 0.0`**, **`train/val_loss_diff = 0.0`** on `B2_S2` training, and **`max_abs_logit/score/fp_diff = 0.0`** on `v6.1.0` `StreamGenerationCheckpointManager` both on `gen_2` (`90 s`) cold restore AND after intentionally corrupting `gen_2` (`64 B` truncation) to verify automatic fallback to `gen_1` (`60 s`).
+- **Final Vietnamese Study & Handoff Package ([`10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/`](../10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/README.md)):** Complete 6-file self-contained research & learning guide (`README.md`, `01_UPSTREAM_A0_BRANCH_A_VA_BRANCH_B.md`, `02_BANG_KET_QUA_CHU_CHOT_VA_DOI_CHIEU_DOCX.md`, `03_TOM_TAT_HANH_TRINH_PHASE_01_DEN_06_1.md`, `04_HUONG_DAN_COLAB_GOOGLE_DRIVE_VA_TAI_LAP.md`, `05_GIAO_TRINH_HOC_TAP_EEG_TU_CO_BAN_VA_GIOI_HAN.md`), verified `0` broken relative links, `0` local file-URI links, `0` secrets, `0` citation placeholder issues.
 
 ---
 
@@ -264,7 +313,7 @@ Machine-readable receipt: [`independent_verification_receipt.json`](../artifacts
 6. **Three Minor Board-Summary-vs-JSON Discrepancies Caught & Corrected by `lead-verifier`:**
    - `B1` Colab `Tesla T4` GPU `batch_size=1` accelerated latency: exact JSON is **`56.16 ms` median / `75.03 ms` p99** (matching `fig03`'s `56.2`), NOT the interim summary's `55.66 / 74.34`.
    - `B2_minphase_fir_seed42` `FAR/h`: exact JSON pooled value is **`0.3270 / h`** (`12 FA / 36.7014 h`), while `0.3265 / h` is the unweighted per-fold mean `per_fold_distributions.far_per_h.mean`.
-   - `P06-K` mid-epoch step-15 resume: exact JSON records **`local_checkpoints_deleted_and_drive_only_restored: false`** (`drive_checkpoint_rel_dir: null`), proving exact `0.0` local-SSD interrupt/resume rather than a destructive local-wipe Drive-only restore.
+   - `P06-K` mid-epoch step-15 resume: Phase 06's `p06_j_k_l` JSON recorded **`local_checkpoints_deleted_and_drive_only_restored: false`** (`drive_checkpoint_rel_dir: null`), proving exact `0.0` local-SSD interrupt/resume rather than a destructive local-wipe Drive-only restore; **subsequently resolved in Phase 06.1** via `shutil.rmtree` cold Google-Drive-only restore (`max_abs_diff == 0.0` on training & `v6.1.0` streaming + `64 B` corrupt-latest fallback, [`p06_1_drive_only_checkpoint_restore_receipt.json`](../artifacts/phase06_1/p06_1_drive_only_checkpoint_restore_receipt.json)).
 
 ---
 
@@ -292,4 +341,4 @@ Machine-readable receipt: [`independent_verification_receipt.json`](../artifacts
 2. **Single-Patient Cohort (`N = 1` Subject, `7` Physical Seizures):** Despite executing `110` Stage-1 folds, Stage-2 suites, and walk-forward steps, every evaluation reuses the **same `7` physical seizures** of pediatric subject `chb01` (`Clopper–Pearson 95% CI` for `5/7` spans `[29.0%, 96.3%]`; for `7/7` spans `[59.0%, 100.0%]`; for `3/3` walk-forward spans `[29.2%, 100.0%]`).
 3. **Prior-Observation & Retrospective Caveat:** `chb01` was analyzed across Phases 01–05.1 prior to Phase 06. Accordingly, Phase 06 is a **controlled causal-isolation and real-time engineering benchmark on `chb01`**, NOT untouched prospective clinical validation (`Cook et al. 2013`, `PMID: 23642342`; `Kerr et al. 2024`, `PMC11269262`).
 4. **Anonymized CHB-MIT Timestamps:** CHB-MIT EDF start timestamps are anonymized/shifted, so chronological drift observed in `P06-J` and Phase 05.1 **cannot** be attributed to specific circadian hours, sleep stages, or unrecorded medication changes without external polysomnography annotations.
-5. **Unmet Multi-Patient & Hardware-In-The-Loop Scope:** Generalization across unseen CHB-MIT patients (`chb02`–`chb24`, noting `chb01` and `chb21` are the same subject recorded 1.5 years apart per `Howsawi et al. 2026`, `PMC13807713`), external EEG cohorts (`Siena`, `TUH`, `EPILEPSIAE`), destructive Drive-only cold-restore testing, and prospective multi-day clinical trials remain explicitly outside Phase 06's claimed verification scope.
+5. **Unmet Multi-Patient & Prospective Clinical Scope:** Generalization across unseen CHB-MIT patients (`chb02`–`chb24`, noting `chb01` and `chb21` are the same subject recorded 1.5 years apart per `Howsawi et al. 2026`, `PMC13807713`), external EEG cohorts (`Siena`, `TUH`, `EPILEPSIAE`), true `1x` hardware-in-the-loop multi-day wall-clock telemetry, and prospective clinical trials remain explicitly outside Phase 06/06.1's claimed verification scope (whereas destructive `shutil.rmtree` cold Google-Drive-only checkpoint restore was closed in Phase 06.1 Section 8.4).

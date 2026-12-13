@@ -4,7 +4,7 @@
 #
 # Verified effective configuration of the trained Drive experiment:
 #   `gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/`
-#   - True zero-entropy I/O & model bypass (`use_entropy: false`, `entropy_layer_rel: null`, 167,841 params)
+#   - True zero-entropy I/O & model bypass (`use_entropy: false`, `entropy_layer_rel: null`, 168,577 params)
 #   - Causal forward-only `sosfilt` (256 Hz) + 41-tap Hamming `56 Hz` stateful 2x polyphase decimation
 #   - Continuous causal online EWMA normalization (`tau = 30.0 s`, `min_warmup_samples = 16`, `clip_z = 10.0`,
 #     `per_window_zscore_on_raw_256hz: false` — zero window-end mean/std lookback across the window)

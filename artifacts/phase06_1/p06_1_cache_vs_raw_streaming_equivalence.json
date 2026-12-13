@@ -1,0 +1,2720 @@
+{
+  "baselines": {
+    "B2_S2": {
+      "action": "compare-cache-vs-streaming",
+      "baseline_id": "B2_S2",
+      "demo_png": null,
+      "generated_utc": "2026-12-13T20:40:00.184708+00:00",
+      "path_a_pooled_cached": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 31.77638888888889,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 1.0,
+          "ci_low": 0.5903836027749966,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.5903836027749966,
+          1.0
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 21,
+        "far_eligible_per_h": 0.6608680449320338,
+        "far_per_h": 0.5721854304635762,
+        "fn_late": 0,
+        "fn_miss": 0,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": 1580.0,
+        "mean_warning_time_s": 931.4285714285714,
+        "median_warning_time_s": 952.0,
+        "min_warning_time_s": 66.0,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 1.0,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": true,
+          "beats_chance_tiw_0_05": true,
+          "snyder_poisson_p_sz": 0.24160907294991607,
+          "snyder_poisson_p_value": 4.8060985599320966e-05,
+          "snyder_tiw_p_sz": 0.029479659413434247,
+          "snyder_tiw_p_value": 1.934894240393533e-11,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.029479659413434247,
+        "tiw_overall": 0.04202582476546544,
+        "tp": 7,
+        "warning_times_s": [
+          66.0,
+          952.0,
+          1542.0,
+          585.0,
+          1580.0,
+          1018.0,
+          777.0
+        ]
+      },
+      "path_b_pooled_no_oracle_streaming": {
+        "fa_episodes": 21,
+        "far_per_h": 0.5721854304635762,
+        "interictal_exposure_hours": 36.701388888888886,
+        "median_warning_time_s": 952.0,
+        "min_warning_time_s": 66.0,
+        "n_events": 7,
+        "sensitivity": 1.0,
+        "tiw_interictal": 0.02781456953642384,
+        "tp": 7
+      },
+      "per_fold": [
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 5806,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 65,
+              "path_a_n_windows_excised_ictal_postictal": 5806,
+              "path_b_n_windows_uninterrupted_no_oracle": 5871
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "broadband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "causal_online_ewma_reset_at_gaps",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "causal_ewma_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "model_id": "eeg_vit",
+              "stft_hop_128hz": 16,
+              "stft_n_fft_128hz": 64,
+              "stft_pad_mode": "constant",
+              "temporal_sfreq_hz": 128.0,
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 3.814697265625e-06,
+              "post_ictal_matched_max_abs_diff": 3.814697265625e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.86102294921875e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 1.522034819567697e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "aa8bea8193a3b04f3b0bcbf11190a5ee8ecfe32009e84bcda61efaa9c407c67c",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.9651155086918655
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 1.522034819567697e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 9.016087831881237e-08
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                7350.0,
+                10140.0,
+                11333.0,
+                151365.0,
+                152515.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                7350.0,
+                10140.0,
+                11333.0,
+                151365.0,
+                152515.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                7350.0,
+                10140.0,
+                11333.0,
+                151365.0,
+                152515.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_01",
+                    "first_valid_alarm_episode_id": 2,
+                    "first_valid_alarm_onset_s": 10140.0,
+                    "first_valid_alarm_record_id": "chb01_rec_003",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 348,
+                    "n_preictal_continuity_segments": 1,
+                    "outcome": "TP",
+                    "patient_offset_s": 10246.0,
+                    "patient_onset_s": 10206.0,
+                    "preictal_window_start_s": 8406.0,
+                    "record_id": "chb01_rec_003",
+                    "sph_start_s": 10146.0,
+                    "warning_time_s": 66.0
+                  },
+                  {
+                    "event_id": "chb01_evt_02",
+                    "first_valid_alarm_episode_id": 3,
+                    "first_valid_alarm_onset_s": 11333.0,
+                    "first_valid_alarm_record_id": "chb01_rec_004",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 12312.0,
+                    "patient_onset_s": 12285.0,
+                    "preictal_window_start_s": 10485.0,
+                    "record_id": "chb01_rec_004",
+                    "sph_start_s": 12225.0,
+                    "warning_time_s": 952.0
+                  }
+                ],
+                "fa_episodes": 3,
+                "far_per_h": 0.42452830188679247,
+                "n_events": 2,
+                "tiw_interictal": 0.014937106918238994,
+                "tp": 2
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_01",
+                    "first_valid_alarm_onset_s": 10140.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_003",
+                    "warning_time_s": 66.0
+                  },
+                  {
+                    "event_id": "chb01_evt_02",
+                    "first_valid_alarm_onset_s": 11333.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_004",
+                    "warning_time_s": 952.0
+                  }
+                ],
+                "fa_episodes": 3,
+                "far_per_h": 0.42452830188679247,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 7.066666666666666,
+                "median_warning_time_s": 509.0,
+                "min_warning_time_s": 66.0,
+                "n_alarm_episodes_total": 5,
+                "n_decisions_total_including_ictal_postictal": 5871,
+                "n_events": 2,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.014937106918238994,
+                "tp": 2,
+                "warning_times_s": [
+                  66.0,
+                  952.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_0",
+          "fold_id": 0,
+          "path_a_window_ranking": {
+            "average_precision": 0.27169392436351825,
+            "n_negative_windows": 5088,
+            "n_positive_windows": 694,
+            "n_ranked_windows": 5782,
+            "pr_auc_trapezoidal": 0.2707623455316102,
+            "roc_auc": 0.8174143716129265,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.2716873517416484,
+            "n_negative_windows": 5088,
+            "n_positive_windows": 694,
+            "n_ranked_windows": 5782,
+            "pr_auc_trapezoidal": 0.2707557772724818,
+            "roc_auc": 0.8174075748101426,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_0/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "0678c728371974b430a9dbbdc832e2fb873eef6dfdd26b1667bd7b2d16930380",
+            "calibration_fingerprint": "d85e570af609527b34ebdb805cf04c571f1c0a21ebc9a6bbb3799e498c308bfd",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": null,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_0/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "a88bbd021d320e90fe563a2e4b678a98a41e3f276a541768ce7d19220234925f",
+            "config_fingerprint": "ac17990ac281b5074e16bc7c779601e46c18b2bb2b3ab8af15226a92fdd802b8",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "083c95451f65744373ddb31f755d023458e601632de1f7e12caebb61bd10627d",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "bf62902e62b41536f5423f49b1241eb9add18e06e707c5fe87a11ff32ccec4d1",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_0",
+            "fold_id": 0,
+            "model_fingerprint": "d230bcc9de66425ef6a00cb276e5264aa28f491c90ee18a31bc77474a75b14ec",
+            "model_id": "eeg_vit",
+            "prediction_bundle_fingerprint": "4777f675bcfb09a7ddb9b7982186f81cfd0541830069b8f3860c1b5bb0b417c5",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "b33aea140004bafb272651c417c889dead0c2f6a6e2e39909bb6c010e2783a50",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.40832469160294216,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "fecfe4ca986632984bd73c187018cbd5a566e70f77d3f68df45f2a7982479668",
+            "stft_pad_mode": "constant",
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_0/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "cacb3e914d7b548fb8f778e6e12ae8de62b7fd1efda5806efa67e542e3b94dc6",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 7120,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 70,
+              "path_a_n_windows_excised_ictal_postictal": 7120,
+              "path_b_n_windows_uninterrupted_no_oracle": 7190
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "broadband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "causal_online_ewma_reset_at_gaps",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "causal_ewma_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "model_id": "eeg_vit",
+              "stft_hop_128hz": 16,
+              "stft_n_fft_128hz": 64,
+              "stft_pad_mode": "constant",
+              "temporal_sfreq_hz": 128.0,
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 2.86102294921875e-06,
+              "post_ictal_matched_max_abs_diff": 2.86102294921875e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.86102294921875e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 1.197882444070597e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "b2f3ad160058923aa8470415b1605e54a80b73ea0cb00ea2053047ea47e78d3c",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.397353335577318
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 1.0218202053935421e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 1.197882444070597e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.08333333333333333,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                50198.0,
+                50700.0,
+                51975.0,
+                54547.0,
+                56127.0,
+                57492.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                50198.0,
+                50700.0,
+                51975.0,
+                54547.0,
+                56127.0,
+                57492.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                50198.0,
+                50700.0,
+                51975.0,
+                54547.0,
+                56127.0,
+                57492.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_03",
+                    "first_valid_alarm_episode_id": 2,
+                    "first_valid_alarm_onset_s": 50700.0,
+                    "first_valid_alarm_record_id": "chb01_rec_015",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 52282.0,
+                    "patient_onset_s": 52242.0,
+                    "preictal_window_start_s": 50442.0,
+                    "record_id": "chb01_rec_015",
+                    "sph_start_s": 52182.0,
+                    "warning_time_s": 1542.0
+                  },
+                  {
+                    "event_id": "chb01_evt_04",
+                    "first_valid_alarm_episode_id": 4,
+                    "first_valid_alarm_onset_s": 54547.0,
+                    "first_valid_alarm_record_id": "chb01_rec_016",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 55183.0,
+                    "patient_onset_s": 55132.0,
+                    "preictal_window_start_s": 53332.0,
+                    "record_id": "chb01_rec_016",
+                    "sph_start_s": 55072.0,
+                    "warning_time_s": 585.0
+                  }
+                ],
+                "fa_episodes": 3,
+                "far_per_h": 0.33728919425359155,
+                "n_events": 2,
+                "tiw_interictal": 0.006089943785134291,
+                "tp": 2
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_03",
+                    "first_valid_alarm_onset_s": 50700.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_015",
+                    "warning_time_s": 1542.0
+                  },
+                  {
+                    "event_id": "chb01_evt_04",
+                    "first_valid_alarm_onset_s": 54547.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_016",
+                    "warning_time_s": 585.0
+                  }
+                ],
+                "fa_episodes": 3,
+                "far_per_h": 0.33728919425359155,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 8.894444444444444,
+                "median_warning_time_s": 1063.5,
+                "min_warning_time_s": 585.0,
+                "n_alarm_episodes_total": 6,
+                "n_decisions_total_including_ictal_postictal": 7190,
+                "n_events": 2,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.006089943785134291,
+                "tp": 2,
+                "warning_times_s": [
+                  1542.0,
+                  585.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_1",
+          "fold_id": 1,
+          "path_a_window_ranking": {
+            "average_precision": 0.4472551924312152,
+            "n_negative_windows": 6404,
+            "n_positive_windows": 692,
+            "n_ranked_windows": 7096,
+            "pr_auc_trapezoidal": 0.4462678871385297,
+            "roc_auc": 0.9223757821159463,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.4472543091981041,
+            "n_negative_windows": 6404,
+            "n_positive_windows": 692,
+            "n_ranked_windows": 7096,
+            "pr_auc_trapezoidal": 0.4462670038922903,
+            "roc_auc": 0.9223766847310026,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_1/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "c839e3d04a1d1f777ed5399eec57f6da3aa4b11d4d3021b773fc2282b2d626ce",
+            "calibration_fingerprint": "0fc60cf917f0b603ec63ea42545ba0adf74dc47a260e289ea859633722eae59e",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": null,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_1/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "7eacdf667c09edcac43854f01a7bf1b55af70b34b0634a9057f4b67c687cfbf1",
+            "config_fingerprint": "4f6c512a952f008fb407f6ae74b1e299d5977a88fac23fafd36cbdc9e00d2dac",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "b2c934677530ba9f9c12657a5783fe020c9d214bdb6f9bf2c7f9a21f1131264e",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "336f10b0565895b922cbf8b6761d73aaf79e7326056a105d87e627af927af663",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_1",
+            "fold_id": 1,
+            "model_fingerprint": "d230bcc9de66425ef6a00cb276e5264aa28f491c90ee18a31bc77474a75b14ec",
+            "model_id": "eeg_vit",
+            "prediction_bundle_fingerprint": "901c3cc1f80a4d271d26374d58e5b00609ad859e7218ba7d9eb62b734c56909d",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "ae871b92a3cbb9bf71936036444c5c7f196a88e25f1495dfed0f9ef7c23ff8b0",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.4446047275950014,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "181cbf3740672f1b9342f112c90523abd8283b6ef41aeca453dd780022345ec0",
+            "stft_pad_mode": "constant",
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_1/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "7b3254fd212c465667dd5d24ca79ad94136f4b4f7db392a408ede44c2a4c44f3",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 5709,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 43,
+              "path_a_n_windows_excised_ictal_postictal": 5709,
+              "path_b_n_windows_uninterrupted_no_oracle": 5752
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "broadband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "causal_online_ewma_reset_at_gaps",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "causal_ewma_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "model_id": "eeg_vit",
+              "stft_hop_128hz": 16,
+              "stft_n_fft_128hz": 64,
+              "stft_pad_mode": "constant",
+              "temporal_sfreq_hz": 128.0,
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 2.384185791015625e-06,
+              "post_ictal_matched_max_abs_diff": 2.384185791015625e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.384185791015625e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 1.253922028987553e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "14fc6fe746cf45a88cece398d1ed0d0c8b2d476470d66c490083ec4b68e68471",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.8583464008329258
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 1.135762726645062e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 1.253922028987553e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                3225.0,
+                57760.0,
+                59095.0,
+                61175.0,
+                61472.0,
+                62527.0,
+                64932.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                3225.0,
+                57760.0,
+                59095.0,
+                61175.0,
+                61472.0,
+                62527.0,
+                64932.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                3225.0,
+                57760.0,
+                59095.0,
+                61175.0,
+                61472.0,
+                62527.0,
+                64932.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_05",
+                    "first_valid_alarm_episode_id": 5,
+                    "first_valid_alarm_onset_s": 61472.0,
+                    "first_valid_alarm_record_id": "chb01_rec_018",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 63142.0,
+                    "patient_onset_s": 63052.0,
+                    "preictal_window_start_s": 61252.0,
+                    "record_id": "chb01_rec_018",
+                    "sph_start_s": 62992.0,
+                    "warning_time_s": 1580.0
+                  }
+                ],
+                "fa_episodes": 5,
+                "far_per_h": 0.6727714445897963,
+                "n_events": 1,
+                "tiw_interictal": 0.047467763034946736,
+                "tp": 1
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_05",
+                    "first_valid_alarm_onset_s": 61472.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_018",
+                    "warning_time_s": 1580.0
+                  }
+                ],
+                "fa_episodes": 5,
+                "far_per_h": 0.6727714445897963,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 7.4319444444444445,
+                "median_warning_time_s": 1580.0,
+                "min_warning_time_s": 1580.0,
+                "n_alarm_episodes_total": 7,
+                "n_decisions_total_including_ictal_postictal": 5752,
+                "n_events": 1,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.047467763034946736,
+                "tp": 1,
+                "warning_times_s": [
+                  1580.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_2",
+          "fold_id": 2,
+          "path_a_window_ranking": {
+            "average_precision": 0.2018474311280385,
+            "n_negative_windows": 5351,
+            "n_positive_windows": 346,
+            "n_ranked_windows": 5697,
+            "pr_auc_trapezoidal": 0.2007791010991005,
+            "roc_auc": 0.8870304615959634,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.2018507926100897,
+            "n_negative_windows": 5351,
+            "n_positive_windows": 346,
+            "n_ranked_windows": 5697,
+            "pr_auc_trapezoidal": 0.20078246091097374,
+            "roc_auc": 0.887033162187825,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_2/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "695607fde1395aa51f191fccf651718fdfbe65e329b6accaf04bd0eb62022770",
+            "calibration_fingerprint": "d2db7b1fcc7a932472dcbd92b099cfa69e6a5e40156fa6df6506d68888719893",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": null,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_2/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "2bcd47d0e0a8d2ef6f449b3b0c7f06c0adccec6f9c77492b8d16060d739072e4",
+            "config_fingerprint": "89e8dceeae4129459d222c2ccdf5735a92e65e256d764e2b4355694ea18972da",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "a167d12e47eccbccd8aca7876af25a272ce285ff349df2dccfe3949a378263e0",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "d14980268e0187025202a1885c7dfd6c154b79a3b8830126fa61c654a544feef",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_2",
+            "fold_id": 2,
+            "model_fingerprint": "d230bcc9de66425ef6a00cb276e5264aa28f491c90ee18a31bc77474a75b14ec",
+            "model_id": "eeg_vit",
+            "prediction_bundle_fingerprint": "537f25d46c9434068960ff9e076b51f516e5a4576261291fde281c7f5aa966a3",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "76309953190a7e9974b06f36cbc07bd7eb4fb0eac2a6be1e544b22155ff9dbdd",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.3474361056679743,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "96068b0e892ab78cb8174e4b212b648d2caafd99fd5c6736a92d5a0bd1877643",
+            "stft_pad_mode": "constant",
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_2/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "1161700acf7d99df28b398959fae61c33e1308b7322e547a98ced53016df6142",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 5520,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 44,
+              "path_a_n_windows_excised_ictal_postictal": 5520,
+              "path_b_n_windows_uninterrupted_no_oracle": 5564
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "broadband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "causal_online_ewma_reset_at_gaps",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "causal_ewma_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "model_id": "eeg_vit",
+              "stft_hop_128hz": 16,
+              "stft_n_fft_128hz": 64,
+              "stft_pad_mode": "constant",
+              "temporal_sfreq_hz": 128.0,
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 1.9073486328125e-06,
+              "post_ictal_matched_max_abs_diff": 1.9073486328125e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 1.9073486328125e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 1.894838824179068e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "c5439eb00257554a26ec53fd9b41d9a78f68fbbb4f4ec51d2bc1d49881b53e8f",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.054181068987167
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 1.7119500789197772e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 1.894838824179068e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                64979.0,
+                65959.0,
+                68244.0,
+                69771.0,
+                70761.0,
+                71487.0,
+                88740.0,
+                148263.0
+              ],
+              "path_a_only_onsets_s": [
+                72077.0,
+                73237.0
+              ],
+              "path_a_onsets_s": [
+                64979.0,
+                65959.0,
+                68244.0,
+                69771.0,
+                70761.0,
+                71487.0,
+                72077.0,
+                73237.0,
+                88740.0,
+                148263.0
+              ],
+              "path_b_only_onsets_s": [
+                72812.0,
+                73787.0
+              ],
+              "path_b_onsets_s": [
+                64979.0,
+                65959.0,
+                68244.0,
+                69771.0,
+                70761.0,
+                71487.0,
+                72812.0,
+                73787.0,
+                88740.0,
+                148263.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_06",
+                    "first_valid_alarm_episode_id": 5,
+                    "first_valid_alarm_onset_s": 70761.0,
+                    "first_valid_alarm_record_id": "chb01_rec_020",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 298,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 71872.0,
+                    "patient_onset_s": 71779.0,
+                    "preictal_window_start_s": 69979.0,
+                    "record_id": "chb01_rec_021",
+                    "sph_start_s": 71719.0,
+                    "warning_time_s": 1018.0
+                  }
+                ],
+                "fa_episodes": 8,
+                "far_per_h": 1.1055662188099808,
+                "n_events": 1,
+                "tiw_interictal": 0.06410748560460652,
+                "tp": 1
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_06",
+                    "first_valid_alarm_onset_s": 70761.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_021",
+                    "warning_time_s": 1018.0
+                  }
+                ],
+                "fa_episodes": 8,
+                "far_per_h": 1.1055662188099808,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 7.236111111111111,
+                "median_warning_time_s": 1018.0,
+                "min_warning_time_s": 1018.0,
+                "n_alarm_episodes_total": 10,
+                "n_decisions_total_including_ictal_postictal": 5564,
+                "n_events": 1,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.05566218809980806,
+                "tp": 1,
+                "warning_times_s": [
+                  1018.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_3",
+          "fold_id": 3,
+          "path_a_window_ranking": {
+            "average_precision": 0.33469079863138923,
+            "n_negative_windows": 5210,
+            "n_positive_windows": 298,
+            "n_ranked_windows": 5508,
+            "pr_auc_trapezoidal": 0.3325019608766839,
+            "roc_auc": 0.8824833502943488,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.33469105937950683,
+            "n_negative_windows": 5210,
+            "n_positive_windows": 298,
+            "n_ranked_windows": 5508,
+            "pr_auc_trapezoidal": 0.33250222126914025,
+            "roc_auc": 0.8824839943835423,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_3/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "37c1f12c40e6017b1ac5cbdf41c3879c7029f1e7d5b9096f5268e2e55edaf48b",
+            "calibration_fingerprint": "f5e2840f5ec889b3ae6ff5555d16d2a22d3e85dc6a4a687caadfe13874bcd1c8",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": null,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_3/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "7cf8946fc0fde08727445921252af961a557e21d353199b8234e5e7b78f5acda",
+            "config_fingerprint": "755e1cd1c3e5fc0f41d43085119c26abb927c3d657b8c6657bb71d53bb7e4d0c",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "662ad7aa806591afdc8a4846266e1d220da794a4b5a761358b83952a35d97385",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "d405a44849e2c8b95b7e9c6f47b7f7464fca1f9adaaae54bd7b0f1bd07f65f42",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_3",
+            "fold_id": 3,
+            "model_fingerprint": "d230bcc9de66425ef6a00cb276e5264aa28f491c90ee18a31bc77474a75b14ec",
+            "model_id": "eeg_vit",
+            "prediction_bundle_fingerprint": "45740be886dcd77f5f48932d55464b918bec4f9a0a3e43434ae2ae4653ea58db",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "e36a1c21f056c112b3ebf5eff159ef0ba6765681f695fdfbb1b338a6515337be",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.17437714117933514,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "da2b799c2e744e1aa72dc06c2ce41b9f7fb47daf84cb3b0c462fd8b54e7d9984",
+            "stft_pad_mode": "constant",
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_3/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "fcc8397d2ae849e1610656ebab35ebacb8c1e227cdc45a8ca7e0603ce69c3a07",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 4732,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 46,
+              "path_a_n_windows_excised_ictal_postictal": 4732,
+              "path_b_n_windows_uninterrupted_no_oracle": 4778
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "broadband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "causal_online_ewma_reset_at_gaps",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "causal_ewma_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "model_id": "eeg_vit",
+              "stft_hop_128hz": 16,
+              "stft_n_fft_128hz": 64,
+              "stft_pad_mode": "constant",
+              "temporal_sfreq_hz": 128.0,
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 2.86102294921875e-06,
+              "post_ictal_matched_max_abs_diff": 2.86102294921875e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.86102294921875e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 7.888549144463575e-08,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "b0d85cab91088e86f8f7cfc002443e673dfc61f54dd4abcc9a7c3b9a1e60ab8d",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.6737511460518486
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 7.690663003656617e-08,
+              "pre_ictal_uninterrupted_max_abs_diff": 7.888549144463575e-08
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                6343.0,
+                90573.0,
+                92654.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                6343.0,
+                90573.0,
+                92654.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                6343.0,
+                90573.0,
+                92654.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_07",
+                    "first_valid_alarm_episode_id": 2,
+                    "first_valid_alarm_onset_s": 90573.0,
+                    "first_valid_alarm_record_id": "chb01_rec_026",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 348,
+                    "n_preictal_continuity_segments": 1,
+                    "outcome": "TP",
+                    "patient_offset_s": 91451.0,
+                    "patient_onset_s": 91350.0,
+                    "preictal_window_start_s": 89550.0,
+                    "record_id": "chb01_rec_026",
+                    "sph_start_s": 91290.0,
+                    "warning_time_s": 777.0
+                  }
+                ],
+                "fa_episodes": 2,
+                "far_per_h": 0.32936870997255263,
+                "n_events": 1,
+                "tiw_interictal": 0.01738334858188472,
+                "tp": 1
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_07",
+                    "first_valid_alarm_onset_s": 90573.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_026",
+                    "warning_time_s": 777.0
+                  }
+                ],
+                "fa_episodes": 2,
+                "far_per_h": 0.32936870997255263,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 6.072222222222222,
+                "median_warning_time_s": 777.0,
+                "min_warning_time_s": 777.0,
+                "n_alarm_episodes_total": 3,
+                "n_decisions_total_including_ictal_postictal": 4778,
+                "n_events": 1,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.01738334858188472,
+                "tp": 1,
+                "warning_times_s": [
+                  777.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_4",
+          "fold_id": 4,
+          "path_a_window_ranking": {
+            "average_precision": 0.32109419351244367,
+            "n_negative_windows": 4372,
+            "n_positive_windows": 348,
+            "n_ranked_windows": 4720,
+            "pr_auc_trapezoidal": 0.31943327400379173,
+            "roc_auc": 0.757290384999632,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.3210955216071205,
+            "n_negative_windows": 4372,
+            "n_positive_windows": 348,
+            "n_ranked_windows": 4720,
+            "pr_auc_trapezoidal": 0.31943460031636234,
+            "roc_auc": 0.7573002439768223,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_4/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "506961bf6e10b03421514c6836bb8e2e25ebdc805bcc7fae8dfc7b9fbf47132c",
+            "calibration_fingerprint": "73683f27f1d8c6f11d8f34b1a41c2c7687fec368e97f84a0b7f39fbede0e6561",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": null,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_4/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "77a59e4b35710efd9826fc71216efb0d1a9f7a1bfa54220df52b60ca0e7bc9a4",
+            "config_fingerprint": "c6001e5b37a7b6e91eaa76bb0f95bad73e35ae7e369c3e0c4bd835567683567a",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "9afa0efa65896c428d95fe1e542642603e226ff0abdea060cf63a13982aa94cc",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "d311c1102d03f6503365b0f8c81f8cecd70b1d30fb4e76ab15d954806b755b3c",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_4",
+            "fold_id": 4,
+            "model_fingerprint": "d230bcc9de66425ef6a00cb276e5264aa28f491c90ee18a31bc77474a75b14ec",
+            "model_id": "eeg_vit",
+            "prediction_bundle_fingerprint": "62371829312a266306571ea7c52e5f23b6f15c5052b9e82a1ab4d67ebca85985",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "f162d87950e79a030b44d8e0fdf50050b3f204117c9cb805c94fe4d0665c08aa",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.4480553923483211,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "f797e87ce88acf9d66e61d41f1bd94034862d11984e2df47e879202095897de0",
+            "stft_pad_mode": "constant",
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42/fold_4/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "06c39d8505208b63969530f98ced7c3c0c269f210af75e287f2c72da51dd6b16",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        }
+      ],
+      "receipt_path": "ssd_staging/tmp_sec2_b2_s2/p06_1_cache_vs_streaming_parity_b2_s2_seed42.json",
+      "schema_version": "6.1.0",
+      "semantic_difference_taxonomy": {
+        "b3_three_factor_dsp_note": "B3 differs from ABL3 on 3 DSP factors (Layer-2 causal SOS, 5-band causal SOS, and causal Hamming-41 polyphase 2x).",
+        "fp32_numerical_tolerance_target": "< 1e-5 on uninterrupted pre-seizure/interictal windows",
+        "no_oracle_ictal_postictal_semantics": "Path B continuously filters and scores ictal/postictal windows without oracle excision, whereas Path A excises ictal/postictal windows before DecoupledAlarmPolicy triggers a >7.5s gap reset."
+      },
+      "side_by_side_summary": {
+        "episode_difference_root_causes": [
+          {
+            "fold_id": 3,
+            "onset_decision_time_s": 72077.0,
+            "presence": "path_a_only",
+            "root_cause": "Path A excises ictal/postictal windows (>7.5s gap reset in DecoupledAlarmPolicy clears refractory/hysteresis state immediately post-seizure), whereas Path B traverses ictal/postictal samples continuously without oracle knowledge (active alarm / 900s refractory carries across seizure or EWMA variance adapts to high-amplitude ictal EEG).",
+            "window_label_class_posthoc": "interictal"
+          },
+          {
+            "fold_id": 3,
+            "onset_decision_time_s": 73237.0,
+            "presence": "path_a_only",
+            "root_cause": "Path A excises ictal/postictal windows (>7.5s gap reset in DecoupledAlarmPolicy clears refractory/hysteresis state immediately post-seizure), whereas Path B traverses ictal/postictal samples continuously without oracle knowledge (active alarm / 900s refractory carries across seizure or EWMA variance adapts to high-amplitude ictal EEG).",
+            "window_label_class_posthoc": "interictal"
+          },
+          {
+            "fold_id": 3,
+            "onset_decision_time_s": 72812.0,
+            "presence": "path_b_only",
+            "root_cause": "Post-seizure causal EWMA / Firing-Power / 900s refractory trajectory shift following uninterrupted no-oracle ictal/postictal traversal (or sub-1e-6 FP32 threshold-boundary tie).",
+            "window_label_class_posthoc": "interictal"
+          },
+          {
+            "fold_id": 3,
+            "onset_decision_time_s": 73787.0,
+            "presence": "path_b_only",
+            "root_cause": "Post-seizure causal EWMA / Firing-Power / 900s refractory trajectory shift following uninterrupted no-oracle ictal/postictal traversal (or sub-1e-6 FP32 threshold-boundary tie).",
+            "window_label_class_posthoc": "interictal"
+          }
+        ],
+        "fp32_uninterrupted_pre_seizure_max_diffs": {
+          "max_abs_logit_diff": 2.86102294921875e-06,
+          "max_abs_score_diff": 1.894838824179068e-07,
+          "max_abs_temporal_diff": 0.0,
+          "temporal_fp32_parity_lt_1e_5": true
+        },
+        "path_a_cached_evaluation": {
+          "fa_episodes": 21,
+          "far_per_h": 0.5721854304635762,
+          "interictal_exposure_hours": 36.701388888888886,
+          "mean_fold_ap": 0.31531630801332095,
+          "mean_fold_pr_auc_trapezoidal": 0.3139489137299432,
+          "mean_fold_roc_auc": 0.8533188701237634,
+          "median_warning_time_s": 952.0,
+          "min_warning_time_s": 66.0,
+          "n_events": 7,
+          "pooled_oof_ap": 0.3126586626521316,
+          "pooled_oof_roc_auc": 0.8370563339600707,
+          "sensitivity": 1.0,
+          "tiw_interictal": 0.029479659413434247,
+          "tp": 7,
+          "warning_times_s": [
+            66.0,
+            952.0,
+            1542.0,
+            585.0,
+            1580.0,
+            1018.0,
+            777.0
+          ]
+        },
+        "path_b_raw_edf_no_oracle_streaming": {
+          "fa_episodes": 21,
+          "far_per_h": 0.5721854304635762,
+          "interictal_exposure_hours": 36.701388888888886,
+          "mean_fold_ap": 0.31531580690729394,
+          "mean_fold_pr_auc_trapezoidal": 0.3139484127322497,
+          "mean_fold_roc_auc": 0.853320332017867,
+          "median_warning_time_s": 952.0,
+          "min_warning_time_s": 66.0,
+          "n_events": 7,
+          "pooled_oof_ap": 0.3126608849016508,
+          "pooled_oof_roc_auc": 0.8370555064438845,
+          "sensitivity": 1.0,
+          "tiw_interictal": 0.02781456953642384,
+          "tp": 7
+        },
+        "post_seizure_matched_max_diffs_due_to_continuous_ictal_traversal": {
+          "max_abs_logit_diff": 3.814697265625e-06,
+          "max_abs_score_diff": 1.7119500789197772e-07,
+          "max_abs_temporal_diff": 0.0
+        }
+      },
+      "target_folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "threshold_adjusted_for_test": false,
+      "train_config_path": "configs/phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
+      "trained_suite_or_fold_dir": "gdrive://EEG_Research/experiments/branch_b/stage2/b2_s2_eeg_vit_zero_entropy_ewma_128hz/A1/seed_42",
+      "wall_runtime_s": 995.015
+    },
+    "B3": {
+      "action": "compare-cache-vs-streaming",
+      "baseline_id": "B3",
+      "demo_png": null,
+      "generated_utc": "2026-12-13T21:02:59.295878+00:00",
+      "path_a_pooled_cached": {
+        "actual_monitored_hours": 40.12083333333333,
+        "alarm_eligible_interictal_hours": 31.868055555555554,
+        "clopper_pearson": {
+          "alpha": 0.05,
+          "ci_high": 0.9010117215574921,
+          "ci_low": 0.184051567640083,
+          "statistical_assumptions_disclaimer": "Exact Clopper-Pearson binomial CI assumes independent Bernoulli seizure-detection trials with homogeneous detection probability; on small single-patient cohorts (e.g., N=7 seizures with intra-patient clustering), intervals are wide and descriptive."
+        },
+        "clopper_pearson_95_ci": [
+          0.184051567640083,
+          0.9010117215574921
+        ],
+        "events_without_eligible_coverage": 0,
+        "fa_episodes": 16,
+        "far_eligible_per_h": 0.5020701677925474,
+        "far_per_h": 0.43595080416272475,
+        "fn_late": 0,
+        "fn_miss": 3,
+        "interictal_exposure_hours": 36.701388888888886,
+        "max_warning_time_s": 1742.0,
+        "mean_warning_time_s": 860.5,
+        "median_warning_time_s": 704.0,
+        "min_warning_time_s": 292.0,
+        "n_events": 7,
+        "physical_recording_union_hours": 40.18888888888889,
+        "sensitivity": 0.5714285714285714,
+        "snyder_chance_tests": {
+          "beats_chance_poisson_0_05": true,
+          "beats_chance_tiw_0_05": true,
+          "snyder_poisson_p_sz": 0.18999070441069033,
+          "snyder_poisson_p_value": 0.0279228122492601,
+          "snyder_tiw_p_sz": 0.04582781456953642,
+          "snyder_tiw_p_value": 0.00013803817299511365,
+          "sop_h": 0.48333333333333334,
+          "sop_s": 1740.0,
+          "statistical_assumptions_disclaimer": "Snyder (2008) Poisson and TIW chance tests assume a stationary memoryless random predictor independent of circadian/sleep-stage seizure risk; non-stationarity or seizure clustering violates homogeneity, so p-values serve as minimum necessary chance baselines, not clinical proof."
+        },
+        "tiw_interictal": 0.04582781456953642,
+        "tiw_overall": 0.05542285457126043,
+        "tp": 4,
+        "warning_times_s": [
+          1041.0,
+          367.0,
+          1742.0,
+          292.0
+        ]
+      },
+      "path_b_pooled_no_oracle_streaming": {
+        "fa_episodes": 16,
+        "far_per_h": 0.43595080416272475,
+        "interictal_exposure_hours": 36.701388888888886,
+        "median_warning_time_s": 704.0,
+        "min_warning_time_s": 292.0,
+        "n_events": 7,
+        "sensitivity": 0.5714285714285714,
+        "tiw_interictal": 0.040454115421002836,
+        "tp": 4
+      },
+      "per_fold": [
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 5806,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 65,
+              "path_a_n_windows_excised_ictal_postictal": 5806,
+              "path_b_n_windows_uninterrupted_no_oracle": 5871
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "multiband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "window_end_zscore_observed_10s_buffer",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "window_end_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "causal_padding": false,
+              "model_id": "cnn_tcn",
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 4.76837158203125e-06,
+              "post_ictal_matched_max_abs_diff": 4.76837158203125e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 1.9073486328125e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 2.86579016295363e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "aa8bea8193a3b04f3b0bcbf11190a5ee8ecfe32009e84bcda61efaa9c407c67c",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.0905890057794965
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 2.86579016295363e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.3065405868605282e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                7390.0,
+                9165.0,
+                10180.0,
+                11918.0,
+                13458.0,
+                91932.0,
+                151370.0,
+                152425.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                7390.0,
+                9165.0,
+                10180.0,
+                11918.0,
+                13458.0,
+                91932.0,
+                151370.0,
+                152425.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                7390.0,
+                9165.0,
+                10180.0,
+                11918.0,
+                13458.0,
+                91932.0,
+                151370.0,
+                152425.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_01",
+                    "first_valid_alarm_episode_id": 2,
+                    "first_valid_alarm_onset_s": 9165.0,
+                    "first_valid_alarm_record_id": "chb01_rec_003",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [
+                      3
+                    ],
+                    "n_eligible_preictal_windows": 348,
+                    "n_preictal_continuity_segments": 1,
+                    "outcome": "TP",
+                    "patient_offset_s": 10246.0,
+                    "patient_onset_s": 10206.0,
+                    "preictal_window_start_s": 8406.0,
+                    "record_id": "chb01_rec_003",
+                    "sph_start_s": 10146.0,
+                    "warning_time_s": 1041.0
+                  },
+                  {
+                    "event_id": "chb01_evt_02",
+                    "first_valid_alarm_episode_id": 4,
+                    "first_valid_alarm_onset_s": 11918.0,
+                    "first_valid_alarm_record_id": "chb01_rec_004",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 12312.0,
+                    "patient_onset_s": 12285.0,
+                    "preictal_window_start_s": 10485.0,
+                    "record_id": "chb01_rec_004",
+                    "sph_start_s": 12225.0,
+                    "warning_time_s": 367.0
+                  }
+                ],
+                "fa_episodes": 5,
+                "far_per_h": 0.7075471698113208,
+                "n_events": 2,
+                "tiw_interictal": 0.027515723270440252,
+                "tp": 2
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_01",
+                    "first_valid_alarm_onset_s": 9165.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_003",
+                    "warning_time_s": 1041.0
+                  },
+                  {
+                    "event_id": "chb01_evt_02",
+                    "first_valid_alarm_onset_s": 11918.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_004",
+                    "warning_time_s": 367.0
+                  }
+                ],
+                "fa_episodes": 5,
+                "far_per_h": 0.7075471698113208,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 7.066666666666666,
+                "median_warning_time_s": 704.0,
+                "min_warning_time_s": 367.0,
+                "n_alarm_episodes_total": 8,
+                "n_decisions_total_including_ictal_postictal": 5871,
+                "n_events": 2,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.027515723270440252,
+                "tp": 2,
+                "warning_times_s": [
+                  1041.0,
+                  367.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_0",
+          "fold_id": 0,
+          "path_a_window_ranking": {
+            "average_precision": 0.28157507205081944,
+            "n_negative_windows": 5088,
+            "n_positive_windows": 694,
+            "n_ranked_windows": 5782,
+            "pr_auc_trapezoidal": 0.2807303016410081,
+            "roc_auc": 0.8285328081670381,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.28157491613621216,
+            "n_negative_windows": 5088,
+            "n_positive_windows": 694,
+            "n_ranked_windows": 5782,
+            "pr_auc_trapezoidal": 0.2807301457834645,
+            "roc_auc": 0.8285325249669221,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_0/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "48d6863cead5b4d5980229b74c79f63566629795412da0fa8d61b1710822d725",
+            "calibration_fingerprint": "b224ababb3e7e92bc1970bf31a9cdffdff9da2f2f34c0431188001c9d6ba1e73",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": false,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_0/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "d4d1f154ce8a3257ff1b760df0510d5b5c2e3534e46c52df955ff0e9de512ed7",
+            "config_fingerprint": "23778ad717f643aa72c3fc7bab46ef4fa30798f41df0d3e0732ae8c0c988f347",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "148a1864e669f6b0a56ebca4053d7f47cc6de4affabedd4739e4332f5d9f42a8",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "b1231549558e3fd4d1980a1cb9d9ca23d9f4b0ad723753f3f276cc38cd5958ab",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_0",
+            "fold_id": 0,
+            "model_fingerprint": "9f0d3d4b874a08479c48ff8f845d803715da4223d26bc6b432016ca37f0ca1a9",
+            "model_id": "cnn_tcn",
+            "prediction_bundle_fingerprint": "d6478e8e28130415139c37730598da82a99b3b14e6e23a6200178a963d49dd45",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "51a0d3327838b03bd985d2852ea3efa77b4f859112409c52ad873dcee0adb9b7",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.5238541050542189,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "d915daea4d78218ff7f634737bd8dd4ca6ab1a9d6408d2f48c8337a4d671dc92",
+            "stft_pad_mode": null,
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_0/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "f9aa8a74e530356beec582582af161b24f71a8e750100727dd5c66fb1d6223d9",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 7120,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 70,
+              "path_a_n_windows_excised_ictal_postictal": 7120,
+              "path_b_n_windows_uninterrupted_no_oracle": 7190
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "multiband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "window_end_zscore_observed_10s_buffer",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "window_end_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "causal_padding": false,
+              "model_id": "cnn_tcn",
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 3.814697265625e-06,
+              "post_ictal_matched_max_abs_diff": 3.814697265625e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.86102294921875e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 2.9340362492358274e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "b2f3ad160058923aa8470415b1605e54a80b73ea0cb00ea2053047ea47e78d3c",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 0.9575785137364115
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 2.7002828245636934e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.9340362492358274e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.08333333333333333,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": []
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_03",
+                    "first_valid_alarm_episode_id": null,
+                    "first_valid_alarm_onset_s": null,
+                    "first_valid_alarm_record_id": null,
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "FN_MISS",
+                    "patient_offset_s": 52282.0,
+                    "patient_onset_s": 52242.0,
+                    "preictal_window_start_s": 50442.0,
+                    "record_id": "chb01_rec_015",
+                    "sph_start_s": 52182.0,
+                    "warning_time_s": null
+                  },
+                  {
+                    "event_id": "chb01_evt_04",
+                    "first_valid_alarm_episode_id": null,
+                    "first_valid_alarm_onset_s": null,
+                    "first_valid_alarm_record_id": null,
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "FN_MISS",
+                    "patient_offset_s": 55183.0,
+                    "patient_onset_s": 55132.0,
+                    "preictal_window_start_s": 53332.0,
+                    "record_id": "chb01_rec_016",
+                    "sph_start_s": 55072.0,
+                    "warning_time_s": null
+                  }
+                ],
+                "fa_episodes": 0,
+                "far_per_h": 0.0,
+                "n_events": 2,
+                "tiw_interictal": 0.0,
+                "tp": 0
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_03",
+                    "outcome": "FN_MISS",
+                    "record_id": "chb01_rec_015",
+                    "warning_time_s": null
+                  },
+                  {
+                    "event_id": "chb01_evt_04",
+                    "outcome": "FN_MISS",
+                    "record_id": "chb01_rec_016",
+                    "warning_time_s": null
+                  }
+                ],
+                "fa_episodes": 0,
+                "far_per_h": 0.0,
+                "fn_late": 0,
+                "fn_miss": 2,
+                "interictal_exposure_hours": 8.894444444444444,
+                "median_warning_time_s": null,
+                "min_warning_time_s": null,
+                "n_alarm_episodes_total": 0,
+                "n_decisions_total_including_ictal_postictal": 7190,
+                "n_events": 2,
+                "sensitivity": 0.0,
+                "tiw_interictal": 0.0,
+                "tp": 0,
+                "warning_times_s": []
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_1",
+          "fold_id": 1,
+          "path_a_window_ranking": {
+            "average_precision": 0.32458393802136737,
+            "n_negative_windows": 6404,
+            "n_positive_windows": 692,
+            "n_ranked_windows": 7096,
+            "pr_auc_trapezoidal": 0.32364534013329455,
+            "roc_auc": 0.8751932724489392,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.32458393802136737,
+            "n_negative_windows": 6404,
+            "n_positive_windows": 692,
+            "n_ranked_windows": 7096,
+            "pr_auc_trapezoidal": 0.32364473986700515,
+            "roc_auc": 0.8751931596220571,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_1/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "8511014776ea8f37e75248869bfd4e9702b90a55dbe3f969d0c38cc5958365c5",
+            "calibration_fingerprint": "8c4d4ee61a74c6f9c3f97da59ad824c233518ab86a82a76074910f7762a315be",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": false,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_1/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "f1b08823dd762cc1c83f17d1691fa5d38767b11554c6ec2b922542c21b853f5d",
+            "config_fingerprint": "a9a04b9788c171e8c85b0508d2b21a0bbd3dcff06c954bd1bb5285ba685feec6",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "d6b2831f63c7e3909a7ba6cbf9129fbdfa0d588cea9d98a68a6a01f698eb5dcb",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "8c213899ccff6d70b9c5778c6d8c62b033578c8759ce8fecbf27679efb0684a0",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_1",
+            "fold_id": 1,
+            "model_fingerprint": "9f0d3d4b874a08479c48ff8f845d803715da4223d26bc6b432016ca37f0ca1a9",
+            "model_id": "cnn_tcn",
+            "prediction_bundle_fingerprint": "5ceb2cd835f65181acc648fc8222f5b0bb5225b265a37b9777417b7191a10399",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "806265ff68a1ee048eb116d0203acc4d481c59c352b56baf630a175735d1094f",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.4494505264130962,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "a4a1c30bdc153db078d80278b0a2d3f1bf95186b47f0008e69c5c24c3ec56537",
+            "stft_pad_mode": null,
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_1/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "dd9fdf6de8fc1069e44fff042868c351433f801fb22b7a9ecb200256ad1dd7b4",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 5709,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 43,
+              "path_a_n_windows_excised_ictal_postictal": 5709,
+              "path_b_n_windows_uninterrupted_no_oracle": 5752
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "multiband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "window_end_zscore_observed_10s_buffer",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "window_end_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "causal_padding": false,
+              "model_id": "cnn_tcn",
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 3.814697265625e-06,
+              "post_ictal_matched_max_abs_diff": 3.814697265625e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 3.814697265625e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 2.3093344275748606e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "14fc6fe746cf45a88cece398d1ed0d0c8b2d476470d66c490083ec4b68e68471",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 2.5966381586983545
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 2.3093344275748606e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 1.9383452254384537e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.08333333333333333,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                57765.0,
+                60290.0,
+                61310.0,
+                61387.0,
+                62857.0,
+                64922.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                57765.0,
+                60290.0,
+                61310.0,
+                61387.0,
+                62857.0,
+                64922.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                57765.0,
+                60290.0,
+                61310.0,
+                61387.0,
+                62857.0,
+                64922.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_05",
+                    "first_valid_alarm_episode_id": 3,
+                    "first_valid_alarm_onset_s": 61310.0,
+                    "first_valid_alarm_record_id": "chb01_rec_017",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 346,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 63142.0,
+                    "patient_onset_s": 63052.0,
+                    "preictal_window_start_s": 61252.0,
+                    "record_id": "chb01_rec_018",
+                    "sph_start_s": 62992.0,
+                    "warning_time_s": 1742.0
+                  }
+                ],
+                "fa_episodes": 3,
+                "far_per_h": 0.4036628667538778,
+                "n_events": 1,
+                "tiw_interictal": 0.06540833489067464,
+                "tp": 1
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_05",
+                    "first_valid_alarm_onset_s": 61310.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_018",
+                    "warning_time_s": 1742.0
+                  }
+                ],
+                "fa_episodes": 3,
+                "far_per_h": 0.4036628667538778,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 7.4319444444444445,
+                "median_warning_time_s": 1742.0,
+                "min_warning_time_s": 1742.0,
+                "n_alarm_episodes_total": 6,
+                "n_decisions_total_including_ictal_postictal": 5752,
+                "n_events": 1,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.06540833489067464,
+                "tp": 1,
+                "warning_times_s": [
+                  1742.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_2",
+          "fold_id": 2,
+          "path_a_window_ranking": {
+            "average_precision": 0.27328913301339364,
+            "n_negative_windows": 5351,
+            "n_positive_windows": 346,
+            "n_ranked_windows": 5697,
+            "pr_auc_trapezoidal": 0.27199839320126673,
+            "roc_auc": 0.9179635808983898,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.2732891330133936,
+            "n_negative_windows": 5351,
+            "n_positive_windows": 346,
+            "n_ranked_windows": 5697,
+            "pr_auc_trapezoidal": 0.27199839320126673,
+            "roc_auc": 0.9179635808983897,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_2/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "8b5ec19b810c27abc6c7eef24faf2c82c07f120846066f1b78fea8414ac95d71",
+            "calibration_fingerprint": "9a78ad254fa995610c44a2332e29380d1a2bbf460afe5123b9a1cb6fd6c6ffca",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": false,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_2/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "e8a69219f248a6580785a319242a4bd011615edbf20b74445fb203383ecc06cb",
+            "config_fingerprint": "ee6019862647975e7392977185cc2a00ed85adf65e05998c666e80dd1a680466",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "781f71ac883de5d8cff20845b19745567cfadfbde317058a660e658ed5d2b136",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "8364a3ec88acf27184ab3820ca934fefca2338446aedb7643c18753a4b30a901",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_2",
+            "fold_id": 2,
+            "model_fingerprint": "9f0d3d4b874a08479c48ff8f845d803715da4223d26bc6b432016ca37f0ca1a9",
+            "model_id": "cnn_tcn",
+            "prediction_bundle_fingerprint": "fad0e05a04b422b5ce8fc444445c2aa832bf3896d9ba22d97c8ac5d1b2ebf1c7",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "eb1dc1bfe0a7e1d552256c2e01906d3d183f1267309c7aad905c70865c7148d9",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.45091134782742465,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "e5ba8f4d5c4f328a395647d34d7af70c7c9ebf583a97aed4ebb800460ae723fa",
+            "stft_pad_mode": null,
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_2/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "222411a370db1b88a2d2a62b8dd85340fd1ad062160d669b29e01dc11a781033",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 5520,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 44,
+              "path_a_n_windows_excised_ictal_postictal": 5520,
+              "path_b_n_windows_uninterrupted_no_oracle": 5564
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "multiband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "window_end_zscore_observed_10s_buffer",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "window_end_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "causal_padding": false,
+              "model_id": "cnn_tcn",
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 3.814697265625e-06,
+              "post_ictal_matched_max_abs_diff": 3.814697265625e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 3.337860107421875e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 4.707000872405942e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "c5439eb00257554a26ec53fd9b41d9a78f68fbbb4f4ec51d2bc1d49881b53e8f",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 0.7644118368039456
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 4.707000872405942e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 3.1182715903854685e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.5,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                64974.0,
+                65964.0,
+                68034.0,
+                68586.0,
+                69771.0,
+                71487.0,
+                73782.0
+              ],
+              "path_a_only_onsets_s": [
+                72027.0
+              ],
+              "path_a_onsets_s": [
+                64974.0,
+                65964.0,
+                68034.0,
+                68586.0,
+                69771.0,
+                71487.0,
+                72027.0,
+                73782.0
+              ],
+              "path_b_only_onsets_s": [
+                72737.0
+              ],
+              "path_b_onsets_s": [
+                64974.0,
+                65964.0,
+                68034.0,
+                68586.0,
+                69771.0,
+                71487.0,
+                72737.0,
+                73782.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_06",
+                    "first_valid_alarm_episode_id": 6,
+                    "first_valid_alarm_onset_s": 71487.0,
+                    "first_valid_alarm_record_id": "chb01_rec_021",
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 298,
+                    "n_preictal_continuity_segments": 2,
+                    "outcome": "TP",
+                    "patient_offset_s": 71872.0,
+                    "patient_onset_s": 71779.0,
+                    "preictal_window_start_s": 69979.0,
+                    "record_id": "chb01_rec_021",
+                    "sph_start_s": 71719.0,
+                    "warning_time_s": 292.0
+                  }
+                ],
+                "fa_episodes": 7,
+                "far_per_h": 0.9673704414587333,
+                "n_events": 1,
+                "tiw_interictal": 0.1291746641074856,
+                "tp": 1
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_06",
+                    "first_valid_alarm_onset_s": 71487.0,
+                    "outcome": "TP",
+                    "record_id": "chb01_rec_021",
+                    "warning_time_s": 292.0
+                  }
+                ],
+                "fa_episodes": 7,
+                "far_per_h": 0.9673704414587333,
+                "fn_late": 0,
+                "fn_miss": 0,
+                "interictal_exposure_hours": 7.236111111111111,
+                "median_warning_time_s": 292.0,
+                "min_warning_time_s": 292.0,
+                "n_alarm_episodes_total": 8,
+                "n_decisions_total_including_ictal_postictal": 5564,
+                "n_events": 1,
+                "sensitivity": 1.0,
+                "tiw_interictal": 0.10191938579654511,
+                "tp": 1,
+                "warning_times_s": [
+                  292.0
+                ]
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_3",
+          "fold_id": 3,
+          "path_a_window_ranking": {
+            "average_precision": 0.13861636885585643,
+            "n_negative_windows": 5210,
+            "n_positive_windows": 298,
+            "n_ranked_windows": 5508,
+            "pr_auc_trapezoidal": 0.13711658561615833,
+            "roc_auc": 0.7683088794136212,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.13861636885585643,
+            "n_negative_windows": 5210,
+            "n_positive_windows": 298,
+            "n_ranked_windows": 5508,
+            "pr_auc_trapezoidal": 0.13711658561615833,
+            "roc_auc": 0.7683088794136212,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_3/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "d5d4d432e6c5e2dd4ec7ade3f77b4b36eda33c9a864329697070a84be66e23da",
+            "calibration_fingerprint": "ae2ee59807eef1f5d1168524a6ae0a2807f8e861de113ad91fa453f6ba24e591",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": false,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_3/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "a535f037faf412a76a79947e17c4e7dddd64e3335d8d07ad6cd841ce26df8106",
+            "config_fingerprint": "da02644b8e9adc53c18931d32071621ee40005b60f07152166b041e9dcaf28da",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "0182985f4571eb45d1428ccd5f818233c6ca17252612b57109e70e8942fd2e29",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "dc191b62824cfc5e2644fd03bd14094df3e51a5cae9e9de8e69f607b93d1aae4",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_3",
+            "fold_id": 3,
+            "model_fingerprint": "9f0d3d4b874a08479c48ff8f845d803715da4223d26bc6b432016ca37f0ca1a9",
+            "model_id": "cnn_tcn",
+            "prediction_bundle_fingerprint": "76a2cff115aaaaf99b286b3129cace9f03fa7d8e04f41b37b5c51b3e695ea02a",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "a39c6471b5b732d018839f53fa745a29a698bd25af8d24588f40d92fd9af0d25",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.0858146700755705,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "24fd91f1825d263116719b9ec24fc4c7cf085024da3c485de1508b15f3070321",
+            "stft_pad_mode": null,
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_3/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "a0d121bbf5b58123dab35b850c8e7e7b9a9763508a316a6e3d5bbec77d30cc58",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        },
+        {
+          "checkpoints_1_to_13": {
+            "01_exact_window_ids": {
+              "eligible_window_coverage_exact": true,
+              "n_matched_eligible_windows": 4732,
+              "n_path_a_only_windows": 0,
+              "n_path_b_only_ictal_postictal_windows": 46,
+              "path_a_n_windows_excised_ictal_postictal": 4732,
+              "path_b_n_windows_uninterrupted_no_oracle": 4778
+            },
+            "02_decision_timestamps": {
+              "max_abs_decision_time_diff_s": 0.0
+            },
+            "03_filter_coefficients_and_zi_init": {
+              "cache_filter_coefficients_sha256": "3866a9ca2e2e1d86798f8ed4bc5ff66d3f9003ce5b2a46de3e65a71579046a69",
+              "cache_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_family": "scipy_sosfilt_iir_butter4_notch_v1",
+              "engine_filter_init_mode": "first_sample_step_free",
+              "engine_use_canonical_cache_dsp": true
+            },
+            "04_resampling_phase": {
+              "cache_resampling_semantics": "causal_fir_hamming41_56hz_stateful_polyphase_2x",
+              "engine_effective_sfreq_hz": 128.0,
+              "engine_representation_mode": "multiband_128hz"
+            },
+            "05_temporal_tensors": {
+              "all_matched_max_abs_diff": 0.0,
+              "fp32_parity_lt_1e_5_uninterrupted": true,
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0
+            },
+            "06_ewma_normalization": {
+              "cache_normalization_semantics": "window_end_zscore_observed_10s_buffer",
+              "engine_ewma_clip_z": 10.0,
+              "engine_ewma_min_warmup_samples": 16,
+              "engine_ewma_tau_s": 30.0,
+              "engine_normalization_mode": "window_end_zscore"
+            },
+            "07_entropy_features": {
+              "matched_max_abs_entropy_diff": 0.0,
+              "use_entropy": false,
+              "zero_entropy_bypass_verified": true
+            },
+            "08_stft_geometry_and_padding": {
+              "causal_padding": false,
+              "model_id": "cnn_tcn",
+              "use_entropy": false
+            },
+            "09_raw_logits": {
+              "all_matched_max_abs_diff": 7.62939453125e-06,
+              "post_ictal_matched_max_abs_diff": 4.76837158203125e-06,
+              "pre_ictal_uninterrupted_max_abs_diff": 7.62939453125e-06
+            },
+            "10_calibrated_scores": {
+              "all_matched_max_abs_diff": 2.6145590847903577e-07,
+              "calibrator": {
+                "abstention_reason": null,
+                "calibrated_fit_metrics": {},
+                "calibrated_probability_claim_valid": true,
+                "fit_role": "inner_validation",
+                "fitted_window_ids_sha256": "b0d85cab91088e86f8f7cfc002443e673dfc61f54dd4abcc9a7c3b9a1e60ab8d",
+                "is_parametric": true,
+                "method": "temperature_scaling",
+                "n_fitted_windows": 0,
+                "params": {
+                  "min_class_n": 30,
+                  "optimizer_success": true,
+                  "t_max": 20.0,
+                  "t_min": 0.05,
+                  "temperature": 1.998397751013788
+                },
+                "raw_fit_metrics": {},
+                "sph_mode": "exclude",
+                "status": "FITTED"
+              },
+              "post_ictal_matched_max_abs_diff": 1.822061690415211e-07,
+              "pre_ictal_uninterrupted_max_abs_diff": 2.6145590847903577e-07
+            },
+            "11_firing_power": {
+              "post_ictal_matched_max_abs_diff": 0.0,
+              "pre_ictal_uninterrupted_max_abs_diff": 0.0,
+              "semantic_difference_note": "Path B traverses ictal/postictal intervals continuously without oracle excision, whereas Path A excises ictal/postictal rows before DecoupledAlarmPolicy (>7.5s gap reset)."
+            },
+            "12_alarm_onsets": {
+              "matched_onsets_s": [
+                6423.0
+              ],
+              "path_a_only_onsets_s": [],
+              "path_a_onsets_s": [
+                6423.0
+              ],
+              "path_b_only_onsets_s": [],
+              "path_b_onsets_s": [
+                6423.0
+              ]
+            },
+            "13_event_level_metrics": {
+              "path_a_cached": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_07",
+                    "first_valid_alarm_episode_id": null,
+                    "first_valid_alarm_onset_s": null,
+                    "first_valid_alarm_record_id": null,
+                    "has_eligible_preictal_coverage": true,
+                    "late_alarm_episode_ids": [],
+                    "n_eligible_preictal_windows": 348,
+                    "n_preictal_continuity_segments": 1,
+                    "outcome": "FN_MISS",
+                    "patient_offset_s": 91451.0,
+                    "patient_onset_s": 91350.0,
+                    "preictal_window_start_s": 89550.0,
+                    "record_id": "chb01_rec_026",
+                    "sph_start_s": 91290.0,
+                    "warning_time_s": null
+                  }
+                ],
+                "fa_episodes": 1,
+                "far_per_h": 0.16468435498627632,
+                "n_events": 1,
+                "tiw_interictal": 0.010978956999085087,
+                "tp": 0
+              },
+              "path_b_no_oracle_streaming": {
+                "event_ledger": [
+                  {
+                    "event_id": "chb01_evt_07",
+                    "outcome": "FN_MISS",
+                    "record_id": "chb01_rec_026",
+                    "warning_time_s": null
+                  }
+                ],
+                "fa_episodes": 1,
+                "far_per_h": 0.16468435498627632,
+                "fn_late": 0,
+                "fn_miss": 1,
+                "interictal_exposure_hours": 6.072222222222222,
+                "median_warning_time_s": null,
+                "min_warning_time_s": null,
+                "n_alarm_episodes_total": 1,
+                "n_decisions_total_including_ictal_postictal": 4778,
+                "n_events": 1,
+                "sensitivity": 0.0,
+                "tiw_interictal": 0.010978956999085087,
+                "tp": 0,
+                "warning_times_s": []
+              }
+            }
+          },
+          "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_4",
+          "fold_id": 4,
+          "path_a_window_ranking": {
+            "average_precision": 0.237881965050273,
+            "n_negative_windows": 4372,
+            "n_positive_windows": 348,
+            "n_ranked_windows": 4720,
+            "pr_auc_trapezoidal": 0.23671989735304583,
+            "roc_auc": 0.833943932653984,
+            "sph_mode": "exclude"
+          },
+          "path_b_window_ranking": {
+            "average_precision": 0.237881965050273,
+            "n_negative_windows": 4372,
+            "n_positive_windows": 348,
+            "n_ranked_windows": 4720,
+            "pr_auc_trapezoidal": 0.23671989735304583,
+            "roc_auc": 0.833943932653984,
+            "sph_mode": "exclude"
+          },
+          "raw_source_used": "raw_edf_mne",
+          "trained_provenance": {
+            "calibration_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_4/evaluation/calibration/calibration_result.json",
+            "calibration_artifact_sha256": "f08d57dda0bf15c3fcc1f09b6a2499ab1207529e7c3e4f32013aa921102d4547",
+            "calibration_fingerprint": "e7fc14b9ce7329c57ba5fced296a318012b6966154f8a0e660b0197d61cf6184",
+            "calibrator_method": "temperature_scaling",
+            "calibrator_status": "FITTED",
+            "causal_padding": false,
+            "checkpoint_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_4/checkpoints/best_inner_val.pt",
+            "checkpoint_sha256": "7bdfb6de5d14ad78ecad1acdd137a81de7fe0010cf6273fc3733493027d410b1",
+            "config_fingerprint": "37d43e16ef7eed6b26474b191874f2761dda7b2b1788914b4df4ce8336bf5e15",
+            "dataset_fingerprint": "97d2c234f677a2bde9b758b39e151956ff92eb6fd1582dc24b445f133d61b957",
+            "engine_config_fingerprint": "4c4bf0bcf05ddbd200abc374aaeac14d3650da937694cfb4eb484f7fb499b071",
+            "entropy_normalizer_sha256": null,
+            "evaluation_protocol_fingerprint": "85c704f650ffaead95f91b2479e5f6b981f30f16f9cf07157dfa57f8c5adb859",
+            "execution_mode": "TRAINED_MODEL_REPLAY",
+            "filter_coefficients_sha256": "68fe57c941178faeb6132a7fb7b8ca3683bf500e0e78f018ffb62d217e52d3d0",
+            "fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_4",
+            "fold_id": 4,
+            "model_fingerprint": "9f0d3d4b874a08479c48ff8f845d803715da4223d26bc6b432016ca37f0ca1a9",
+            "model_id": "cnn_tcn",
+            "prediction_bundle_fingerprint": "fed6189ac7bc55510ae55340297cec1eba122333f54f360020b32e6aa2809e56",
+            "predictive_claims_valid": true,
+            "preprocessing_fingerprint": "ba217963faf7ba9242b078c99fa23ecc5dea8650b205d8e4bcb737553e9737e3",
+            "preprocessing_fingerprint_verified_on_cache": true,
+            "seed_fingerprint": "03ba759184fdafcb5be3efecb1f129ffb4155117d91878faf0a4e12ec30ca521",
+            "selected_score_threshold": 0.5857214338693257,
+            "split_fingerprint": "796c0ed700350610f059fef936e12a900b6e9de876cb58c65da28790bf37697a",
+            "state_dict_sha256": "94a41d2feac3c6240a03f90a14a30fd5ac93bb5f7c1fa27baec626f021703c91",
+            "stft_pad_mode": null,
+            "threshold_artifact_path": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42/fold_4/evaluation/apt/apt_result.json",
+            "threshold_artifact_sha256": "5a0d2d5ecf6e720e79baed331efcb7232a74a68168af0a0ac395e590f639af8d",
+            "threshold_method": "apt",
+            "threshold_status": "SELECTED",
+            "train_config_path": "configs/phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
+            "use_entropy": false,
+            "weight_mode": "trained_checkpoint"
+          }
+        }
+      ],
+      "receipt_path": "ssd_staging/tmp_sec2_b3/p06_1_cache_vs_streaming_parity_b3_seed42.json",
+      "schema_version": "6.1.0",
+      "semantic_difference_taxonomy": {
+        "b3_three_factor_dsp_note": "B3 differs from ABL3 on 3 DSP factors (Layer-2 causal SOS, 5-band causal SOS, and causal Hamming-41 polyphase 2x).",
+        "fp32_numerical_tolerance_target": "< 1e-5 on uninterrupted pre-seizure/interictal windows",
+        "no_oracle_ictal_postictal_semantics": "Path B continuously filters and scores ictal/postictal windows without oracle excision, whereas Path A excises ictal/postictal windows before DecoupledAlarmPolicy triggers a >7.5s gap reset."
+      },
+      "side_by_side_summary": {
+        "episode_difference_root_causes": [
+          {
+            "fold_id": 3,
+            "onset_decision_time_s": 72027.0,
+            "presence": "path_a_only",
+            "root_cause": "Path A excises ictal/postictal windows (>7.5s gap reset in DecoupledAlarmPolicy clears refractory/hysteresis state immediately post-seizure), whereas Path B traverses ictal/postictal samples continuously without oracle knowledge (active alarm / 900s refractory carries across seizure or EWMA variance adapts to high-amplitude ictal EEG).",
+            "window_label_class_posthoc": "interictal"
+          },
+          {
+            "fold_id": 3,
+            "onset_decision_time_s": 72737.0,
+            "presence": "path_b_only",
+            "root_cause": "Post-seizure causal EWMA / Firing-Power / 900s refractory trajectory shift following uninterrupted no-oracle ictal/postictal traversal (or sub-1e-6 FP32 threshold-boundary tie).",
+            "window_label_class_posthoc": "interictal"
+          }
+        ],
+        "fp32_uninterrupted_pre_seizure_max_diffs": {
+          "max_abs_logit_diff": 7.62939453125e-06,
+          "max_abs_score_diff": 3.1182715903854685e-07,
+          "max_abs_temporal_diff": 0.0,
+          "temporal_fp32_parity_lt_1e_5": true
+        },
+        "path_a_cached_evaluation": {
+          "fa_episodes": 16,
+          "far_per_h": 0.43595080416272475,
+          "interictal_exposure_hours": 36.701388888888886,
+          "mean_fold_ap": 0.251189295398342,
+          "mean_fold_pr_auc_trapezoidal": 0.25004210358895473,
+          "mean_fold_roc_auc": 0.8447884947163946,
+          "median_warning_time_s": 704.0,
+          "min_warning_time_s": 292.0,
+          "n_events": 7,
+          "pooled_oof_ap": 0.23991410173324357,
+          "pooled_oof_roc_auc": 0.8302167296719455,
+          "sensitivity": 0.5714285714285714,
+          "tiw_interictal": 0.04582781456953642,
+          "tp": 4,
+          "warning_times_s": [
+            1041.0,
+            367.0,
+            1742.0,
+            292.0
+          ]
+        },
+        "path_b_raw_edf_no_oracle_streaming": {
+          "fa_episodes": 16,
+          "far_per_h": 0.43595080416272475,
+          "interictal_exposure_hours": 36.701388888888886,
+          "mean_fold_ap": 0.2511892642154205,
+          "mean_fold_pr_auc_trapezoidal": 0.2500419523641881,
+          "mean_fold_roc_auc": 0.8447884155109948,
+          "median_warning_time_s": 704.0,
+          "min_warning_time_s": 292.0,
+          "n_events": 7,
+          "pooled_oof_ap": 0.23991410847626848,
+          "pooled_oof_roc_auc": 0.830216721715059,
+          "sensitivity": 0.5714285714285714,
+          "tiw_interictal": 0.040454115421002836,
+          "tp": 4
+        },
+        "post_seizure_matched_max_diffs_due_to_continuous_ictal_traversal": {
+          "max_abs_logit_diff": 4.76837158203125e-06,
+          "max_abs_score_diff": 4.707000872405942e-07,
+          "max_abs_temporal_diff": 0.0
+        }
+      },
+      "target_folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "threshold_adjusted_for_test": false,
+      "train_config_path": "configs/phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
+      "trained_suite_or_fold_dir": "gdrive://EEG_Research/experiments/branch_b/b3_cnn_tcn_temporal_only_128hz/A1/seed_42",
+      "wall_runtime_s": 1374.713
+    }
+  },
+  "deliverable": "P06_1_section2_cache_vs_raw_edf_trained_streaming_equivalence_5folds_42edfs",
+  "figure_receipt": {
+    "byte_size": 73033,
+    "events_covered": [
+      "chb01_evt_01",
+      "chb01_evt_02"
+    ],
+    "records_plotted": [
+      "chb01_03.edf",
+      "chb01_04.edf"
+    ],
+    "relative_path": "artifacts/phase06_1/figures/fig01_b2_s2_trained_streaming_vs_cache_replay.png",
+    "sha256": "748facaf3298bd1eab1f8414d24c87477b012aedf2ff8aca54704e6928cf7dd6",
+    "size_kb": 71.32,
+    "title_banner": "[RETROSPECTIVE TRAINED-MODEL REPLAY \u2014 NO ORACLE]"
+  },
+  "generated_utc": "2026-12-13T21:03:05.801447+00:00",
+  "git_commit_sha": "152ebf46cc38d7fb99240022332a30a68825af3d",
+  "hardware_environment": {
+    "accelerator": "none_cpu_only",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "cuda_available": false,
+    "disk_free_gib": 88.855,
+    "disk_total_gib": 107.715,
+    "git_commit_sha": "152ebf46cc38d7fb99240022332a30a68825af3d",
+    "logical_cores": 2,
+    "os_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "physical_cores": 1,
+    "python_version": "3.13.18",
+    "ram_available_gib": 9.56,
+    "ram_total_gib": 12.671,
+    "torch_version": "2.14.1+cpu"
+  },
+  "raw_edf_source_verified": "42/42 actual raw CHB-MIT .edf files (0 Layer-1 fallbacks)",
+  "schema_version": "6.1.0",
+  "threshold_adjusted_for_test": false,
+  "total_wall_runtime_s": 2370.271
+}

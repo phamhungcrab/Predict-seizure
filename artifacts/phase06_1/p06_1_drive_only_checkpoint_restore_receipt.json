@@ -1,0 +1,162 @@
+{
+  "deliverable": "P06_1_section5_destructive_local_wipe_cold_google_drive_only_checkpoint_restore",
+  "generated_utc": "2026-12-13T21:11:11.445178+00:00",
+  "git_commit_sha": "152ebf46cc38d7fb99240022332a30a68825af3d",
+  "hardware_environment": {
+    "accelerator": "none_cpu_only",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "cuda_available": false,
+    "disk_free_gib": 88.855,
+    "disk_total_gib": 107.715,
+    "git_commit_sha": "152ebf46cc38d7fb99240022332a30a68825af3d",
+    "logical_cores": 2,
+    "os_platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "physical_cores": 1,
+    "python_version": "3.13.18",
+    "ram_available_gib": 9.56,
+    "ram_total_gib": 12.671,
+    "torch_version": "2.14.1+cpu"
+  },
+  "schema_version": "6.1.0",
+  "streaming_v6_1_0_cold_drive_only_restore_and_fallback": {
+    "cold_restore_generation_2_90s": {
+      "max_abs_fp_diff": 0.0,
+      "max_abs_logit_diff": 0.0,
+      "max_abs_score_diff": 0.0,
+      "n_suffix_decisions_90_to_120s": 6,
+      "restored_generation_id": "stream_gen_000002",
+      "used_fallback": false
+    },
+    "corrupt_gen2_fallback_to_generation_1_60s": {
+      "corruption_applied": "truncated stream_gen_000002.ckpt.state.npz to 64 bytes",
+      "fallback_errors": [
+        {
+          "checkpoint": "stream_gen_000002.ckpt.json",
+          "error": "Stream checkpoint NPZ SHA-256 mismatch: expected=528c19b7b9aef6e7aaa0627237184ec185391778df5fd093d2b3329467bf4f11 actual=80355295d8697ba978a62a019baff40f81454b48bbb3d9a4478fd40e0bae5c49"
+        }
+      ],
+      "max_abs_fp_diff": 0.0,
+      "max_abs_logit_diff": 0.0,
+      "max_abs_score_diff": 0.0,
+      "n_suffix_decisions_60_to_120s": 12,
+      "restored_generation_id": "stream_gen_000001",
+      "used_fallback": true
+    },
+    "drive_remote_dir": "gdrive://EEG_Research/experiments/branch_b/phase06_1_verification/cold_drive_restore_probe/streaming_v6_1_0_b2_s2/stream_checkpoints",
+    "edf_record": "chb01_03.edf",
+    "gen1_sync_sha256": "3893e7746321ed19701c4535ab7815858ac0386b6c5c159dadc17834c6a3a821",
+    "gen2_sync_sha256": "517b55b77a64c887dd051e20b58cfba3e4ad098908b44ed28eee2ac09427545b",
+    "generations_synced_to_drive": [
+      "stream_gen_000001 (60s)",
+      "stream_gen_000002 (90s)"
+    ],
+    "local_checkpoints_deleted_with_shutil_rmtree": true,
+    "local_dir_exists_after_wipe": false,
+    "n_decisions_total": 23,
+    "remote_files_verified_on_drive": [
+      "latest_stream_manifest.json",
+      "latest_stream_manifest.json.sha256.json",
+      "stream_gen_000001.ckpt.json",
+      "stream_gen_000001.ckpt.json.sha256.json",
+      "stream_gen_000001.ckpt.state.npz",
+      "stream_gen_000001.ckpt.state.npz.sha256.json",
+      "stream_gen_000002.ckpt.json",
+      "stream_gen_000002.ckpt.json.sha256.json",
+      "stream_gen_000002.ckpt.state.npz",
+      "stream_gen_000002.ckpt.state.npz.sha256.json"
+    ],
+    "schema_version": "6.1.0",
+    "status": "PASS",
+    "stream_duration_s": 120.0,
+    "wall_s": 61.077
+  },
+  "total_wall_runtime_s": 166.924,
+  "training_cold_drive_only_restore": {
+    "baseline_id": "B2_S2",
+    "batch_size": 16,
+    "batches_per_epoch": 4,
+    "drive_backend_mode": "google_drive_api_v3_drive_file_scope",
+    "drive_remote_dir": "gdrive://EEG_Research/experiments/branch_b/phase06_1_verification/cold_drive_restore_probe/training_b2_s2_4batch/checkpoints",
+    "durable_sync_receipt": {
+      "backend_mode": "google_drive_api_v3_drive_file_scope",
+      "enabled": true,
+      "n_sync_events": 2,
+      "summary_sha256": "eddf53eed772ca0f10a62444cdec78dbd7f678bb63e1f129f92cbefb7c10f27d",
+      "summary_synced": true
+    },
+    "epochs_total": 2,
+    "local_checkpoints_deleted_and_drive_only_restored": true,
+    "local_checkpoints_deleted_with_shutil_rmtree": true,
+    "local_dir_exists_after_wipe": false,
+    "max_abs_param_diff": 0.0,
+    "max_abs_train_loss_diff": 0.0,
+    "max_abs_val_loss_diff": 0.0,
+    "remote_files_verified_on_drive": [
+      "best_gen_000001.pt",
+      "best_gen_000001.pt.sha256.json",
+      "best_inner_val.pt",
+      "best_inner_val.pt.sha256.json",
+      "best_manifest.json",
+      "gen_000001.pt",
+      "gen_000001.pt.sha256.json",
+      "latest_manifest.json"
+    ],
+    "resume_report": {
+      "checkpoint_path": "ssd_staging/tmp_sec5_cold_restore/train_part2_cold_from_drive/checkpoints/gen_000001.pt",
+      "corrupt_candidates": [],
+      "durable_restore_report": {
+        "active_best_checkpoint_file": "best_gen_000001.pt",
+        "backend_mode": "google_drive_api_v3_drive_file_scope",
+        "best_corrupt_remote_generations": [],
+        "best_fell_back_to_previous_remote": false,
+        "best_inner_val_restored": true,
+        "best_valid_generations_restored": [
+          1
+        ],
+        "corrupt_remote_generations": [],
+        "fell_back_to_previous_remote": false,
+        "restored": true,
+        "valid_generations_restored": [
+          1
+        ],
+        "warnings": []
+      },
+      "fell_back_from_corrupt": false,
+      "hardware_transition": {
+        "changed": false,
+        "changed_fields": [],
+        "from": {
+          "cuda_version": "",
+          "cudnn_version": "",
+          "device_kind": "cpu",
+          "gpu_arch_sm": "",
+          "gpu_name": "",
+          "precision_mode": "fp32",
+          "torch_version": "2.14.1+cpu"
+        },
+        "to": {
+          "cuda_version": "",
+          "cudnn_version": "",
+          "device_kind": "cpu",
+          "gpu_arch_sm": "",
+          "gpu_name": "",
+          "precision_mode": "fp32",
+          "torch_version": "2.14.1+cpu"
+        }
+      },
+      "mode": "exact_deterministic_resume",
+      "resolved_generation_id": 1,
+      "resumed": true,
+      "resumed_global_step": 4,
+      "resumed_start_batch_offset": 0,
+      "resumed_start_epoch": 1,
+      "rng_restored": true
+    },
+    "resumed_epoch1_train_loss": 0.0841720663011074,
+    "resumed_epoch1_val_loss": 0.11147972336038947,
+    "status": "PASS",
+    "uninterrupted_epoch1_train_loss": 0.0841720663011074,
+    "uninterrupted_epoch1_val_loss": 0.11147972336038947,
+    "wall_s": 96.927
+  }
+}
