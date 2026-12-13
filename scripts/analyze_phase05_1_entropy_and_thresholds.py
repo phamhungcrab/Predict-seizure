@@ -68,7 +68,7 @@ from src.evaluation.validator import (
     write_verified_json_artifact,
 )
 from src.models import build_model_from_config
-from src.preprocessing.storage import load_shard_metadata, open_verified_shard_array
+from src.preprocessing.storage import open_verified_shard_array
 from src.training.checkpoints import (
     CheckpointMode,
     load_checkpoint_with_mode,
@@ -1347,10 +1347,11 @@ def _stage_artifacts_from_drive(
                 f"cache/branch_a/window_features/{patient_id}/{rid}.meta.json",
                 meta_dst,
             )
-        ent_meta = load_shard_metadata(ent_dir, rid)
+        ent_meta = json.loads(meta_dst.read_text(encoding="utf-8"))
+        ent_arrays = ent_meta.get("arrays", {}) if isinstance(ent_meta, Mapping) else {}
         for arr_key in ("SE", "SPE", "PE", "start_samples", "end_samples"):
-            if arr_key in ent_meta.arrays:
-                fname = ent_meta.arrays[arr_key].filename
+            if arr_key in ent_arrays and isinstance(ent_arrays[arr_key], Mapping):
+                fname = str(ent_arrays[arr_key]["filename"])
                 dst = ent_dir / fname
                 if not dst.is_file():
                     backend.download_and_verify_file(
@@ -1369,10 +1370,11 @@ def _stage_artifacts_from_drive(
                     f"cache/branch_a/model_ready/xds_128hz_bands_channels_time/{patient_id}/{rid}.meta.json",
                     meta_dst,
                 )
-            tmp_meta = load_shard_metadata(tmp_dir, rid)
+            tmp_meta = json.loads(meta_dst.read_text(encoding="utf-8"))
+            tmp_arrays = tmp_meta.get("arrays", {}) if isinstance(tmp_meta, Mapping) else {}
             for arr_key in ("X_multiband", "start_samples", "end_samples"):
-                if arr_key in tmp_meta.arrays:
-                    fname = tmp_meta.arrays[arr_key].filename
+                if arr_key in tmp_arrays and isinstance(tmp_arrays[arr_key], Mapping):
+                    fname = str(tmp_arrays[arr_key]["filename"])
                     dst = tmp_dir / fname
                     if not dst.is_file():
                         backend.download_and_verify_file(
