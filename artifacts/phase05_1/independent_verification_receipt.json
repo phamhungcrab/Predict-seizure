@@ -1,0 +1,179 @@
+{
+  "schema_version": "1.0.0",
+  "phase": "phase05_1_independent_verification_receipt",
+  "verified_by": "lead-verifier",
+  "generated_utc": "2026-12-13T01:37:00+00:00",
+  "verified_git_lineage": {
+    "phase05_base_main_sha": "cee78b54889ccf9a5da1eed00a3a467e87e0bd1d",
+    "wave1_fixes_and_selection_bias_audit_sha": "57d5a28343826dc40f78cb0d3f518363feb02e45",
+    "wave2_clean_colab_t4_executed_sha": "b32594d9deec27b0e2c1c86e7813f7ac741c0f45",
+    "wave3_import_fix_sha": "9c1226926b77a96a49e10553210c4d3b03d737a1",
+    "wave3_identity_parity_fix_sha": "4bd891088f9faf2e7da69bbc963a8fe545ba8fdd",
+    "immutable_legacy_pipeline_3e_v17_blob_sha1": "2f12a62c40518fa9da7c7af423e68a71f1c0493a",
+    "legacy_baseline_diff_empty": true,
+    "historical_phase05_local_artifacts_diff_empty": true
+  },
+  "code_and_interface_fixes_verified": {
+    "eeg_vit_t_len_1800_heuristic_eliminated": true,
+    "eeg_vit_20s_128hz_t2560_probe": {
+      "input_shape": [2, 22, 2560],
+      "explicit_sfreq_hz": 128.0,
+      "resolved_n_fft": 64,
+      "resolved_hop_length": 16,
+      "resolved_n_patches": 120,
+      "forward_logits_shape": [2]
+    },
+    "zero_entropy_bypass_verified": {
+      "cnn_tcn_5band_temp_only_params": 128097,
+      "cnn_tcn_5band_with_entropy_params": 136001,
+      "cnn_tcn_1band_sr2_sr3_params": 92897,
+      "entropy_cache_bytes_read_zero_arm": 0,
+      "entropy_h2d_tensors_transferred_zero_arm": 0,
+      "entropy_normalizer_fitted_zero_arm": false,
+      "absent_entropy_layer_dir_passed": true,
+      "cpu_antropy_dsp_ms_per_window_eliminated": 361.052,
+      "gpu_steady_state_epoch_speedup_pct": 7.84
+    },
+    "semantic_branch_ab_aggregation_guard_verified": true,
+    "fold_local_nested_disjointness_verified": {
+      "n_outer_folds_verified": 5,
+      "dev_k_cap_outer_test_k_empty_all_5_folds": true,
+      "n_dev_scorecards_audited": 25,
+      "outer_test_accessed_any_scorecard": false,
+      "outer_test_rows_present_any_scorecard": 0,
+      "recomputed_per_fold_winners_match_reported": "5/5",
+      "selected_winners_by_fold": {
+        "0": "C1_sop_no_rank_exclude",
+        "1": "C2_sop_rank_exclude",
+        "2": "C5_stabilized_gated_entropy",
+        "3": "C1_sop_no_rank_exclude",
+        "4": "C3_sop_rank_countdown"
+      }
+    },
+    "wave1a_selection_bias_cross_fold_overlap_verified": {
+      "f0_dev_union_f1_dev_overlaps_all_5_outer_folds_100pct": true,
+      "overlapping_clusters": "5/5",
+      "overlapping_seizures": "7/7",
+      "overlapping_edfs": "42/42",
+      "overlapping_evaluated_windows": "28887/28887"
+    }
+  },
+  "zero_import_recalculation_phase05_1": {
+    "status": "PASS",
+    "src_evaluation_imported": false,
+    "canonical_a1_interictal_hours": 36.701388888888886,
+    "canonical_a1_monitored_hours": 40.12083333333333,
+    "n_new_outer_folds_audited": 40,
+    "n_total_suite_fold_instances_audited": 70,
+    "exact_invariants_count": 654,
+    "exact_max_abs_diff": 5.551115123125783e-17,
+    "exact_worst_invariant_key": "2C.temp_only.s123.ltt_pooled.ci_hi",
+    "rounded6_invariants_count": 37,
+    "rounded6_max_abs_diff": 0.0,
+    "total_invariants_verified": 691,
+    "tolerance_threshold": 1e-12,
+    "all_ltt_alpha_delta_verified": {
+      "alpha": 0.03,
+      "delta": 0.1,
+      "strict_and_heuristic_all_abstained": true
+    },
+    "monotone_quantile_invariance_5_suites_window_diffs": 0
+  },
+  "adversarial_bugs_caught_and_remediated_before_merge": [
+    {
+      "id": "P05_1_VERIFY_BUG_01",
+      "location": "scripts/analyze_phase05_1_entropy_and_thresholds.py:L71,L1350,L1372",
+      "defect": "ImportError: cannot import name 'load_shard_metadata' from 'src.preprocessing.storage' breaking pytest collection on tests/test_phase05_1_nested_and_aggregation.py",
+      "remediation_owner": "source-auditor",
+      "remediation_commit_sha": "9c1226926b77a96a49e10553210c4d3b03d737a1",
+      "verified_fixed": true
+    },
+    {
+      "id": "P05_1_VERIFY_BUG_02",
+      "location": "artifacts/phase05_1/figures/fig06_matched_sampling_rate_and_threshold_drift.png",
+      "defect": "Visual inspection caught Panel B ('Fold-to-Fold APT Threshold Drift vs Nominal 3.0%') completely blank (zero data curves plotted; only dashed 3.0% line)",
+      "remediation_owner": "env-perf-ops",
+      "remediated_sha256": "48352beecaf2ae6042fb577a2a4c83bb79db2633c0904b764a2d452d2726f4a8",
+      "remediated_md5_drive_match": true,
+      "verified_fixed_visually": true
+    },
+    {
+      "id": "P05_1_VERIFY_BUG_03",
+      "location": "src/training/identity.py:L622-655",
+      "defect": "Full 119-test regression caught inference_policy_fingerprint parity mismatch between scripts/run_inference.py and colab/04_inference.ipynb on legacy/Phase 03 configs omitting model.use_entropy / canonical default temporal_sfreq_hz, failing test_phase03_notebooks.py::test_live_nbclient_durability_budget_conflict_and_sph_invalidation",
+      "remediation_owner": "data-architect",
+      "remediation_commit_sha": "4bd891088f9faf2e7da69bbc963a8fe545ba8fdd",
+      "verified_fixed": true
+    }
+  ],
+  "publication_figures_png_audit": {
+    "all_2_valid_png_under_250kb_and_visually_verified": true,
+    "files": [
+      {
+        "name": "fig05_paired_tcn_multiseed_and_entropy_decomposition.png",
+        "bytes": 98550,
+        "md5": "118e94d8fd8ffcbb4cd421d59f260444",
+        "drive_md5_match": true
+      },
+      {
+        "name": "fig06_matched_sampling_rate_and_threshold_drift.png",
+        "bytes": 165906,
+        "md5": "f666c9fe5029602615236ff0adb8e7d3",
+        "sha256": "48352beecaf2ae6042fb577a2a4c83bb79db2633c0904b764a2d452d2726f4a8",
+        "drive_md5_match": true
+      }
+    ]
+  },
+  "live_google_drive_v3_preservation": {
+    "status": "PASS",
+    "drive_quota_tb_decimal": 32.985,
+    "phase05_1_nested_and_controls_files": 1590,
+    "phase05_1_nested_and_controls_bytes": 768365369,
+    "phase05_1_summaries_sidecars_and_figures_md5_verified": "14/14",
+    "phase05_historical_13_experiments_preserved": true,
+    "phase05_historical_master_summaries_lf_md5_verified": "3/3"
+  },
+  "static_ast_citation_and_session_hygiene": {
+    "colab_active_sessions": 0,
+    "eeg_ai_audit_src": {
+      "scanned_files": 45,
+      "errors": 0,
+      "warnings": 0
+    },
+    "eeg_ai_audit_scripts": {
+      "scanned_files": 21,
+      "errors": 0,
+      "warnings": 0
+    },
+    "eeg_ai_audit_tests": {
+      "scanned_files": 21,
+      "errors": 0,
+      "warnings": 0
+    },
+    "paper_citation_audit_docs": {
+      "unique_dois": 76,
+      "unique_arxiv": 15,
+      "unique_pmid_pmc": 70,
+      "placeholder_issues": 0
+    }
+  },
+  "full_regression_pytest": {
+    "command": "pytest tests -v",
+    "commit_sha_tested": "4bd891088f9faf2e7da69bbc963a8fe545ba8fdd",
+    "status": "PASS",
+    "passed": 119,
+    "failed": 0,
+    "skipped": 0,
+    "wall_seconds": 1380.67,
+    "phase_breakdown": {
+      "phase01": 24,
+      "phase02_and_02_1": 25,
+      "phase03": 22,
+      "phase03_1": 9,
+      "phase04": 20,
+      "phase04_1": 4,
+      "phase05": 8,
+      "phase05_1": 7
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "absent_entropy_layer_dir_verification": {
+    "entropy_layer_dir_exists": false,
+    "inference_inner_validation_succeeded": true,
+    "outer_test_accessed": false,
+    "training_succeeded": true
+  },
+  "deliverable": "2B_zero_entropy_gpu_and_cpu_dsp_benchmark",
+  "deltas_zero_minus_with_entropy": {
+    "delta_entropy_cache_bytes_read": -4302936,
+    "delta_entropy_h2d_tensors_transferred": -258,
+    "delta_peak_cuda_allocated_mib": -1.064,
+    "delta_pure_cuda_fwd_bwd_batch64_ms": -0.6289,
+    "delta_steady_state_epoch_s": -1.4805,
+    "delta_trainable_params": -7904,
+    "epoch_speedup_pct": 7.84
+  },
+  "eliminated_cpu_antropy_dsp_latency_per_10s_22ch_256hz_window": {
+    "estimated_42edf_29076win_single_core_cpu_minutes_eliminated": 174.97,
+    "n_channels": 22,
+    "n_windows_measured": 16,
+    "permutation_entropy_ms_per_window": 2.589,
+    "sample_entropy_ms_per_window": 329.512,
+    "samples_per_window": 2560,
+    "spectral_entropy_ms_per_window": 28.951,
+    "streaming_5s_step_realtime_budget_pct_saved": 7.221,
+    "total_3entropy_cpu_ms_per_window_eliminated": 361.052
+  },
+  "generated_utc": "2026-12-12T12:49:42.249087+00:00",
+  "git_commit_sha": "b32594d9deec27b0e2c1c86e7813f7ac741c0f45",
+  "hardware": {
+    "cpu_logical_cores": 2,
+    "gpu_name": "Tesla T4",
+    "gpu_total_vram_mib": 14912.69,
+    "host_ram_gib": 12.67
+  },
+  "schema_version": "5.1.0",
+  "variants": {
+    "with_entropy_concat": {
+      "config_path": "configs/phase05_cnn_tcn_a1.yaml",
+      "entropy_cache_bytes_read": 4302936,
+      "entropy_h2d_tensors_transferred": 258,
+      "entropy_normalizer_fitted": true,
+      "epochs_benchmarked": 3,
+      "normalizer_n_windows": 13293,
+      "outer_test_accessed": false,
+      "outer_test_windows_loaded": 0,
+      "peak_cuda_allocated_mib": 494.71,
+      "peak_cuda_reserved_mib": 550.0,
+      "per_epoch_elapsed_s": [
+        21.2526,
+        18.9948,
+        18.7965
+      ],
+      "pure_cuda_fwd_bwd_batch64_ms": 24.3858,
+      "pure_cuda_infer_ms_per_window": 0.13405,
+      "roles_accessed": [
+        "fit_train",
+        "inner_validation"
+      ],
+      "steady_state_epoch_s": 18.8957,
+      "total_run_wall_s": 76.4225,
+      "trainable_params": 136001,
+      "trainable_params_by_layer": {
+        "entropy_mlp": 6368,
+        "fusion_head": 3169,
+        "stage2_conv_bn": 20608,
+        "stem_branches": 44000,
+        "stem_proj_bn": 3200,
+        "t_proj": 4128,
+        "tcn_blocks": 54528
+      },
+      "use_entropy": true
+    },
+    "zero_entropy_bypass": {
+      "config_path": "configs/phase05_1_cnn_tcn_temporal_only_a1.yaml",
+      "entropy_cache_bytes_read": 0,
+      "entropy_h2d_tensors_transferred": 0,
+      "entropy_normalizer_fitted": false,
+      "epochs_benchmarked": 3,
+      "normalizer_n_windows": 13293,
+      "outer_test_accessed": false,
+      "outer_test_windows_loaded": 0,
+      "peak_cuda_allocated_mib": 493.646,
+      "peak_cuda_reserved_mib": 538.0,
+      "per_epoch_elapsed_s": [
+        28.6721,
+        18.1751,
+        16.6552
+      ],
+      "pure_cuda_fwd_bwd_batch64_ms": 23.7569,
+      "pure_cuda_infer_ms_per_window": 0.13301,
+      "roles_accessed": [
+        "fit_train",
+        "inner_validation"
+      ],
+      "steady_state_epoch_s": 17.4152,
+      "total_run_wall_s": 79.2522,
+      "trainable_params": 128097,
+      "trainable_params_by_layer": {
+        "entropy_mlp": 0,
+        "fusion_head": 1633,
+        "stage2_conv_bn": 20608,
+        "stem_branches": 44000,
+        "stem_proj_bn": 3200,
+        "t_proj": 4128,
+        "tcn_blocks": 54528
+      },
+      "use_entropy": false
+    }
+  },
+  "worktree_dirty": false,
+  "zero_leakage_attestation": {
+    "calibration_accessed": false,
+    "fold_benchmarked": 0,
+    "outer_test_accessed": false,
+    "outer_test_windows_loaded": 0
+  }
+}
