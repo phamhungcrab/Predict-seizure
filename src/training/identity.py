@@ -622,10 +622,31 @@ def build_inference_identity_contract(
     use_ent = getattr(config, "use_entropy", None)
     if use_ent is None and "use_entropy" in model_cfg:
         use_ent = bool(model_cfg["use_entropy"])
+    elif use_ent is True and "use_entropy" not in model_cfg:
+        # Preserve Phase 03/03.1 & 04_inference.ipynb parity when model_cfg omits explicit
+        # `use_entropy` (canonical default is True); still hash explicit False or explicit model_cfg flag.
+        use_ent = None
     iqr_clip = getattr(config, "entropy_iqr_clip", extra.get("entropy_iqr_clip", None))
     t_sfreq = getattr(config, "temporal_sfreq_hz", None)
-    if t_sfreq is None and dec_128:
-        t_sfreq = 128.0
+    if t_sfreq is None:
+        if dec_128:
+            t_sfreq = 128.0
+        elif extra.get("temporal_sfreq_hz") is not None:
+            t_sfreq = float(extra["temporal_sfreq_hz"])
+    canonical_default_sfreq = 128.0 if rep_mode_str.strip().lower() == "multiband_128hz" else 256.0
+    effective_t_sfreq = (
+        float(t_sfreq)
+        if (
+            t_sfreq is not None
+            and not math.isclose(
+                float(t_sfreq),
+                canonical_default_sfreq,
+                rel_tol=0.0,
+                abs_tol=1e-6,
+            )
+        )
+        else None
+    )
 
     inf_policy_fp = compute_inference_policy_fingerprint(
         sph_mode=str(config.sph_mode),
@@ -637,7 +658,7 @@ def build_inference_identity_contract(
         per_window_zscore_on_raw_256hz=zscore_256,
         on_the_fly_256hz_multiband=otf_mb_256,
         broadband_decimate_256_to_128hz=dec_128 if dec_128 else None,
-        temporal_sfreq_hz=float(t_sfreq) if t_sfreq is not None else None,
+        temporal_sfreq_hz=effective_t_sfreq,
         use_entropy=use_ent,
         entropy_iqr_clip=None if iqr_clip is None else float(iqr_clip),
     )
