@@ -59,7 +59,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--config",
         type=Path,
-        default=REPO_ROOT / "configs" / "phase03_cnn_bilstm.yaml",
+        default=REPO_ROOT / "configs" / "phase05_1_cnn_tcn_temporal_only_a1.yaml",
         help="Path to experiment YAML config.",
     )
     parser.add_argument("--experiment-id", type=str, default=None, help="Override experiment_id.")

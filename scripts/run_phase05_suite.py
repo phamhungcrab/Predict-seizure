@@ -1685,7 +1685,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--train-config",
         dest="config",
         type=Path,
-        default=REPO_ROOT / "configs" / "phase05_cnn_bilstm_a1.yaml",
+        default=REPO_ROOT / "configs" / "phase05_1_cnn_tcn_temporal_only_a1.yaml",
         help="Experiment YAML configuration path.",
     )
     parser.add_argument(

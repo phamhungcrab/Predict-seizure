@@ -100,11 +100,7 @@ from src.training.split_reader import CanonicalSplitReader
 PHASE06_CLI_SCHEMA_VERSION: str = "6.1.0"
 
 PHASE06_BASELINE_CONFIGS: dict[str, Path] = {
-    "B1": REPO_ROOT / "configs" / "phase06_b1_eeg_vit_broadband_256hz_a1.yaml",
-    "B2": REPO_ROOT / "configs" / "phase06_b2_eeg_vit_broadband_128hz_a1.yaml",
-    "B2_S2": REPO_ROOT / "configs" / "phase06_b2_s2_eeg_vit_zero_entropy_ewma_128hz_a1.yaml",
     "B3": REPO_ROOT / "configs" / "phase06_b3_cnn_tcn_temporal_only_5band_128hz_a1.yaml",
-    "B3_S2": REPO_ROOT / "configs" / "phase06_b3_s2_cnn_tcn_causal_pad_ewma_128hz_a1.yaml",
 }
 
 
@@ -3144,6 +3140,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-build-entropy", dest="build_entropy", action="store_false")
     parser.add_argument("--build-multiband", action="store_true", default=True)
     parser.add_argument("--build-broadband-128hz", action="store_true", default=True)
+    parser.add_argument("--no-build-broadband-128hz", dest="build_broadband_128hz", action="store_false")
 
     # verify-perturbation, benchmark-streaming, verify-trained-headline & compare-cache-vs-streaming args
     parser.add_argument("--edf-path", type=Path, default=None)
@@ -3153,7 +3150,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--duration-s", type=float, default=60.0)
     parser.add_argument("--cutoff-s", type=float, default=30.0)
     parser.add_argument("--chunk-s", type=float, default=1.0)
-    parser.add_argument("--benchmark-baselines", type=str, default="B3,B2,B1")
+    parser.add_argument("--benchmark-baselines", type=str, default="B3")
     parser.add_argument(
         "--streaming-weight-mode",
         type=str,
