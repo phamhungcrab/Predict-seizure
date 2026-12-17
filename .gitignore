@@ -31,7 +31,9 @@ cache/
 *.part
 *.tmp.*
 
-# Local-only temporary/archived folders & agent configs
+# Local-only temporary/archived folders, personal study notes & agent configs
 temp/
+10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/
+Bao_cao_tien_do_nghien_cuu_EEG_*.docx
 .agents/
 AGENTS.md

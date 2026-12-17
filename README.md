@@ -91,11 +91,6 @@ Bảng dưới đây tổng hợp kết quả thực nghiệm chính thức đư
 ```text
 Predict-seizure/
 ├── README.md                                         # Tổng quan đề tài, kết quả chính thức & hướng dẫn chạy Colab
-├── 10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/            # Tài liệu báo cáo học thuật & giáo trình tự học/bảo vệ đồ án
-│   ├── README.md                                     # Mục lục bộ tài liệu & bản đồ thành phần mã nguồn
-│   ├── 01_KIEN_TRUC_CNN_TCN_ABL3_VA_B3.md            # Dữ liệu chb01, giao thức A1, kiến trúc CNN–TCN & 3 khác biệt DSP
-│   ├── 02_KET_QUA_ABL3_B3_VA_GIOI_HAN_KHOA_HOC.md    # Kết quả chính thức 14/12/2026, độ bền đa seed, streaming & giới hạn
-│   └── 03_GIAO_TRINH_TU_HOC_VA_BAO_VE_DO_AN.md       # Giáo trình nền tảng, hướng dẫn đọc 3 notebook & hỏi–đáp bảo vệ
 ├── colab/                                            # 3 notebook thực nghiệm Google Colab
 │   ├── 01_Data_Preprocessing.ipynb
 │   ├── 02_Train_Test_ABL3.ipynb
@@ -117,16 +112,7 @@ Predict-seizure/
 
 ---
 
-## 6. Tài liệu Báo cáo & Giáo trình Học tập Chi tiết
-
-- **[10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/README.md](10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/README.md)** — Mục lục và hướng dẫn đọc bộ tài liệu báo cáo.
-- **[01_KIEN_TRUC_CNN_TCN_ABL3_VA_B3.md](10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/01_KIEN_TRUC_CNN_TCN_ABL3_VA_B3.md)** — Đặc tả dữ liệu `chb01`, giao thức `A1`, kiến trúc `CNN–TCN` (`128.097` tham số), hàm mất mát và 3 khác biệt DSP `ABL3` → `B3`.
-- **[02_KET_QUA_ABL3_B3_VA_GIOI_HAN_KHOA_HOC.md](10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/02_KET_QUA_ABL3_B3_VA_GIOI_HAN_KHOA_HOC.md)** — Phân tích kết quả thực nghiệm chính thức ngày `14/12/2026`, độ bền đa seed, đối chiếu Cache vs Streaming, `APT` vs `LTT` và các giới hạn khoa học.
-- **[03_GIAO_TRINH_TU_HOC_VA_BAO_VE_DO_AN.md](10_BAO_CAO_CHOT_VA_GIAO_TRINH_HOC_TAP/03_GIAO_TRINH_TU_HOC_VA_BAO_VE_DO_AN.md)** — Giáo trình tự học từ nền tảng xử lý tín hiệu EEG, hướng dẫn từng bước trên 3 notebook Colab và bộ 10 câu hỏi–trả lời bảo vệ đồ án.
-
----
-
-## 7. Lưu trữ Lịch sử Nghiên cứu Mở rộng
+## 6. Lưu trữ Lịch sử Nghiên cứu Mở rộng
 
 Toàn bộ giai đoạn khảo sát mở rộng trước khi chọn lọc cặp cấu hình trọng tâm `ABL3` và `B3` (gồm so sánh 4 họ kiến trúc `CNN–BiLSTM`, `CNN–TCN`, `CNN–Transformer`, `EEG-ViT`, khảo sát tần số lấy mẫu `256 Hz` vs `128 Hz`, các biến thể ablation và bộ `161/161` bài kiểm thử) được lưu trữ nguyên vẹn trên GitHub tại:
 
